@@ -42,6 +42,8 @@
 <link rel="preload" href="bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 
+<script>/*prévia*/if(window.parent!==window){for(const n of ['localStorage','sessionStorage']){const m=new Map();Object.defineProperty(window,n,{value:new Proxy({getItem:(k)=>m.get(String(k))??null,setItem:(k,v)=>{m.set(String(k),String(v))},removeItem:(k)=>{m.delete(String(k))},clear:()=>m.clear(),key:(i)=>[...m.keys()][i]??null},{ownKeys:()=>[...m.keys()],getOwnPropertyDescriptor:(_,k)=>m.has(k)?{value:m.get(k),enumerable:true,configurable:true}:undefined,get:(o,k)=>k==='length'?m.size:o[k]})})}
+window.PREVIA=new Promise((ok)=>{addEventListener('message',(e)=>{if(e.source!==window.parent||e.origin!==location.origin)return;if(e.data?.previa)ok(e.data.previa);if(typeof e.data?.ir==='string')location.replace('#/'+e.data.ir)})});window.parent.postMessage('previa:pronta',location.origin)}</script>
 <script>/*tema*/try{document.documentElement.dataset.tema=localStorage.getItem('bmb.aparencia')||'claro';if(localStorage.getItem('bmb.vidro')==='liso')document.documentElement.dataset.vidro='liso'}catch(e){}</script>
 <style>
 @layer theme, base, bmb, components, utilities;
@@ -346,6 +348,12 @@ ol.nt-curtas li::before{content:counter(n);flex:none;width:1.25rem;font-size:1.2
 @media(min-width:760px){.nt-cartao.grande{flex-direction:row}.nt-cartao.grande .nt-foto{flex:0 0 52%;aspect-ratio:auto;min-height:290px}.nt-cartao.grande .nt-texto{align-content:center;padding:20px 24px}.nt-cartao.grande h2{font-size:2rem}}
 @media(min-width:1000px){.nt-destaques{grid-template-columns:repeat(4,minmax(0,1fr))}.nt-corpo{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:36px}}
 @media(max-width:619.9px){.nt-destaques .nt-cartao{flex-direction:row}.nt-destaques .nt-foto{flex:0 0 104px;aspect-ratio:auto;min-height:104px}.nt-destaques .nt-texto{flex:1;min-width:0;padding:12px 14px}}
+/* prévia do dono: a faixa fica sempre por cima da moldura */
+.pv{border:1px solid var(--line);border-radius:18px;overflow:clip;background:var(--surface-2)}
+.pv-faixa{position:sticky;top:calc(56px + env(safe-area-inset-top));z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:#f4c84a;color:#241c00;font-weight:600;font-size:.9375rem}
+.pv-faixa button{flex:none;min-height:44px;padding:0 16px;border:1px solid #241c00;border-radius:22px;color:inherit;font-weight:650}
+.pv-palco{position:relative;overflow:hidden}
+.pv-palco iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;background:#fff;max-width:none}
 /* feed: uma notícia por tela, por cima do app, sempre com o X à vista */
 dialog.nf{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:0;background:#101a15;color:#fff;overflow:hidden}
 .nf-app{position:relative;height:100%;overflow:hidden;background:#17251f}
@@ -1966,7 +1974,7 @@ const nivel = () => NIVEL[eu?.cargo] || 0;
 // parte: [nome, cargo mínimo, desenhar(el, resto)]
 const PARTES_DONO = {
   inicio: ['Início', 1, donoInicio], denuncias: ['Denúncias', 1, donoDenuncias], usuarios: ['Usuários', 1, donoUsuarios], conteudo: ['Conteúdo', 1, donoConteudo],
-  grupos: ['Grupos', 2, donoGrupos], ajustes: ['Ajustes', 2, donoAjustes], noticias: ['Notícias', 2, donoNoticias], equipe: ['Equipe', 3, donoEquipe], estagiario: ['Estagiário', 3, donoEstagiario], simulados: ['Simulados', 3, donoSimulados], registro: ['Registro', 2, donoRegistro],
+  grupos: ['Grupos', 2, donoGrupos], ajustes: ['Ajustes', 2, donoAjustes], noticias: ['Notícias', 2, donoNoticias], equipe: ['Equipe', 3, donoEquipe], estagiario: ['Estagiário', 3, donoEstagiario], simulados: ['Simulados', 3, donoSimulados], ...(!window.PREVIA && { previa: ['Prévia', 3, donoPrevia] }), registro: ['Registro', 2, donoRegistro],
 };
 const ACOES = {
   conta_silenciar: 'silenciou', conta_tirou_foto: 'tirou a foto de', conta_falar: 'tirou o silêncio de', conta_suspender: 'suspendeu', conta_banir: 'baniu', conta_liberar: 'liberou a conta de', conta_senha: 'mandou e-mail de senha nova para',
@@ -1982,6 +1990,74 @@ const ACOES = {
 };
 const quando = (s) => `${dataBR(s)}, ${horaBR(s)}`;
 const nada = (t) => h('p', { class: 'suave py-6 text-center' }, t);
+
+/* ---------- Prévia do dono: o próprio site numa moldura isolada, com pessoas inventadas (previa.json) ----------
+   Dentro de uma moldura o site nunca fala com o banco: não há sessão nem cliente do Supabase, e as respostas vêm do
+   arquivo. O endereço só abre em moldura do próprio site (_headers). Para refazer o arquivo: altiplano-servidor/test/previa. */
+async function bancoPrevia() {
+  const { dados, quem } = await window.PREVIA, p = dados.pessoas[quem], DIA = 86400;
+  const hojeBR = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+  const dias = Math.round((Date.parse(hojeBR()) - Date.parse(dados.dia)) / 864e5), perto = (s) => Math.abs(s - dados.agora) < 400 * DIA;
+  // os exemplos andam junto com o calendário: o que era de hoje continua sendo de hoje, e o que já passou continua passado
+  const andar = (s) => { const n = s + dias * DIA, t = Date.now() / 1000; return s <= dados.agora && n > t ? n - DIA : n; };
+  const somar = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+  const acertada = (k, v) => {
+    if (typeof v === 'number') return k === 'agora' ? Math.floor(Date.now() / 1000) : v > 1e9 && perto(v) ? andar(v) : v > 1e12 && perto(v / 1000) ? andar(v / 1000) * 1000 : v;
+    if (typeof v !== 'string' || !/^20\d\d-\d\d-\d\d(T[\d:.]+(Z|[+-]\d\d:\d\d))?$/.test(v) || !perto(Date.parse(v) / 1000)) return v;
+    return v.length === 10 ? somar(v, dias) : new Date(andar(Date.parse(v) / 1000) * 1000).toISOString();
+  };
+  const chave = (a, semDia) => JSON.stringify(Object.entries(a || {}).map(([k, v]) => [k, typeof v === 'string' && /^20\d\d-\d\d-\d\d$/.test(v) ? (semDia ? '' : somar(v, -dias)) : v]).sort());
+  const vazia = (r) => (Array.isArray(r) ? [] : r && typeof r === 'object' ? Object.fromEntries(Object.entries(r).map(([k, v]) => [k, Array.isArray(v) ? [] : k === 'mais' ? false : v])) : r);
+  const naoSalva = { code: 'P0001', message: 'Modo prévia. Nada foi salvo.' };
+  const negar = async () => { aviso(naoSalva.message); return { data: {}, error: { ...naoSalva, code: 'previa' } }; };
+  const tudoNao = () => new Proxy({}, { get: (_, k) => (k === 'then' ? undefined : negar) });
+  return {
+    async rpc(nome, args) {
+      const l = p.chamadas[nome];
+      if (!l) return { data: null, error: naoSalva };
+      const n = chave(args), s = chave(args, true), certa = l.find(([a]) => chave2(a) === n) || l.find(([a]) => chave2(a, true) === s);
+      const r = JSON.parse(JSON.stringify(dados.respostas[(certa || l[0])[1]]), acertada);
+      if (r?.erro) return { data: null, error: r.erro };
+      return { data: certa || !Object.keys(args || {}).some((k) => /^p_(before|after|q)$/.test(k) && args[k] != null && args[k] !== '') ? r.dado : vazia(r.dado), error: null };
+    },
+    auth: new Proxy({ onAuthStateChange() {}, getSession: async () => ({ data: { session: p.id ? { user: { id: p.id, email: 'pessoa@exemplo.test' } } : null } }), signOut: async () => ({}) }, { get: (o, k) => o[k] || negar }),
+    storage: { from: tudoNao }, functions: tudoNao(),
+  };
+  function chave2(a, semDia) { return JSON.stringify(Object.entries(a).map(([k, v]) => [k, semDia && typeof v === 'string' && /^20\d\d-\d\d-\d\d$/.test(v) ? '' : v]).sort()); }
+}
+let dadosPrevia = null;
+async function donoPrevia(el, quem, tamanho) {
+  dadosPrevia ||= await fetch('previa.json').then((r) => { if (!r.ok) throw new Error('A prévia não carregou. Tente de novo.'); return r.json(); });
+  const P = dadosPrevia.pessoas; if (!Object.hasOwn(P, quem || '')) quem = 'visitante';
+  let tam = tamanho === 'computador' ? 'computador' : 'celular', n = 0;
+  const TAM = { celular: [375, 760], computador: [1280, 800] }, palco = h('div', { class: 'pv-palco' }), telas = h('select', { class: 'min-w-0', 'aria-label': 'Tela', onchange: () => verTela(+telas.value) }), conta = h('span', { class: 'num', role: 'status' }), faixaTexto = h('span', {});
+  let moldura = null;
+  const grupo = (nome, itens, atual, fn) => h('div', { class: 'nt-chips', role: 'group', 'aria-label': nome }, itens.map(([k, t]) => h('button', { type: 'button', class: 'nt-chip', 'aria-pressed': String(k === atual), onclick: (e) => { for (const b of e.currentTarget.parentNode.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); fn(k); } }, t)));
+  const endereco = () => history.replaceState(null, '', `#/dono/previa/${quem}/${tam}`);
+  const medir = () => { const [w, a] = TAM[tam], z = Math.min(1, palco.clientWidth / w); if (!moldura || !z) return; Object.assign(moldura.style, { width: w + 'px', height: a + 'px', transform: `scale(${z})` }); palco.style.height = a * z + 'px'; moldura.style.left = Math.max(0, (palco.clientWidth - w * z) / 2) + 'px'; };
+  // a moldura não tem allow-same-origin: ela não enxerga a sua sessão nem o que o site guarda neste aparelho
+  function abrir() {
+    moldura = h('iframe', { title: 'Prévia do site: ' + P[quem].nome, sandbox: 'allow-scripts allow-forms', src: './?previa#/' + P[quem].telas[n][0] });
+    faixaTexto.textContent = P[quem].usuario ? `Você está vendo como @${P[quem].usuario}, pessoa inventada. Modo leitura.` : 'Você está vendo como visitante, sem conta. Modo leitura.';
+    troca(palco, moldura); medir(); pintarTelas();
+  }
+  function pintarTelas() {
+    const l = P[quem].telas; conta.textContent = `${n + 1} de ${l.length}`;
+    if (telas.dataset.de !== quem) { telas.dataset.de = quem; troca(telas, l.map(([, t], i) => h('option', { value: i }, t))); }
+    telas.value = n;
+  }
+  function verTela(i) { n = (i + P[quem].telas.length) % P[quem].telas.length; moldura.contentWindow.postMessage({ ir: P[quem].telas[n][0] }, '*'); pintarTelas(); }
+  const ouvir = (e) => { if (moldura && e.source === moldura.contentWindow && e.data === 'previa:pronta') e.source.postMessage({ previa: { dados: dadosPrevia, quem } }, '*'); };
+  window.addEventListener('message', ouvir);
+  const olho = new ResizeObserver(medir); olho.observe(palco);
+  troca(el, h('h1', { class: 'text-xl' }, 'Prévia do site'), h('p', { class: 'suave' }, 'O site de verdade, com pessoas e conteúdo inventados. Você pode navegar e tocar nos botões. Nenhuma conta real é aberta.'),
+    grupo('Ver como', Object.entries(P).map(([k, x]) => [k, x.nome]), quem, (k) => { quem = k; n = 0; endereco(); abrir(); }),
+    grupo('Tamanho', [['celular', 'Celular'], ['computador', 'Computador']], tam, (k) => { tam = k; endereco(); medir(); }),
+    h('div', { class: 'flex flex-wrap items-center gap-3' }, telas, botao('Anterior', () => verTela(n - 1)), botao('Próxima tela', () => verTela(n + 1), 'verde'), conta),
+    h('section', { class: 'pv', 'aria-label': 'Site em modo prévia' }, h('div', { class: 'pv-faixa' }, faixaTexto, h('button', { type: 'button', onclick: () => ir('dono') }, 'Sair')), palco));
+  abrir();
+  return () => { window.removeEventListener('message', ouvir); olho.disconnect(); moldura = null; };
+}
 
 async function paginaDono(el, parte = 'inicio', ...resto) {
   // sem cargo, o endereço se comporta como qualquer outro que não existe
@@ -2500,7 +2576,7 @@ document.addEventListener('visibilitychange', () => atualizarAvisos());
 // sem janela aberta e sem texto começado.
 let versao = null, versaoEm = 0;
 async function conferirVersao() {
-  if (document.hidden || Date.now() - versaoEm < 600000) return;
+  if (window.PREVIA || document.hidden || Date.now() - versaoEm < 600000) return;
   versaoEm = Date.now();
   try {
     const nova = (await fetch('/', { method: 'HEAD', cache: 'no-store' })).headers.get('etag');
@@ -3220,7 +3296,7 @@ async function iniciar() {
   const link = retorno.has('access_token') && (ler(() => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(retorno.get('access_token').split('.')[1].replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))))) || {});
   const dono = ler(() => JSON.parse(localStorage.getItem('bmb.sessao')).user.id), pedido = ler(() => localStorage.getItem('bmb.espera'));
   const deOutro = Boolean(link && dono && link.sub !== dono), semPedido = Boolean(link && !dono && (!pedido || String(link.email).toLowerCase() !== pedido));
-  sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: (_, p) => !deOutro && !semPedido && Boolean(p.access_token || p.error || p.error_code || p.error_description), flowType: 'implicit', storageKey: 'bmb.sessao' } });
+  sb = window.PREVIA ? await bancoPrevia() : window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: (_, p) => !deOutro && !semPedido && Boolean(p.access_token || p.error || p.error_code || p.error_description), flowType: 'implicit', storageKey: 'bmb.sessao' } });
   sb.auth.onAuthStateChange((evento, s) => { sessao = s; if (evento === 'SIGNED_OUT' && eu) sessaoAcabou(); });
   try { sessao = (await sb.auth.getSession()).data.session; } catch { sessao = null; }
   await carregarEu();
