@@ -12,8 +12,8 @@ const RESPOSTAS = {
   my_day: { live: null, next: null, today: DIA, done_today: 0, tasks: [], groups: [], habits: [], recent: [], prefs: {}, week: { tasks: 0, habits: 0, workouts: 2, run_meters: 8000, study_seconds: 9000 },
     goals: [meta('estudo', 5400, null, 3000, 9000), meta('treino', null, 4, 0, 2), meta('corrida', null, 15000, 0, 8000)],
     agenda: [evento(1, 'Treino de pernas', '07:00', '07:50', 'treino', 'Academia'), evento(2, 'História do Brasil', '09:30', '11:00', 'estudo', 'Biblioteca'), evento(3, 'Corrida leve', '18:00', '18:40', 'treino', 'Parque')] },
-  home_state: { skip: [], focus: [], notes: [], notes_total: 0, layout: { ordem: ['linha', 'progresso'], ocultas: ['atalhos', 'captura', 'prioridades', 'checkin', 'tarefas', 'habitos', 'grupos', 'recentes'], recolhidas: [] } },
-  tour_state: { escolher: false, passos: false, simples: true, pulou: true, escolhas: [], dicas: [], usou: {} }, // simples: sem anúncio nem convite do ranking,
+  home_state: { skip: [], focus: [], notes: [], notes_total: 0, layout: { ordem: ['linha', 'progresso'], ocultas: ['captura', 'checkin', 'prioridades', 'grupos'], recolhidas: [] } },
+  tour_state: { escolher: false, passos: false, escolhas: [], dicas: [], usou: {} },
 };
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(PUB, q.url === '/' ? 'index.html' : q.url.split('?')[0]); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TIPO[f.split('.').pop()] || 'application/octet-stream' }); r.end(fs.readFileSync(f)); }).listen(0);
