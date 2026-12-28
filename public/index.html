@@ -3077,7 +3077,7 @@ function editarPerfil() {
 function excluirConta() {
   formulario('Excluir Minha Conta', 'Para confirmar, escreva EXCLUIR', h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'characters', required: true }), 'Tudo é apagado agora e não volta. O número de Fundador também se perde.', 'Excluir para sempre', async (v, j) => {
     if (v.toUpperCase() !== 'EXCLUIR') throw new Error('Escreva EXCLUIR para confirmar.');
-    await rpc('delete_my_account');
+    if (!await comSenha(() => rpc('delete_my_account'))) return;
     limparAparelho();
     j.fechar(); await sair(true); ir('mural'); aviso('Sua conta e seus dados foram apagados.');
   }, true);
