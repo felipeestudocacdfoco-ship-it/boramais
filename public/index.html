@@ -2733,6 +2733,11 @@ function entenderTexto(texto, hoje) {
   const t = preverTrilha(texto); r.categoria = t === 'Estudo' ? 'estudo' : t === 'Shape' ? 'treino' : 'pessoal';
   return r;
 }
+// o campo do check-in em uma janela; fecha sozinha quando publica
+function escreverCheckin() {
+  const x = h('section', {}), j = janela('Check-in', x, { aoFechar: () => redesenharCheckins(false) });
+  desenharCheckin(x, () => j.fechar()); x.querySelector('textarea')?.focus();
+}
 let rascunhoCaptura = { de: null, texto: '', ajuste: {} }; // ajuste: o que a pessoa corrigiu na prévia
 
 function desenharCasa(el, d, k, est) {
@@ -2914,11 +2919,10 @@ function desenharCasa(el, d, k, est) {
   /* check-in: um botão. O campo abre em uma janela, separado da captura */
   function checkin() {
     const linha = h('section', { class: 'cartao flex items-center justify-between gap-3 py-3!', 'aria-label': 'Check-in', 'data-secao': 'checkin' });
-    const abrir = () => { const x = h('section', {}), j = janela('Check-in', x, { aoFechar: () => redesenharCheckins(false) }); desenharCheckin(x, () => j.fechar()); x.querySelector('textarea')?.focus(); };
     const pintar = () => {
       if (!eu) return; const n = eu.hoje.length, total = Object.keys(TRILHAS).length;
       troca(linha, h('div', { class: 'min-w-0' }, h('h2', { class: 'text-base! font-sans! font-semibold!' }, n >= total ? 'Check-ins de hoje feitos' : 'Check-in de hoje'), h('p', { class: 'suave mini' }, n ? `${n} de ${total} hoje · Público por 24 h` : 'Público por 24 h')),
-        h('button', { class: 'btn shrink-0', type: 'button', 'data-k': 'checkin', onclick: abrir }, n >= total ? 'Ver' : meuRascunho().texto ? 'Continuar' : 'Fazer check-in'));
+        h('button', { class: 'btn shrink-0', type: 'button', 'data-k': 'checkin', onclick: escreverCheckin }, n >= total ? 'Ver' : meuRascunho().texto ? 'Continuar' : 'Fazer check-in'));
     };
     checkinsNaTela.add({ el: linha, desenhar: pintar }); pintar();
     return linha;
@@ -2980,8 +2984,7 @@ function oferecerCheckin(tipo) {
   d.append(h('button', { type: 'button', onclick: () => {
     some(); if (eu?.id !== dono) return;
     const r = meuRascunho(); if (!textoLimpo(r.texto)) Object.assign(r, { texto: frase, trilha: t, tentou: 0 });
-    const el = h('section', {}), j = janela('Escrever check-in', el, { aoFechar: () => redesenharCheckins(false) });
-    desenharCheckin(el, () => j.fechar());
+    escreverCheckin();
   } }, 'Escrever check-in'), h('button', { type: 'button', 'aria-label': 'Agora não', onclick: some }, '×'));
   oferta = d;
 }
