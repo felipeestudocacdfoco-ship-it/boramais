@@ -2812,7 +2812,7 @@ async function desenharChat(el, id, embutido) {
     if (embutido) return;
     troca(cabeca, h('a', { class: 'icone -ml-2', href: '#/conversas', 'aria-label': 'Voltar' }, icone('voltar')), rosto({ ...info, id, status }, 38), h('div', { class: 'min-w-0 flex-1 ml-1' }, h('h1', { class: 'text-lg truncate' }, info.tipo === 'group' ? (window.BMBModulos ? h('a', { class: 'text-inherit! no-underline', href: '#/' + telaDoGrupo(id), 'aria-label': info.nome + '. Abrir o painel do grupo' }, info.nome) : info.nome) : pessoa(info.nome.slice(1))),
       h('p', { class: 'suave mini truncate' }, info.tipo === 'group' ? plural(info.pessoas, 'pessoa', 'pessoas') + ', some em 24 h' : 'Conversa privada, some em 24 h')),
-    info.tipo === 'group' && h('button', { class: 'btn px-3 min-h-10 text-sm', type: 'button', onclick: () => convidar(info.nome, info.codigo) }, 'Convidar'),
+    info.tipo === 'group' && ['owner', 'moderator'].includes(info.papel) && h('button', { class: 'btn px-3 min-h-10 text-sm', type: 'button', onclick: () => convidar(info.nome, info.codigo) }, 'Convidar'),
     h('button', { class: 'icone', type: 'button', 'aria-label': 'Opções da conversa', onclick: opcoes }, icone('mais')));
   }
   function opcoes() {
