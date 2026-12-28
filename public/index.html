@@ -1942,7 +1942,26 @@ async function donoUsuarios(el, quem) {
   const lista = h('div', {});
   const carregar = async (q) => { const l = await rpc('adm_users', { p_q: q }); troca(lista, l.length ? l.map((p) => h('a', { class: 'item linha-msg', href: '#/dono/usuarios/' + p.u }, carinha(p.u, 38), h('span', { class: 'min-w-0 flex-1' }, h('strong', { class: 'block truncate' }, '@' + p.u), h('span', { class: 'suave mini' }, `${p.uf} · desde ${dataBR(p.em)}${p.cargo ? ' · ' + CARGOS[p.cargo] : ''}`)), h('span', { class: 'mini ' + (p.estado === 'ativa' ? 'suave' : 'erro') }, p.estado))) : nada('Ninguém com esse @ ou ID.')); };
   await carregar('');
-  troca(el, h('h1', {}, 'Usuários'), busca('@ ou ID', '', carregar), lista);
+  troca(el, h('h1', {}, 'Usuários'), busca('@ ou ID', '', carregar), lista, nivel() > 1 && bloqueiosDeVolta());
+}
+// códigos de quem excluiu a conta banido ou suspenso: consultar e liberar depois de uma revisão
+function bloqueiosDeVolta() {
+  const email = h('input', { type: 'email', autocomplete: 'off', maxlength: 254 }), nome = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', maxlength: 21 });
+  const saida = h('div', { class: 'grid gap-2', 'aria-live': 'polite' }), b = h('button', { class: 'btn', type: 'submit' }, 'Consultar');
+  const quem = () => ({ p_email: email.value.trim() || null, p_username: nome.value.trim() || null });
+  const consultar = async () => {
+    const q = quem(), d = await comSenha(() => rpc('adm_banned_review', q));
+    if (!d) return;
+    troca(saida, d.bloqueado ? d.registros.map((x) => h('p', { class: 'wrap-anywhere' }, `Bloqueado pelo ${x.por} até ${dataBR(x.ate)}. ${x.dias ? `Suspensão de ${plural(x.dias, 'dia', 'dias')}` : 'Banimento'} em ${dataBR(x.desde)}${x.quem ? ` por ${x.quem}` : ''}.${x.motivo ? ` Motivo: ${x.motivo}` : ''}`)) : h('p', { class: 'suave' }, 'Nenhum bloqueio para esse e-mail ou @.'),
+      d.bloqueado && botao('Remover bloqueio', async () => {
+        const r = await pedirMotivo('Remover o bloqueio?', 'A pessoa volta a poder criar conta com esse e-mail e esse @.', 'Remover bloqueio', {});
+        if (!r || !await comSenha(() => rpc('adm_banned_remove', { ...q, p_reason: r.motivo }))) return;
+        troca(saida, h('p', { class: 'suave' }, 'Bloqueio removido.')); aviso('Pronto.');
+      }, 'perigo'));
+  };
+  const f = h('form', { class: 'grid gap-3 mt-3', novalidate: true }, campo('E-mail', email), campo('@', nome), b, saida);
+  f.addEventListener('submit', (e) => { e.preventDefault(); ocupar(b, consultar); });
+  return h('section', { class: 'cartao mt-5' }, h('h2', {}, 'Bloqueio de volta'), h('p', { class: 'suave mt-1' }, 'Para quem excluiu a conta banido ou suspenso e pediu revisão. A consulta fica registrada.'), f);
 }
 async function donoPessoa(el, u) {
   const desenhar = (p) => {
@@ -2275,10 +2294,12 @@ async function rpc(nome, args) {
   if (e.dica === 'MANUTENCAO') manutencao = e.message;
   throw e;
 }
+let fora = ''; // conta banida ou suspensa: o aviso do banco, para a tela que deixa excluir a conta
 async function carregarEu() {
   if (!sessao) { eu = null; esquecerRostos(); return desenharTopo(); }
   const dono = sessao.user.id; let novo = null;
-  try { novo = await rpc('get_me'); acertar(novo.agora); } catch (e) { if (e.dica === 'SUSPENSA') aviso(e.message, true); }
+  fora = '';
+  try { novo = await rpc('get_me'); acertar(novo.agora); } catch (e) { if (e.dica === 'SUSPENSA') { fora = e.message; aviso(e.message, true); } }
   if (sessao?.user?.id !== dono) return; // a conta mudou no caminho: quem entrou carrega a própria
   eu = novo; desenharTopo();
   if (eu) pintarRecado(eu.recado);
@@ -2386,6 +2407,7 @@ async function navegar() {
     limpar?.(); limpar = null;
     const publico = ['mural', 'planos', 'entrar', 'criar', 'recuperar'].includes(nome);
     if (!publico && !eu && manutencao) { desenharTopo(); return void troca(el, h('div', { class: 'cartao text-center' }, h('p', { class: 'mb-4' }, manutencao), botao('Tentar de novo', async () => { await carregarEu(); await navegar(); }))); }
+    if (!publico && !eu && sessao && fora) { desenharTopo(); return void contaFora(el); }
     if (!publico && !eu) { if (nome !== 'nova-senha') { guardar('volta', location.hash.slice(2)); } nome = 'entrar'; args = []; }
     const modulo = modulos().find(([id]) => id === nome);
     const trazida = adotarVizinha(nome, args);
@@ -2925,6 +2947,14 @@ function editarPerfil() {
     j.fechar(); aviso('Perfil salvo.'); navegar();
   }); });
 }
+// quem está banido ou suspenso não abre o resto do site, mas continua podendo excluir a conta
+async function contaFora(el) {
+  const canal = 'contato.boramaisbrasil@gmail.com', b = await rpc('my_block').catch(() => ({}));
+  troca(el, quadro('Conta suspensa', null, h('p', { class: 'wrap-anywhere' }, fora),
+    h('p', { class: 'suave mt-3' }, 'Se você acha que foi um erro, escreva para ', h('a', { href: 'mailto:' + canal }, canal), '.'),
+    b.guarda_ate && h('p', { class: 'suave mt-3' }, `Se você excluir a conta agora, seus dados são apagados. Guardamos só um código do seu e-mail e outro do seu @ até ${dataBR(b.guarda_ate)}, para impedir um novo cadastro com eles. `, h('a', { href: '#/privacidade', 'data-legal': 'privacidade' }, 'Política de Privacidade')),
+    h('div', { class: 'grid gap-2 mt-5' }, botao('Sair', () => sair(), 'cheio'), h('button', { class: 'btn perigo cheio', type: 'button', onclick: excluirConta }, 'Excluir Minha Conta'))));
+}
 function excluirConta() {
   formulario('Excluir Minha Conta', 'Para confirmar, escreva EXCLUIR', h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'characters', required: true }), 'Tudo é apagado agora e não volta. O número de Fundador também se perde.', 'Excluir para sempre', async (v, j) => {
     if (v.toUpperCase() !== 'EXCLUIR') throw new Error('Escreva EXCLUIR para confirmar.');
@@ -2974,7 +3004,7 @@ function paginaEntrar(el) {
     const { data, error } = await sb.auth.signInWithPassword({ email: email.value.trim(), password: senha.value });
     if (error) { errou(); erro.textContent = erroLogin(error); if (error.code === 'email_not_confirmed') troca(extra, reenviar(email.value.trim())); return; }
     anotar(0); esperarEmail(); sessao = data.session; await carregarEu();
-    if (eu) depoisDeEntrar(); else erro.textContent = manutencao || GENERICO;
+    if (eu) depoisDeEntrar(); else if (fora) ir('conta-suspensa'); else erro.textContent = manutencao || GENERICO;
   }); });
   troca(el, quadro('Entrar', null, f));
 }
@@ -3003,7 +3033,7 @@ function paginaCriar(el) {
       if (Object.keys(p).length) { for (const [k, t] of Object.entries(p)) c[k]?.erro(t); $('[aria-invalid=true]', f)?.focus(); return; }
     } catch (x) { erro.textContent = x.message; return; }
     const { data, error } = await sb.auth.signUp({ email: email.value.trim(), password: senha.value, options: { emailRedirectTo: voltaPara(), data: { username: user.value, uf: uf.value, birth_date: nascimento(), accept_terms: true, accept_privacy: true } } });
-    if (error) { errou(); erro.textContent = error.code === 'user_already_exists' ? 'Não deu para criar a conta com esse e-mail. Se você já tem conta, entre ou recupere a senha.' : ['email_address_not_authorized', 'unexpected_failure'].includes(error.code) ? 'Não deu para criar a conta agora. Tente outro @ ou volte em alguns minutos.' : erroLogin(error); return; }
+    if (error) { errou(); if (error.code === 'unexpected_failure' || error.status === 500) { const canal = 'contato.boramaisbrasil@gmail.com'; troca(erro, 'Não foi possível criar sua conta. Se você acredita que isso é um erro, escreva para ', h('a', { href: 'mailto:' + canal }, canal), '.'); return; } erro.textContent = error.code === 'user_already_exists' ? 'Não deu para criar a conta com esse e-mail. Se você já tem conta, entre ou recupere a senha.' : error.code === 'email_address_not_authorized' ? 'Não deu para criar a conta agora. Tente outro @ ou volte em alguns minutos.' : erroLogin(error); return; }
     if (data.session) { sessao = data.session; await carregarEu(); depoisDeEntrar(); return; }
     esperarEmail(email.value.trim());
     troca(el, quadro('Confirme seu e-mail', null, h('p', {}, 'Mandamos um link para ', h('strong', {}, email.value.trim()), '. Toque nele para ativar a conta.'), h('p', { class: 'suave mt-3 mb-5' }, 'Não chegou? Olhe o spam. Se você já tinha conta com esse e-mail, entre ou recupere a senha.'), h('div', { class: 'grid gap-2' }, reenviar(email.value.trim()), h('a', { class: 'btn', href: '#/entrar' }, 'Já confirmei, entrar'))));
