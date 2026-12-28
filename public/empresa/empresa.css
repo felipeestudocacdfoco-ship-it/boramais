@@ -82,3 +82,5 @@ input[type=radio]{accent-color:var(--act);width:20px;height:20px;min-height:0!im
 .nav button svg{flex:none}
 main:focus,main:focus-visible{outline:none}.na-empresa .brand small{color:#d0e9db;border-color:#ffffff40}
 .listbtn.space-option{flex-wrap:nowrap}.space-option>.avatar:first-child{flex:0 0 44px}.space-option>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.space-option .tag{flex:none}
+.plain{margin:0;padding-left:20px}.plain li{margin-bottom:7px}
+dialog .grid:has(.plain){grid-template-columns:minmax(0,1fr)}

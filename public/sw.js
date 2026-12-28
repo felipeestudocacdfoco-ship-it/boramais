@@ -17,7 +17,16 @@ async function chegou(n) {
   const e = await caches.open('bmb-avisos').then((c) => c.match('/escolhas')).then((r) => r?.json()).catch(() => null) || {};
   await self.registration.showNotification(n > 1 ? `${n} conversas com mensagem nova` : 'Mensagem nova no Altiplano', { tag: 'mensagens', renotify: true, icon: 'icon-192.png', silent: calado(e), data: { caminho: 'conversas' } });
 }
+// Aviso de empresa: não diz qual empresa nem o assunto. Quem abre vê na lista de avisos.
+async function chegouEmpresa() {
+  const abas = await self.clients.matchAll({ type: 'window' });
+  if (abas.some((a) => a.visibilityState === 'visible') && !/iPhone|iPad|Macintosh.*Version\//.test(self.navigator.userAgent)) return;
+  const e = await caches.open('bmb-avisos').then((c) => c.match('/escolhas')).then((r) => r?.json()).catch(() => null) || {};
+  await self.registration.showNotification('Aviso novo de empresa no Altiplano', { tag: 'empresa', renotify: true, icon: 'icon-192.png', silent: calado(e), data: { empresa: true } });
+}
 self.addEventListener('push', (e) => {
+  let empresa = false; try { empresa = e.data.json().e === 1; } catch { /* aviso sem conteúdo: é de mensagem */ }
+  if (empresa) return e.waitUntil(chegouEmpresa());
   let n = 1; try { n = Math.min(99, Math.max(1, Math.trunc(e.data.json().n) || 1)); } catch { /* aviso sem conteúdo: vale por uma */ }
   e.waitUntil(chegou(n));
 });
@@ -25,7 +34,7 @@ self.addEventListener('push', (e) => {
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const caminho = String(e.notification.data?.caminho || '');
-  const url = new URL(/^[\w/|:-]*$/.test(caminho) ? `/#/${caminho}` : '/', self.location.origin).href;
+  const url = e.notification.data?.empresa ? new URL('/empresa/#avisos', self.location.origin).href : new URL(/^[\w/|:-]*$/.test(caminho) ? `/#/${caminho}` : '/', self.location.origin).href;
   e.waitUntil(self.clients.matchAll({ type: 'window' }).then(async (abas) => {
     const aba = abas.find((x) => x.visibilityState === 'visible') || abas[0];
     if (!aba) return self.clients.openWindow(url);
