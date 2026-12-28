@@ -157,6 +157,13 @@ async function run(f){
 // A empresa mudou em outro aparelho: busca a versão nova e mantém o que a pessoa escreveu.
 const stale=e=>e.hint==='VERSAO'||/^(Houve uma alteração|A lista mudou)/.test(e.message)
 async function outdated(e){
+ if(c&&/^Acesso indisponível/.test(e.message)){
+  // O vínculo terminou enquanto a pessoa escrevia: confere, sai da empresa e apaga o texto da tela.
+  const name=c.name
+  try{await api({op:'get',company:c.id});return}catch(x){if(!/^Acesso indisponível/.test(x.message))return}
+  try{if(modal.open)modal.close();await spaces();e.message='Você não tem mais acesso a '+name+'. Nada foi enviado.'}catch{}
+  return
+ }
  if(!c||!stale(e))return
  try{await reload();e.message='A empresa mudou em outro lugar. Confira os dados e toque de novo para salvar.'}catch{}
 }
@@ -759,7 +766,7 @@ function makeOrder(id,ticket=null){
 function summary(unit=''){
  const match=(x,t)=>(!unit||x.unit===unit)&&localDate(new Date(t)).slice(0,7)===state.month
  const ev=c.events.filter(x=>!x.cancelled&&match(x,x.start)),book=ev.flatMap(e=>e.bookings.filter(x=>x.status!=='fila')),cases=c.tickets.filter(x=>match(x,x.at)),tasks=c.tasks.filter(x=>match(x,x.due))
- return [['Horários',ev.length],['Vagas oferecidas',ev.reduce((n,e)=>n+e.capacity,0)],['Reservas',book.length],['Presenças registradas',book.filter(x=>x.mark==='presente').length],['Ausências registradas',book.filter(x=>x.mark==='ausente').length],['Atendimentos iniciados',cases.length],['Resolvidos',cases.filter(x=>x.state==='Resolvido').length],['Tarefas concluídas',tasks.filter(x=>x.state==='Concluída').length]]
+ return [['Horários',ev.length],['Vagas oferecidas',ev.reduce((n,e)=>n+e.capacity,0)],['Reservas',book.length],['Presenças registradas',book.filter(x=>x.mark==='presente').length],['Ausências registradas',book.filter(x=>x.mark==='ausente').length],['Atendimentos iniciados',cases.length],['Resolvidos',cases.filter(x=>x.state==='Resolvido').length],['Tarefas concluídas',tasks.filter(x=>x.state==='Concluída').length],['Pessoas diferentes com reserva',new Set(book.map(x=>x.id)).size]]
 }
 function reports(){
  const data=summary(state.unit),percent=(a,b)=>b?Math.round(100*a/b)+'%':'Sem base'
