@@ -11,6 +11,7 @@ funções de servidor. Netlify para hospedagem. O app Android abre em uma WebVie
 
 - `public/`: tudo o que vai para o ar. Não há etapa de build.
 - `public/index.html`: o app inteiro.
+- `public/empresa/`: o modo empresa, com telas próprias. Usa a mesma conta, mas não carrega nada do lado pessoal.
 - `public/_headers`: cabeçalhos de segurança aplicados pelo Netlify.
 - `netlify.toml`: manda o Netlify publicar somente `public/`.
 - `docs/DEPLOY.md`: como publicar, conferir e reverter.
@@ -31,7 +32,12 @@ Depois abra `http://localhost:8000`. Esse servidor simples não aplica o
 
 O `_headers` lista o hash SHA-256 de cada script embutido na página. Se um
 desses scripts mudar, o hash correspondente precisa ser atualizado, ou o
-navegador bloqueia o script e o app não abre.
+navegador bloqueia o script e o app não abre. O mesmo vale para
+`public/empresa/index.html`. Para atualizar tudo de uma vez:
+
+```
+node scripts/atualizar-csp.mjs
+```
 
 ## Segurança
 

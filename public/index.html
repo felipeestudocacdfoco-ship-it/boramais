@@ -392,7 +392,11 @@ dialog :is(.cartao,.folha){border-color:var(--line);box-shadow:none}
 .eu-topo .bolha{position:absolute;top:-1px;right:-3px;min-width:18px;height:18px;padding:0 5px;font-size:.6875rem}
 .letra{font-family:"Bodoni Moda",Didot,Georgia,serif;font-weight:500;background:var(--surface-2);color:var(--text)}
 .bolha{background:var(--gold);color:var(--bg);font-weight:600}
-@media(min-width:760px){.eu-topo{display:none}}
+@media(min-width:760px){.eu-topo:not(.espacos){display:none}}
+button.eu-topo{border:0;background:none;padding:0;cursor:pointer}
+.espaco{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 12px;margin-bottom:8px;border:1px solid var(--line);border-radius:14px;background:none;color:var(--text);text-align:left;text-decoration:none}
+.espaco:hover{background:var(--surface-2)}.espaco[aria-current]{border-color:var(--gold)}.espaco>span:nth-child(2){flex:1;min-width:0;display:grid;overflow-wrap:anywhere}.espaco small{color:var(--muted)}
+.espaco img.logo-empresa,.espaco .letra-empresa{width:38px;height:38px;border-radius:12px;object-fit:cover;flex:none;display:grid;place-items:center;background:var(--surface-2);font-weight:600;font-size:.8125rem}
 
 /* ---------- barra de baixo (celular) ---------- */
 #barra{display:none}
@@ -651,6 +655,7 @@ const LEGAL = {
 /* ---------- configurações (engrenagem do Perfil) ---------- */
 // Só entra item que funciona. Endereços: #/config e #/config/<parte>.
 const DESENHOS_CONFIG = {
+  empresa: 'M4 21V8l8-5 8 5v13M2.500 21h19M9.500 21v-6h5v6M8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01',
   foto: 'M4 7h3.5l1.5-2.5h6L16.5 7H20v12H4zM12 16a3.3 3.3 0 1 0 0-6.6 3.3 3.3 0 0 0 0 6.6z',
   perfil: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20.500a7.500 7.500 0 0 1 15 0', senha: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', atividade: 'M3 12h4l3-8 4 16 3-8h4', sino: 'M6 9a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4',
   olho: 'M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', grupos: 'M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 4.500a4 4 0 0 1 0 7M18.500 15.500c2.300.8 3.500 2.700 3.500 5.500', bloqueio: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.700 5.700l12.600 12.600', convite: 'M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6',
@@ -676,10 +681,14 @@ async function paginaConfig(el, parte) {
   if (parte && Object.hasOwn(PARTES_CONFIG, parte)) { const [titulo, desenhar] = PARTES_CONFIG[parte], corpo = h('div', { class: 'grid gap-3' }); telaConfig(el, titulo, 'config', corpo); return desenhar(corpo); }
   const m = window.BMBModulos, bloqueados = linhaConfig('bloqueio', 'Bloqueados', 'config/bloqueados'), aparecer = linhaConfig('ranking', 'Aparecer no ranking', 'config/ranking');
   aparecer.hidden = !m?.temRanking(); m?.acharRanking().then((tem) => { aparecer.hidden = !tem; });
+  // Some quando o servidor ainda não tem o modo empresa.
+  const empresa = linhaConfig('empresa', 'Solicitar modo empresarial', () => abrirEmpresa(empresa.dataset.destino)), titularDe = h('section', { class: 'grupo-config', hidden: true }, h('h2', {}, 'Empresa'), empresa);
+  estadoEmpresa().then((x) => { if (!x) return; titularDe.hidden = false; $('.nome', empresa).textContent = x.nome; empresa.valor(x.valor); if (x.destino) empresa.dataset.destino = x.destino; });
   const grupo = (titulo, ...linhas) => h('section', { class: 'grupo-config' }, h('h2', {}, titulo), linhas.filter(Boolean));
   telaConfig(el, 'Configurações e atividade', 'perfil', h('div', { class: 'config' },
     eu.mod !== undefined && grupo('Cuidar do Altiplano', linhaConfig('escudo', 'Painel', 'dono', { valor: eu.mod || '' })),
     grupo('Sua conta', linhaConfig('perfil', 'Editar perfil', editarPerfil), linhaConfig('foto', 'Foto de perfil', () => trocarFoto()), linhaConfig('senha', 'E-mail e senha', 'config/conta'), linhaConfig('plano', 'Planos', 'planos', { valor: 'Em breve' })),
+    titularDe,
     m && grupo('Como você usa o Altiplano', linhaConfig('atividade', 'Sua atividade', 'config/atividade'), linhaConfig('sino', 'Notificações', 'config/notificacoes')),
     grupo('Quem pode ver seu conteúdo', linhaConfig('olho', 'Quem vê o quê', 'config/quem-ve'), m && linhaConfig('grupos', 'Compartilhar com grupos', 'config/grupos'), m && aparecer),
     grupo('Como outras pessoas podem interagir com você', bloqueados, linhaConfig('convite', 'Convidar amigos', convidarAmigos)),
@@ -1842,7 +1851,7 @@ async function paginaDono(el, parte = 'inicio', ...resto) {
   const corpo = h('div', { class: 'min-w-0 grid grid-cols-1 gap-3 content-start' }, h('div', { class: 'esqueleto' }));
   troca(el, h('div', { class: 'painel' },
     h('nav', { class: 'painel-menu', 'aria-label': 'Partes do painel' }, Object.entries(PARTES_DONO).filter(([, p]) => p[1] <= nivel()).map(([id, [nome]]) =>
-      h('a', { href: '#/dono/' + id, 'aria-current': id === parte ? 'page' : null }, nome, id === 'denuncias' && eu.mod > 0 && h('span', { class: 'bolha' }, eu.mod)))),
+      h('a', { href: '#/dono/' + id, 'aria-current': id === parte ? 'page' : null }, nome, id === 'denuncias' && eu.mod > 0 && h('span', { class: 'bolha' }, eu.mod))), nivel() === 3 && h('a', { href: '/empresa/#fila' }, 'Empresas')),
     corpo));
   $('.painel-menu [aria-current]', el)?.scrollIntoView({ block: 'nearest', inline: 'center' });
   return PARTES_DONO[parte][2](corpo, ...resto);
@@ -2283,10 +2292,10 @@ async function carregarEu() {
   eu = novo; desenharTopo();
   if (eu) pintarRecado(eu.recado);
 }
-const limparAparelho = () => { try { for (const k of Object.keys(localStorage)) if (k.startsWith('bmb.mod.')) localStorage.removeItem(k); } catch { /* sem armazenamento */ } };
+const limparAparelho = () => { try { for (const k of Object.keys(sessionStorage)) if (k.startsWith('altiplano:')) sessionStorage.removeItem(k); for (const k of Object.keys(localStorage)) if (k.startsWith('bmb.mod.')) localStorage.removeItem(k); } catch { /* sem armazenamento */ } };
 async function sair(calado) {
   await window.BMBModulos?.sair?.();
-  sessao = null; eu = null;
+  sessao = null; eu = null; espacos = null;
   await sb.auth.signOut({ scope: 'local' }).catch(() => {});
   esquecerRostos(); desenharTopo();
   if (!calado) { limparAparelho(); ir('mural'); aviso('Você saiu.'); }
@@ -2298,6 +2307,43 @@ function sessaoAcabou() {
   desenharTopo();
   const tela = partes()[0] || 'mural';
   if (tela === 'mural') navegar(); else if (!['entrar', 'criar'].includes(tela)) ir('entrar');
+}
+
+/* ---------- modo empresa ---------- */
+// A empresa vive em /empresa/, com telas e dados próprios. Aqui ficam só a entrada, a troca de espaço e os avisos.
+let espacos = null; // { conta, dados: { empresa, vinculos }, avisos }
+const temEspacos = () => espacos?.conta === eu?.id && Boolean(espacos?.dados?.empresa || espacos?.dados?.vinculos?.length);
+async function acharEspacos() {
+  const conta = eu?.id;
+  if (!conta || (espacos?.conta === conta && Date.now() - espacos.em < 300000)) return;
+  const antes = JSON.stringify([espacos?.dados, espacos?.avisos]);
+  espacos = { conta, em: Date.now(), dados: espacos?.conta === conta ? espacos.dados : null, avisos: 0 };
+  const guardado = espacos;
+  const [a, b] = await Promise.all([rpc('empresa_contexto'), rpc('empresa_avisos', { p_limit: 1 })]).catch(() => []);
+  if (espacos !== guardado || eu?.id !== conta) return;
+  espacos.dados = a || null; espacos.avisos = b?.novos || 0;
+  if (JSON.stringify([espacos.dados, espacos.avisos]) !== antes) { desenharTopo(); pintarFaixa(); }
+}
+function abrirEmpresa(destino = '') {
+  try { sessionStorage.setItem('altiplano:pessoal', JSON.stringify(location.hash)); } catch { /* sem armazenamento: volta para Minha Casa */ }
+  location.assign('/empresa/' + (destino && '#' + destino));
+}
+// O que a linha de Configurações mostra: solicitar, continuar, acompanhar, abrir ou consultar.
+async function estadoEmpresa() {
+  try {
+    const [c, p] = await Promise.all([rpc('empresa_contexto'), rpc('empresa_solicitacao_atual')]), e = c.empresa;
+    if (e) return { nome: ['suspended', 'closed'].includes(e.status) ? 'Consultar situação de ' + e.nome : 'Abrir ' + e.nome, valor: { approved: 'Falta ativar', paused: 'Pausada', suspended: 'Suspensa', closed: 'Encerrada' }[e.status] || '', destino: 'abrir/' + e.id };
+    if (p?.status === 'draft') return { nome: 'Continuar solicitação', valor: 'Rascunho', destino: 'pedido' };
+    if (['pending', 'changes_requested', 'rejected'].includes(p?.status)) return { nome: 'Acompanhar solicitação', valor: { pending: 'Em análise', changes_requested: 'Precisa de ajustes', rejected: 'Não aprovada' }[p.status], destino: 'acompanhar' };
+    return { nome: 'Solicitar modo empresarial', valor: '', destino: '' };
+  } catch { return null; }
+}
+function trocarEspaco() {
+  const papeis = { titular: 'Titular', equipe: 'Equipe', cliente: 'Cliente', convite: 'Convite para responder' };
+  const rosto = (x) => (x.logotipo ? h('img', { class: 'logo-empresa', src: x.logotipo, alt: '' }) : h('span', { class: 'letra-empresa', 'aria-hidden': 'true' }, x.nome.slice(0, 2).toUpperCase()));
+  const j = janela('Trocar de espaço', h('div', {},
+    h('button', { class: 'espaco', type: 'button', 'aria-current': 'true', onclick: () => { j.fechar(); ir('perfil'); } }, carinha(eu.username, 38), h('span', {}, h('strong', {}, 'Pessoal'), h('small', {}, '@' + eu.username + ' · ver perfil')), h('small', {}, 'Você está aqui')),
+    [espacos.dados.empresa, ...espacos.dados.vinculos].filter(Boolean).map((x) => h('button', { class: 'espaco', type: 'button', onclick: () => { j.fechar(); abrirEmpresa('abrir/' + x.id); } }, rosto(x), h('span', {}, h('strong', {}, x.nome), h('small', {}, papeis[x.papel] || '')), iconeConfig('seta', 18)))));
 }
 
 /* ---------- navegação ---------- */
@@ -2324,9 +2370,10 @@ function desenharTopo() {
     h('a', { class: 'marca', href: '#/' + inicio(), 'aria-label': 'Altiplano. Ir para o início' }, eu ? montanha() : logo()),
     eu && seloPlano(tela), eu && botaoChama(), botaoTema(),
     eu ? [h('nav', { class: 'menu', 'aria-label': 'Menu' }, [...menu(), ['perfil', 'Perfil', null, eu.mod]].map(item)),
-      h('a', { class: 'eu-topo', href: '#/perfil', 'aria-label': eu.mod ? `Perfil, ${eu.mod} para decidir` : 'Perfil', 'aria-current': ['perfil', 'config', 'dono'].includes(tela) ? 'page' : null }, carinha(eu.username, 38), eu.mod > 0 && h('span', { class: 'bolha', 'aria-hidden': 'true' }, eu.mod))]
+      temEspacos() ? h('button', { class: 'eu-topo espacos', type: 'button', 'aria-haspopup': 'dialog', 'aria-label': 'Trocar entre Pessoal e Empresa', onclick: trocarEspaco }, carinha(eu.username, 38), eu.mod > 0 && h('span', { class: 'bolha', 'aria-hidden': 'true' }, eu.mod)) : h('a', { class: 'eu-topo', href: '#/perfil', 'aria-label': eu.mod ? `Perfil, ${eu.mod} para decidir` : 'Perfil', 'aria-current': ['perfil', 'config', 'dono'].includes(tela) ? 'page' : null }, carinha(eu.username, 38), eu.mod > 0 && h('span', { class: 'bolha', 'aria-hidden': 'true' }, eu.mod))]
       : [h('a', { class: 'btn border-transparent!', href: '#/entrar' }, 'Entrar'), h('a', { class: 'btn verde', href: '#/criar' }, 'Criar conta')]));
   window.BMBModulos?.selo(eu?.avisos || 0);
+  acharEspacos();
   $('.menu [aria-current]', topo)?.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 // O número de novidades se atualiza sozinho: a cada minuto, ao voltar para o site e ao trocar de tela
@@ -2371,8 +2418,9 @@ function pintarFaixa(f = $('.faixa')) {
   if (!f) return;
   const de = eu?.privadas || [], resto = de.length - 2;
   const novidade = cartaoEstagiario();
-  f.hidden = !de.length && !novidade;
-  troca(f, novidade, de.length > 0 && h('a', { class: 'cartao linha-msg', href: '#/conversas' }, icone('conversas'), h('span', { class: 'min-w-0 flex-1 truncate' }, h('strong', {}, de.length > 1 ? 'Mensagens de ' : 'Mensagem de '), de.slice(0, 2).map((u) => '@' + u).join(resto > 0 ? ', ' : ' e '), resto > 0 && ` e mais ${resto}`), h('span', { class: 'bolha', 'aria-hidden': 'true' }, de.length)));
+  const daEmpresa = espacos?.conta === eu?.id && espacos?.avisos > 0;
+  f.hidden = !de.length && !novidade && !daEmpresa;
+  troca(f, novidade, daEmpresa && h('a', { class: 'cartao linha-msg', href: '/empresa/#avisos' }, iconeConfig('empresa', 22), h('span', { class: 'min-w-0 flex-1 truncate' }, h('strong', {}, espacos.avisos > 1 ? 'Avisos do modo empresa' : 'Aviso do modo empresa')), h('span', { class: 'bolha', 'aria-hidden': 'true' }, espacos.avisos)), de.length > 0 && h('a', { class: 'cartao linha-msg', href: '#/conversas' }, icone('conversas'), h('span', { class: 'min-w-0 flex-1 truncate' }, h('strong', {}, de.length > 1 ? 'Mensagens de ' : 'Mensagem de '), de.slice(0, 2).map((u) => '@' + u).join(resto > 0 ? ', ' : ' e '), resto > 0 && ` e mais ${resto}`), h('span', { class: 'bolha', 'aria-hidden': 'true' }, de.length)));
 }
 let limpar = null, vez = 0;
 async function navegar() {
@@ -2387,6 +2435,7 @@ async function navegar() {
     const publico = ['mural', 'planos', 'entrar', 'criar', 'recuperar'].includes(nome);
     if (!publico && !eu && manutencao) { desenharTopo(); return void troca(el, h('div', { class: 'cartao text-center' }, h('p', { class: 'mb-4' }, manutencao), botao('Tentar de novo', async () => { await carregarEu(); await navegar(); }))); }
     if (!publico && !eu) { if (nome !== 'nova-senha') { guardar('volta', location.hash.slice(2)); } nome = 'entrar'; args = []; }
+    if (nome === 'empresa' && eu) { location.replace('/empresa/'); return; }
     const modulo = modulos().find(([id]) => id === nome);
     const trazida = adotarVizinha(nome, args);
     if (trazida) { troca(el, trazida.el); window.scrollTo(0, 0); desenharTopo(); atualizarAvisos(); limpar = trazida.encerrar; return; }
