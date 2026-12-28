@@ -592,7 +592,7 @@ const LEGAL = {
     { t: '7. Falhas e mudanças' },
     'O serviço pode ter falhas, mudar, sair do ar ou perder dados. Nada aqui limita direitos que a lei garante a você, como os do Código de Defesa do Consumidor e do Marco Civil da Internet. Se estes termos mudarem de forma importante, avisamos no site.',
     { t: '8. Sair' },
-    'Você pode excluir sua conta quando quiser em Configurações > Excluir Minha Conta. Vale a lei brasileira. Contato: contato.boramaisbrasil@gmail.com.'] },
+    'Você pode excluir sua conta quando quiser em Configurações > Excluir Minha Conta. Se a sua conta estiver banida ou suspensa, você ainda pode excluí-la. Nesse caso, um novo cadastro com o mesmo e-mail ou @ fica bloqueado pelo prazo que está na Política de Privacidade. Vale a lei brasileira. Contato: contato.boramaisbrasil@gmail.com.'] },
   privacidade: { titulo: 'Política de Privacidade', itens: [
     'Versão de 28/12/2026, conforme a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018). Responsável e canal de privacidade: contato.boramaisbrasil@gmail.com.',
     { t: '1. O que guardamos' },
@@ -640,7 +640,8 @@ const LEGAL = {
        'Widgets do app Android: outro código do aparelho, que só lê um resumo (tarefas, agenda, estudo, treino, corrida e grupos, nunca mensagens). Os nomes só vão se você ligar. O resumo fica guardado no aparelho e some quando você sai da conta, desliga os widgets ou fica 60 dias sem usar.'),
      'Denúncias: 180 dias, com o texto denunciado.',
      'Registro de ações da equipe: 1 ano, com quem agiu, o endereço IP dessa pessoa, o @ da conta atingida, o motivo e, se for post público, o texto removido. Fica guardado mesmo que a conta seja excluída.',
-     'Conta: até você excluir. Cadastro sem e-mail confirmado é apagado em 3 dias.',
+     'Conta banida ou suspensa que é excluída: guardamos um código do e-mail e outro do @, só para impedir um novo cadastro com eles. O código é feito com HMAC-SHA-256 e uma chave secreta que fica no servidor. Sem a chave, não dá para descobrir o e-mail nem o @ a partir dele. Ele ainda é tratado como dado pessoal. Guardamos também as datas, o motivo e quem decidiu. Prazo: 2 anos contados do banimento ou, em caso de suspensão, até o fim dela mais 30 dias. Depois disso, tudo é apagado. A base é o legítimo interesse de proteger a comunidade. Para pedir revisão, escreva para contato.boramaisbrasil@gmail.com. De quem não estava banido nem suspenso, não guardamos nada por esse motivo.',
+     'Conta: até você excluir. Se ela estava banida ou suspensa, vale também a regra acima. Cadastro sem e-mail confirmado é apagado em 3 dias.',
      'Cópias técnicas e registros dos provedores podem levar mais alguns dias para sumir.'],
     'A visualização única reduz o risco, mas não impede que alguém fotografe a tela. Envie só o que você aceita mostrar.',
     { t: '5. Quem trabalha com a gente' },
