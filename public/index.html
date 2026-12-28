@@ -20,7 +20,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Altiplano</title>
-<meta name="description" content="A rede social da disciplina no Brasil. Check-in diário de Estudo, Shape e Rotina, placar dos estados e grupos fechados. 100% gratuito.">
+<meta name="description" content="Agenda, estudos, treino e corrida no mesmo app. Grátis e sem anúncios de terceiros.">
 <meta name="theme-color" content="#f0ebdd">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -33,9 +33,12 @@
 <link rel="canonical" href="https://boramaisbrasil.com.br/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://boramaisbrasil.com.br/">
-<meta property="og:title" content="Altiplano">
-<meta property="og:description" content="Faça seu check-in e some pontos para o seu estado. 100% gratuito.">
-<meta property="og:image" content="https://boramaisbrasil.com.br/og.png">
+<meta property="og:title" content="Altiplano: sua rotina em um lugar só">
+<meta property="og:description" content="Agenda, estudos, treino e corrida no mesmo app. Grátis e sem anúncios de terceiros.">
+<meta property="og:image" content="https://boramaisbrasil.com.br/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Altiplano. Sua rotina em um lugar só. Ao lado, a tela do app no celular.">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
@@ -654,6 +657,7 @@ const LEGAL = {
 /* ---------- configurações (engrenagem do Perfil) ---------- */
 // Só entra item que funciona. Endereços: #/config e #/config/<parte>.
 const DESENHOS_CONFIG = {
+  ajuda: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.500h.01',
   foto: 'M4 7h3.5l1.5-2.5h6L16.5 7H20v12H4zM12 16a3.3 3.3 0 1 0 0-6.6 3.3 3.3 0 0 0 0 6.6z',
   perfil: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20.500a7.500 7.500 0 0 1 15 0', senha: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', atividade: 'M3 12h4l3-8 4 16 3-8h4', sino: 'M6 9a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4',
   olho: 'M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', grupos: 'M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 4.500a4 4 0 0 1 0 7M18.500 15.500c2.300.8 3.500 2.700 3.500 5.500', bloqueio: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.700 5.700l12.600 12.600', convite: 'M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6',
@@ -687,7 +691,7 @@ async function paginaConfig(el, parte) {
     grupo('Quem pode ver seu conteúdo', linhaConfig('olho', 'Quem vê o quê', 'config/quem-ve'), m && linhaConfig('grupos', 'Compartilhar com grupos', 'config/grupos'), m && aparecer),
     grupo('Como outras pessoas podem interagir com você', bloqueados, linhaConfig('convite', 'Convidar amigos', convidarAmigos)),
     grupo('Seu app', linhaConfig('tema', 'Tema', 'config/tema', { valor: temaClaro() ? 'Claro' : 'Escuro' }), linhaConfig('paisagem', 'Paisagem e efeitos', 'config/paisagem'), linhaConfig('som', 'Som dos botões', 'config/som', { valor: somLigado() ? 'Ligado' : 'Desligado' }), m && linhaConfig('widgets', 'Widgets do celular', 'config/widgets'), linhaConfig('aparelho', 'Permissões do aparelho', 'config/permissoes')),
-    grupo('Ajuda e informações', linhaConfig('carta', 'Falar com o Altiplano', 'config/contato'), linhaConfig('texto', 'Termos de Uso', 'termos', { legal: 'termos' }), linhaConfig('escudo', 'Política de Privacidade', 'privacidade', { legal: 'privacidade' })),
+    grupo('Ajuda e informações', meuTour()?.dicas && linhaConfig('ajuda', 'Ver tour de novo', async () => { await guardarTour({ de_novo: true }); ir('meudia'); }), linhaConfig('carta', 'Falar com o Altiplano', 'config/contato'), linhaConfig('texto', 'Termos de Uso', 'termos', { legal: 'termos' }), linhaConfig('escudo', 'Política de Privacidade', 'privacidade', { legal: 'privacidade' })),
     grupo('Entrar e sair', linhaConfig('sair', 'Sair', async () => { if (await confirmar('Sair da conta?', `Você sai de @${eu.username} neste aparelho.`, 'Sair', true)) await sair(); }, { perigo: true }), linhaConfig('lixo', 'Excluir Minha Conta', () => ir('config/excluir'), { perigo: true }))));
   window.scrollTo(0, rolagemConfig);
   rpc('list_blocks').then((l) => bloqueados.valor(l.length || '')).catch(() => {});
@@ -852,8 +856,11 @@ const poucaInternet = () => navigator.connection?.saveData === true;
 const menosMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 const semMovimento = () => preferencia('movimento') === 'nao' || menosMovimento.matches;
 
+// O fundo fica desfocado: em pé, a versão pequena (8 KB) dá o mesmo resultado. Visitante vê só a cor, para a página de entrada abrir rápido.
+const fundoDe = (id) => fotoDe(id, !deitada.matches);
+const temConta = () => { if (eu) return true; try { return !!localStorage.getItem('bmb.sessao'); } catch { return false; } };
 function usarPaisagem() {
-  const el = $('#paisagem'), id = paisagemDe(temaAtual()), nova = id === SEM_FOTO || poucaInternet() ? '' : fotoDe(id);
+  const el = $('#paisagem'), id = paisagemDe(temaAtual()), nova = id === SEM_FOTO || poucaInternet() || !temConta() ? '' : fundoDe(id);
   if (el.dataset.foto === nova) return;
   el.dataset.foto = nova;
   if (!nova) return void el.replaceChildren();
@@ -923,7 +930,7 @@ async function espalharTema() {
   try {
     // a foto do outro tema chega antes, para já aparecer dentro do círculo; se demorar, vai sem ela
     const id = paisagemDe(t);
-    if (id !== SEM_FOTO && !poucaInternet()) { const img = new Image(); img.src = fotoDe(id); await Promise.race([img.decode().catch(() => {}), new Promise((ok) => { setTimeout(ok, 700); })]); }
+    if (id !== SEM_FOTO && !poucaInternet() && temConta()) { const img = new Image(); img.src = fundoDe(id); await Promise.race([img.decode().catch(() => {}), new Promise((ok) => { setTimeout(ok, 700); })]); }
     const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, longe = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
     raiz.classList.add('espalhando');
     const v = document.startViewTransition(async () => {
@@ -1018,7 +1025,7 @@ function trazerVizinha(nome) {
   vizinha = { nome, el, em: Date.now(), encerrar: () => { acabou = true; fim?.(); fim = null; } };
   $('#conteudo').append(el);
   troca(el, h('div', { class: 'cartao grid gap-4' }, h('div', { class: 'esqueleto w-1/2' }), h('div', { class: 'esqueleto' }), h('div', { class: 'esqueleto w-3/4' })));
-  const rota = '#/' + nome, abrir = Object.hasOwn(PAGINAS, nome) ? PAGINAS[nome](el) : window.BMBModulos.abrir(el, nome, { ...paraModulos(), id: '' });
+  const rota = '#/' + nome, abrir = nome === 'meudia' && meuTour()?.escolher ? paginaComecar(el) : Object.hasOwn(PAGINAS, nome) ? PAGINAS[nome](el) : window.BMBModulos.abrir(el, nome, { ...paraModulos(), id: '' });
   if (!Object.hasOwn(PAGINAS, nome)) el.dataset.rota = rota; // enquanto é só vizinha, ela não mexe no endereço
   abrir.then((f) => { if (typeof f === 'function') { if (acabou) f(); else fim = f; } }, (e) => { if (!acabou) troca(el, h('div', { class: 'cartao text-center' }, h('p', { class: 'mb-4' }, e.message), botao('Tentar de novo', navegar))); });
 }
@@ -2270,7 +2277,7 @@ async function rpc(nome, args) {
   try { r = await sb.rpc(nome, args || {}); } catch { throw new Error(semRede()); }
   // Resposta que chegou depois de trocar de conta não vale: poria dados de uma pessoa na tela de outra.
   if (sessao?.user?.id !== dono) throw new Error('A conta mudou. Abra a tela de novo.');
-  if (!r.error) { if (nome === 'get_me' || nome === 'get_mural') manutencao = ''; return r.data; }
+  if (!r.error) { if (nome === 'get_me' || nome === 'get_mural') manutencao = ''; if (TOUR_CONTA.has(nome)) tourMudou(); return r.data; }
   if (!['P0001', 'PT429'].includes(r.error.code)) { console.warn('BMB', nome, r.error.code || r.status); throw new Error(r.status === 401 ? 'Sua sessão venceu. Entre de novo.' : semRede()); }
   const e = new Error(r.error.message);
   e.dica = r.error.hint;
@@ -2283,7 +2290,7 @@ async function carregarEu() {
   const dono = sessao.user.id; let novo = null;
   try { novo = await rpc('get_me'); acertar(novo.agora); } catch (e) { if (e.dica === 'SUSPENSA') aviso(e.message, true); }
   if (sessao?.user?.id !== dono) return; // a conta mudou no caminho: quem entrou carrega a própria
-  eu = novo; desenharTopo();
+  eu = novo; desenharTopo(); lerTour();
   if (eu) pintarRecado(eu.recado);
 }
 const limparAparelho = () => { try { for (const k of Object.keys(localStorage)) if (k.startsWith('bmb.mod.')) localStorage.removeItem(k); } catch { /* sem armazenamento */ } };
@@ -2317,6 +2324,7 @@ const FUNDO_VIVO = ['meudia', 'mural', 'conversas', 'grupos', 'perfil'];
 function desenharTopo() {
   window.BMBModulos?.iniciar(paraModulos()); // liga os lembretes de quem entrou e desliga os de quem saiu
   const tela = partes()[0] || inicio(), topo = $('#topo');
+  usarPaisagem();
   topo.className = eu ? 'logado' : '';
   document.body.dataset.fundo = FUNDO_VIVO.includes(tela) && partes().length < 2 ? 'vivo' : 'calmo';
   if (eu && Object.keys(vizinhasDaTela()).length) document.body.dataset.arrasta = ''; else delete document.body.dataset.arrasta;
@@ -2386,19 +2394,21 @@ async function navegar() {
   if (Object.hasOwn(LEGAL, tela)) { if (!el.firstElementChild || el.firstElementChild.tagName === 'NOSCRIPT') await abrir(inicio(), []); abrirLegal(tela, true); return; }
   await abrir(tela || 'mural', resto);
   async function abrir(nome, args) {
-    limpar?.(); limpar = null;
+    limpar?.(); limpar = null; soltarDica(); if (tour) tour.festa = false;
     const publico = ['mural', 'planos', 'entrar', 'criar', 'recuperar'].includes(nome);
     if (!publico && !eu && manutencao) { desenharTopo(); return void troca(el, h('div', { class: 'cartao text-center' }, h('p', { class: 'mb-4' }, manutencao), botao('Tentar de novo', async () => { await carregarEu(); await navegar(); }))); }
     if (!publico && !eu) { if (nome !== 'nova-senha') { guardar('volta', location.hash.slice(2)); } nome = 'entrar'; args = []; }
     const modulo = modulos().find(([id]) => id === nome);
     const trazida = adotarVizinha(nome, args);
-    if (trazida) { troca(el, trazida.el); window.scrollTo(0, 0); desenharTopo(); atualizarAvisos(); limpar = trazida.encerrar; return; }
+    if (trazida) { troca(el, trazida.el); window.scrollTo(0, 0); desenharTopo(); atualizarAvisos(); limpar = trazida.encerrar; porDica(trazida.el, nome, args); return; }
     const pagina = h('div', {});
     troca(el, pagina);
     window.scrollTo(0, 0);
     desenharTopo();
     atualizarAvisos();
     try {
+      if (eu && nome === 'meudia' && !args[0]) { await lerTour(); if (minha !== vez) return; if (meuTour()?.escolher) return void paginaComecar(pagina); }
+      porDica(pagina, nome, args);
       const fim = modulo ? await window.BMBModulos.abrir(pagina, nome, { ...paraModulos(), id: args.join('/') })
         : await (Object.hasOwn(PAGINAS, nome) ? PAGINAS[nome] : PAGINAS.mural)(pagina, ...args);
       if (minha === vez) limpar = typeof fim === 'function' ? fim : null; else if (typeof fim === 'function') fim();
@@ -2501,7 +2511,17 @@ function juntarMeuPonto(dados) {
   if (meuPonto && Date.now() < meuPonto.ate && (placarVisto.get(meuPonto.uf) || 0) < meuPonto.n) placarVisto.set(meuPonto.uf, meuPonto.n);
   return [...placarVisto].sort((a, b) => b[1] - a[1]);
 }
+// Página de entrada de quem ainda não tem conta. entrada-app.webp e og.jpg são telas reais com dados inventados: scripts/imagens-entrada.js refaz as duas.
+const ENTRADA = () => h('section', { class: 'grid gap-8 pt-2 pb-10 md:grid-cols-[1.1fr_.9fr] md:items-center md:gap-10 md:pt-7', 'aria-labelledby': 'entrada' },
+  h('div', {}, h('h1', { id: 'entrada', class: 'text-[2.1rem] leading-tight text-balance lg:text-5xl' }, 'Sua rotina em um lugar só'),
+    h('p', { class: 'text-lg mt-3 max-w-md' }, 'Agenda, estudos, treino e corrida no mesmo app. Grátis e sem anúncios de terceiros.'),
+    h('a', { class: 'btn verde w-full md:w-fit min-h-13! px-8! text-lg! mt-6', href: '#/criar' }, 'Criar conta grátis'),
+    h('p', { class: 'suave mini mt-3 text-center md:text-left' }, 'Só para maiores de 18 anos')),
+  h('div', { class: 'justify-self-center w-[250px] md:w-[270px] h-[395px] md:h-[520px] overflow-hidden rounded-[38px] border-[7px] border-[#17251f] shadow-2xl bg-[#f0ebdd]' },
+    h('img', { src: 'entrada-app.webp', width: 540, height: 1169, class: 'block w-full h-auto', fetchpriority: 'high', alt: 'Tela do Altiplano no celular com o dia de uma pessoa: compromissos com horário e o progresso de estudo, treino e corrida.' })));
 async function paginaMural(el, aba, sub) {
+  // aparece antes de o servidor responder; no Mural de quem tem conta não existe
+  const entrada = !eu && !aba && ENTRADA(); if (entrada) troca(el, entrada);
   const comNoticias = await acharNoticias();
   if (aba === 'chat') return paginaChat(el);
   if (aba === 'post') return paginaPost(el, sub);
@@ -2514,9 +2534,7 @@ async function paginaMural(el, aba, sub) {
   const topo = h('section', {}), lista = h('section', { class: 'feed', 'aria-label': 'Mural das últimas 24 horas' }), rodape = h('div', { class: 'mt-4' });
   const atualizar = botao('', () => carregar(true), 'icone border-transparent! -mr-2');
   atualizar.setAttribute('aria-label', 'Atualizar o mural'); atualizar.title = 'Atualizar'; atualizar.append(icone('girar', 20));
-  troca(el, abasMural('checkins'), h('div', { class: 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:gap-x-10' },
-    !eu && h('div', {}, h('h1', { class: 'text-[1.75rem] sm:text-4xl' }, 'A rede social da disciplina no Brasil'),
-      h('p', { class: 'assina mt-2' }, 'Evolua. Conquiste. Compartilhe.'), h('p', { class: 'mt-2 max-w-lg' }, 'Conte em uma mensagem o que você fez hoje. Cada check-in soma para o seu estado e some em 24 horas.')),
+  troca(el, entrada, abasMural('checkins'), h('div', { class: 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:gap-x-10' },
     curto && eu && topo,
     h('div', { class: 'lg:col-start-2 lg:row-start-1 lg:row-span-2' }, h('div', { class: 'lg:sticky lg:top-[77px]' }, placar)),
     h('div', { class: 'min-w-0 lg:col-start-1' }, !curto && topo, h('div', { class: 'flex items-center justify-between' }, h('h2', {}, 'Mural de 24 h'), curto ? atualizar : botao('Atualizar', () => carregar(true), 'border-transparent px-3 -mr-3 text-suave')), lista, rodape)));
@@ -2663,17 +2681,18 @@ function desenharCheckin(el, aoPublicar, extra) { // extra: o que a tela põe ao
 // mesmas das outras telas: chegam em k, do módulo. Aqui não há outro calendário, cronômetro, histórico nem banco de tarefas.
 const CASA = {
   secoes: { atalhos: 'Atalhos', linha: 'Linha do tempo', prioridades: 'Prioridades de hoje', captura: 'Caixa de entrada', checkin: 'Check-in', tarefas: 'Tarefas de hoje', habitos: 'Hábitos de hoje', progresso: 'Progresso', grupos: 'Seus grupos', recentes: 'Atividades recentes' },
-  topo: [],     // funções (dados) => elemento ou null, logo abaixo da ação prioritária
-  padrao: null, // função (dados) => { ordem, ocultas, recolhidas, progresso, atalhos, avisos }, só para quem nunca organizou a tela
+  topo: [],     // funções (dados, k) => elemento ou null, logo abaixo da ação prioritária; no dia vazio, no lugar dela
+  fim: [],      // funções (dados, k) => elemento ou null, na última linha da tela
+  padrao: null, // função (dados) => { ordem, ocultas, recolhidas, progresso, atalhos, avisos }, ordem, ocultas e recolhidas só para quem nunca organizou a tela
   // progresso: ['estudo', 'treino', 'corrida', 'rotina'] que aparecem; atalhos: rotas que aparecem; avisos: false tira planos e ranking
 };
 const seta = (d) => svg('0 0 24 24', [{ d }], { width: 20, height: 20, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
 const CIMA = 'M6 15l6-6 6 6', BAIXO = 'M6 9l6 6 6-6';
 const botaoIcone = (d, rotulo, fn, extra) => h('button', { class: 'icone', type: 'button', 'aria-label': rotulo, title: rotulo, onclick: fn, ...extra }, seta(d));
 function arrumacao(d) {
-  const l = d.casa?.layout || CASA.padrao?.(d) || {}, ids = Object.keys(CASA.secoes), so = (x) => (x || []).filter((i) => ids.includes(i));
+  const p = CASA.padrao?.(d) || {}, l = d.casa?.layout || p, ids = Object.keys(CASA.secoes), so = (x) => (x || []).filter((i) => ids.includes(i));
   const ordem = [...new Set(so(l.ordem))];
-  return { ordem: [...ordem, ...ids.filter((i) => !ordem.includes(i))], ocultas: so(l.ocultas), recolhidas: so(l.recolhidas), progresso: l.progresso, atalhos: l.atalhos, avisos: l.avisos !== false };
+  return { ordem: [...ordem, ...ids.filter((i) => !ordem.includes(i))], ocultas: so(l.ocultas), recolhidas: so(l.recolhidas), progresso: p.progresso, atalhos: p.atalhos, avisos: p.avisos !== false };
 }
 const emMinutos = (hora) => Number(hora.slice(0, 2)) * 60 + Number(hora.slice(3, 5));
 const daqui = (m) => (m < 1 ? 'agora' : m < 60 ? `em ${m} min` : `em ${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`);
@@ -2834,7 +2853,7 @@ function desenharCasa(el, d, k, est) {
     return [
       tem('estudo') && (e?.day || !e?.week ? linha('Estudo', tempo(e?.totals.day || 0, e?.day), 'hoje', e?.totals.day || 0, e?.day, 'estudo') : linha('Estudo', tempo(e.totals.week, e.week), 'na semana', e.totals.week, e.week, 'estudo')),
       tem('treino') && linha('Treino', t?.week ? `${nt} de ${plural(t.week, 'treino', 'treinos')}` : plural(nt, 'treino', 'treinos'), 'na semana', nt, t?.week, 'treino'),
-      c && tem('corrida') && (c.week || c.totals.week > 0) && linha('Corrida', c.week ? `${km(c.totals.week)} de ${km(c.week)} km` : `${km(c.totals.week)} km`, 'na semana', c.totals.week, c.week, 'corrida'),
+      tem('corrida') && (c?.week || c?.totals.week > 0 || arr.progresso?.includes('corrida')) && linha('Corrida', c?.week ? `${km(c.totals.week)} de ${km(c.week)} km` : `${km(c?.totals.week ?? s.run_meters)} km`, 'na semana', c?.totals.week || 0, c?.week, 'corrida'),
       tem('rotina') && linha('Rotina', total ? `${feitos} de ${total}` : '0', total ? 'tarefas e hábitos de hoje' : 'tarefas e hábitos para hoje', feitos, total),
       (s.tasks > 0 || s.habits > 0) && h('p', { class: 'suave mini' }, `Nesta semana: ${[s.tasks > 0 && plural(s.tasks, 'tarefa feita', 'tarefas feitas'), s.habits > 0 && plural(s.habits, 'hábito marcado', 'hábitos marcados')].filter(Boolean).join(' e ')}.`)];
   }
@@ -2929,11 +2948,147 @@ function desenharCasa(el, d, k, est) {
   const meio = Math.ceil(blocos.length / 2), coluna = (l) => h('div', { class: 'bm-pilha' }, l);
   if (oferta) blocos.splice(curto ? Math.min(3, blocos.length) : meio, 0, oferta);
   pintarTopo();
+  const cartoes = CASA.topo.map((f) => f(d, k)).filter(Boolean), fim = CASA.fim.map((f) => f(d, k)).filter(Boolean);
   const hora = new Date().getHours(), ola = hora < 5 || hora >= 18 ? 'Boa noite' : hora < 12 ? 'Bom dia' : 'Boa tarde';
-  k.trocar(el, h('div', { class: 'bm-cab' }, h('div', {}, h('h1', {}, 'Hoje'), h('p', { class: 'suave' }, `${k.data(dia.today)} · ${ola}, ${eu.username}`))), faixaMensagens(), topo, CASA.topo.map((f) => f(d)).filter(Boolean), primeira, arr.avisos && k.avisos(),
+  k.trocar(el, h('div', { class: 'bm-cab' }, h('div', {}, h('h1', {}, 'Hoje'), h('p', { class: 'suave' }, `${k.data(dia.today)} · ${ola}, ${eu.username}`))), faixaMensagens(), !(novo && cartoes.length) && topo, cartoes, primeira, arr.avisos && k.avisos(),
     curto ? blocos : h('div', { class: 'bm-grade' }, coluna(blocos.slice(0, meio)), coluna(blocos.slice(meio))),
-    casa && h('div', { class: 'bm-linha bm-fim' }, h('button', { class: 'btn', type: 'button', 'data-k': 'organizar', onclick: organizar }, 'Organizar esta tela')));
+    (casa || fim.length > 0) && h('div', { class: 'bm-linha bm-fim' }, fim, casa && h('button', { class: 'btn', type: 'button', 'data-k': 'organizar', onclick: organizar }, 'Organizar esta tela')));
 }
+/* ---------- primeiros passos: escolha, 3 passos e dicas ---------- */
+// O estado mora na conta (tour_state e tour_save), então vale em qualquer aparelho. Sem essas funções no servidor, nada disto aparece.
+const PASSOS = {
+  agenda: { nome: 'Agenda', sobre: 'Compromissos e horários', rota: 'agenda', d: 'M4 6h16v14H4zM4 10.500h16M8 3v5M16 3v5', passo: 'Marcar seu primeiro compromisso', titulo: 'Seu primeiro compromisso', acao: 'Toque em Novo, dê um nome e escolha o horário.' },
+  estudo: { nome: 'Estudos', sobre: 'Tempo por matéria', rota: 'meudia/estudo', d: 'M12 6.500C10 5 7 4.500 3.500 4.500v14c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2v-14C17 4.500 14 5 12 6.500zM12 6.500v14', passo: 'Fazer uma sessão de estudo', titulo: 'Sua primeira sessão', acao: 'Escreva a matéria e toque em Começar. Pode ser só 10 minutos.' },
+  treino: { nome: 'Treino', sobre: 'Fichas, séries e cargas', rota: 'meudia/treino', d: 'M7 6v12M3.500 9v6M17 6v12M20.500 9v6M7 12h10', passo: 'Montar sua semana de treino', titulo: 'Seu primeiro treino', acao: 'Toque em Montar minha semana e diga quantos dias você treina.' },
+  corrida: { nome: 'Corrida', sobre: 'Distância e ritmo', rota: 'meudia/corrida', d: 'M12 21s7-6.200 7-11.500a7 7 0 1 0-14 0C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z', passo: 'Registrar uma corrida', titulo: 'Sua primeira corrida', acao: 'Escolha a distância e toque em Iniciar. Se já correu, use Registrar à mão.' },
+  tarefa: { rota: 'tarefas/hoje', passo: 'Criar uma tarefa para hoje' },
+  checkin: { passo: 'Fazer o primeiro check-in', extra: 'Uma frase, pública por 24 horas' },
+};
+const DICAS = {
+  agenda: 'Aqui ficam seus compromissos. Toque em Novo para marcar o primeiro. Só você vê.',
+  'meudia/estudo': 'Aqui você registra tempo de estudo. Escreva a matéria e toque em Começar.',
+  'meudia/treino': 'Aqui ficam sua semana de treino e suas cargas. Comece por Montar minha semana.',
+  'meudia/corrida': 'Aqui você mede distância e ritmo. Escolha os quilômetros e toque em Iniciar.',
+  tarefas: 'Escreva o que precisa fazer e marque quando terminar. Só você vê, a menos que compartilhe.',
+  mural: 'Aqui as pessoas contam o que fizeram hoje. O que você publicar é público e some em 24 horas.',
+  grupos: 'Um grupo é fechado: só entra quem tem o código.',
+};
+// depois destas ações, um passo pode ter ficado pronto
+const TOUR_CONTA = new Set(['event_save', 'task_save', 'activity_add', 'live_finish', 'routine_save', 'register_checkin', 'create_group', 'group_new', 'join_group']);
+let tour = null, lendoTour = null, tourEspera, pintarDica = null, pintarPassos = null;
+const meuTour = () => (eu && tour?.dono === eu.id ? tour : null);
+function lerTour(denovo) {
+  if (!eu) return Promise.resolve(null);
+  const dono = eu.id;
+  if (!denovo && tour?.dono === dono) return Promise.resolve(tour);
+  if (lendoTour?.dono === dono && !denovo) return lendoTour.pedido;
+  const pedido = (async () => {
+    let r; try { r = await sb.rpc('tour_state', {}); } catch { return meuTour(); }
+    if (eu?.id === dono && lendoTour?.pedido === pedido) { if (!r.error) tour = { dono, festa: meuTour()?.festa, ...r.data }; else if (r.error.code === 'PGRST202') tour = { dono }; }
+    return meuTour();
+  })();
+  lendoTour = { dono, pedido };
+  return pedido.finally(() => { if (lendoTour?.pedido === pedido) lendoTour = null; });
+}
+async function guardarTour(p) {
+  const dono = eu.id, d = await rpc('tour_save', { p });
+  lendoTour = null; // uma leitura mais antiga não passa por cima
+  if (eu?.id === dono) tour = { dono, festa: meuTour()?.festa, ...d };
+}
+function tourMudou() {
+  const t = meuTour(); if (!t?.passos && !t?.escolher) return;
+  clearTimeout(tourEspera); tourEspera = setTimeout(() => lerTour(true).then(() => { pintarDica?.(); pintarPassos?.(); }), 250);
+}
+const desenhoTour = (d, t = 26) => svg('0 0 24 24', [{ d }], { width: t, height: t, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' });
+
+// quem fechou o cartão pelo teclado continua a leitura do título
+const focarTitulo = (el) => { const t = el.querySelector('h1'); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); } };
+async function paginaComecar(el) {
+  const marcadas = [], erro = h('p', { class: 'erro mini', role: 'alert' });
+  const op = ['agenda', 'estudo', 'treino', 'corrida'].map((id) => {
+    const marca = h('span', { class: 'text-[var(--green-text)]', hidden: true }, desenhoTour('M5 12.5l4.5 4.5L19 7.5', 22));
+    const b = h('button', { class: 'cartao grid gap-2 content-start justify-items-start text-left border-0 aria-pressed:shadow-[inset_0_0_0_2px_var(--green)]', type: 'button', 'aria-pressed': 'false', onclick: () => {
+      const i = marcadas.indexOf(id); if (i < 0) marcadas.push(id); else marcadas.splice(i, 1);
+      b.setAttribute('aria-pressed', String(i < 0)); marca.hidden = i >= 0; erro.textContent = '';
+    } }, h('span', { class: 'flex justify-between w-full min-h-7' }, desenhoTour(PASSOS[id].d), marca), h('strong', {}, PASSOS[id].nome), h('span', { class: 'suave mini' }, PASSOS[id].sobre));
+    return b;
+  });
+  troca(el, h('div', { class: 'bm grid gap-5 max-w-xl mx-auto' },
+    h('div', {}, h('h1', { id: 'comecar' }, 'O que você quer organizar primeiro?'), h('p', { class: 'suave mt-2' }, 'Marque uma ou mais. Dá para mudar depois.')),
+    h('div', { class: 'grid grid-cols-2 gap-3', role: 'group', 'aria-labelledby': 'comecar' }, op), erro,
+    h('div', { class: 'grid gap-2' }, botao('Continuar', async () => {
+      if (!marcadas.length) { erro.textContent = 'Marque pelo menos uma, ou toque em Pular por agora.'; return; }
+      await guardarTour({ escolhas: marcadas }); ir(PASSOS[marcadas[0]].rota);
+    }, 'verde cheio'), botao('Pular por agora', async () => {
+      // sem internet, pula do mesmo jeito; a pergunta volta na próxima vez
+      try { await guardarTour({ escolhas: [] }); } catch { if (meuTour()) tour.escolher = false; }
+      await navegar();
+    }, 'cheio border-transparent!'))));
+}
+
+// Os 3 passos: dois da escolha e o check-in. Cada um se marca sozinho quando o registro existe de verdade.
+const passosDe = (t) => { const e = t.escolhas; return [...(e.length > 1 ? e.slice(0, 2) : e.length ? [e[0], 'tarefa'] : ['tarefa', 'agenda']), 'checkin']; };
+CASA.topo.push((d, k) => {
+  const el = h('section', { class: 'cartao bm-sec', 'aria-labelledby': 'passos', 'data-secao': 'passos' });
+  const some = () => { const foco = el.contains(document.activeElement); el.remove(); pintarPassos = null; if (foco) focarTitulo($('#conteudo')); };
+  function pintar() {
+    const t = meuTour(); if (!t?.passos && !t?.festa) return false;
+    const l = passosDe(t), feito = (q) => t.usou[q] || (q === 'checkin' && eu.hoje.length > 0), n = l.filter(feito).length;
+    if (n === l.length && t.passos) { t.festa = true; t.passos = false; guardarTour({ feito: true }).catch(() => {}); }
+    const barra = h('i'); barra.style.width = `${Math.round(100 * n / l.length)}%`;
+    troca(el, h('div', { class: 'bm-sectopo' }, h('h2', { id: 'passos' }, t.festa ? 'Pronto, você já sabe o básico' : '3 passos para começar'), h('span', { class: 'num suave', role: 'status' }, `${n} de ${l.length}`)),
+      h('div', { class: 'barra', 'aria-hidden': 'true' }, barra),
+      h('ul', { class: 'grid list-none p-0 m-0' }, l.map((q) => {
+        const p = PASSOS[q], ok = feito(q), texto = h('span', { class: 'grow min-w-0' }, h('strong', { class: 'font-medium' + (ok ? ' line-through opacity-70' : '') }, p.passo), ok ? h('span', { class: 'so-leitor' }, ' (feito)') : p.extra && h('span', { class: 'suave mini block' }, p.extra));
+        const marca = h('span', { class: 'shrink-0 grid place-items-center size-6 rounded-full border-2 ' + (ok ? 'bg-[var(--green)] border-[var(--green)] text-[var(--on-green)]' : 'border-[var(--muted)]'), 'aria-hidden': 'true' }, ok && desenhoTour('M5 12.5l4.5 4.5L19 7.5', 16));
+        const cls = 'flex items-center gap-3 w-full min-h-13 py-2 text-left no-underline text-[var(--text)]!';
+        return h('li', {}, ok ? h('div', { class: cls }, marca, texto) : p.rota ? h('a', { class: cls, href: '#/' + p.rota }, marca, texto, desenhoTour('M9 6l6 6-6 6', 18))
+          : h('button', { class: cls + ' bg-transparent border-0 cursor-pointer', type: 'button', onclick: () => { const c = $('#conteudo textarea[data-k="checkin"]'); if (c) { c.scrollIntoView({ block: 'center' }); c.focus({ preventScroll: true }); } else ir('mural'); } }, marca, texto, desenhoTour('M9 6l6 6-6 6', 18)));
+      })),
+      h('div', { class: 'flex flex-wrap justify-between gap-x-4' }, t.festa ? botao('Fechar', () => { t.festa = false; some(); }) : [
+        h('button', { class: 'texto-btn mini min-h-11', type: 'button', onclick: (e) => ocupar(e.currentTarget, async () => { await guardarTour({ esconder: true }); some(); aviso('Para ver de novo: Configurações, Ver tour de novo.'); }) }, 'Não mostrar de novo'),
+        !d.dia.groups.length && h('button', { class: 'texto-btn mini min-h-11', type: 'button', onclick: (e) => ocupar(e.currentTarget, async () => k.codigo()) }, 'Tenho um código de grupo')]));
+    return true;
+  }
+  if (!pintar()) return null;
+  pintarPassos = () => { if (!el.isConnected || !pintar()) some(); };
+  return el;
+});
+// Conta nova começa com menos coisas na tela. Nada que a pessoa já usou some, e tudo aparece depois de 14 dias ou no botão.
+CASA.padrao = () => {
+  const t = meuTour(); if (!t?.simples) return null;
+  const usa = ['estudo', 'treino', 'corrida'].filter((q) => t.escolhas.includes(q) || t.usou[q]);
+  return { ordem: t.escolhas.length && t.escolhas[0] !== 'agenda' ? ['atalhos', 'progresso', 'linha'] : ['atalhos', 'linha'], progresso: t.pulou ? null : [...usa, 'rotina'], atalhos: ['meudia/treino', 'meudia/estudo', 'meudia/corrida', 'agenda', 'mural'], avisos: false };
+};
+CASA.fim.push(() => meuTour()?.simples && botao('Mostrar tudo do Altiplano', async () => { await guardarTour({ tudo: true }); await navegar(); }));
+
+// Um cartão por tela, logo abaixo do título: a primeira ação de quem acabou de escolher, ou uma dica. Fechou, não volta.
+function soltarDica() { pintarDica?.fim(); pintarDica = null; }
+function porDica(pagina, nome, args) {
+  const rota = [nome, ...args].filter(Boolean).join('/'), texto = DICAS[rota]; if (!eu || !texto) return;
+  const id = rota.replace('meudia/', '');
+  let card = null, qual = '';
+  function lugar() {
+    if (!card || card.isConnected) return;
+    const h1 = pagina.querySelector('h1'), abas = pagina.querySelector('.abas'); let x = h1 || abas; if (!x) return;
+    x = x.closest('.bm-cab') || (h1 ? x : abas); x.after(card);
+  }
+  const olho = new MutationObserver(lugar); olho.observe(pagina, { childList: true, subtree: true });
+  function pintar() {
+    const t = meuTour(); if (!t?.dicas) return;
+    const escolheu = t.escolhas.includes(id), quer = t.dicas.includes(id) ? '' : escolheu ? (t.passos && !t.usou[id] ? 'acao' : '') : 'dica';
+    if (quer === qual) return;
+    card?.remove(); card = null; qual = quer; if (!quer) return;
+    const x = h('button', { class: 'icone shrink-0', type: 'button', 'aria-label': 'Fechar dica', onclick: () => { t.dicas.push(id); pintar(); focarTitulo(pagina); guardarTour({ dica: id }).catch(() => {}); } }, desenhoTour('M6 6l12 12M18 6L6 18', 20));
+    const p = PASSOS[id];
+    card = h('aside', { class: 'cartao flex items-start gap-2 my-3 py-3! pr-2!' + (quer === 'acao' ? ' shadow-[inset_0_0_0_2px_var(--green)]' : ''), 'aria-label': quer === 'acao' ? 'Primeira ação' : 'Dica', 'data-dica': id },
+      h('div', { class: 'grow min-w-0 self-center' }, quer === 'acao' && h('h2', { class: 'mb-1' }, p.titulo), h('p', {}, quer === 'acao' ? p.acao : texto)), x);
+    lugar();
+  }
+  pintarDica = Object.assign(pintar, { fim: () => olho.disconnect() });
+  lerTour().then(() => { if (pintarDica === pintar) pintar(); });
+}
+
 // Nulo: o servidor ainda não tem as funções de Minha Casa. A tela funciona sem escolher prioridades, organizar nem guardar notas.
 async function estadoCasa() {
   let r; try { r = await sb.rpc('home_state', {}); } catch { throw new Error(semRede()); }
