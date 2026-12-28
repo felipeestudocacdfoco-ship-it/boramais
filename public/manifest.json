@@ -1,0 +1,35 @@
+{
+  "name": "Altiplano",
+  "short_name": "Altiplano",
+  "description": "Check-in diário de Estudo, Shape e Rotina. Cada um soma para o seu estado.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "id": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f0ebdd",
+  "theme_color": "#f0ebdd",
+  "categories": [
+    "social",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
