@@ -874,6 +874,25 @@ dialog.previa{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;
 .pg-tempo{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden;margin-bottom:12px}.pg-tempo i{display:block;height:100%;background:var(--green)}
 .pg-filtro{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
 .pg-filtro select{min-height:44px;flex:1;min-width:130px}
+/* ---------- edital e ciclo ---------- */
+.ed-materia>summary{display:block;cursor:pointer;list-style:none;min-height:44px}
+.ed-materia>summary::-webkit-details-marker{display:none}
+.ed-dentro{margin-top:12px;padding-top:4px;border-top:1px solid var(--line)}
+.ed-lista{display:grid}.ed-lista .ed-lista{padding-left:16px;border-left:2px solid var(--line)}
+.ed-linha{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:4px 0}
+.ed-lista>li+li{border-top:1px solid var(--line)}
+.ed-nome{flex:1;min-width:0;min-height:44px;padding:6px 0;border:0;background:none;color:inherit;text-align:left;line-height:1.35;overflow-wrap:anywhere;cursor:pointer}
+select.ed-estado{flex:none;width:9.25rem;min-height:44px;font-size:var(--t-nota)}
+select.ed-estado[data-s=dominado]{border-color:var(--green);color:var(--green-text);font-weight:600}
+.ed-filtro small{margin-left:-2px}
+.ed-letra{flex:none;display:grid;place-items:center;min-width:32px;height:32px;border-radius:var(--raio-m);background:var(--surface-2);font-weight:700}
+.ed-fila [aria-current=step] .ed-letra{background:var(--cheio);color:var(--nele)}
+.ed-fila [aria-current=step] .nome{font-weight:700}
+.ed-blocos{display:grid;gap:8px;margin-top:8px}
+.ed-blocos li{display:grid;grid-template-columns:32px minmax(0,1fr) 7rem;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.ed-blocos select{min-height:44px;min-width:0;width:100%}
+.ed-mexe{grid-column:1/-1;display:flex;justify-content:flex-end;gap:4px;margin:-4px 0}
+@media(min-width:760px){.ed-blocos li{grid-template-columns:32px minmax(0,1fr) 8rem 140px}.ed-mexe{grid-column:auto;margin:0}}
 /* ---------- tela Hoje: Pomodoro e matriz ---------- */
 #avisos .oferta button{flex:none;white-space:nowrap}
 .casa-lado{display:flex;align-items:center;gap:2px;margin:-10px -10px -10px 0}
@@ -1237,7 +1256,8 @@ const Som = (() => {
     project_set_status: (a) => (a.p_status === 'concluido' ? 'feito' : null),
     group_goal_mark: (a) => (a.p_on ? 'feito' : null),
     live_finish: 'feito', activity_add: 'feito',
-    live_start: (a, d) => comecouBloco(d),
+    live_start: (a, d) => comecouBloco(d), study_cycle_start: (a, d) => comecouBloco(d), study_cycle_log_save: 'feito',
+    edital_topic_toggle_status: (a) => (a.p_status === 'dominado' ? 'feito' : null),
     live_pause: (a, d) => (a.p_on ? null : comecouBloco(d)),
     live_pomo: (a, d) => (a.p_do === 'ritmo' ? comecouBloco(d) : null),
   };
@@ -1519,12 +1539,12 @@ const PLANOS = [
 // As que dependem do banco entram sozinhas, quando ele responde que já tem as funções (campo ferramentas).
 // Quem fica em cada plano: matriz confirmada pelo Felipe em 29/12/2026 (docs/MATRIZ-PLANOS-ATUALIZADA.md, no altiplano-servidor)
 const PRONTAS = new Set([]);
-const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades'] };
+const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], edital: ['edital', 'cicloauto'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades'] };
 const lerProntas = (r) => { for (const [nome, codigos] of Object.entries(DO_BANCO)) if (r?.ferramentas) for (const c of codigos) PRONTAS[nome.split('+').every((n) => r.ferramentas[n] === true) ? 'add' : 'delete'](c); };
 // [recurso, Free, Plus, Max, código]. 1 = incluído, 0 = não incluído, texto = quantidade. Com código fora de PRONTAS, o 1 vira "Em breve".
 const TABELA_PLANOS = [
   ['Rotina', [['Minha Casa', 1, 1, 1], ['Agenda com 1 lembrete', 1, 1, 1], ['Agenda que se repete', 0, 1, 1], ['Vários lembretes por compromisso', 0, 1, 1, 'lembretes'], ['Planejador de rotina', 0, 0, 1, 'planejador']]],
-  ['Estudos', [['Cronômetro livre e Pomodoro 25/5', 1, 1, 1], ['Pomodoro 50/10, 90/20 e blocos', 0, 1, 1], ['Flashcards', 0, 1, 1, 'flashcards'], ['Análise do estudo', 0, 1, 1, 'foco'], ['Modo prova e caderno de erros avançado', 0, 0, 1, 'prova']]],
+  ['Estudos', [['Cronômetro livre e Pomodoro 25/5', 1, 1, 1], ['Pomodoro 50/10, 90/20 e blocos', 0, 1, 1], ['Flashcards', 0, 1, 1, 'flashcards'], ['Edital e ciclo de estudos', 0, 1, 1, 'edital'], ['Ciclo sugerido pelo app', 0, 0, 1, 'cicloauto'], ['Análise do estudo', 0, 1, 1, 'foco'], ['Modo prova e caderno de erros avançado', 0, 0, 1, 'prova']]],
   ['Academia e corrida', [['Fichas da Academia', '1', '14', '14'], ['Exercícios por ficha', '6', '20', '20'], ['Evolução da carga', 0, 1, 1], ['Recordes', 0, 1, 1, 'recordes'], ['Volume por músculo', 0, 0, 1, 'volume'], ['Periodização de treino', 0, 0, 1, 'periodizacao'], ['Corrida registrada à mão', 1, 1, 1], ['Corrida com GPS, histórico e ritmo', 0, 1, 1]]],
   ['Tarefas', [['Tarefas básicas', 1, 1, 1], ['Subtarefas, projetos e quadro', 0, 1, 1], ['Etiquetas', 0, 1, 1, 'etiquetas'], ['Matriz urgente e importante', 0, 1, 1, 'prioridades'], ['Dependências, marcos, linha do tempo e estimativas', 0, 0, 1, 'dependencias']]],
   ['Comunidade', [['Mural, check-in, chat e notícias', 1, 1, 1], ['Ranking e chama', 1, 1, 1], ['Grupos, no limite do plano', 'Até 2', 'Até 5', 'Sem limite'], ['Filtros de check-in', 0, 1, 1, 'filtros'], ['Gráfico dos check-ins', 0, 1, 1, 'checkins'], ['Salvar notícias', 0, 1, 1, 'salvar'], ['Criar e entrar em startup', 0, 1, 1, 'startup'], ['Metas coletivas avançadas', 0, 0, 1, 'coletivas']]],
@@ -1962,7 +1982,7 @@ function botaoTema() {
 const ABAS_BARRA = [['meudia', 'Minha Casa', 'casa'], ['conversas', 'Mensagens', 'conversas'], ['tarefas', 'Tarefas', 'tarefas']];
 // o que não cabe na barra nem no menu do topo, em grupos. No computador, some daqui o que já está no menu
 const ITENS_MAIS = (todos) => [
-  ['Rotina', [cel() && ['agenda', 'Agenda', 'agenda'], ['meudia/estudo', 'Estudos', 'estudos'], ['meudia/treino', 'Academia', 'academia'], ['meudia/corrida', 'Corrida', 'corrida'], ['meudia/rotina', 'Rotina', 'agenda'], temFerramenta('cartoes') && ['cartoes', 'Cartões', 'cartoes'], temFerramenta('progresso') && ['progresso', 'Progresso', 'progresso']]],
+  ['Rotina', [cel() && ['agenda', 'Agenda', 'agenda'], ['meudia/estudo', 'Estudos', 'estudos'], temFerramenta('edital') && ['edital', 'Edital', 'edital'], ['meudia/treino', 'Academia', 'academia'], ['meudia/corrida', 'Corrida', 'corrida'], ['meudia/rotina', 'Rotina', 'agenda'], temFerramenta('cartoes') && ['cartoes', 'Cartões', 'cartoes'], temFerramenta('progresso') && ['progresso', 'Progresso', 'progresso']]],
   ['Comunidade', [['grupos', 'Grupos', 'pessoas'], cel() && ['mural', 'Mural', 'mural'], ['tarefas/ranking', 'Ranking', 'ranking'], temNoticias() && ['mural/noticias', 'Notícias', 'noticias']]],
   ['Você', [cel() && ['perfil', 'Perfil e configurações', 'perfil'], ['ajuda', 'Ajuda', 'ajuda']]],
 ].map(([grupo, itens]) => [grupo, itens.filter((i) => i && (todos || !escondidos().includes(i[0])))]).filter(([, itens]) => itens.length);
@@ -7118,6 +7138,183 @@ async function paginaCartoes(el, parte, id) {
   }
 }
 
+/* ---------- edital verticalizado e ciclo de estudos ---------- */
+Object.assign(DESENHOS, { edital: 'M6 3.500h12v17H6zM9 8l1 1 1.700-2M13.500 8H16M9 12.500l1 1 1.700-2M13.500 12.500H16M9 17h7' });
+const SITUACAO_TOPICO = { nao_estudado: 'Não estudado', estudando: 'Estudando', revisar: 'Revisar', dominado: 'Dominado' };
+const barraEdital = (pct, nome) => h('div', { class: 'barra', role: 'progressbar', 'aria-label': nome, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct }, h('i', { style: `width:${pct}%` }));
+const faltaProva = (n) => (n == null ? '' : n < 0 ? 'A prova já passou' : n === 0 ? 'A prova é hoje' : n === 1 ? 'A prova é amanhã' : `Faltam ${n.toLocaleString('pt-BR')} dias`);
+const letraBloco = (i) => (i < 26 ? '' : 'A') + String.fromCharCode(65 + (i % 26));
+// Lista colada: um tópico por linha. Se vier tudo em uma linha só, separa por ponto e vírgula. Tira a marca do começo e guarda a numeração do edital.
+const lerTopicos = (texto) => { let l = texto.split(/\r?\n/).map((x) => x.trim()).filter(Boolean); if (l.length === 1 && l[0].split(';').length > 2) l = l[0].split(';'); return l.map((x) => x.replace(/^[\s•*·–-]+/, '').replace(/[;\s]+$/, '')).filter(Boolean); };
+const opcoes = (lista, valor) => lista.map(([v, t]) => h('option', { value: v, selected: String(v) === String(valor) }, t));
+function fichaEdital(titulo, campos, enviar, { salvar = 'Salvar', extra } = {}) {
+  const f = h('form', { class: 'grid gap-4' }, campos, h('button', { class: 'btn verde cheio', type: 'submit' }, salvar), extra), j = janela(titulo, f, { classe: 'gaveta' });
+  f.addEventListener('submit', (e) => { e.preventDefault(); ocupar(f.querySelector('[type=submit]'), async () => { if (await enviar(j) !== false) j.fechar(); }); });
+  return j;
+}
+async function paginaEdital(el, id, parte) {
+  const corpo = h('div', { class: 'grid gap-3' }), desenhar = (...f) => troca(corpo, f), noCiclo = parte === 'ciclo';
+  telaConfig(el, noCiclo ? 'Ciclo de Estudos' : 'Edital', noCiclo ? 'edital/' + id : id ? 'edital' : 'meudia/estudo', corpo);
+  if (!minhaAssinatura()) await lerAssinatura().catch(() => {});
+  if (!temFerramenta('edital')) return desenhar(h('p', { class: 'cartao suave' }, 'Ainda não está disponível.'));
+  const plano = trancado('edital'), planoCiclo = trancado('study_cycle'), planoAuto = trancado('study_cycle_auto');
+  const pede = (fn, qual = plano) => (qual ? () => avisarPlano(qual) : fn), acao = (texto, fn, classe = '') => h('button', { class: 'btn ' + classe, type: 'button', onclick: fn }, texto);
+  const linha = (valor, max, extra) => h('input', { type: 'text', maxlength: max, value: valor || '', autocomplete: 'off', ...extra });
+  const pesos = (v) => h('select', {}, opcoes([1, 2, 3, 4, 5].map((n) => [n, n === 1 ? '1, normal' : n === 5 ? '5, o maior' : n]), v || 1));
+
+  function editarEdital(t, aoFim) {
+    const n = linha(t?.nome, 80, { required: true, placeholder: 'Ex.: CACD 2027' }), p = linha(t?.prova, 80, { placeholder: 'Ex.: Primeira fase' }), d = h('input', { type: 'date', value: t?.data || '' });
+    const j = fichaEdital(t ? 'Editar edital' : 'Novo edital', [campo('Nome', n), campo('Prova (opcional)', p), campo('Data da prova (opcional)', d)], async () => { await aoFim(await rpc('edital_tracker_save', { p_id: t?.id || null, p_title: n.value, p_exam_name: p.value, p_exam_date: d.value || null })); }, { salvar: t ? 'Salvar' : 'Criar edital', extra: t && botao('Apagar edital', async () => { if (!await confirmar('Apagar o edital?', `${t.nome}, com os tópicos e os ciclos. Não dá para desfazer. O tempo de estudo continua no seu histórico.`, 'Apagar', true)) return; await rpc('edital_tracker_delete', { p_id: t.id }); j.fechar(); setTimeout(() => ir('edital')); }, 'perigo') });
+  }
+  if (!id) return lista();
+  let t = await rpc('edital_tracker_get', { p_id: id });
+  return noCiclo ? ciclo() : edital();
+
+  async function lista() {
+    const ts = await rpc('edital_tracker_list');
+    desenhar(plano ? cartaoTrancado('Edital verticalizado', 'Cole os tópicos do edital, marque o que já estudou e veja quanto falta.' + (ts.length ? ' O que você já criou continua aqui.' : ''), plano)
+      : h('section', { class: 'cartao' }, h('h2', {}, ts.length ? plural(ts.length, 'edital', 'editais') : 'Veja quanto falta do seu edital'), h('p', { class: 'suave mt-1' }, ts.length ? 'Toque em um para marcar os tópicos.' : 'Crie o edital, cole os tópicos de cada matéria e marque o que já estudou. O app mostra a porcentagem e monta o ciclo de estudos com você.'),
+        acao('Novo edital', () => editarEdital(null, (novo) => ir('edital/' + novo)), 'mt-4' + (ts.length ? '' : ' verde'))),
+    ts.map((x) => h('a', { class: 'cartao block no-underline text-inherit', href: '#/edital/' + x.id }, h('div', { class: 'flex items-baseline justify-between gap-3' }, h('h2', { class: 'min-w-0 wrap-anywhere' }, x.nome), h('strong', { class: 'num shrink-0' }, x.total + '%')),
+      h('p', { class: 'suave mt-1 mb-3' }, [x.prova, faltaProva(x.dias), x.topicos ? `${x.dominados.toLocaleString('pt-BR')} de ${plural(x.topicos, 'tópico dominado', 'tópicos dominados')}` : 'Sem tópicos ainda'].filter(Boolean).join(' · ')), barraEdital(x.total, `Progresso de ${x.nome}`))));
+  }
+
+  // ---------- começar a estudar, com o cronômetro de sempre ----------
+  function comecar({ materia, bloco, min, topico, assuntos = [] }) {
+    const ajustes = doModulo('pomoajustes') || {}, usado = doModulo('ritmo'), ritmo = h('select', { 'data-k': 'ritmo' }, opcoes([['livre', 'Cronômetro livre'], ...Object.entries(RITMO).map(([k, [n]]) => [k, 'Pomodoro ' + n])], Object.hasOwn(RITMO, usado) ? usado : 'livre'));
+    const qual = bloco && assuntos.length > 0 && h('select', {}, opcoes([['', 'Nenhum em especial'], ...assuntos.map((x) => [x.id, x.titulo + (x.situacao === 'nao_estudado' ? '' : ` (${SITUACAO_TOPICO[x.situacao].toLowerCase()})`)])], topico || ''));
+    fichaEdital(materia, [min && h('p', { class: 'suave -mt-2' }, `Bloco de ${duracao(min * 60)}. Quando você terminar a sessão, ele conta sozinho.`), qual && campo('Tópico', qual), campo('Ritmo', ritmo)], async () => {
+      const m = ritmo.value, dados = m === 'livre' ? null : { mode: m, goal: min ? Math.min(12, Math.max(1, Math.round(min / RITMO[m][1]))) : 0 };
+      if (bloco) await rpc('study_cycle_start', { p_item_id: bloco, p_topic_id: (qual && qual.value) || null, p_data: dados });
+      else await rpc('live_start', { p_kind: 'estudo', p_title: materia, p_group: null, p_data: dados });
+      doModulo('ritmo', m); if (dados) doModulo('pomoajustes', { ...ajustes, [m]: { som: true, vibra: true, ...ajustes[m], blocos: dados.goal } });
+      setTimeout(() => ir('meudia/agora'));
+    }, { salvar: 'Começar' });
+  }
+  function filhosDe() { const m = new Map(); for (const x of t.topicos) { const k = x.pai || ''; m.has(k) ? m.get(k).push(x) : m.set(k, [x]); } return m; }
+  function folhasDe(x, f) { const fs = f.get(x.id); return fs ? fs.flatMap((y) => folhasDe(y, f)) : [x]; }
+
+  // ---------- um edital ----------
+  function edital() {
+    let filhos = filhosDe(), filtro = '';
+    const abertas = new Set(), total = h('strong', { class: 'num text-3xl' }), resumo = h('p', { class: 'suave' }), fio = h('div', { class: 'my-3' }), fichas = h('div', { class: 'bm-fichas bm-rola ed-filtro', role: 'group', 'aria-label': 'Mostrar tópicos' }), lugar = h('div', { class: 'grid gap-3' });
+    const nMat = (id) => t.progresso.materias[id] || { pct: 0, topicos: 0, dominados: 0 };
+    const reler = async (abrir) => { t = await rpc('edital_tracker_get', { p_id: id }); filhos = filhosDe(); if (abrir) abertas.add(abrir); const y = window.scrollY; tudo(); window.scrollTo(0, y); };
+    const numeros = () => {
+      const p = t.progresso; total.textContent = p.total + '%'; resumo.textContent = `${p.dominados.toLocaleString('pt-BR')} de ${plural(p.topicos, 'tópico dominado', 'tópicos dominados')}`; troca(fio, barraEdital(p.total, 'Progresso do edital'));
+      const folhas = (filhos.get('') || []).flatMap((m) => folhasDe(m, filhos)), conta = (s) => folhas.filter((x) => x.situacao === s).length;
+      troca(fichas, [['', 'Todos', folhas.length], ...Object.entries(SITUACAO_TOPICO).map(([s, n]) => [s, n, conta(s)])].map(([s, n, q]) => h('button', { type: 'button', 'data-s': s, 'aria-pressed': String(filtro === s), onclick: () => { filtro = s; materias(); numeros(); fichas.querySelector(`[data-s="${s}"]`)?.focus({ preventScroll: true }); } }, n, h('small', { class: 'num' }, q))));
+    };
+    async function marcar(x, s, campoS) {
+      const antes = new Map(folhasDe(x, filhos).map((y) => [y, y.situacao]));
+      try { const r = await rpc('edital_topic_toggle_status', { p_id: x.id, p_status: s }); for (const y of antes.keys()) y.situacao = s; t.progresso = r.progresso; numeros(); pintarMaterias(); }
+      catch (e) { if (campoS) campoS.value = x.situacao; aviso(e.message, true); }
+    }
+    const estado = (x) => { const s = h('select', { class: 'ed-estado', 'data-s': x.situacao, 'aria-label': 'Situação de ' + x.titulo }, opcoes(Object.entries(SITUACAO_TOPICO), x.situacao)); s.addEventListener('change', async () => { s.disabled = true; await marcar(x, s.value, s); s.dataset.s = x.situacao; s.disabled = false; s.focus({ preventScroll: true }); }); return s; };
+    const passa = (x) => !filtro || folhasDe(x, filhos).some((y) => y.situacao === filtro);
+    const ramo = (xs) => h('ul', { class: 'ed-lista' }, xs.filter(passa).map((x) => { const fs = filhos.get(x.id); return h('li', {}, h('div', { class: 'ed-linha' }, h('button', { class: 'ed-nome' + (fs ? ' font-semibold' : ''), type: 'button', 'aria-label': 'Editar ' + x.titulo, onclick: () => editarTopico(x) }, x.titulo, x.peso > 1 && h('small', { class: 'suave' }, ` peso ${x.peso}`)), !fs && estado(x)), fs && ramo(fs)); }));
+    const pintores = [], pintarMaterias = () => pintores.forEach((f) => f());
+    function materia(m) {
+      const pct = h('strong', { class: 'num shrink-0' }), sub = h('span', { class: 'suave mini' }), barra = h('div', { class: 'mt-2' }), dentro = h('div', { class: 'ed-dentro' }), fs = filhos.get(m.id), b = t.baralhos[m.id], tempo = t.tempo[m.id];
+      const pintar = () => { const p = nMat(m.id); pct.textContent = p.pct + '%'; sub.textContent = [fs ? `${p.dominados} de ${plural(p.topicos, 'dominado', 'dominados')}` : 'Sem tópicos', m.peso > 1 && `peso ${m.peso}`, tempo && duracao(tempo) + ' de estudo'].filter(Boolean).join(' · '); troca(barra, barraEdital(p.pct, 'Progresso de ' + m.titulo)); };
+      pintar(); pintores.push(pintar);
+      const encher = () => { if (dentro.childElementCount) return; troca(dentro, fs ? ramo(fs) : h('div', { class: 'ed-linha' }, h('span', { class: 'suave' }, 'A matéria inteira'), estado(m)), h('div', { class: 'flex gap-2 flex-wrap mt-3' },
+        acao('Estudar', () => comecar({ materia: m.titulo }), 'verde'), acao('Adicionar tópicos', pede(() => colar(m))),
+        temFerramenta('cartoes') && (b ? h('a', { class: 'btn', href: '#/cartoes/' + b.id }, `Cartões: ${b.para_hoje ? `${b.para_hoje} para hoje` : b.cartoes}`) : botao('Criar cartões', async () => { const p = trancado('flashcards'); if (p) return avisarPlano(p); ir('cartoes/' + await rpc('flashcard_deck_save', { p_id: null, p_name: m.titulo, p_subject: m.titulo })); })),
+        acao('Editar matéria', () => editarTopico(m)))); };
+      const d = h('details', { class: 'cartao ed-materia', open: abertas.has(m.id) || !!filtro }, h('summary', {}, h('span', { class: 'flex items-baseline justify-between gap-3' }, h('span', { class: 'font-semibold text-lg min-w-0 wrap-anywhere' }, m.titulo), pct), sub, barra), dentro);
+      if (d.open) encher(); d.addEventListener('toggle', () => { if (d.open) encher(); if (!filtro) abertas[d.open ? 'add' : 'delete'](m.id); });
+      return d;
+    }
+    function materias() {
+      pintores.length = 0; const ms = (filhos.get('') || []).filter(passa);
+      troca(lugar, ms.length ? ms.map(materia) : filtro ? h('p', { class: 'cartao suave' }, 'Nenhum tópico com essa situação.') : null);
+    }
+    function novaMateria() {
+      const n = linha('', 60, { required: true, placeholder: 'Ex.: Direito Internacional' }), p = pesos(1), a = h('textarea', { rows: 7, placeholder: 'Fontes do Direito Internacional\nTratados\nSujeitos' });
+      fichaEdital('Nova matéria', [campo('Matéria', n), campo('Peso na prova', p, 'Quanto maior, mais ela conta na porcentagem total.'), campo('Tópicos', a, 'Cole do edital: um tópico por linha.')], async () => { const ts = lerTopicos(a.value), novo = await rpc('edital_topic_save', { p_tracker_id: id, p_title: n.value, p_weight: Number(p.value), p_topics: ts }); filtro = ''; await reler(novo); aviso(ts.length ? `Matéria criada com ${plural(ts.length, 'tópico', 'tópicos')}.` : 'Matéria criada.'); });
+    }
+    function colar(x) {
+      const a = h('textarea', { rows: 8, required: true });
+      fichaEdital(x.titulo, [campo(x.pai ? 'Subtópicos' : 'Tópicos', a, 'Um por linha. Pode colar do edital.')], async () => { const ts = lerTopicos(a.value); if (!ts.length) throw new Error('Escreva pelo menos um tópico.'); await rpc('edital_topic_save', { p_tracker_id: id, p_id: x.id, p_title: x.titulo, p_weight: x.peso, p_topics: ts }); let m = x; while (m.pai) m = t.topicos.find((y) => y.id === m.pai); filtro = ''; await reler(m.id); aviso(`${plural(ts.length, 'adicionado', 'adicionados')}.`); }, { salvar: 'Adicionar' });
+    }
+    function editarTopico(x) {
+      const fs = filhos.get(x.id), raiz = !x.pai, irmaos = filhos.get(x.pai || ''), i = irmaos.indexOf(x), n = raiz ? linha(x.titulo, 60, { required: true }) : h('textarea', { rows: 3, maxlength: 200, value: x.titulo }), p = pesos(x.peso), nivel3 = !raiz && !!t.topicos.find((y) => y.id === x.pai)?.pai;
+      const s = fs && h('select', {}, opcoes([['', 'Não mudar'], ...Object.entries(SITUACAO_TOPICO)], ''));
+      const mexer = (cima) => botao(cima ? 'Subir' : 'Descer', async () => { await rpc('edital_topic_move', { p_id: x.id, p_up: cima }); j.fechar(); await reler(); });
+      const j = fichaEdital(raiz ? 'Editar matéria' : 'Editar tópico', [campo(raiz ? 'Matéria' : 'Tópico', n), campo('Peso', p, raiz ? 'Quanto ela conta na porcentagem total.' : 'Quanto ele conta dentro da matéria.'), s && campo('Marcar todos os tópicos dela', s)], async () => {
+        await rpc('edital_topic_save', { p_tracker_id: id, p_id: x.id, p_title: n.value, p_weight: Number(p.value) }); if (s && s.value) await rpc('edital_topic_toggle_status', { p_id: x.id, p_status: s.value }); await reler(); }, { extra: h('div', { class: 'flex gap-2 flex-wrap' }, i > 0 && mexer(true), i < irmaos.length - 1 && mexer(false),
+          !raiz && !nivel3 && acao('Adicionar subtópicos', pede(() => { j.fechar(); colar(x); })),
+          botao('Apagar', async () => { if (!await confirmar(raiz ? 'Apagar a matéria?' : 'Apagar o tópico?', `${x.titulo}${fs ? ` e ${plural(folhasDe(x, filhos).length, 'tópico', 'tópicos')}` : ''}. Não dá para desfazer. O tempo de estudo continua no seu histórico.`, 'Apagar', true)) return; await rpc('edital_topic_delete', { p_id: x.id }); j.fechar(); await reler(); }, 'perigo')) });
+    }
+    function tudo() {
+      const ms = filhos.get('') || []; numeros(); materias();
+      desenhar(h('section', { class: 'cartao' }, h('h2', { class: 'wrap-anywhere' }, t.nome), h('p', { class: 'suave' }, [t.prova, t.data && diaDe(t.data).toLocaleDateString('pt-BR'), faltaProva(t.dias)].filter(Boolean).join(' · ')),
+        ms.length > 0 && [h('div', { class: 'flex items-baseline gap-3 mt-3' }, total, resumo), fio],
+        h('div', { class: 'flex gap-2 flex-wrap mt-3' }, acao('Nova matéria', pede(novaMateria), ms.length ? '' : 'verde'), acao('Editar', () => editarEdital(t, () => reler())))),
+      plano && cartaoTrancado('Adicionar matérias e tópicos', 'O que você já criou continua aqui, e dá para marcar e editar.', plano),
+      ms.length > 0 && h('section', { class: 'grupo-config' }, linhaConfig(null, 'Ciclo de Estudos', `edital/${id}/ciclo`, { valor: vezCurta() })),
+      ms.length > 0 ? fichas : !plano && h('p', { class: 'cartao suave' }, 'Comece pela primeira matéria: dê o nome e cole os tópicos dela.'), lugar);
+    }
+    const vezCurta = () => { const c = t.ciclo, b = c?.blocos.find((x) => x.id === c.vez); return b ? 'Agora: ' + b.materia : 'Montar'; };
+    tudo();
+  }
+
+  // ---------- ciclo de estudos ----------
+  async function ciclo() {
+    let c = t.ciclo; const materias = t.topicos.filter((x) => !x.pai), filhos = filhosDe();
+    const minutos = (v) => { const l = [15, 20, 25, 30, 40, 45, 50, 60, 75, 90, 100, 120, 150, 180, 240]; if (v && !l.includes(v)) l.push(v); return opcoes(l.sort((a, b) => a - b).map((n) => [n, duracao(n * 60)]), v || 60); };
+    const outros = await rpc('study_cycle_list', { p_tracker_id: id }), feitos = c ? (await rpc('study_cycle_get', { p_id: c.id })).feitos : [];
+    const reler = async () => { t = await rpc('edital_tracker_get', { p_id: id }); await ciclo(); };
+    const assuntosDe = (b) => { const m = materias.find((x) => x.id === b.topico); return m && filhos.get(m.id) ? folhasDe(m, filhos).filter((x) => x.situacao !== 'dominado') : []; };
+    const abrirBloco = (b) => comecar({ materia: b.materia, bloco: b.id, min: b.min, topico: b.id === c.vez ? c.proximo?.id : null, assuntos: assuntosDe(b) });
+    function montar(x, blocos, motivos) {
+      const nome = linha(x?.nome || (outros.length ? `Ciclo ${outros.length + 1}` : 'Meu ciclo'), 60, { required: true }), l = blocos.map((b) => ({ ...b })), ol = h('ol', { class: 'ed-blocos' }), conta = h('p', { class: 'suave mini', role: 'status' });
+      const pintar = (foco) => {
+        conta.textContent = l.length ? `${plural(l.length, 'bloco', 'blocos')}, ${duracao(l.reduce((s, b) => s + b.min, 0) * 60)} por volta.` : 'Adicione o primeiro bloco.';
+        const troque = (i, k) => { [l[i], l[k]] = [l[k], l[i]]; pintar([k, k < i ? 'sobe' : 'desce']); };
+        const pequeno = (i, qual, rotulo, d, fn) => h('button', { class: 'icone', type: 'button', 'data-i': i, 'data-q': qual, 'aria-label': `${rotulo} o bloco ${letraBloco(i)}`, onclick: fn }, svg('0 0 24 24', [{ d }], { width: 20, height: 20, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+        troca(ol, l.map((b, i) => h('li', {}, h('span', { class: 'ed-letra', 'aria-hidden': 'true' }, letraBloco(i)),
+          h('select', { 'aria-label': `Matéria do bloco ${letraBloco(i)}`, onchange: (e) => { const m = materias.find((y) => y.id === e.target.value); if (m) Object.assign(b, { topico: m.id, materia: m.titulo }); } }, opcoes([...(materias.some((y) => y.id === b.topico) ? [] : [['', b.materia]]), ...materias.map((y) => [y.id, y.titulo])], b.topico || '')),
+          h('select', { 'aria-label': `Tempo do bloco ${letraBloco(i)}`, onchange: (e) => { b.min = Number(e.target.value); pintar(); } }, minutos(b.min)),
+          h('span', { class: 'ed-mexe' }, i > 0 && pequeno(i, 'sobe', 'Subir', 'M6 15l6-6 6 6', () => troque(i, i - 1)), i < l.length - 1 && pequeno(i, 'desce', 'Descer', 'M6 9l6 6 6-6', () => troque(i, i + 1)), l.length > 1 && pequeno(i, 'tira', 'Tirar', 'M6 6l12 12M18 6L6 18', () => { l.splice(i, 1); pintar([Math.min(i, l.length - 1), 'tira']); })))));
+        mais.disabled = l.length >= 30; if (foco) (ol.querySelector(`[data-i="${foco[0]}"][data-q=${foco[1]}]`) || ol.querySelector(`[data-i="${foco[0]}"]`))?.focus();
+      };
+      const mais = acao('Adicionar bloco', () => { const usadas = new Set(l.map((b) => b.topico)), m = materias.find((y) => !usadas.has(y.id)) || materias[l.length % materias.length]; l.push({ topico: m.id, materia: m.titulo, min: l.at(-1)?.min || 60 }); pintar(); ol.lastElementChild.querySelector('select').focus(); });
+      pintar();
+      fichaEdital(x ? 'Editar ciclo' : motivos ? 'Ciclo sugerido' : 'Montar ciclo', [motivos && h('details', { class: 'pg-numeros' }, h('summary', {}, 'Por que esta ordem?'), h('ul', { class: 'mini' }, motivos.map((m) => h('li', {}, h('span', {}, m.materia, h('span', { class: 'suave' }, `: peso ${m.peso}, ${m.pct}% feito, ${m.dias == null ? 'sem estudo ainda' : m.dias === 0 ? 'estudada hoje' : `há ${plural(m.dias, 'dia', 'dias')} sem estudo`}`)), h('span', { class: 'num shrink-0' }, plural(m.blocos, 'bloco', 'blocos')))))),
+        campo('Nome', nome), h('div', {}, h('p', { class: 'font-semibold' }, 'Blocos, na ordem'), conta, ol, h('div', { class: 'mt-3' }, mais))], async () => {
+        const novo = await rpc('study_cycle_save', { p_tracker_id: id, p_name: nome.value, p_items: l.map(({ id: i, topico, materia, min }) => ({ id: i, topico, materia, min })), p_id: x?.id || null }); if (!x) await rpc('study_cycle_activate', { p_id: novo }); await reler(); aviso(x ? 'Ciclo salvo.' : 'Ciclo pronto. Comece pelo bloco A.'); });
+    }
+    const sugerir = pede(() => { const q = h('select', {}, opcoes(Array.from({ length: 19 }, (_, i) => [i + 2, plural(i + 2, 'bloco', 'blocos')]), Math.max(6, Math.min(20, materias.length)))), m = h('select', {}, minutos(60));
+      fichaEdital('Sugerir ciclo', [h('p', { class: 'suave -mt-2' }, 'O app divide os blocos pelo peso de cada matéria, pelo que falta e pelo tempo sem estudar. Você pode mudar tudo antes de salvar.'), campo('Blocos por volta', q), campo('Tempo de cada bloco', m)], async (j) => { const r = await rpc('study_cycle_suggest', { p_tracker_id: id, p_blocks: Number(q.value), p_minutes: Number(m.value) }); j.fechar(); montar(null, r.blocos, r.motivos); return false; }, { salvar: 'Ver sugestão' }); }, planoAuto);
+    const manual = pede(() => montar(null, materias.slice(0, 30).map((m) => ({ topico: m.id, materia: m.titulo, min: 60 }))), planoCiclo);
+    const criar = (principal) => [acao('Montar ciclo', manual, principal ? 'verde' : ''), acao(planoAuto ? `Sugerir ciclo (${planoAuto})` : 'Sugerir ciclo', sugerir)];
+    if (!materias.length) return desenhar(h('section', { class: 'cartao' }, h('h2', {}, 'Primeiro, as matérias'), h('p', { class: 'suave mt-1' }, 'O ciclo usa as matérias do seu edital.'), h('a', { class: 'btn verde mt-4', href: '#/edital/' + id }, 'Voltar ao edital')));
+    const i = c ? c.blocos.findIndex((b) => b.id === c.vez) : -1, vez = c?.blocos[i];
+    desenhar(planoCiclo && cartaoTrancado('Ciclo de Estudos', 'Estude na ordem, sem dia fixo. Cada sessão terminada passa para o próximo bloco.' + (c ? ' O que você já montou continua aqui.' : ''), planoCiclo),
+      !c && !planoCiclo && h('section', { class: 'cartao' }, h('h2', {}, 'Estude na ordem, sem dia fixo'), h('p', { class: 'suave mt-1' }, 'Você monta uma fila de blocos: A, B, C. Terminou um, vem o próximo. Se um dia não der, o ciclo espera por você, sem atraso.'), h('div', { class: 'flex gap-2 flex-wrap mt-4' }, criar(true))),
+      vez && h('section', { class: 'cartao' }, h('p', { class: 'suave' }, `${c.aberto ? 'Em andamento' : 'Agora'} · bloco ${letraBloco(i)}, de ${c.blocos.length} · volta ${c.voltas + 1}`), h('h2', { class: 'text-2xl mt-1 wrap-anywhere' }, vez.materia), h('p', { class: 'mt-1' }, duracao(vez.min * 60), c.feito > 0 && `, ${duracao(c.feito * 60)} já feitos`), c.proximo && h('p', { class: 'suave mt-1 wrap-anywhere' }, 'Tópico da vez: ' + c.proximo.titulo),
+        c.feito > 0 && h('div', { class: 'mt-3' }, barraEdital(Math.min(100, Math.round(c.feito / vez.min * 100)), 'Tempo feito neste bloco')),
+        h('div', { class: 'flex gap-2 flex-wrap mt-4' }, c.aberto ? h('a', { class: 'btn verde', href: '#/meudia/agora' }, 'Abrir o cronômetro') : [acao('Começar', pede(() => abrirBloco(vez), planoCiclo), 'verde'), acao('Já estudei', pede(() => jaEstudei(vez), planoCiclo)), botao('Pular', async () => { await rpc('study_cycle_skip', { p_id: c.id }); await reler(); aviso('Passou para o próximo bloco.'); })])),
+      c && h('section', { class: 'grupo-config' }, h('h2', {}, c.nome), h('ol', { class: 'ed-fila' }, c.blocos.map((b, k) => h('li', {}, h('button', { class: 'linha-config', type: 'button', 'aria-current': b.id === c.vez ? 'step' : null, 'aria-label': `Bloco ${letraBloco(k)}: ${b.materia}, ${duracao(b.min * 60)}${b.id === c.vez ? ', é o bloco da vez' : ''}`, onclick: () => (c.aberto ? ir('meudia/agora') : planoCiclo ? avisarPlano(planoCiclo) : abrirBloco(b)) }, h('span', { class: 'ed-letra' }, letraBloco(k)), h('span', { class: 'nome' }, b.materia), h('span', { class: 'valor' }, duracao(b.min * 60)))))),
+        h('div', { class: 'flex gap-2 flex-wrap p-2' }, acao('Editar ciclo', () => montar(c, c.blocos)), botao('Apagar ciclo', async () => { if (!await confirmar('Apagar o ciclo?', `${c.nome}. Não dá para desfazer. O tempo de estudo continua no seu histórico.`, 'Apagar', true)) return; await rpc('study_cycle_delete', { p_id: c.id }); await reler(); }, 'perigo'))),
+      feitos.length > 0 && blocoConfig('Últimos blocos', h('ul', { class: 'pg-lista num' }, feitos.slice(0, 8).map((f) => h('li', {}, h('span', {}, f.materia), h('span', { class: 'suave' }, `${duracao(f.min * 60)} · ${diaCurto(f.dia)}`))))),
+      outros.some((o) => !o.ativo) && h('section', { class: 'grupo-config' }, h('h2', {}, 'Outros ciclos'), outros.filter((o) => !o.ativo).map((o) => linhaConfig(null, o.nome, async () => { await rpc('study_cycle_activate', { p_id: o.id }); await reler(); aviso(`Agora você está em ${o.nome}.`); }, { valor: 'Usar este' }))),
+      c && !planoCiclo && h('section', { class: 'cartao' }, h('h2', {}, 'Outro ciclo'), h('p', { class: 'suave mt-1' }, 'O atual fica guardado, e você volta a ele quando quiser.'), h('div', { class: 'flex gap-2 flex-wrap mt-3' }, criar(false))));
+    function jaEstudei(b) {
+      const m = h('input', { type: 'number', inputmode: 'numeric', min: 1, max: 720, required: true, value: Math.max(1, b.min - c.feito) }), as = assuntosDe(b), qual = as.length > 0 && h('select', {}, opcoes([['', 'Nenhum em especial'], ...as.map((x) => [x.id, x.titulo])], c.proximo?.id || ''));
+      fichaEdital('Já estudei ' + b.materia, [campo('Quantos minutos?', m, 'Entra nos seus estudos de hoje e conta no bloco.'), qual && campo('Tópico', qual)], async () => { await rpc('study_cycle_log_save', { p_item_id: b.id, p_minutes: Number(m.value), p_topic_id: (qual && qual.value) || null }); await reler(); aviso('Estudo registrado.'); }, { salvar: 'Registrar' });
+    }
+  }
+}
+Object.assign(NOMES_TELA, { edital: 'Edital' }); DENTRO_DE.edital = 3;
+// a entrada na tela Estudos, que é desenhada pelo módulo
+function entradaDoEdital() {
+  if (location.hash !== '#/meudia/estudo' || !temFerramenta('edital')) return;
+  const x = document.querySelector('#conteudo .bm-comeco'); if (x && x.nextElementSibling?.dataset.k !== 'ver-edital') x.after(h('a', { class: 'btn cheio mt-3', href: '#/edital', 'data-k': 'ver-edital' }, 'Edital e ciclo de estudos'));
+}
+
 /* ---------- baixar em planilha (CSV) ---------- */
 // Ponto e vírgula, vírgula nos números e marca de UTF-8: é o que o Excel em português abre direto.
 // Texto que começa como fórmula ganha um apóstrofo, para a planilha não executar nada.
@@ -7349,7 +7546,7 @@ function entradaDaMatriz() {
   if (partes()[0] !== 'tarefas' || !temFerramenta('hoje')) return;
   for (const x of document.querySelectorAll(cel() ? '#conteudo .bm-anotar>[data-k=detalhes]' : '#conteudo .bm-barra>.bm-seg')) if (x.nextElementSibling?.dataset.k !== 'ver-matriz') x.after(h('a', { class: 'bm-link', href: '#/matriz', 'data-k': 'ver-matriz' }, 'Urgente e importante'));
 }
-{ let pedido = 0; new MutationObserver(() => { pedido ||= requestAnimationFrame(() => { pedido = 0; entradaDaMatriz(); }); }).observe($('#conteudo'), { childList: true, subtree: true }); }
+{ let pedido = 0; new MutationObserver(() => { pedido ||= requestAnimationFrame(() => { pedido = 0; entradaDaMatriz(); entradaDoEdital(); }); }).observe($('#conteudo'), { childList: true, subtree: true }); }
 
 /* ---------- cadeados ---------- */
 // Marca nas telas o que o plano da pessoa não tem. Com as travas desligadas não há nada em "bloqueados", e nada disto roda.
@@ -7383,7 +7580,7 @@ const tocouCadeado = (e) => { const x = vigiaCadeados && e.target.closest?.('[da
 document.addEventListener('click', tocouCadeado, true); document.addEventListener('keydown', tocouCadeado, true);
 
 const PAGINAS = { progresso: paginaProgresso, planejador: paginaPlanejador, prova: paginaProva, cartoes: paginaCartoes, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, titular: paginaTitular, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, confirmar: paginaConfirmar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
-PAGINAS.matriz = paginaMatriz;
+PAGINAS.matriz = paginaMatriz; PAGINAS.edital = paginaEdital;
 
 /* ---------- partida ---------- */
 let CONFIG = {};
