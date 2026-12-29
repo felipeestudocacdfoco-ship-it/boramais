@@ -899,12 +899,13 @@ const PLANOS = [
     itens: [['estatisticas', 'estatísticas avançadas'], ['volume', 'volume por músculo'], 'grupos sem limite no plano', ['planejador', 'planejador de rotina'], ['relatorios', 'relatório mensal e anual'], ['metas', 'metas avançadas'], ['prova', 'modo prova'], ['periodizacao', 'periodização'], ['ia', 'IA']] },
 ];
 // Ferramentas da tabela que já ficaram prontas. Quem publicar uma delas põe o código aqui, e cartões, tabela e avisos mudam juntos:
-// lembretes, flashcards, volume, filtros, relatorio, estatisticas, csv, periodizacao, etiquetas, dependencias, coletivas, salvar, relatorios, planejador, metas, prova, pdf, temas, max, anuncios, suporte, ia, recordes, foco, checkins, prioridades, startup
+// lembretes, flashcards, volume, filtros, relatorio, estatisticas, csv, periodizacao, etiquetas, dependencias, coletivas, salvar, relatorios, planejador, metas, prova, pdf, temas, max, anuncios, suporte, ia, recordes, foco, checkins, prioridades, startup, campo, pomocasa, passo
+// O widget do Android fica fora até existir a versão do app que o tem. A data em uma frase já existe no app, por isso não tem código.
 // Quem fica em cada plano: matriz confirmada pelo Felipe em 29/12/2026 (docs/MATRIZ-PLANOS-ATUALIZADA.md, no altiplano-servidor)
 const PRONTAS = new Set([]);
 // [recurso, Free, Plus, Max, código]. 1 = incluído, 0 = não incluído, texto = quantidade. Com código fora de PRONTAS, o 1 vira "Em breve".
 const TABELA_PLANOS = [
-  ['Rotina', [['Minha Casa', 1, 1, 1], ['Agenda com 1 lembrete', 1, 1, 1], ['Agenda que se repete', 0, 1, 1], ['Vários lembretes por compromisso', 0, 1, 1, 'lembretes'], ['Planejador de rotina', 0, 0, 1, 'planejador']]],
+  ['Rotina', [['Minha Casa', 1, 1, 1], ['Agenda com 1 lembrete', 1, 1, 1], ['Agenda que se repete', 0, 1, 1], ['Vários lembretes por compromisso', 0, 1, 1, 'lembretes'], ['Escrever a data em uma frase', 0, 1, 1], ['Tarefa, compromisso, nota e ideia em um campo só', 0, 1, 1, 'campo'], ['Pomodoro na Minha Casa', 0, 1, 1, 'pomocasa'], ['Próximo passo sugerido', 0, 0, 1, 'passo'], ['Planejador de rotina', 0, 0, 1, 'planejador']]],
   ['Estudos', [['Cronômetro livre e Pomodoro 25/5', 1, 1, 1], ['Pomodoro 50/10, 90/20 e blocos', 0, 1, 1], ['Flashcards', 0, 1, 1, 'flashcards'], ['Análise do estudo', 0, 1, 1, 'foco'], ['Modo prova e caderno de erros avançado', 0, 0, 1, 'prova']]],
   ['Academia e corrida', [['Fichas da Academia', '1', '14', '14'], ['Exercícios por ficha', '6', '20', '20'], ['Evolução da carga', 0, 1, 1], ['Recordes', 0, 1, 1, 'recordes'], ['Volume por músculo', 0, 0, 1, 'volume'], ['Periodização de treino', 0, 0, 1, 'periodizacao'], ['Corrida registrada à mão', 1, 1, 1], ['Corrida com GPS, histórico e ritmo', 0, 1, 1]]],
   ['Tarefas', [['Tarefas básicas', 1, 1, 1], ['Subtarefas, projetos e quadro', 0, 1, 1], ['Etiquetas', 0, 1, 1, 'etiquetas'], ['Matriz urgente e importante', 0, 1, 1, 'prioridades'], ['Dependências, marcos, linha do tempo e estimativas', 0, 0, 1, 'dependencias']]],
@@ -939,9 +940,10 @@ let recusaPlano = '';
 const aVenda = (ofertas, id) => ofertas?.cobranca_ligada === true && ofertas.planos?.some((x) => PLANO_DO_SERVIDOR[x.plano] === id && x.a_venda);
 function explicarPlano(texto) {
   recusaPlano = texto; setTimeout(() => { recusaPlano = ''; }, 1500);
+  if ($('dialog.recusa-plano[open]')) return; // duas recusas seguidas: uma janela só
   const plano = /faz parte do (Plus|Max)/.exec(texto)?.[1], venda = h('span', { role: 'status' }), ids = plano ? [plano.toLowerCase()] : meuEstado()?.plano === 'plus' ? ['max'] : meuEstado()?.plano === 'max' ? [] : ['plus', 'max'];
   const j = janela(plano ? `Recurso do ${plano}` : 'Limite do seu plano', h('div', {}, h('p', { class: 'suave mb-4' }, texto, ' ', venda), comprarAqui(ids, { fim: () => j.fechar() }), h('div', { class: 'flex gap-2 justify-end flex-wrap mt-4' },
-    h('button', { class: 'btn', type: 'button', onclick: () => j.fechar() }, 'Agora não'), h('button', { class: 'btn', type: 'button', autofocus: true, onclick: () => { j.fechar(); ir('planos'); } }, 'Ver planos'))), { classe: 'janela-plano' });
+    h('button', { class: 'btn', type: 'button', onclick: () => j.fechar() }, 'Agora não'), h('button', { class: 'btn', type: 'button', autofocus: true, onclick: () => { j.fechar(); ir('planos'); } }, 'Ver planos'))), { classe: 'janela-plano recusa-plano' });
   if (plano) lerOfertas().then((o) => { venda.textContent = aVenda(o.venda, plano.toLowerCase()) ? 'Assine para desbloquear.' : `A assinatura do ${plano} ainda não abriu.`; }, () => {});
 }
 
