@@ -954,6 +954,7 @@ select.ed-estado[data-s=dominado]{border-color:var(--green);color:var(--green-te
 .fi-conta{display:flex;align-items:center;gap:8px;min-height:60px}
 .fi-conta .linha-config{flex:1;min-width:0}
 .fi-lista .nome{min-width:0}
+.rv-nome{display:inline-flex;align-items:center;min-height:44px;margin-bottom:-6px;color:inherit;font-weight:600}
 .fi-ganho{color:var(--green)}
 .fi-atraso{color:var(--danger);font-weight:600}
 .barra i.fi-passou{background:var(--danger)}
@@ -1679,11 +1680,11 @@ const PLANOS = [
 // O widget do Android fica fora até existir a versão do app que o tem. A data em uma frase já existe no app, por isso não tem código.
 // Quem fica em cada plano: matriz confirmada pelo Felipe em 29/12/2026 (docs/MATRIZ-PLANOS-ATUALIZADA.md, no altiplano-servidor)
 const PRONTAS = new Set([]);
-const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], edital: ['edital', 'cicloauto'], montanha: ['temporadas'], dupla: ['dupla'], pausa: ['pausa'], financas: ['financas'], voz: ['voz'], modelos: ['modelos'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades', 'campo', 'pomocasa', 'passo'] };
+const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], edital: ['edital', 'cicloauto'], montanha: ['temporadas'], dupla: ['dupla'], pausa: ['pausa'], financas: ['financas'], voz: ['voz'], modelos: ['modelos'], revisao: ['revisao'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades', 'campo', 'pomocasa', 'passo'] };
 const lerProntas = (r) => { for (const [nome, codigos] of Object.entries(DO_BANCO)) if (r?.ferramentas) for (const c of codigos) PRONTAS[nome.split('+').every((n) => r.ferramentas[n] === true) ? 'add' : 'delete'](c); };
 // [recurso, Free, Plus, Max, código]. 1 = incluído, 0 = não incluído, texto = quantidade. Com código fora de PRONTAS, o 1 vira "Em breve".
 const TABELA_PLANOS = [
-  ['Rotina', [['Minha Casa', 1, 1, 1], ['Agenda com 1 lembrete', 1, 1, 1], ['Finanças: lançamentos, contas a pagar e orçamento', 0, 1, 1, 'financas'], ['Finanças: 12 meses e projeção', 0, 0, 1, 'financas'], ['Escrever falando', 0, 1, 1, 'voz'], ['Modelos prontos de estudo, treino, rotina e semana', 0, 1, 1, 'modelos'], ['Lembretes de água e de dormir', 1, 1, 1, 'pausa'], ['Pausa ativa e rotina noturna guiadas', 0, 1, 1, 'pausa'], ['Agenda que se repete', 0, 1, 1], ['Vários lembretes por compromisso', 0, 1, 1, 'lembretes'], ['Escrever a data em uma frase', 0, 1, 1], ['Tarefa, compromisso, nota e ideia em um campo só', 0, 1, 1, 'campo'], ['Pomodoro na Minha Casa', 0, 1, 1, 'pomocasa'], ['Próximo passo sugerido', 0, 0, 1, 'passo'], ['Planejador de rotina', 0, 0, 1, 'planejador']]],
+  ['Rotina', [['Minha Casa', 1, 1, 1], ['Agenda com 1 lembrete', 1, 1, 1], ['Finanças: lançamentos, contas a pagar e orçamento', 0, 1, 1, 'financas'], ['Finanças: 12 meses e projeção', 0, 0, 1, 'financas'], ['Revisões em 24 horas, 7 e 30 dias', 0, 1, 1, 'revisao'], ['Escrever falando', 0, 1, 1, 'voz'], ['Modelos prontos de estudo, treino, rotina e semana', 0, 1, 1, 'modelos'], ['Lembretes de água e de dormir', 1, 1, 1, 'pausa'], ['Pausa ativa e rotina noturna guiadas', 0, 1, 1, 'pausa'], ['Agenda que se repete', 0, 1, 1], ['Vários lembretes por compromisso', 0, 1, 1, 'lembretes'], ['Escrever a data em uma frase', 0, 1, 1], ['Tarefa, compromisso, nota e ideia em um campo só', 0, 1, 1, 'campo'], ['Pomodoro na Minha Casa', 0, 1, 1, 'pomocasa'], ['Próximo passo sugerido', 0, 0, 1, 'passo'], ['Planejador de rotina', 0, 0, 1, 'planejador']]],
   ['Estudos', [['Cronômetro livre e Pomodoro 25/5', 1, 1, 1], ['Pomodoro 50/10, 90/20 e blocos', 0, 1, 1], ['Flashcards', 0, 1, 1, 'flashcards'], ['Edital e ciclo de estudos', 0, 1, 1, 'edital'], ['Ciclo sugerido pelo app', 0, 0, 1, 'cicloauto'], ['Análise do estudo', 0, 1, 1, 'foco'], ['Modo prova e caderno de erros avançado', 0, 0, 1, 'prova']]],
   ['Academia e corrida', [['Fichas da Academia', '1', '14', '14'], ['Exercícios por ficha', '6', '20', '20'], ['Evolução da carga', 0, 1, 1], ['Recordes', 0, 1, 1, 'recordes'], ['Volume por músculo', 0, 0, 1, 'volume'], ['Periodização de treino', 0, 0, 1, 'periodizacao'], ['Corrida registrada à mão', 1, 1, 1], ['Corrida com GPS, histórico e ritmo', 0, 1, 1]]],
   ['Tarefas', [['Tarefas básicas', 1, 1, 1], ['Subtarefas, projetos e quadro', 0, 1, 1], ['Etiquetas', 0, 1, 1, 'etiquetas'], ['Matriz urgente e importante', 0, 1, 1, 'prioridades'], ['Dependências, marcos, linha do tempo e estimativas', 0, 0, 1, 'dependencias']]],
@@ -2222,7 +2223,7 @@ function botaoTema() {
 const ABAS_BARRA = [['meudia', 'Minha Casa', 'casa'], ['conversas', 'Mensagens', 'conversas'], ['tarefas', 'Tarefas', 'tarefas']];
 // o que não cabe na barra nem no menu do topo, em grupos. No computador, some daqui o que já está no menu
 const ITENS_MAIS = (todos) => [
-  ['Rotina', [cel() && ['agenda', 'Agenda', 'agenda'], ['meudia/estudo', 'Estudos', 'estudos'], temFerramenta('edital') && ['edital', 'Edital', 'edital'], ['meudia/treino', 'Academia', 'academia'], ['meudia/corrida', 'Corrida', 'corrida'], ['meudia/rotina', 'Rotina', 'agenda'], temFerramenta('pausa') && ['pausa', 'Pausa e noite', 'pausa'], temFerramenta('financas') && ['financas', 'Finanças', 'financas'], temFerramenta('modelos') && ['modelos', 'Modelos', 'modelos'], temFerramenta('cartoes') && ['cartoes', 'Cartões', 'cartoes'], temFerramenta('progresso') && ['progresso', 'Progresso', 'progresso'], temFerramenta('montanha') && ['montanha', 'Sua Montanha', 'montanha']]],
+  ['Rotina', [cel() && ['agenda', 'Agenda', 'agenda'], ['meudia/estudo', 'Estudos', 'estudos'], temFerramenta('edital') && ['edital', 'Edital', 'edital'], ['meudia/treino', 'Academia', 'academia'], ['meudia/corrida', 'Corrida', 'corrida'], ['meudia/rotina', 'Rotina', 'agenda'], temFerramenta('pausa') && ['pausa', 'Pausa e noite', 'pausa'], temFerramenta('financas') && ['financas', 'Finanças', 'financas'], temFerramenta('modelos') && ['modelos', 'Modelos', 'modelos'], temFerramenta('revisao') && ['revisoes', 'Revisões', 'revisao'], temFerramenta('cartoes') && ['cartoes', 'Cartões', 'cartoes'], temFerramenta('progresso') && ['progresso', 'Progresso', 'progresso'], temFerramenta('montanha') && ['montanha', 'Sua Montanha', 'montanha']]],
   ['Comunidade', [['grupos', 'Grupos', 'pessoas'], temFerramenta('dupla') && ['dupla', 'Dupla de Foco', 'dupla'], cel() && ['mural', 'Mural', 'mural'], ['tarefas/ranking', 'Ranking', 'ranking'], temNoticias() && ['mural/noticias', 'Notícias', 'noticias']]],
   ['Você', [cel() && ['perfil', 'Perfil e configurações', 'perfil'], ['ajuda', 'Ajuda', 'ajuda']]],
 ].map(([grupo, itens]) => [grupo, itens.filter((i) => i && (todos || !escondidos().includes(i[0])))]).filter(([, itens]) => itens.length);
@@ -3822,7 +3823,7 @@ async function rpc(nome, args) {
     const d = semApagadas(await chamar(nome, args));
     if (LISTAS.has(nome)) verItens(d);
     if (nome === 'live_start' && args?.p_kind === 'estudo') contar('estudo_iniciado');
-    if (nome === 'live_finish') oferecerPausa(d?.activity);
+    if (nome === 'live_finish') { oferecerRevisao(d?.activity, oferecerPausa(d?.activity)); }
     return d;
   }
   const chave = sessao?.user?.id + nome + JSON.stringify(args), antes = semResposta.get(chave);
@@ -4647,7 +4648,7 @@ function desenharCheckin(el, aoPublicar) {
 const CASA = {
   // atalhos ficam no botão Mais; hábitos, dentro de tarefas; atividades recentes, dentro do progresso
   secoes: { captura: 'O que você quer registrar?', prioridades: 'Tarefas de hoje', linha: 'Agenda', checkin: 'Check-in', progresso: 'Progresso', grupos: 'Seus grupos' },
-  direita: ['dupla', 'checkin', 'linha', 'progresso', 'montanha'], // no computador, a coluna da direita
+  direita: ['dupla', 'revisoes', 'checkin', 'linha', 'progresso', 'montanha'], // no computador, a coluna da direita
   dobram: ['prioridades', 'linha', 'progresso', 'grupos'],
   inicial: { ocultas: ['grupos'], recolhidas: ['progresso'] },
   topo: [],     // funções (dados, k) => elemento ou null. Fica logo abaixo do foco; sem nada no dia, ocupa o lugar dele
@@ -4918,7 +4919,7 @@ function desenharCasa(el, d, k, est) {
     const texto = h('textarea', { maxlength: 1000, rows: 5, 'aria-label': 'Texto da nota', value: n.body });
     const j = janela(n.kind === 'ideia' ? 'Ideia' : 'Nota', h('div', { class: 'grid gap-3' }, h('p', { class: 'suave mini' }, 'Só você vê.'), texto, h('div', { class: 'flex gap-2 flex-wrap' },
       botao('Salvar', async () => { await rpc('note_save', { p_body: texto.value, p_kind: n.kind, p_id: n.id }); j.fechar(); aviso('Nota salva.'); await depois(); }, 'verde'),
-      botao('Criar tarefa com ela', async () => { j.fechar(); if (await k.tarefa({ title: texto.value.replace(/\s+/g, ' ').trim().slice(0, 120), due: dia.today })) { aviso('A nota continua guardada.'); await depois(); } }),
+      botao('Criar tarefa com ela', async () => { j.fechar(); if (await k.tarefa({ title: texto.value.replace(/\s+/g, ' ').trim().slice(0, 120), due: dia.today })) { aviso('A nota continua guardada.'); await depois(); } }), temFerramenta('revisao') && botao('Marcar revisões', () => { j.fechar(); marcarRevisao('note', n.id, n.body.split('\n')[0].slice(0, 80)); }),
       botao('Excluir', async () => { if (!await confirmar('Excluir esta nota?', 'Não dá para desfazer.', 'Excluir', true)) return; await rpc('note_delete', { p_id: n.id }); j.fechar(); aviso('Nota excluída.'); await depois(); }, 'perigo'))));
   }
 
@@ -4963,7 +4964,7 @@ function desenharCasa(el, d, k, est) {
     pintar();
   }
 
-  const montar = { montanha: lugarMontanha, dupla: lugarDupla, captura, checkin, prioridades: tarefasDoDia, linha: linhaDoTempo, progresso, grupos: () => dia.groups.length > 0 && secao('grupos', link('Ver todos', 'grupos'), h('div', { class: 'bm-cartoes um' }, dia.groups.slice(0, 4).map(k.grupo))) };
+  const montar = { montanha: lugarMontanha, dupla: lugarDupla, revisoes: lugarRevisoes, captura, checkin, prioridades: tarefasDoDia, linha: linhaDoTempo, progresso, grupos: () => dia.groups.length > 0 && secao('grupos', link('Ver todos', 'grupos'), h('div', { class: 'bm-cartoes um' }, dia.groups.slice(0, 4).map(k.grupo))) };
   const blocos = arr.ordem.filter((id) => !arr.ocultas.includes(id)).map((id) => [id, montar[id]()]).filter(([, x]) => x);
   const coluna = (l) => h('div', { class: 'bm-pilha' }, l.map(([, x]) => x)), direita = blocos.filter(([id]) => CASA.direita.includes(id)), esquerda = blocos.filter(([id]) => !CASA.direita.includes(id));
   pintarTopo();
@@ -5399,11 +5400,11 @@ const listaTutoriais = () => h('div', { class: 'grid gap-3 mb-4' }, botao('Fazer
 
 // Nulo: o servidor ainda não tem as funções de Minha Casa. A tela funciona sem escolher prioridades, organizar nem guardar notas.
 async function estadoCasa() {
-  const naCasa = partes()[0] !== 'matriz', passo = naCasa && Promise.all([lerSugestao(), subindo = lerMontanha().catch(() => null), chamando = lerDupla().catch(() => null)]);
+  const naCasa = partes()[0] !== 'matriz', passo = naCasa && Promise.all([lerSugestao(), subindo = lerMontanha().catch(() => null), chamando = lerDupla().catch(() => null), revendo = lerRevisoes().catch(() => null)]);
   let r; try { r = await pedir('home_state', {}); } catch { throw new Error(semRede(0)); }
   await planoVindo; await Promise.race([passo, new Promise((ok) => setTimeout(ok, 700))]); // a sugestão e a montanha não seguram a tela
   if (temFerramenta('montanha')) CASA.secoes.montanha = 'Sua Montanha'; else delete CASA.secoes.montanha;
-  const { captura, dupla, ...resto } = CASA.secoes; CASA.secoes = { captura, ...(temFerramenta('dupla') && { dupla: 'Dupla de Foco' }), ...resto }; // convite e cutucada ficam no alto
+  const { captura, dupla, revisoes, ...resto } = CASA.secoes; CASA.secoes = { captura, ...(temFerramenta('dupla') && { dupla: 'Dupla de Foco' }), ...(temFerramenta('revisao') && { revisoes: 'Revisões de hoje' }), ...resto }; // convite e cutucada ficam no alto
   if (!r.error) return r.data;
   if (r.error.code === 'PGRST202') return null;
   throw new Error(semRede(r.status));
@@ -7403,7 +7404,7 @@ async function paginaCartoes(el, parte, id) {
     const cartao = (c) => { const f = area(c?.frente), v = area(c?.verso); formulario(c ? 'Editar cartão' : 'Novo cartão', [campo('Pergunta', f), campo('Resposta', v)], async () => { await rpc('flashcard_save', { p_id: c?.id || null, p_deck_id: b.id, p_front: f.value, p_back: v.value }); await baralho(); if (c) return true; f.value = v.value = ''; f.focus(); aviso('Cartão salvo. Pode escrever o próximo.'); return false; }); f.focus(); };
     const hoje = b.cartoes.filter((c) => c.para_hoje).length;
     desenhar(h('section', { class: 'cartao' }, h('h2', { class: 'wrap-anywhere' }, b.nome), h('p', { class: 'suave' }, [b.materia, plural(b.cartoes.length, 'cartão', 'cartões'), hoje && `${hoje} para hoje`].filter(Boolean).join(' · ')),
-      h('div', { class: 'flex gap-2 flex-wrap mt-4' }, h('button', { class: 'btn verde', type: 'button', onclick: pede(() => cartao(null)) }, 'Novo cartão'), hoje > 0 && !plano && h('a', { class: 'btn', href: '#/cartoes/revisar/' + b.id }, 'Revisar'), h('button', { class: 'btn', type: 'button', onclick: pede(() => editarBaralho(b, baralho)) }, 'Editar baralho'),
+      h('div', { class: 'flex gap-2 flex-wrap mt-4' }, h('button', { class: 'btn verde', type: 'button', onclick: pede(() => cartao(null)) }, 'Novo cartão'), hoje > 0 && !plano && h('a', { class: 'btn', href: '#/cartoes/revisar/' + b.id }, 'Revisar'), h('button', { class: 'btn', type: 'button', onclick: pede(() => editarBaralho(b, baralho)) }, 'Editar baralho'), temFerramenta('revisao') && b.cartoes.length > 0 && h('button', { class: 'btn', type: 'button', onclick: () => marcarRevisao('flashcard_deck', b.id, b.nome) }, 'Marcar revisões'),
         botao('Apagar baralho', async () => { if (!await confirmar('Apagar o baralho?', `${b.nome} e ${plural(b.cartoes.length, 'cartão', 'cartões')} somem, com as revisões. Não dá para desfazer.`, 'Apagar', true)) return; await rpc('flashcard_deck_delete', { p_id: b.id }); ir('cartoes'); }, 'perigo'))),
     b.cartoes.map((c) => h('section', { class: 'cartao' }, h('p', { class: 'font-semibold whitespace-pre-wrap wrap-anywhere' }, c.frente), h('p', { class: 'suave whitespace-pre-wrap wrap-anywhere mt-1' }, c.verso),
       h('div', { class: 'flex items-center justify-between gap-2 flex-wrap mt-3' }, h('span', { class: 'suave mini num' }, c.novo ? 'Novo' : c.para_hoje ? 'Para hoje' : `Volta em ${diaCurto(c.volta)}`), h('span', { class: 'flex gap-2' }, h('button', { class: 'btn', type: 'button', onclick: pede(() => cartao(c)) }, 'Editar'),
@@ -7503,7 +7504,7 @@ async function paginaEdital(el, id, parte) {
     };
     async function marcar(x, s, campoS) {
       const antes = new Map(folhasDe(x, filhos).map((y) => [y, y.situacao]));
-      try { const r = await rpc('edital_topic_toggle_status', { p_id: x.id, p_status: s }); for (const y of antes.keys()) y.situacao = s; t.progresso = r.progresso; numeros(); pintarMaterias(); }
+      try { const r = await rpc('edital_topic_toggle_status', { p_id: x.id, p_status: s }); for (const y of antes.keys()) y.situacao = s; t.progresso = r.progresso; numeros(); pintarMaterias(); if ((s === 'revisar' || s === 'dominado') && !filhos.get(x.id) && x.pai) oferecerRevisaoDe('topic', x.id, x.titulo); }
       catch (e) { if (campoS) campoS.value = x.situacao; aviso(e.message, true); }
     }
     const estado = (x) => { const s = h('select', { class: 'ed-estado', 'data-s': x.situacao, 'aria-label': 'Situação de ' + x.titulo }, opcoes(Object.entries(SITUACAO_TOPICO), x.situacao)); s.addEventListener('change', async () => { s.disabled = true; await marcar(x, s.value, s); s.dataset.s = x.situacao; s.disabled = false; s.focus({ preventScroll: true }); }); return s; };
@@ -7541,6 +7542,7 @@ async function paginaEdital(el, id, parte) {
       const j = fichaEdital(raiz ? 'Editar matéria' : 'Editar tópico', [campo(raiz ? 'Matéria' : 'Tópico', n), campo('Peso', p, raiz ? 'Quanto ela conta na porcentagem total.' : 'Quanto ele conta dentro da matéria.'), s && campo('Marcar todos os tópicos dela', s)], async () => {
         await rpc('edital_topic_save', { p_tracker_id: id, p_id: x.id, p_title: n.value, p_weight: Number(p.value) }); if (s && s.value) await rpc('edital_topic_toggle_status', { p_id: x.id, p_status: s.value }); await reler(); }, { extra: h('div', { class: 'flex gap-2 flex-wrap' }, i > 0 && mexer(true), i < irmaos.length - 1 && mexer(false),
           !raiz && !nivel3 && acao('Adicionar subtópicos', pede(() => { j.fechar(); colar(x); })),
+          !raiz && temFerramenta('revisao') && acao('Marcar revisões', () => { j.fechar(); marcarRevisao('topic', x.id, x.titulo); }),
           botao('Apagar', async () => { if (!await confirmar(raiz ? 'Apagar a matéria?' : 'Apagar o tópico?', `${x.titulo}${fs ? ` e ${plural(folhasDe(x, filhos).length, 'tópico', 'tópicos')}` : ''}. Não dá para desfazer. O tempo de estudo continua no seu histórico.`, 'Apagar', true)) return; await rpc('edital_topic_delete', { p_id: x.id }); j.fechar(); await reler(); }, 'perigo')) });
     }
     function tudo() {
@@ -7766,8 +7768,8 @@ function verBemEstar(agoraMesmo = new Date()) {
   if (w.noite && passou < 60 && preferencia(noite) !== hoje && !(passou > m && preferencia(noite) === new Date(agoraMesmo - 864e5).toLocaleDateString('sv'))) { preferir(noite, hoje); avisoBem('Está na hora de desacelerar.', 'Começar', () => ir('pausa/noite')); }
 }
 function oferecerPausa(a) {
-  if (a?.kind !== 'estudo' || !(a.seconds >= 2700) || !temFerramenta('pausa') || !bemEstar?.d?.pausa || Date.now() - pausaDispensada < 6e5) return;
-  pausaDispensada = Date.now(); setTimeout(() => { if (eu) avisoBem('Você estudou bastante. Que tal uma pausa de 2 minutos?', 'Fazer', () => ir('pausa/' + (bemEstar.d.pode_pausa ? 'pescoco' : ''))); }, 900);
+  if (a?.kind !== 'estudo' || !(a.seconds >= 2700) || !temFerramenta('pausa') || !bemEstar?.d?.pausa || Date.now() - pausaDispensada < 6e5) return false;
+  pausaDispensada = Date.now(); setTimeout(() => { if (eu) avisoBem('Você estudou bastante. Que tal uma pausa de 2 minutos?', 'Fazer', () => ir('pausa/' + (bemEstar.d.pode_pausa ? 'pescoco' : ''))); }, 900); return true;
 }
 
 async function paginaPausa(el, parte) {
@@ -8085,6 +8087,53 @@ async function donoModelos(el) {
     h('details', { class: 'mt-2' }, h('summary', {}, 'Ver o conteúdo'), verModelo(x.tipo, x.conteudo)), h('div', { class: 'flex flex-wrap gap-2 mt-3' }, botao('Tirar do ar', () => agir(x, 'remover'), 'perigo'), botao('Está tudo bem', () => agir(x, 'liberar'))))) : nada('Nenhum modelo denunciado.'));
 }
 
+/* ---------- revisões em 24 horas, 7 e 30 dias ---------- */
+Object.assign(DESENHOS, { revisao: 'M4 12a8 8 0 0 1 14-5.300L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.300L4 15M4 20v-5h5' });
+const ETAPA_REV = { 1: '24 horas', 2: '7 dias', 3: '30 dias' }, TIPO_REV = { topic: 'Edital', note: 'Nota', flashcard_deck: 'Cartões', session: 'Estudo' };
+let revisoesDe = null, revendo = null; // { dono, d }
+async function lerRevisoes() { const dono = eu?.id; if (!dono) return null; await planoVindo; if (!temFerramenta('revisao')) { revisoesDe = null; return null; } const d = await rpc('review_schedule_list_due'); revisoesDe = { dono, d }; return d; }
+function lugarRevisoes() { if (!temFerramenta('revisao')) return null; if (revisoesDe?.dono === eu.id) return revisoesDe.d.hoje.length > 0 && cartaoRevisoes(revisoesDe.d); const x = h('div', {}); revendo?.then((d) => (d?.hoje.length ? x.replaceWith(cartaoRevisoes(d)) : x.remove())); return x; }
+function linhaRevisao(x, depois) {
+  const onde = x.tipo === 'topic' ? 'edital/' + x.edital : x.tipo === 'flashcard_deck' ? 'cartoes/' + x.item : null, feito = async () => { const d = await rpc('review_schedule_mark_done', { p_id: x.id }); revisoesDe = { dono: eu.id, d }; aviso('Revisão feita.'); depois(d); };
+  return h('li', { class: 'fi-conta' }, h('span', { class: 'nome grid flex-1 min-w-0' }, onde ? h('a', { class: 'wrap-anywhere rv-nome', href: '#/' + onde }, x.nome) : h('span', { class: 'wrap-anywhere' }, x.nome), h('span', { class: 'suave mini' }, `${TIPO_REV[x.tipo]} · ${ETAPA_REV[x.etapa]}` + (x.atraso > 0 ? ` · ${x.atraso === 1 ? 'era ontem' : `era há ${x.atraso} dias`}` : ''))),
+    h('button', { class: 'btn', type: 'button', 'aria-label': 'Já revisei ' + x.nome, onclick: (e) => ocupar(e.currentTarget, feito) }, 'Feita'));
+}
+function cartaoRevisoes(d) {
+  const c = h('section', { class: 'cartao', 'data-secao': 'revisoes' }), pintar = (r) => { if (!r.hoje.length) return troca(c, h('h2', { class: 'text-lg' }, 'Revisões de hoje'), h('p', { class: 'suave mt-1', role: 'status' }, 'Tudo revisado por hoje.'));
+    troca(c, h('div', { class: 'flex items-baseline justify-between gap-3' }, h('h2', { class: 'text-lg' }, 'Revisões de hoje'), h('a', { class: 'link min-h-11 inline-flex items-center', href: '#/revisoes' }, r.hoje.length > 3 ? `Ver todas (${r.hoje.length})` : 'Ver todas')), h('ul', { class: 'fi-lista' }, r.hoje.slice(0, 3).map((x) => linhaRevisao(x, pintar)))); };
+  pintar(d); return c;
+}
+// marcar: mostra as três datas antes de guardar
+function marcarRevisao(tipo, id, nome, depois) {
+  const preso = trancado('review_schedule'); if (preso) return avisarPlano(preso);
+  const hoje = new Date().toLocaleDateString('sv'), ag = h('input', { type: 'checkbox', role: 'switch', 'data-k': 'agenda' });
+  fichaEdital('Marcar revisões', [h('p', { class: 'font-semibold wrap-anywhere' }, nome), h('ul', { class: 'pg-lista num' }, [1, 7, 30].map((n, i) => h('li', {}, h('span', {}, ETAPA_REV[i + 1]), h('span', {}, diaDe(somarDias(hoje, n)).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' }).replaceAll('.', ''))))), h('label', { class: 'linha-config' }, h('span', { class: 'nome grid' }, 'Pôr também na Agenda', h('span', { class: 'suave mini' }, 'Cria três compromissos.')), ag), h('p', { class: 'suave mini' }, 'No dia, a revisão aparece em Minha Casa. Se já houver revisões deste item, a conta recomeça hoje.')], async () => {
+    await rpc('review_schedule_create', { p_type: tipo, p_id: id, p_agenda: ag.checked }); revisoesDe = null; aviso('Revisões marcadas.'); await depois?.();
+  }, { salvar: 'Marcar as três' });
+}
+function oferecerRevisaoDe(tipo, id, nome) { if (!temFerramenta('revisao') || trancado('review_schedule')) return; avisoBem('Quer revisar isso em 24 horas, 7 e 30 dias?', 'Marcar', () => marcarRevisao(tipo, id, nome)); }
+// sessão de 10 minutos ou mais. Se a pausa foi oferecida, espera o aviso dela sair
+function oferecerRevisao(a, depoisDaPausa) { if (a?.kind !== 'estudo' || !(a.seconds >= 600)) return; const dono = eu?.id; setTimeout(() => { if (eu?.id === dono) oferecerRevisaoDe('session', a.id, a.title || 'Estudo'); }, depoisDaPausa ? 21500 : 900); }
+async function paginaRevisoes(el) {
+  if (!minhaAssinatura()) await lerAssinatura().catch(() => {});
+  const corpo = h('div', { class: 'grid gap-3' }); telaConfig(el, 'Revisões', inicio(), corpo);
+  if (!temFerramenta('revisao')) return troca(corpo, h('p', { class: 'cartao suave' }, 'Ainda não está disponível.'));
+  const plano = trancado('review_schedule'), pintar = (d) => { revisoesDe = { dono: eu.id, d };
+    troca(corpo, plano && cartaoTrancado('Revisões', 'Marque o que estudou e o app traz de volta em 24 horas, 7 e 30 dias.' + (d.hoje.length + d.proximas.length ? ' As que você já marcou continuam aqui.' : ''), plano),
+      !plano && h('section', { class: 'cartao' }, h('h2', {}, d.hoje.length ? plural(d.hoje.length, 'revisão para hoje', 'revisões para hoje') : d.proximas.length ? 'Tudo revisado por hoje' : 'Não esqueça o que você estudou'), h('p', { class: 'suave mt-1' }, 'Rever em 24 horas, 7 e 30 dias ajuda a lembrar por mais tempo. Marque um tópico, uma nota, um baralho ou o que acabou de estudar.'), botao('Marcar revisões', escolher, (d.hoje.length ? '' : 'verde ') + 'cheio mt-4')),
+      d.hoje.length > 0 && h('section', { class: 'cartao' }, h('h2', {}, 'Para hoje'), h('ul', { class: 'fi-lista mt-2' }, d.hoje.map((x) => { const l = linhaRevisao(x, pintar); l.append(botaoIcone('M6 6l12 12M18 6L6 18', 'Pular a revisão de ' + x.nome, async () => { try { pintar(await rpc('review_schedule_skip', { p_id: x.id })); aviso('Revisão pulada.'); } catch (e) { aviso(e.message, true); } })); return l; }))),
+      d.proximas.length > 0 && h('section', { class: 'cartao' }, h('h2', {}, 'Próximas'), h('ul', { class: 'fi-lista mt-2' }, d.proximas.map((x) => h('li', { class: 'fi-conta' }, h('span', { class: 'nome grid flex-1 min-w-0' }, h('span', { class: 'wrap-anywhere' }, x.nome), h('span', { class: 'suave mini' }, `${TIPO_REV[x.tipo]} · ${ETAPA_REV[x.etapa]} · ${diaCurto(x.dia)}`)), botao('Cancelar', async () => { if (!await confirmar('Cancelar as revisões?', `${x.nome} não volta mais.`, 'Cancelar revisões')) return; pintar(await rpc('review_schedule_cancel', { p_type: x.tipo, p_id: x.item })); })))))); };
+  async function escolher() {
+    const l = h('div', { class: 'grid gap-4' }, h('p', { class: 'suave' }, 'Lendo…')), j = janela('O que você quer revisar?', l, { classe: 'gaveta' }), vazio = () => [];
+    const [ds, ns, bs, es] = await Promise.all([rpc('my_day').then((d) => (d.recent || []).filter((a) => a.kind === 'estudo'), vazio), rpc('notes_list').catch(vazio), temFerramenta('cartoes') ? rpc('flashcard_deck_list').catch(vazio) : [], temFerramenta('edital') ? rpc('edital_tracker_list').catch(vazio) : []]);
+    const itens = (titulo, xs) => xs.length > 0 && h('section', {}, h('h3', {}, titulo), h('ul', { class: 'fi-lista' }, xs.slice(0, 8).map(([tipo, id, nome, sub]) => h('li', {}, h('button', { class: 'linha-config', type: 'button', onclick: () => { j.fechar(); marcarRevisao(tipo, id, nome, async () => pintar(await rpc('review_schedule_list_due'))); } }, h('span', { class: 'nome grid min-w-0' }, h('span', { class: 'wrap-anywhere' }, nome), sub && h('span', { class: 'suave mini' }, sub)))))));
+    const partes = [itens('O que você estudou', ds.map((a) => ['session', a.id, a.title || 'Estudo', diaCurto(a.day)])), itens('Baralhos', bs.map((b) => ['flashcard_deck', b.id, b.nome, plural(b.cartoes, 'cartão', 'cartões')])), itens('Notas', ns.map((n) => ['note', n.id, n.body.split('\n')[0].slice(0, 80)])), es.length > 0 && h('section', {}, h('h3', {}, 'Tópicos do edital'), h('p', { class: 'suave' }, 'Abra o edital, toque no nome do tópico e em Marcar revisões.'), h('ul', { class: 'fi-lista' }, es.map((e) => h('li', {}, h('a', { class: 'linha-config', href: '#/edital/' + e.id, onclick: () => j.fechar() }, h('span', { class: 'nome wrap-anywhere' }, e.nome))))))].filter(Boolean);
+    troca(l, partes.length ? partes : h('p', { class: 'suave' }, 'Ainda não há nada para revisar. Estude com o cronômetro, escreva uma nota ou crie um baralho.'));
+  }
+  pintar(await rpc('review_schedule_list_due'));
+}
+Object.assign(NOMES_TELA, { revisoes: 'Revisões' }); DENTRO_DE.revisoes = 3;
+
 /* ---------- baixar em planilha (CSV) ---------- */
 // Ponto e vírgula, vírgula nos números e marca de UTF-8: é o que o Excel em português abre direto.
 // Texto que começa como fórmula ganha um apóstrofo, para a planilha não executar nada.
@@ -8369,7 +8418,7 @@ const tocouCadeado = (e) => { const x = vigiaCadeados && e.target.closest?.('[da
 document.addEventListener('click', tocouCadeado, true); document.addEventListener('keydown', tocouCadeado, true);
 
 const PAGINAS = { progresso: paginaProgresso, planejador: paginaPlanejador, prova: paginaProva, cartoes: paginaCartoes, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, titular: paginaTitular, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, confirmar: paginaConfirmar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
-PAGINAS.matriz = paginaMatriz; PAGINAS.edital = paginaEdital; PAGINAS.montanha = paginaMontanha; PAGINAS.dupla = paginaDupla; PAGINAS.pausa = paginaPausa; PAGINAS.financas = paginaFinancas; PAGINAS.receber = paginaReceber; PAGINAS.modelos = paginaModelos;
+PAGINAS.matriz = paginaMatriz; PAGINAS.edital = paginaEdital; PAGINAS.montanha = paginaMontanha; PAGINAS.dupla = paginaDupla; PAGINAS.pausa = paginaPausa; PAGINAS.financas = paginaFinancas; PAGINAS.receber = paginaReceber; PAGINAS.modelos = paginaModelos; PAGINAS.revisoes = paginaRevisoes;
 
 /* ---------- partida ---------- */
 let CONFIG = {};
