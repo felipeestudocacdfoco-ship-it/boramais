@@ -211,7 +211,7 @@ body{visibility:hidden;animation:mostra 0s 3s forwards}
   :is(.abas,.bm-seg) [aria-pressed=true],:is(.abas,.bm-seg) [aria-pressed=true]:hover{background:var(--cheio);color:var(--nele)}
   .bolha[hidden]{display:none}
   .ficha,.bm-fichas button,.nt-chip,.bora{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 16px;border:1px solid var(--contorno);border-radius:var(--raio-pilula);background:transparent;color:var(--text);font-weight:600;font-size:var(--t-nota);white-space:nowrap}
-  :is(.ficha,.bm-fichas button,.nt-chip,.bora):not(:disabled):hover{background:var(--surface-2)}
+  :is(.ficha,.bm-fichas button,.nt-chip,.bora):not(:disabled,[aria-pressed=true]):hover{background:var(--surface-2)}
   :is(.ficha,.bm-fichas button,.nt-chip,.bora)[aria-pressed=true]{background:var(--cheio);border-color:var(--cheio);color:var(--nele)}
   :is(.ficha,.bm-fichas button)[aria-pressed=true] small{color:inherit}
   .bora:disabled{cursor:default}
@@ -910,6 +910,21 @@ dialog.previa{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;
   .pomo-casa{grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:12px 20px}
   .pomo-casa>.pomo-tempo{grid-area:1/2}.pomo-casa>.pomo-pe{grid-area:1/3;margin:0}.pomo-casa>.icone{grid-area:1/4;margin:0 -10px 0 -12px}.pomo-casa>.barra{grid-row:2}
 }
+/* respirar: os anéis são curvas de nível, e crescem juntos com o ar */
+.ar-palco{display:grid;justify-items:center;gap:14px;padding:20px 16px 24px;border-radius:var(--raio-g);background:linear-gradient(170deg,#0f4a36,#125a50 60%,#1a6f63);color:#fff;text-align:center}
+.ar-ceu{position:relative;display:grid;place-items:center;width:min(300px,76vw);aspect-ratio:1}
+.ar-orbe{position:absolute;inset:0;--ar:.56}
+.ar-orbe i{position:absolute;inset:0;border:1.5px solid rgb(201 242 123/.75);border-radius:47% 53% 51% 49%/52% 48% 53% 47%;background:rgb(201 242 123/.13);transform:rotate(calc(var(--t)*70deg)) scale(calc(var(--ar)*var(--t)));will-change:transform}
+.ar-meio{position:relative;display:grid;gap:2px}
+.ar-conta{font-size:3rem;font-weight:500;line-height:1;min-height:1em}
+.ar-conta:empty{display:none}
+.ar-parte{font-size:1.375rem;font-weight:600;line-height:1.2}
+.ar-convite{max-width:20rem;font-size:1.125rem;font-weight:600;line-height:1.35;color:#fff;text-wrap:balance}
+.ar-pe{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.ar-palco .btn{border-color:rgb(255 255 255/.6);background:transparent;color:#fff}
+.ar-palco .btn.verde{border-color:#c9f27b;background:#c9f27b;color:#10200a}
+.ar-palco .btn:focus-visible{outline-color:#fff}
+.pomo-linha+.pomo-linha{margin-top:-6px}
 /* cadeado: só existe com as travas dos planos ligadas */
 [data-trava]:not(.bm-graf)::before{content:"";order:1;display:inline-block;flex:none;width:14px;height:14px;margin-right:4px;vertical-align:-2px;background:currentColor;--c:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4'%3E%3Cpath d='M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E");-webkit-mask:var(--c) center/contain no-repeat;mask:var(--c) center/contain no-repeat}
 [data-trava]::after{content:attr(data-trava);order:2;display:inline-block;margin-left:4px;padding:3px 7px;border:1px solid currentColor;border-radius:999px;font-size:var(--t-etiqueta);font-weight:600;line-height:1}
@@ -1211,6 +1226,36 @@ const Som = (() => {
       return { tocou: () => !v.morto && ctx.state === 'running' && ctx.currentTime >= quando, cancelar: tirar };
     } catch { return null; }
   }
+  /* Som de ambiente da respiração: chiado filtrado que se repete sem emenda. Para com o app fora da tela. Devolve { parar() } ou null */
+  const AMBIENTES = {
+    chuva: { cor: 'branco', filtros: [['highpass', 700], ['lowpass', 6500]], forca: .16 }, suave: { cor: 'marrom', filtros: [['lowpass', 900]], forca: .75 },
+    mar: { cor: 'marrom', filtros: [['lowpass', 1500]], forca: .8, onda: [.09, .5] }, vento: { cor: 'branco', filtros: [['bandpass', 520, 1.2]], forca: .5, onda: [.07, .35], sobe: 240 },
+  };
+  const chiados = {};
+  function chiadoLongo(cor) {
+    if (chiados[cor]?.sampleRate === ctx.sampleRate) return chiados[cor];
+    const n = ctx.sampleRate * 6, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); let x = 0;
+    for (let i = 0; i < n; i++) { const r = Math.random() * 2 - 1; if (cor === 'branco') d[i] = r; else { x = (x + .02 * r) / 1.02; d[i] = x * 3.5; } }
+    if (cor === 'marrom') { const salto = d[n - 1] - d[0]; for (let i = 0; i < n; i++) d[i] -= salto * (i / (n - 1)); } // o fim encontra o começo: sem estalo na volta
+    return (chiados[cor] = b);
+  }
+  function ambiente(nome) {
+    if (!ligado() || !Object.hasOwn(AMBIENTES, nome) || document.hidden) return null;
+    abrir(); if (!ctx) return null;
+    try {
+      const a = AMBIENTES[nome], fonte = ctx.createBufferSource(), g = ctx.createGain(), fontes = [fonte], t0 = ctx.currentTime; let fim = fonte;
+      fonte.buffer = chiadoLongo(a.cor); fonte.loop = true;
+      for (const [tipo, hz, q] of a.filtros) { const f = ctx.createBiquadFilter(); f.type = tipo; f.frequency.value = hz; if (q) f.Q.value = q; fim.connect(f); fim = f; }
+      if (a.onda) { // vai e vem, como onda ou rajada
+        const [hz, quanto] = a.onda, o = ctx.createOscillator(), m = ctx.createGain(), vai = ctx.createGain(); o.frequency.value = hz; m.gain.value = quanto; vai.gain.value = 1 - quanto; o.connect(m); m.connect(vai.gain);
+        if (a.sobe) { const s = ctx.createGain(); s.gain.value = a.sobe; o.connect(s); s.connect(fim.frequency); }
+        fim.connect(vai); fim = vai; o.start(); fontes.push(o);
+      }
+      g.gain.setValueAtTime(1e-4, t0); g.gain.linearRampToValueAtTime(a.forca, t0 + 1.5); fim.connect(g); g.connect(geral); fonte.start();
+      let parou = false;
+      return { parar: () => { if (parou) return; parou = true; const x = ctx.currentTime; g.gain.cancelScheduledValues(x); g.gain.setTargetAtTime(0, x, .15); for (const f of fontes) f.stop(x + .8); fonte.onended = () => g.disconnect(); } };
+    } catch { return null; }
+  }
   const pararTudo = () => { for (const v of [...vivos]) v.tirar(); };
   // fora da tela: corta os sons de ação e desliga o áudio, menos se houver um fim de Pomodoro marcado
   document.addEventListener('visibilitychange', () => {
@@ -1253,7 +1298,7 @@ const Som = (() => {
     if (b && !b.matches('.perigo, [disabled], [aria-disabled=true], [aria-busy=true], [data-sem-som], .bm-captura .soma')) tocar('toque');
   }, { capture: true, passive: true });
 
-  return { tocar, configurar, pararTudo, abrir, acao, falhou, ligado, acoes, volume, _vivos: vivos, _estado: () => ctx?.state };
+  return { tocar, ambiente, configurar, pararTudo, abrir, acao, falhou, ligado, acoes, volume, _vivos: vivos, _estado: () => ctx?.state };
 })();
 </script>
 <script>
@@ -1343,7 +1388,7 @@ const LEGAL = {
     { t: '5. Quem trabalha com a gente' },
     'Supabase (banco de dados e arquivos, em São Paulo), Netlify (hospedagem do site), jsDelivr (entrega de arquivos do site) e o provedor de e-mail que envia a confirmação da conta. Se você ligar os avisos, o Google, a Apple, a Mozilla ou a Microsoft, conforme o seu aparelho, entregam o aviso: recebem só o endereço do aparelho e o número de conversas com novidade, nunca o texto nem quem escreveu. Alguns ficam fora do Brasil e tratam dados em nosso nome, com as proteções da LGPD.',
     { t: '6. No seu aparelho' },
-    window.BMBModulos ? 'Guardamos só o que o site precisa para funcionar: a sessão de login, o e-mail que você está confirmando, a contagem de senhas erradas, a escolha de tema e de som, os ajustes de avisos, lembretes e cronômetro, o treino em andamento e o trajeto das suas 10 corridas mais recentes. O trajeto fica só no aparelho e some quando você sai ou exclui a conta nele. Não usamos cookies de publicidade.'
+    window.BMBModulos ? 'Guardamos só o que o site precisa para funcionar: a sessão de login, o e-mail que você está confirmando, a contagem de senhas erradas, a escolha de tema e de som, os ajustes de avisos, lembretes e cronômetro, o treino em andamento, as suas pausas para respirar e o trajeto das suas 10 corridas mais recentes. As pausas e o trajeto ficam só no aparelho e somem quando você sai ou exclui a conta nele. Não usamos cookies de publicidade.'
       : 'Guardamos só o que o site precisa para funcionar: a sessão de login, o e-mail que você está confirmando, a contagem de senhas erradas e a escolha de tema. Não usamos cookies de publicidade.',
     { t: '7. Seus direitos' },
     'Você pode confirmar, acessar, corrigir, levar ou apagar seus dados, pedir informação sobre compartilhamento e retirar o consentimento. Para apagar tudo na hora: Configurações > Excluir Minha Conta. Para o resto, escreva para contato.boramaisbrasil@gmail.com. Você também pode reclamar à ANPD (gov.br/anpd).',
@@ -1515,15 +1560,15 @@ const PLANOS = [
     itens: [['estatisticas', 'estatísticas avançadas'], ['volume', 'volume por músculo'], 'grupos sem limite no plano', ['planejador', 'planejador de rotina'], ['relatorios', 'relatório mensal e anual'], ['metas', 'metas avançadas'], ['prova', 'modo prova'], ['periodizacao', 'periodização'], ['ia', 'IA']] },
 ];
 // Ferramentas da tabela que já ficaram prontas. Quem publicar uma delas põe o código aqui, e cartões, tabela e avisos mudam juntos:
-// lembretes, flashcards, volume, filtros, relatorio, estatisticas, csv, periodizacao, etiquetas, dependencias, coletivas, salvar, relatorios, planejador, metas, prova, pdf, temas, max, anuncios, suporte, ia, recordes, foco, checkins, prioridades, startup
+// lembretes, flashcards, volume, filtros, relatorio, estatisticas, csv, periodizacao, etiquetas, dependencias, coletivas, salvar, relatorios, planejador, metas, prova, pdf, temas, max, anuncios, suporte, ia, recordes, foco, checkins, prioridades, startup, respirar, respirar_max
 // As que dependem do banco entram sozinhas, quando ele responde que já tem as funções (campo ferramentas).
 // Quem fica em cada plano: matriz confirmada pelo Felipe em 29/12/2026 (docs/MATRIZ-PLANOS-ATUALIZADA.md, no altiplano-servidor)
 const PRONTAS = new Set([]);
-const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades'] };
+const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades'], respiracao: ['respirar', 'respirar_max'] };
 const lerProntas = (r) => { for (const [nome, codigos] of Object.entries(DO_BANCO)) if (r?.ferramentas) for (const c of codigos) PRONTAS[nome.split('+').every((n) => r.ferramentas[n] === true) ? 'add' : 'delete'](c); };
 // [recurso, Free, Plus, Max, código]. 1 = incluído, 0 = não incluído, texto = quantidade. Com código fora de PRONTAS, o 1 vira "Em breve".
 const TABELA_PLANOS = [
-  ['Rotina', [['Minha Casa', 1, 1, 1], ['Agenda com 1 lembrete', 1, 1, 1], ['Agenda que se repete', 0, 1, 1], ['Vários lembretes por compromisso', 0, 1, 1, 'lembretes'], ['Planejador de rotina', 0, 0, 1, 'planejador']]],
+  ['Rotina', [['Minha Casa', 1, 1, 1], ['Agenda com 1 lembrete', 1, 1, 1], ['Agenda que se repete', 0, 1, 1], ['Vários lembretes por compromisso', 0, 1, 1, 'lembretes'], ['Respiração guiada, com sons', 0, 1, 1, 'respirar'], ['Ritmo próprio e resumo das pausas', 0, 0, 1, 'respirar_max'], ['Planejador de rotina', 0, 0, 1, 'planejador']]],
   ['Estudos', [['Cronômetro livre e Pomodoro 25/5', 1, 1, 1], ['Pomodoro 50/10, 90/20 e blocos', 0, 1, 1], ['Flashcards', 0, 1, 1, 'flashcards'], ['Análise do estudo', 0, 1, 1, 'foco'], ['Modo prova e caderno de erros avançado', 0, 0, 1, 'prova']]],
   ['Academia e corrida', [['Fichas da Academia', '1', '14', '14'], ['Exercícios por ficha', '6', '20', '20'], ['Evolução da carga', 0, 1, 1], ['Recordes', 0, 1, 1, 'recordes'], ['Volume por músculo', 0, 0, 1, 'volume'], ['Periodização de treino', 0, 0, 1, 'periodizacao'], ['Corrida registrada à mão', 1, 1, 1], ['Corrida com GPS, histórico e ritmo', 0, 1, 1]]],
   ['Tarefas', [['Tarefas básicas', 1, 1, 1], ['Subtarefas, projetos e quadro', 0, 1, 1], ['Etiquetas', 0, 1, 1, 'etiquetas'], ['Matriz urgente e importante', 0, 1, 1, 'prioridades'], ['Dependências, marcos, linha do tempo e estimativas', 0, 0, 1, 'dependencias']]],
@@ -1962,7 +2007,7 @@ function botaoTema() {
 const ABAS_BARRA = [['meudia', 'Minha Casa', 'casa'], ['conversas', 'Mensagens', 'conversas'], ['tarefas', 'Tarefas', 'tarefas']];
 // o que não cabe na barra nem no menu do topo, em grupos. No computador, some daqui o que já está no menu
 const ITENS_MAIS = (todos) => [
-  ['Rotina', [cel() && ['agenda', 'Agenda', 'agenda'], ['meudia/estudo', 'Estudos', 'estudos'], ['meudia/treino', 'Academia', 'academia'], ['meudia/corrida', 'Corrida', 'corrida'], ['meudia/rotina', 'Rotina', 'agenda'], temFerramenta('cartoes') && ['cartoes', 'Cartões', 'cartoes'], temFerramenta('progresso') && ['progresso', 'Progresso', 'progresso']]],
+  ['Rotina', [cel() && ['agenda', 'Agenda', 'agenda'], ['meudia/estudo', 'Estudos', 'estudos'], ['meudia/treino', 'Academia', 'academia'], ['meudia/corrida', 'Corrida', 'corrida'], ['meudia/rotina', 'Rotina', 'agenda'], temFerramenta('respiracao') && ['respirar', 'Respirar', 'respirar'], temFerramenta('cartoes') && ['cartoes', 'Cartões', 'cartoes'], temFerramenta('progresso') && ['progresso', 'Progresso', 'progresso']]],
   ['Comunidade', [['grupos', 'Grupos', 'pessoas'], cel() && ['mural', 'Mural', 'mural'], ['tarefas/ranking', 'Ranking', 'ranking'], temNoticias() && ['mural/noticias', 'Notícias', 'noticias']]],
   ['Você', [cel() && ['perfil', 'Perfil e configurações', 'perfil'], ['ajuda', 'Ajuda', 'ajuda']]],
 ].map(([grupo, itens]) => [grupo, itens.filter((i) => i && (todos || !escondidos().includes(i[0])))]).filter(([, itens]) => itens.length);
@@ -4483,6 +4528,7 @@ function desenharCasa(el, d, k, est) {
         temHoje && semPasso && !semPomodoro && h('div', { class: '-my-2' }, discreto('Sugestão de próximo passo', 'passo', () => avisarPlano(semPasso))));
     }
     if (temHoje && !dia.live && !novo && passo?.tipo !== 'estudo') topo.append(linhaPomodoro(k, a?.item?.category === 'estudo' ? a.titulo : ''));
+    if (temFerramenta('respiracao') && !dia.live && !novo) topo.append(linhaRespirar());
     if (foco) topo.querySelector(`[data-k="${foco}"]`)?.focus({ preventScroll: true });
   }
   clearInterval(est.pulso);
@@ -7139,7 +7185,7 @@ PARTES_CONFIG.baixar = ['Baixar em planilha', (el) => { const p = trancado('expo
 /* ---------- tela Hoje: próximo passo, Pomodoro e matriz de urgente e importante ---------- */
 // Só aparecem quando o banco responde que tem as funções (ferramentas.hoje). Nada aqui guarda dado novo: o Pomodoro é a mesma sessão da tela
 // Estudos, e a matriz muda só a prioridade e a data da tarefa.
-Object.assign(DESENHOS, { pomodoro: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.500 1.500M9.500 2.500h5', mover: 'M8 20V5M4.500 8.500L8 5l3.500 3.500M16 4v15M12.500 15.500L16 19l3.500-3.500', ampliar: 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7' });
+Object.assign(DESENHOS, { respirar: 'M12 15.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM6.300 6.300a8 8 0 0 0 0 11.400M17.700 6.300a8 8 0 0 1 0 11.400', pomodoro: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.500 1.500M9.500 2.500h5', mover: 'M8 20V5M4.500 8.500L8 5l3.500 3.500M16 4v15M12.500 15.500L16 19l3.500-3.500', ampliar: 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7' });
 Object.assign(NOMES_TELA, { progresso: 'Progresso', planejador: 'Planejar a semana', prova: 'Modo prova', cartoes: 'Cartões', matriz: 'Urgente e importante' });
 DENTRO_DE.matriz = 2;
 
@@ -7231,6 +7277,7 @@ function cartaoPomodoro(topo, dia, k, est) {
     troca(pe, { foco: () => [b('Pausar', 'pausa', mandar('live_pause', { p_on: true })), fim('verde')], parado: () => [segue('Continuar', 'verde'), fim()],
       descanso: () => [segue('Pular intervalo'), fim()], descansoparado: () => [b('Continuar intervalo', 'pausa', mandar('live_pomo', { p_do: 'continuar' }), 'verde'), fim()],
       volta: () => [segue(`Começar bloco ${p.n + 1}`, 'verde'), fim()], fim: () => [fim('verde'), p.n < 12 && segue('Mais um bloco')] }[e.f]());
+    if (temFerramenta('respiracao') && !['foco', 'parado'].includes(e.f)) pe.append(linkRespirar('pausa'));
     if (tinha) (pe.querySelector(`[data-k="${tinha}"]`) || pe.firstElementChild)?.focus({ preventScroll: true });
   }
   function andar() {
@@ -7349,7 +7396,100 @@ function entradaDaMatriz() {
   if (partes()[0] !== 'tarefas' || !temFerramenta('hoje')) return;
   for (const x of document.querySelectorAll(cel() ? '#conteudo .bm-anotar>[data-k=detalhes]' : '#conteudo .bm-barra>.bm-seg')) if (x.nextElementSibling?.dataset.k !== 'ver-matriz') x.after(h('a', { class: 'bm-link', href: '#/matriz', 'data-k': 'ver-matriz' }, 'Urgente e importante'));
 }
-{ let pedido = 0; new MutationObserver(() => { pedido ||= requestAnimationFrame(() => { pedido = 0; entradaDaMatriz(); }); }).observe($('#conteudo'), { childList: true, subtree: true }); }
+{ let pedido = 0; new MutationObserver(() => { pedido ||= requestAnimationFrame(() => { pedido = 0; entradaDaMatriz(); respirarNoIntervalo(); }); }).observe($('#conteudo'), { childList: true, subtree: true }); }
+
+/* ---------- respirar: pausa guiada ---------- */
+// Nada vai para o servidor: a escolha e a lista das pausas ficam no aparelho e somem ao sair da conta. Sem ponto, sequência ou ranking.
+// Cada ritmo são os segundos de [inspirar, segurar, soltar, segurar].
+const RITMOS_AR = { caixa: ['Caixa', [4, 4, 4, 4]], '478': ['4-7-8', [4, 7, 8, 0]], funda: ['Profunda', [4, 0, 4, 0]], meu: ['Meu ritmo', null] };
+const PARTES_AR = ['Inspire', 'Segure', 'Solte', 'Segure'], SONS_AR = { '': 'Sem som', chuva: 'Chuva', suave: 'Ruído suave', mar: 'Mar', vento: 'Vento' };
+const MINUTOS_AR = [1, 2, 3, 5, 10], MINUTOS_MAX = [15, 20], SONS_MAX = ['mar', 'vento'], GUARDA_PAUSAS = 300;
+const linkRespirar = (de) => h('a', { class: 'btn leve', href: '#/respirar' + (de ? '/' + de : ''), 'data-k': 'respirar', 'data-trava': trancado('breathing') || null }, 'Respirar');
+const linhaRespirar = () => h('div', { class: 'pomo-linha' }, icone('respirar', 20), h('span', {}, 'Pausa para respirar'), linkRespirar());
+// na tela do cronômetro, que é do módulo: aparece no intervalo e no fim, e some quando o foco volta
+function respirarNoIntervalo() {
+  const c = document.querySelector('#conteudo .bm-foco'), ja = c?.querySelector('[data-k=respirar]'); if (!c) return;
+  const pode = temFerramenta('respiracao') && /^(descanso|volta|fim)/.test(c.dataset.f || '');
+  if (pode && !ja) { const a = linkRespirar('pausa'); a.classList.add('cheio'); c.append(a); } else if (!pode && ja) ja.remove();
+}
+async function paginaRespirar(el, de) {
+  const volta = de === 'pausa' ? 'meudia/agora' : inicio(), corpo = h('div', { class: 'grid gap-3' }); telaConfig(el, 'Respirar', volta, corpo);
+  const minha = vez; if (!minhaAssinatura()) await lerAssinatura().catch(() => {}); if (minha !== vez) return;
+  if (!temFerramenta('respiracao')) return troca(corpo, h('p', { class: 'cartao suave' }, 'Ainda não está disponível.'));
+  const plano = trancado('breathing'); if (plano) return troca(corpo, cartaoTrancado('Pausa para respirar', 'Um círculo mostra a hora de inspirar, segurar e soltar o ar, com som de chuva se você quiser.', plano));
+  const presoMax = trancado('breathing_custom'), numero = (v, min, max, senao) => { const n = Math.round(Number(v)); return v !== '' && n >= min && n <= max ? n : senao; };
+  const g = doModulo('respirar') || {}, meu = [[1, 4], [0, 4], [1, 6], [0, 0]].map(([min, senao], i) => numero(g.meu?.[i] ?? '', min, 20, senao));
+  const e = { ritmo: Object.hasOwn(RITMOS_AR, g.ritmo) && !(presoMax && g.ritmo === 'meu') ? g.ritmo : 'caixa', min: [...MINUTOS_AR, ...(presoMax ? [] : MINUTOS_MAX)].includes(g.min) ? g.min : 2, som: Object.hasOwn(SONS_AR, g.som) && !(presoMax && SONS_MAX.includes(g.som)) ? g.som : '' };
+  const lembrarEscolha = () => doModulo('respirar', { ...e, meu }), tempos = () => RITMOS_AR[e.ritmo][1] || meu;
+  let s = null, quadro = 0, somDeFundo = null, tela = null;
+
+  const aneis = [1, .78, .56].map((t) => h('i', { style: `--t:${t}` })), orbe = h('div', { class: 'ar-orbe', 'aria-hidden': 'true' }, aneis);
+  const parte = h('p', { class: 'ar-parte', 'aria-live': 'polite' }), conta = h('p', { class: 'ar-conta num', 'aria-hidden': 'true' }), resta = h('p', { class: 'num', role: 'timer', 'aria-live': 'off' }), convite = h('h2', { class: 'ar-convite' }, 'Libera a tensão com Exercícios de Respiração.'), pe = h('div', { class: 'ar-pe' });
+  const palco = h('section', { class: 'ar-palco', 'aria-label': 'Exercício de respiração' }, h('div', { class: 'ar-ceu' }, orbe, h('div', { class: 'ar-meio' }, conta, parte)), convite, resta, pe);
+  const ajustes = h('section', { class: 'cartao grid gap-4', 'aria-label': 'Ajustes' }), resumo = h('div', {});
+  const botaoAr = (texto, chave, fn, classe = '') => h('button', { class: 'btn ' + classe, type: 'button', 'data-k': chave, 'data-sem-som': '', onclick: fn }, texto);
+  const cheio = (v) => orbe.style.setProperty('--ar', semMovimento() ? .7 : (.56 + .44 * v).toFixed(4)), escrever = (x, v) => { if (x.textContent !== v) x.textContent = v; };
+  const calar = () => { somDeFundo?.parar(); somDeFundo = null; }, soar = () => { calar(); if (e.som) somDeFundo = Som.ambiente(e.som); };
+  const acender = async () => { try { const l = await navigator.wakeLock?.request('screen'); if (s?.anda) tela = l; else l?.release(); } catch { /* o aparelho não deixa */ } }, apagar = () => { tela?.release().catch(() => {}); tela = null; };
+
+  // o tempo manda em tudo: pausar é só parar de somar
+  const jaFoi = () => s.antes + (s.anda ? (performance.now() - s.desde) / 1000 : 0);
+  function desenhar() {
+    quadro = 0; if (!s?.anda) return;
+    if (!palco.isConnected) return encerrar();
+    const x = jaFoi(); if (x >= s.total) return concluir();
+    if (x < 0) { escrever(parte, 'Prepare-se'); escrever(conta, String(Math.ceil(-x))); cheio(0); }
+    else {
+      let r = x % s.ciclo, i = 0; while (r >= s.t[i]) { r -= s.t[i]; i++; }
+      const f = r / s.t[i], suave = f * f * (3 - 2 * f); cheio([suave, 1, 1 - suave, 0][i]);
+      escrever(parte, PARTES_AR[i]); escrever(conta, String(Math.ceil(s.t[i] - r)));
+    }
+    escrever(resta, `Faltam ${relogioCurto(Math.min(s.total, s.total - x))}`);
+    quadro = requestAnimationFrame(desenhar);
+  }
+  const focar = (chave) => pe.querySelector(`[data-k="${chave}"]`)?.focus({ preventScroll: true });
+  function andar() { s.anda = true; s.desde = performance.now(); soar(); acender(); troca(pe, botaoAr('Pausar', 'ar-pausar', () => { pausar(); focar('ar-seguir'); }), botaoAr('Encerrar', 'ar-fim', encerrar)); cancelAnimationFrame(quadro); desenhar(); }
+  function pausar() {
+    if (!s?.anda) return; s.antes = jaFoi(); s.anda = false; cancelAnimationFrame(quadro); calar(); apagar(); escrever(parte, 'Pausado'); escrever(conta, '');
+    troca(pe, botaoAr('Continuar', 'ar-seguir', () => { andar(); focar('ar-pausar'); }, 'verde'), botaoAr('Encerrar', 'ar-fim', encerrar));
+  }
+  function comecar() {
+    const t = tempos(), ciclo = t.reduce((a, b) => a + b, 0);
+    s = { t, ciclo, total: Math.max(1, Math.round(e.min * 60 / ciclo)) * ciclo, antes: -3, anda: false, ritmo: e.ritmo }; lembrarEscolha(); convite.hidden = ajustes.hidden = resumo.hidden = true; andar(); focar('ar-pausar'); palco.scrollIntoView({ block: 'nearest' });
+  }
+  function soltar() { cancelAnimationFrame(quadro); calar(); apagar(); s = null; }
+  // vale o que foi feito: com menos de 20 segundos não entra na lista
+  function anotarPausa(seg) { if (seg < 20) return; const l = doModulo('pausas'); doModulo('pausas', [{ em: Date.now(), s: Math.round(seg), r: s.ritmo }, ...(Array.isArray(l) ? l : [])].slice(0, GUARDA_PAUSAS)); }
+  function encerrar() { if (s) { anotarPausa(jaFoi()); soltar(); } parado(); focar('ar-comecar'); }
+  function concluir() { anotarPausa(s.total); soltar(); parado(true); focar('ar-comecar'); }
+  function parado(fim) {
+    cheio(fim ? 1 : .2); escrever(conta, ''); escrever(parte, fim ? 'Muito bem' : 'Pronto?'); escrever(resta, fim ? 'Volte com calma.' : 'Sente-se com as costas apoiadas e solte os ombros.');
+    troca(pe, botaoAr(fim ? 'Fazer de novo' : 'Começar', 'ar-comecar', comecar, 'verde'), fim && h('a', { class: 'btn', href: '#/' + volta }, de === 'pausa' ? 'Voltar ao Pomodoro' : 'Concluir')); convite.hidden = !!fim; ajustes.hidden = resumo.hidden = false; pintarResumo();
+  }
+  function pintarAjustes(foco) {
+    const ficha = (q, v, texto, preso) => h('button', { type: 'button', class: 'min-h-11!', 'data-k': `ar-${q}-${v}`, 'aria-pressed': String(e[q] === v), 'data-trava': preso || null, onclick: () => { e[q] = v; lembrarEscolha(); pintarAjustes(`ar-${q}-${v}`); if (q === 'som') { calar(); if (v) { const a = somDeFundo = Som.ambiente(v); setTimeout(() => { if (!s && somDeFundo === a) calar(); }, 4000); } } } }, texto);
+    const grupo = (nome, ...f) => h('div', { class: 'grid gap-2' }, h('h2', { class: 'text-base!' }, nome), f), fichas = (nome, l) => h('div', { class: 'bm-fichas', role: 'group', 'aria-label': nome }, l);
+    const campos = e.ritmo === 'meu' && h('div', { class: 'grid grid-cols-2 gap-3' }, ['Inspirar', 'Segurar cheio', 'Soltar', 'Segurar vazio'].map((n, i) => { const min = i % 2 ? 0 : 1, c = h('input', { type: 'number', inputmode: 'numeric', min, max: 20, value: meu[i], onchange: () => { meu[i] = numero(c.value, min, 20, meu[i]); c.value = meu[i]; lembrarEscolha(); explica.textContent = dizer(); } }); return campo(n, c); }), h('p', { class: 'suave mini col-span-2' }, 'Em segundos, até 20 cada.'));
+    const dizer = () => { const x = tempos(); return `${PARTES_AR.map((n, i) => x[i] > 0 && `${n.toLowerCase()} por ${x[i]}`).filter(Boolean).join(', ')} segundos.`.replace(/^./, (c) => c.toUpperCase()); }, explica = h('p', { class: 'suave mini', role: 'status' }, dizer());
+    troca(ajustes, grupo('Ritmo', fichas('Ritmo', Object.entries(RITMOS_AR).map(([id, [nome]]) => ficha('ritmo', id, nome, id === 'meu' && presoMax))), explica, campos),
+      grupo('Tempo', fichas('Tempo', [...MINUTOS_AR, ...MINUTOS_MAX].map((m) => ficha('min', m, `${m} min`, MINUTOS_MAX.includes(m) && presoMax)))),
+      grupo('Som de fundo', fichas('Som de fundo', Object.entries(SONS_AR).map(([id, nome]) => ficha('som', id, nome, SONS_MAX.includes(id) && presoMax))), !Som.ligado() && h('p', { class: 'suave mini' }, 'Os sons do Altiplano estão desligados. Ligue em ', h('a', { href: '#/config/som' }, 'Sons'), '.')),
+      h('p', { class: 'suave mini' }, 'Se sentir tontura, pare e respire normalmente. Não substitui atendimento de saúde.'));
+    if (foco) ajustes.querySelector(`[data-k="${foco}"]`)?.focus({ preventScroll: true });
+  }
+  function pintarResumo() {
+    const l = doModulo('pausas'), pausas = Array.isArray(l) ? l.filter((x) => x?.em > 0 && x.s > 0) : []; if (!pausas.length) return resumo.replaceChildren();
+    const limpar = h('button', { class: 'texto-btn mini min-h-11 w-fit', type: 'button', 'data-k': 'ar-limpar', onclick: async () => { if (!await confirmar('Apagar a lista de pausas?', 'Ela só existe neste aparelho. Não dá para desfazer.', 'Apagar', true)) return; doModulo('pausas', []); pintarResumo(); aviso('Lista apagada.'); } }, 'Apagar lista'), nota = h('p', { class: 'suave mini' }, 'Fica só neste aparelho e some quando você sai da conta.'), preso = trancado('breathing_stats');
+    if (preso) return troca(resumo, h('section', { class: 'cartao grid gap-2 justify-items-start' }, h('button', { class: 'btn leve', type: 'button', 'data-trava': preso }, 'Resumo das pausas'), nota, limpar));
+    const dias = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 6 + i); const f = new Date(d); f.setDate(f.getDate() + 1); return { nome: d.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric' }).replace('.', ''), v: pausas.filter((x) => x.em >= +d && x.em < +f).reduce((a, x) => a + x.s, 0), n: pausas.filter((x) => x.em >= +d && x.em < +f).length }; });
+    const texto = (v) => (v < 60 ? `${v} s` : duracao(v)), total = dias.reduce((a, d) => a + d.v, 0), n = dias.reduce((a, d) => a + d.n, 0);
+    troca(resumo, blocoConfig('Suas pausas', h('p', { class: 'mt-1 num' }, n ? `${plural(n, 'pausa', 'pausas')} nos últimos 7 dias, ${texto(total)} no total.` : 'Nenhuma pausa nos últimos 7 dias.'), n > 0 && graficoColunas(dias, texto, 'Tempo respirando por dia'), nota, limpar));
+  }
+  const sumiu = () => { if (document.hidden) { if (s) pausar(); else calar(); } };
+  document.addEventListener('visibilitychange', sumiu);
+  troca(corpo, palco, ajustes, resumo); pintarAjustes(); parado();
+  return () => { document.removeEventListener('visibilitychange', sumiu); if (s) { anotarPausa(jaFoi()); soltar(); } calar(); };
+}
 
 /* ---------- cadeados ---------- */
 // Marca nas telas o que o plano da pessoa não tem. Com as travas desligadas não há nada em "bloqueados", e nada disto roda.
@@ -7384,6 +7524,7 @@ document.addEventListener('click', tocouCadeado, true); document.addEventListene
 
 const PAGINAS = { progresso: paginaProgresso, planejador: paginaPlanejador, prova: paginaProva, cartoes: paginaCartoes, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, titular: paginaTitular, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, confirmar: paginaConfirmar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
 PAGINAS.matriz = paginaMatriz;
+PAGINAS.respirar = paginaRespirar;
 
 /* ---------- partida ---------- */
 let CONFIG = {};
