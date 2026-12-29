@@ -942,6 +942,24 @@ select.ed-estado[data-s=dominado]{border-color:var(--green);color:var(--green-te
 .pz-ar span{width:120px;height:120px;border-radius:50%;background:var(--green);opacity:.35;transform:scale(.45);animation:pz-ar 10s ease-in-out infinite}
 @keyframes pz-ar{0%{transform:scale(.45)}40%{transform:scale(1)}100%{transform:scale(.45)}}
 @media(prefers-reduced-motion:reduce){.pz-ar{display:none}}
+/* ---------- finanças ---------- */
+.fi-abas a{text-decoration:none}
+.fi-abas [aria-current]{background:var(--cheio);border-color:var(--cheio);color:var(--nele)}
+.fi-saldo{font-size:1.75rem;line-height:1.2;font-weight:700;overflow-wrap:anywhere}
+.fi-mes{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fi-mes h2{text-align:center}
+.fi-cor{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 1px var(--borda)}
+.fi-lista{margin:0;padding:0;list-style:none}
+.fi-lista li+li{border-top:1px solid var(--line)}
+.fi-conta{display:flex;align-items:center;gap:8px;min-height:60px}
+.fi-conta .linha-config{flex:1;min-width:0}
+.fi-lista .nome{min-width:0}
+.fi-ganho{color:var(--green)}
+.fi-atraso{color:var(--danger);font-weight:600}
+.barra i.fi-passou{background:var(--danger)}
+.fi-pontos{display:grid;gap:8px;margin:0;padding-left:1.2em;list-style:disc}
+.fi-cats{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.fi-cats .barra{margin-top:6px}
 /* ---------- tela Hoje: Pomodoro e matriz ---------- */
 #avisos .oferta button{flex:none;white-space:nowrap}
 .casa-lado{display:flex;align-items:center;gap:2px;margin:-10px -10px -10px 0}
@@ -1652,11 +1670,11 @@ const PLANOS = [
 // O widget do Android fica fora até existir a versão do app que o tem. A data em uma frase já existe no app, por isso não tem código.
 // Quem fica em cada plano: matriz confirmada pelo Felipe em 29/12/2026 (docs/MATRIZ-PLANOS-ATUALIZADA.md, no altiplano-servidor)
 const PRONTAS = new Set([]);
-const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], edital: ['edital', 'cicloauto'], montanha: ['temporadas'], dupla: ['dupla'], pausa: ['pausa'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades', 'campo', 'pomocasa', 'passo'] };
+const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], edital: ['edital', 'cicloauto'], montanha: ['temporadas'], dupla: ['dupla'], pausa: ['pausa'], financas: ['financas'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades', 'campo', 'pomocasa', 'passo'] };
 const lerProntas = (r) => { for (const [nome, codigos] of Object.entries(DO_BANCO)) if (r?.ferramentas) for (const c of codigos) PRONTAS[nome.split('+').every((n) => r.ferramentas[n] === true) ? 'add' : 'delete'](c); };
 // [recurso, Free, Plus, Max, código]. 1 = incluído, 0 = não incluído, texto = quantidade. Com código fora de PRONTAS, o 1 vira "Em breve".
 const TABELA_PLANOS = [
-  ['Rotina', [['Minha Casa', 1, 1, 1], ['Agenda com 1 lembrete', 1, 1, 1], ['Lembretes de água e de dormir', 1, 1, 1, 'pausa'], ['Pausa ativa e rotina noturna guiadas', 0, 1, 1, 'pausa'], ['Agenda que se repete', 0, 1, 1], ['Vários lembretes por compromisso', 0, 1, 1, 'lembretes'], ['Escrever a data em uma frase', 0, 1, 1], ['Tarefa, compromisso, nota e ideia em um campo só', 0, 1, 1, 'campo'], ['Pomodoro na Minha Casa', 0, 1, 1, 'pomocasa'], ['Próximo passo sugerido', 0, 0, 1, 'passo'], ['Planejador de rotina', 0, 0, 1, 'planejador']]],
+  ['Rotina', [['Minha Casa', 1, 1, 1], ['Agenda com 1 lembrete', 1, 1, 1], ['Finanças: lançamentos, contas a pagar e orçamento', 0, 1, 1, 'financas'], ['Finanças: 12 meses e projeção', 0, 0, 1, 'financas'], ['Lembretes de água e de dormir', 1, 1, 1, 'pausa'], ['Pausa ativa e rotina noturna guiadas', 0, 1, 1, 'pausa'], ['Agenda que se repete', 0, 1, 1], ['Vários lembretes por compromisso', 0, 1, 1, 'lembretes'], ['Escrever a data em uma frase', 0, 1, 1], ['Tarefa, compromisso, nota e ideia em um campo só', 0, 1, 1, 'campo'], ['Pomodoro na Minha Casa', 0, 1, 1, 'pomocasa'], ['Próximo passo sugerido', 0, 0, 1, 'passo'], ['Planejador de rotina', 0, 0, 1, 'planejador']]],
   ['Estudos', [['Cronômetro livre e Pomodoro 25/5', 1, 1, 1], ['Pomodoro 50/10, 90/20 e blocos', 0, 1, 1], ['Flashcards', 0, 1, 1, 'flashcards'], ['Edital e ciclo de estudos', 0, 1, 1, 'edital'], ['Ciclo sugerido pelo app', 0, 0, 1, 'cicloauto'], ['Análise do estudo', 0, 1, 1, 'foco'], ['Modo prova e caderno de erros avançado', 0, 0, 1, 'prova']]],
   ['Academia e corrida', [['Fichas da Academia', '1', '14', '14'], ['Exercícios por ficha', '6', '20', '20'], ['Evolução da carga', 0, 1, 1], ['Recordes', 0, 1, 1, 'recordes'], ['Volume por músculo', 0, 0, 1, 'volume'], ['Periodização de treino', 0, 0, 1, 'periodizacao'], ['Corrida registrada à mão', 1, 1, 1], ['Corrida com GPS, histórico e ritmo', 0, 1, 1]]],
   ['Tarefas', [['Tarefas básicas', 1, 1, 1], ['Subtarefas, projetos e quadro', 0, 1, 1], ['Etiquetas', 0, 1, 1, 'etiquetas'], ['Matriz urgente e importante', 0, 1, 1, 'prioridades'], ['Dependências, marcos, linha do tempo e estimativas', 0, 0, 1, 'dependencias']]],
@@ -2195,7 +2213,7 @@ function botaoTema() {
 const ABAS_BARRA = [['meudia', 'Minha Casa', 'casa'], ['conversas', 'Mensagens', 'conversas'], ['tarefas', 'Tarefas', 'tarefas']];
 // o que não cabe na barra nem no menu do topo, em grupos. No computador, some daqui o que já está no menu
 const ITENS_MAIS = (todos) => [
-  ['Rotina', [cel() && ['agenda', 'Agenda', 'agenda'], ['meudia/estudo', 'Estudos', 'estudos'], temFerramenta('edital') && ['edital', 'Edital', 'edital'], ['meudia/treino', 'Academia', 'academia'], ['meudia/corrida', 'Corrida', 'corrida'], ['meudia/rotina', 'Rotina', 'agenda'], temFerramenta('pausa') && ['pausa', 'Pausa e noite', 'pausa'], temFerramenta('cartoes') && ['cartoes', 'Cartões', 'cartoes'], temFerramenta('progresso') && ['progresso', 'Progresso', 'progresso'], temFerramenta('montanha') && ['montanha', 'Sua Montanha', 'montanha']]],
+  ['Rotina', [cel() && ['agenda', 'Agenda', 'agenda'], ['meudia/estudo', 'Estudos', 'estudos'], temFerramenta('edital') && ['edital', 'Edital', 'edital'], ['meudia/treino', 'Academia', 'academia'], ['meudia/corrida', 'Corrida', 'corrida'], ['meudia/rotina', 'Rotina', 'agenda'], temFerramenta('pausa') && ['pausa', 'Pausa e noite', 'pausa'], temFerramenta('financas') && ['financas', 'Finanças', 'financas'], temFerramenta('cartoes') && ['cartoes', 'Cartões', 'cartoes'], temFerramenta('progresso') && ['progresso', 'Progresso', 'progresso'], temFerramenta('montanha') && ['montanha', 'Sua Montanha', 'montanha']]],
   ['Comunidade', [['grupos', 'Grupos', 'pessoas'], temFerramenta('dupla') && ['dupla', 'Dupla de Foco', 'dupla'], cel() && ['mural', 'Mural', 'mural'], ['tarefas/ranking', 'Ranking', 'ranking'], temNoticias() && ['mural/noticias', 'Notícias', 'noticias']]],
   ['Você', [cel() && ['perfil', 'Perfil e configurações', 'perfil'], ['ajuda', 'Ajuda', 'ajuda']]],
 ].map(([grupo, itens]) => [grupo, itens.filter((i) => i && (todos || !escondidos().includes(i[0])))]).filter(([, itens]) => itens.length);
@@ -7796,6 +7814,132 @@ async function paginaPausa(el, parte) {
 }
 Object.assign(NOMES_TELA, { pausa: 'Pausa e noite' }); DENTRO_DE.pausa = 3;
 
+/* ---------- finanças ---------- */
+// Só a própria pessoa vê. Não entra em ranking, perfil, grupo, montanha nem empresa, e só guarda depois que ela ativa.
+Object.assign(DESENHOS, { financas: 'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-4v4M17 13.500h.01' });
+const CONTAS_FIN = { conta: 'Conta no banco', dinheiro: 'Dinheiro', cartao: 'Cartão', poupanca: 'Poupança', outro: 'Outra' }, REPETE_FIN = { none: 'Não repete', weekly: 'Toda semana', monthly: 'Todo mês', yearly: 'Todo ano' };
+const CORES_FIN = [['#0F5140', 'Verde'], ['#0E7490', 'Azul-petróleo'], ['#1D4ED8', 'Azul'], ['#6D28D9', 'Roxo'], ['#BE185D', 'Rosa'], ['#B91C1C', 'Vermelho'], ['#B45309', 'Laranja'], ['#475569', 'Cinza']];
+// "1.234,56", "1234.56" e "12" viram centavos; o que não for número vira null
+const emCentavos = (texto) => { let s = String(texto).replace(/[R$\s]/g, ''); s = s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : /^-?\d{1,3}(\.\d{3})+$/.test(s) ? s.replace(/\./g, '') : s; return /^-?\d+(\.\d{1,2})?$/.test(s) ? Math.round(Number(s) * 100) : null; };
+const deCentavos = (c) => (c / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+const mesDe = (d) => { const n = diaDe(d).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }); return n[0].toUpperCase() + n.slice(1); };
+const outroMes = (d, n) => { const x = diaDe(d); x.setDate(1); x.setMonth(x.getMonth() + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-01`; };
+const venceEm = (n) => (n < -1 ? `Venceu há ${-n} dias` : n === -1 ? 'Venceu ontem' : n === 0 ? 'Vence hoje' : n === 1 ? 'Vence amanhã' : `Vence em ${n} dias`);
+let mesFin = null;
+async function paginaFinancas(el, parte = '') {
+  if (!minhaAssinatura()) await lerAssinatura().catch(() => {});
+  const corpo = h('div', { class: 'grid gap-3' }), desenhar = (...f) => troca(corpo, f), hoje = new Date().toLocaleDateString('sv'), partes = [['', 'Mês'], ['contas', 'A pagar'], ['orcamento', 'Orçamento'], ['relatorio', 'Relatório'], ['ajustes', 'Ajustes']];
+  telaConfig(el, 'Finanças', inicio(), corpo);
+  if (!temFerramenta('financas')) return desenhar(h('p', { class: 'cartao suave' }, 'Ainda não está disponível.'));
+  const estado = await rpc('fin_state'), plano = !estado.pode && (trancado('finance') || 'Plus'), pede = (fn) => (plano ? () => avisarPlano(plano) : fn);
+  const acao = (texto, fn, classe = '', k) => h('button', { class: 'btn ' + classe, type: 'button', 'data-k': k, onclick: fn }, texto), hoje1 = outroMes(hoje, 0);
+  if (!estado.ativo) return ativar();
+  if (!partes.some(([k]) => k === parte)) parte = '';
+  mesFin ||= hoje1;
+  const abas = h('nav', { class: 'nt-chips fi-abas', 'aria-label': 'Partes de Finanças' }, partes.map(([k, n]) => h('a', { class: 'nt-chip', 'aria-current': k === parte ? 'page' : null, href: '#/financas' + (k && '/' + k) }, n)));
+  let contas = [], cats = [];
+  const lerBase = async () => { [contas, cats] = await Promise.all([rpc('fin_account_list'), rpc('fin_category_list')]); }, abertas = () => contas.filter((c) => !c.arquivada), catDe = (id) => cats.find((c) => c.id === id);
+  const refazer = () => ({ '': mes, contas: aPagar, orcamento, relatorio, ajustes })[parte]();
+  const valor = (c, extra) => h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', maxlength: 16, required: true, placeholder: '0,00', value: c == null ? '' : deCentavos(c), ...extra });
+  const lerValor = (campoV, zero) => { const c = emCentavos(campoV.value); if (c == null || (zero ? false : c <= 0)) { campoV.focus(); throw new Error('Escreva o valor assim: 25,90.'); } return c; };
+  const linha = (v, max, extra) => h('input', { type: 'text', maxlength: max, value: v || '', autocomplete: 'off', ...extra });
+  const bolinha = (cor) => h('i', { class: 'fi-cor', style: `background:${cor}`, 'aria-hidden': 'true' });
+  const trocaMes = () => h('div', { class: 'fi-mes' }, h('button', { class: 'icone', type: 'button', 'aria-label': 'Mês anterior', 'data-k': 'antes', onclick: () => { mesFin = outroMes(mesFin, -1); refazer(); } }, seta('M15 5l-7 7 7 7')), h('h2', { 'aria-live': 'polite' }, mesDe(mesFin)), h('button', { class: 'icone', type: 'button', 'aria-label': 'Próximo mês', 'data-k': 'depois', onclick: () => { mesFin = outroMes(mesFin, 1); refazer(); } }, seta('M9 5l7 7-7 7')));
+  const mostrar = (...f) => { const k = corpo.contains(document.activeElement) && document.activeElement.dataset.k; desenhar(abas, plano && cartaoTrancado('Finanças', 'O que você já lançou continua aqui para ver e apagar.', plano), ...f); if (k) corpo.querySelector(`[data-k="${k}"]`)?.focus({ preventScroll: true }); };
+  await lerBase(); await refazer(); const atual = abas.querySelector('[aria-current]'); abas.scrollLeft = Math.max(0, atual.offsetLeft - abas.offsetLeft - 16);
+
+  function ativar() {
+    if (plano) return desenhar(cartaoTrancado('Finanças', 'Lance o que entra e o que sai, defina um limite por mês e não esqueça contas a pagar.' + (estado.guardado ? ' O que você já lançou continua guardado.' : ''), plano), estado.guardado && blocoConfig('O que está guardado', h('p', { class: 'suave mt-1 mb-4' }, 'Você pode apagar tudo mesmo sem o plano.'), apagarTudo()));
+    desenhar(h('section', { class: 'cartao' }, h('h2', {}, estado.guardado ? 'Finanças está desativada' : 'Saiba para onde vai o seu dinheiro'), h('p', { class: 'mt-2' }, 'Você anota o que entra e o que sai, define um limite por mês e recebe um lembrete das contas a pagar.'),
+      h('ul', { class: 'fi-pontos mt-4' }, ['Só você vê. Não aparece em ranking, perfil, grupo nem empresa.', 'O app não se liga ao seu banco e não pede senha nem número de cartão.', 'Dá para desativar ou apagar tudo quando quiser.'].map((x) => h('li', {}, x))),
+      h('p', { class: 'suave mini mt-4' }, 'Ao ativar, você autoriza o Altiplano a guardar o que lançar aqui, só para mostrar a você.'), botao('Ativar Finanças', async () => { await rpc('fin_enable', { p_on: true }); return paginaFinancas(el, parte); }, 'verde cheio mt-4')), estado.guardado && apagarTudo());
+  }
+  function apagarTudo() { return botao('Apagar tudo de Finanças', async () => { if (!await confirmar('Apagar tudo de Finanças?', 'Somem as contas, os lançamentos, os limites e as contas a pagar, e os lembretes delas na Agenda. Não dá para desfazer.', 'Apagar tudo')) return; await rpc('fin_erase'); aviso('Tudo apagado.'); return paginaFinancas(el); }, 'perigo cheio'); }
+
+  // ---------- lançar ----------
+  function lancar(x, tipoIni = 'expense') {
+    let tipo = x?.tipo || tipoIni; const v = valor(x?.valor, { 'data-k': 'valor' }), d = h('input', { type: 'date', required: true, value: x?.dia || (mesFin === hoje1 ? hoje : mesFin) }), txt = linha(x?.texto, 120, { placeholder: 'Ex.: Feira da semana' }), pago = h('input', { type: 'checkbox', role: 'switch', checked: x ? x.pago : true });
+    const cat = h('select', { 'data-k': 'cat' }), conta = h('select', {}, opcoes(contas.filter((c) => !c.arquivada || c.id === x?.conta).map((c) => [c.id, c.nome]), x?.conta || preferencia('finconta'))), nomePago = h('span', { class: 'nome' });
+    if (!abertas().length && !x) { aviso('Crie uma conta em Ajustes primeiro.', true); return; }
+    const seg = h('div', { class: 'abas', role: 'group', 'aria-label': 'Tipo' }), pintar = () => { troca(seg, [['expense', 'Gasto'], ['income', 'Ganho']].map(([k, n]) => h('button', { type: 'button', 'aria-pressed': String(k === tipo), onclick: () => { tipo = k; pintar(); seg.querySelector('[aria-pressed=true]').focus(); } }, n))); const era = cat.value || x?.categoria; troca(cat, opcoes([['', 'Sem categoria'], ...cats.filter((c) => c.tipo === tipo).map((c) => [c.id, c.nome])], era)); nomePago.textContent = tipo === 'income' ? 'Já recebi' : 'Já paguei'; }; pintar();
+    fichaEdital(x ? 'Editar lançamento' : 'Lançar', [seg, campo('Valor (R$)', v), campo('Categoria', cat), campo('Descrição (opcional)', txt), h('div', { class: 'grid grid-cols-2 gap-3' }, campo('Data', d), campo('Conta', conta)), h('label', { class: 'linha-config' }, nomePago, pago)], async () => {
+      await rpc('fin_transaction_save', { p_id: x?.id || null, p_account: conta.value, p_category: cat.value || null, p_kind: tipo, p_cents: lerValor(v), p_date: d.value || null, p_description: txt.value, p_paid: pago.checked }); preferir('finconta', conta.value); if (!x) mesFin = outroMes(d.value, 0); aviso(x ? 'Lançamento salvo.' : 'Lançado.'); await refazer();
+    }, { salvar: x ? 'Salvar' : 'Lançar', extra: x && apagarLanc(x) });
+    if (!x) v.focus();
+  }
+  function apagarLanc(x) { return botao('Apagar lançamento', async (b) => { if (!await confirmar('Apagar o lançamento?', `${x.texto || catDe(x.categoria)?.nome || 'Lançamento'}, ${reais(x.valor)}.`, 'Apagar')) return; await rpc('fin_transaction_delete', { p_id: x.id }); b.closest('dialog')?.close(); await refazer(); }, 'perigo'); }
+  function linhaLanc(x) {
+    const c = catDe(x.categoria), nome = x.texto || c?.nome || (x.tipo === 'income' ? 'Ganho' : 'Gasto');
+    return h('li', {}, h('button', { class: 'linha-config', type: 'button', 'data-k': x.id, onclick: () => (plano ? janelaVer(x, nome) : lancar(x)) }, bolinha(c?.cor || '#475569'), h('span', { class: 'nome grid' }, h('span', { class: 'wrap-anywhere' }, nome), h('span', { class: 'suave mini' }, [diaCurto(x.dia), x.texto && c?.nome, contas.length > 1 && contas.find((k) => k.id === x.conta)?.nome, !x.pago && (x.tipo === 'income' ? 'a receber' : 'a pagar')].filter(Boolean).join(' · '))), h('strong', { class: 'num shrink-0' + (x.tipo === 'income' ? ' fi-ganho' : '') }, (x.tipo === 'income' ? '+ ' : '− ') + reais(x.valor))));
+  }
+  function janelaVer(x, nome) { const j = janela(nome, h('div', { class: 'grid gap-4' }, h('p', {}, `${reais(x.valor)}, em ${diaCurto(x.dia)}.`), apagarLanc(x)), { classe: 'gaveta' }); return j; }
+
+  async function mes() {
+    const filtro = mes.filtro || '', q = { p_month: mesFin, p_category: filtro || null };
+    let [r, l] = await Promise.all([rpc('fin_transaction_summary', { p_month: mesFin }), rpc('fin_transaction_list', q)]); const itens = [...l.itens], lista = h('ul', { class: 'fi-lista' }), mais = h('div', {});
+    const pintar = () => { troca(lista, itens.map(linhaLanc)); troca(mais, itens.length < l.total && botao('Ver mais', async () => { itens.push(...(await rpc('fin_transaction_list', { ...q, p_offset: itens.length })).itens); pintar(); }, 'cheio mt-2')); }; pintar();
+    mostrar(h('section', { class: 'cartao' }, h('p', { class: 'suave' }, 'Saldo das contas'), h('p', { class: 'fi-saldo num' }, reais(r.saldo)), h('div', { class: 'grid grid-cols-2 gap-2 mt-4' }, acao('Lançar gasto', pede(() => lancar()), 'verde', 'gasto'), acao('Lançar ganho', pede(() => lancar(null, 'income')), '', 'ganho'))),
+      h('section', { class: 'cartao' }, trocaMes(), h('ul', { class: 'pg-lista num mt-2' }, [['Entrou', r.ganhos], ['Saiu', r.gastos], ['Sobrou', r.ganhos - r.gastos], r.a_receber > 0 && ['A receber', r.a_receber], r.a_pagar > 0 && ['A pagar', r.a_pagar]].filter(Boolean).map(([n, v]) => h('li', {}, h('span', {}, n), h('strong', {}, reais(v)))))),
+      h('section', { class: 'cartao' }, h('h2', {}, 'Lançamentos'), cats.length > 0 && (l.total > 0 || filtro) && h('div', { class: 'mt-3' }, campo('Categoria', h('select', { 'data-k': 'filtro', onchange: (e) => { mes.filtro = e.target.value; refazer(); } }, opcoes([['', 'Todas'], ...cats.map((c) => [c.id, c.nome])], filtro)))),
+        itens.length ? [lista, mais] : h('p', { class: 'suave mt-2' }, filtro ? 'Nada nesta categoria neste mês.' : 'Nada lançado neste mês. Comece pelo último gasto que você lembra.')));
+  }
+
+  // ---------- contas a pagar ----------
+  function conta1(b) {
+    const n = linha(b?.nome, 80, { required: true, placeholder: 'Ex.: Internet' }), v = valor(b?.valor), d = h('input', { type: 'date', required: true, value: b?.vence || hoje }), r = h('select', {}, opcoes(Object.entries(REPETE_FIN), b?.repete || 'none')), c = h('select', {}, opcoes([['', 'Sem categoria'], ...cats.filter((x) => x.tipo === 'expense').map((x) => [x.id, x.nome])], b?.categoria)), l = h('input', { type: 'checkbox', role: 'switch', checked: b ? b.lembra : true });
+    fichaEdital(b ? 'Editar conta' : 'Nova conta a pagar', [campo('Nome', n), campo('Valor (R$)', v, 'Se muda todo mês, use um valor aproximado.'), h('div', { class: 'grid grid-cols-2 gap-3' }, campo('Vencimento', d), campo('Repetição', r)), campo('Categoria', c), h('label', { class: 'linha-config' }, h('span', { class: 'nome grid' }, 'Lembrar na Agenda', h('span', { class: 'suave mini' }, 'Um dia antes. O valor não aparece lá.')), l)], async () => {
+      await rpc('fin_bill_save', { p_id: b?.id || null, p_title: n.value, p_cents: lerValor(v), p_due: d.value || null, p_recurrence: r.value, p_category: c.value || null, p_remind: l.checked }); aviso('Conta salva.'); await refazer();
+    }, { salvar: b ? 'Salvar' : 'Criar conta', extra: b && apagarConta(b) });
+  }
+  function apagarConta(b) { return botao('Apagar conta', async (x) => { if (!await confirmar('Apagar a conta?', `${b.nome}, ${reais(b.valor)}.${b.lembra ? ' O lembrete na Agenda também sai.' : ''}`, 'Apagar')) return; await rpc('fin_bill_delete', { p_id: b.id }); x.closest('dialog')?.close(); await refazer(); }, 'perigo'); }
+  function pagar(b) {
+    const c = h('select', {}, opcoes([...abertas().map((x) => [x.id, x.nome]), ['', 'Não lançar']], preferencia('finconta'))), d = h('input', { type: 'date', required: true, max: hoje, value: hoje });
+    fichaEdital('Pagar ' + b.nome, [h('p', { class: 'fi-saldo num' }, reais(b.valor)), !plano && campo('Lançar o gasto em', c), !plano && campo('Pago em', d), h('p', { class: 'suave mini' }, 'O app só anota. O pagamento você faz no seu banco.')], async () => { await rpc('fin_bill_pay', { p_id: b.id, p_account: plano ? null : c.value || null, p_date: d.value || null }); aviso(b.repete === 'none' || plano ? 'Conta paga.' : 'Conta paga. A próxima já está na lista.'); await refazer(); }, { salvar: 'Marcar como paga' });
+  }
+  async function aPagar() {
+    const r = await rpc('fin_bill_list_due'), soma = r.abertas.filter((b) => b.dias <= 30).reduce((s, b) => s + b.valor, 0);
+    mostrar(h('section', { class: 'cartao' }, h('p', { class: 'suave' }, 'Até daqui a 30 dias'), h('p', { class: 'fi-saldo num' }, reais(soma)), acao('Nova conta a pagar', pede(() => conta1()), 'verde cheio mt-4', 'nova')),
+      r.abertas.length ? h('section', { class: 'cartao' }, h('h2', {}, 'Em aberto'), h('ul', { class: 'fi-lista mt-2' }, r.abertas.map((b) => h('li', { class: 'fi-conta' }, h('button', { class: 'linha-config', type: 'button', 'data-k': b.id, onclick: () => (plano ? janela(b.nome, h('div', { class: 'grid gap-4' }, h('p', {}, `${reais(b.valor)}, vence em ${diaCurto(b.vence)}.`), apagarConta(b)), { classe: 'gaveta' }) : conta1(b)) }, h('span', { class: 'nome grid' }, h('span', { class: 'wrap-anywhere' }, b.nome), h('span', { class: 'suave mini' + (b.dias < 0 ? ' fi-atraso' : '') }, [venceEm(b.dias), b.repete !== 'none' && REPETE_FIN[b.repete].toLowerCase()].filter(Boolean).join(' · '))), h('strong', { class: 'num shrink-0' }, reais(b.valor))), h('button', { class: 'btn', type: 'button', 'aria-label': 'Pagar ' + b.nome, onclick: () => pagar(b) }, 'Pagar')))))
+        : h('p', { class: 'cartao suave' }, 'Nenhuma conta em aberto. Cadastre as que vencem todo mês e o app cria a próxima quando você paga.'),
+      r.pagas.length > 0 && h('details', { class: 'cartao' }, h('summary', {}, 'Pagas há pouco'), h('ul', { class: 'fi-lista mt-2' }, r.pagas.map((b) => h('li', { class: 'fi-conta' }, h('span', { class: 'nome grid flex-1 min-w-0' }, h('span', { class: 'wrap-anywhere' }, b.nome), h('span', { class: 'suave mini num' }, `${reais(b.valor)} · paga em ${dataLonga(b.paga_em)}`)), botao('Desfazer', async () => { await rpc('fin_bill_unpay', { p_id: b.id }); await refazer(); }))))));
+  }
+
+  // ---------- orçamento ----------
+  async function orcamento() {
+    const os = await rpc('fin_budget_list', { p_month: mesFin }), livres = cats.filter((c) => c.tipo === 'expense' && !os.some((o) => o.categoria === c.id));
+    const limite = (o) => { const c = h('select', {}, opcoes(livres.map((x) => [x.id, x.nome]))), v = valor(o?.limite), grava = (cents) => rpc('fin_budget_save', { p_category: o?.categoria || c.value, p_month: mesFin, p_cents: cents });
+      fichaEdital(o ? 'Limite de ' + o.nome : 'Novo limite', [!o && campo('Categoria', c), campo('Limite por mês (R$)', v, `Vale de ${mesDe(mesFin).toLowerCase()} em diante, até você mudar.`)], async () => { await grava(lerValor(v)); await refazer(); }, { extra: o && botao('Tirar o limite', async (b) => { await grava(0); b.closest('dialog')?.close(); await refazer(); }) }); };
+    const l = os.reduce((s, o) => s + o.limite, 0), g = os.reduce((s, o) => s + o.gasto, 0);
+    mostrar(h('section', { class: 'cartao' }, trocaMes(), os.length ? h('p', { class: 'mt-2 num' }, `${reais(g)} de ${reais(l)}`) : h('p', { class: 'suave mt-2' }, 'Escolha quanto quer gastar por mês em cada categoria. O app mostra quanto ainda cabe.'), livres.length > 0 && acao('Novo limite', pede(() => limite()), (os.length ? '' : 'verde ') + 'cheio mt-4', 'novo')),
+      os.map((o) => { const pct = Math.round(o.gasto * 100 / o.limite), sobra = o.limite - o.gasto; return h('button', { class: 'cartao block w-full text-left', type: 'button', 'data-k': o.categoria, onclick: pede(() => limite(o)) }, h('span', { class: 'flex items-baseline justify-between gap-3' }, h('strong', { class: 'min-w-0 wrap-anywhere' }, bolinha(o.cor), ' ', o.nome), h('span', { class: 'num shrink-0' }, pct + '%')), h('span', { class: 'suave mini num block mt-1 mb-2' }, `${reais(o.gasto)} de ${reais(o.limite)}`), h('span', { class: 'barra block', 'aria-hidden': 'true' }, h('i', { class: pct > 100 ? 'fi-passou' : null, style: `width:${Math.min(100, pct)}%` })), h('span', { class: 'mini num block mt-2' + (sobra < 0 ? ' fi-atraso' : '') }, sobra < 0 ? `Passou ${reais(-sobra)}` : `Ainda cabem ${reais(sobra)}`)); }));
+  }
+
+  // ---------- relatório ----------
+  async function relatorio() {
+    if (plano) return mostrar();
+    const [r, a] = await Promise.all([rpc('fin_report', { p_period: 'month', p_month: mesFin }), estado.pode_max ? rpc('fin_report', { p_period: 'year', p_month: mesFin }) : null]);
+    const grupo = (tipo, titulo, vazio) => { const xs = r.categorias.filter((c) => c.tipo === tipo), t = xs.reduce((s, c) => s + c.valor, 0), ant = xs.reduce((s, c) => s + c.antes, 0), dif = t - ant; return [h('h3', { class: 'mt-5' }, titulo), t > 0 || ant > 0 ? [h('p', { class: 'suave mini num' }, `${reais(t)}` + (ant ? `, ${dif === 0 ? 'igual ao mês anterior' : `${reais(Math.abs(dif))} a ${dif > 0 ? 'mais' : 'menos'} que no mês anterior`}` : '')), h('ul', { class: 'fi-cats mt-2' }, xs.filter((c) => c.valor > 0).map((c) => h('li', {}, h('div', { class: 'flex justify-between gap-3' }, h('span', { class: 'min-w-0 wrap-anywhere' }, c.nome), h('span', { class: 'num shrink-0' }, `${reais(c.valor)} · ${Math.round(c.valor * 100 / t)}%`)), h('div', { class: 'barra', 'aria-hidden': 'true' }, h('i', { style: `width:${c.valor * 100 / t}%;background:${c.cor}` })))))] : h('p', { class: 'suave' }, vazio)]; };
+    const cols = (k) => a.meses.map((m) => ({ v: m[k], nome: mesDe(m.mes), curto: diaDe(m.mes).toLocaleDateString('pt-BR', { month: 'short' })[0].toUpperCase() })), p = a?.projecao;
+    mostrar(h('section', { class: 'cartao' }, trocaMes(), grupo('expense', 'Para onde foi', 'Nenhum gasto pago neste mês.'), grupo('income', 'De onde veio', 'Nenhum ganho recebido neste mês.')),
+      a ? [h('section', { class: 'cartao' }, h('h2', {}, 'Últimos 12 meses'), a.meses.some((m) => m.gastos || m.ganhos) ? [h('h3', { class: 'mt-4' }, 'Gastos'), graficoColunas(cols('gastos'), reais, 'Gastos por mês') || h('p', { class: 'suave' }, 'Nenhum gasto.'), h('h3', { class: 'mt-5' }, 'Ganhos'), graficoColunas(cols('ganhos'), reais, 'Ganhos por mês') || h('p', { class: 'suave' }, 'Nenhum ganho.')] : h('p', { class: 'suave mt-1' }, 'O gráfico aparece quando houver lançamentos.')),
+          h('section', { class: 'cartao' }, h('h2', {}, 'Como o mês deve terminar'), h('p', { class: 'suave mini mt-1' }, `Estimativa até ${diaCurto(p.fim_do_mes)}. Soma só o que você já anotou.`), h('p', { class: 'fi-saldo num mt-3' }, reais(p.previsto)), h('ul', { class: 'pg-lista num mt-2' }, [['Saldo de hoje', p.saldo], ['Contas a pagar', -p.contas || 0], ['A receber e a pagar', p.pendentes]].map(([n, v]) => h('li', {}, h('span', {}, n), h('strong', {}, reais(v))))), p.meses_da_media > 0 && h('p', { class: 'suave mt-3' }, p.meses_da_media === 1 ? `No mês passado você gastou ${reais(p.media_gastos)}.` : `Você gastou em média ${reais(p.media_gastos)} por mês nos últimos ${p.meses_da_media} meses com lançamentos.`))]
+        : cartaoTrancado('12 meses e projeção', 'Veja a tendência do ano e uma estimativa de como o mês deve terminar.', trancado('finance_reports') || 'Max'));
+  }
+
+  // ---------- ajustes ----------
+  async function ajustes() {
+    await lerBase();
+    const editConta = (c) => { const n = linha(c?.nome, 40, { required: true, placeholder: 'Ex.: Banco' }), t = h('select', {}, opcoes(Object.entries(CONTAS_FIN), c?.tipo || 'conta')), v = valor(c ? c.inicial : 0), arq = h('input', { type: 'checkbox', role: 'switch', checked: !!c?.arquivada });
+      fichaEdital(c ? 'Editar conta' : 'Nova conta', [campo('Nome', n), campo('Tipo', t), campo('Quanto havia no começo (R$)', v, 'Pode ser negativo. Não coloque número de conta nem de cartão.'), c && h('label', { class: 'linha-config' }, h('span', { class: 'nome grid' }, 'Arquivar', h('span', { class: 'suave mini' }, 'Sai do saldo e da lista. Os lançamentos ficam.')), arq)], async () => { await rpc('fin_account_save', { p_id: c?.id || null, p_name: n.value, p_kind: t.value, p_initial: lerValor(v, true), p_archived: arq.checked }); await refazer(); }); };
+    const editCat = (c) => { const n = linha(c?.nome, 40, { required: true }), t = h('select', {}, opcoes([['expense', 'Gasto'], ['income', 'Ganho']], c?.tipo || 'expense')), cor = h('select', {}, opcoes(CORES_FIN, c?.cor || '#0F5140'));
+      fichaEdital(c ? 'Editar categoria' : 'Nova categoria', [campo('Nome', n), !c && campo('Tipo', t), campo('Cor', cor)], async () => { await rpc('fin_category_save', { p_id: c?.id || null, p_name: n.value, p_kind: t.value, p_color: cor.value }); await refazer(); }, { extra: c && botao('Apagar categoria', async (b) => { if (!await confirmar('Apagar a categoria?', `Os lançamentos de ${c.nome} ficam, sem categoria. O limite dela sai.`, 'Apagar')) return; await rpc('fin_category_delete', { p_id: c.id }); b.closest('dialog')?.close(); await refazer(); }, 'perigo') }); };
+    mostrar(blocoConfig('Contas', h('ul', { class: 'fi-lista mt-2' }, contas.map((c) => h('li', {}, h('button', { class: 'linha-config', type: 'button', 'data-k': c.id, onclick: pede(() => editConta(c)) }, h('span', { class: 'nome grid' }, h('span', { class: 'wrap-anywhere' }, c.nome), h('span', { class: 'suave mini' }, CONTAS_FIN[c.tipo] + (c.arquivada ? ', arquivada' : ''))), h('strong', { class: 'num shrink-0' }, reais(c.saldo)))))), acao('Nova conta', pede(() => editConta()), 'cheio mt-3', 'nconta')),
+      blocoConfig('Categorias', h('ul', { class: 'fi-lista mt-2' }, cats.map((c) => h('li', {}, h('button', { class: 'linha-config', type: 'button', 'data-k': c.id, onclick: pede(() => editCat(c)) }, bolinha(c.cor), h('span', { class: 'nome wrap-anywhere' }, c.nome), h('span', { class: 'suave mini' }, c.tipo === 'income' ? 'ganho' : 'gasto'))))), acao('Nova categoria', pede(() => editCat()), 'cheio mt-3', 'ncat')),
+      blocoConfig('Privacidade', h('p', { class: 'suave mt-1 mb-4' }, `Você ativou em ${dataLonga(estado.desde)}. Só você vê o que lança aqui.`), h('div', { class: 'grid gap-2' }, botao('Desativar e guardar os dados', async () => { if (!await confirmar('Desativar Finanças?', 'O que você lançou fica guardado e volta quando você ativar de novo. Os lembretes que já estão na Agenda continuam lá.', 'Desativar')) return; await rpc('fin_enable', { p_on: false }); return paginaFinancas(el); }, 'cheio'), apagarTudo())));
+  }
+}
+Object.assign(NOMES_TELA, { financas: 'Finanças' }); DENTRO_DE.financas = 3;
+
 /* ---------- baixar em planilha (CSV) ---------- */
 // Ponto e vírgula, vírgula nos números e marca de UTF-8: é o que o Excel em português abre direto.
 // Texto que começa como fórmula ganha um apóstrofo, para a planilha não executar nada.
@@ -8080,7 +8224,7 @@ const tocouCadeado = (e) => { const x = vigiaCadeados && e.target.closest?.('[da
 document.addEventListener('click', tocouCadeado, true); document.addEventListener('keydown', tocouCadeado, true);
 
 const PAGINAS = { progresso: paginaProgresso, planejador: paginaPlanejador, prova: paginaProva, cartoes: paginaCartoes, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, titular: paginaTitular, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, confirmar: paginaConfirmar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
-PAGINAS.matriz = paginaMatriz; PAGINAS.edital = paginaEdital; PAGINAS.montanha = paginaMontanha; PAGINAS.dupla = paginaDupla; PAGINAS.pausa = paginaPausa;
+PAGINAS.matriz = paginaMatriz; PAGINAS.edital = paginaEdital; PAGINAS.montanha = paginaMontanha; PAGINAS.dupla = paginaDupla; PAGINAS.pausa = paginaPausa; PAGINAS.financas = paginaFinancas;
 
 /* ---------- partida ---------- */
 let CONFIG = {};
