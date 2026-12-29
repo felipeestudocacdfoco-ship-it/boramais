@@ -296,6 +296,8 @@ async function openCompany(id,page){
  remember();await loadCompany(id)
  settled();let last=c.events?stored(memory(id)):null
  if(last?.role!==c.role)last=null
+ // "Mais" é só o caminho de saída: quem volta à empresa começa pelo Início
+ if(last?.page==='more')last.page='home'
  state={...initial,unit:c.units?.some(u=>u.id===last?.unit)?last.unit:'',span:last?.span||'day'}
  show(page||last?.page||'home',{filter:page?'':last?.filter||''})
 }
@@ -348,7 +350,7 @@ function paint(reset=true){
  const live=!!c?.events
  const pages={spaces:spaceView,pedido:requestView,acompanhar:followView,news:newsView,queue:queueView,review:reviewView,adminCompany:adminCompanyView,home,agenda,clients,detail,tickets,thread,team:teamView,tasks:taskView,notices,orders,more,reports,config,identity,units:unitsView,plan:planView,help:helpView,helpThread,myAgenda,myTasks}
  let nav=''
- if(live&&isTeam())nav=navItem('Início','home','home')+navItem('Agenda','myAgenda','date')+navItem('Tarefas','myTasks','check')+navItem('Suporte','help','chat')
+ if(live&&isTeam())nav=navItem('Início','home','home')+navItem('Agenda','myAgenda','date')+navItem('Tarefas','myTasks','check')+navItem('Suporte','help','chat')+navItem('Mais','more','more')
  else if(live)nav=navItem('Início','home','home')+navItem('Agenda','agenda','date')+(isClient()?navItem('Atendimento','tickets','chat'):navItem('Clientes','clients','people')+navItem('Atendimento','tickets','chat',true)+navItem('Relatórios','reports','chart',true))+navItem('Mais','more','more')
  const who=c?{name:c.name,logo:c.logo,sub:isTeam()&&c.member||roles[c.role]}:{name:'@'+me.name,sub:platform.includes(state.page)?'Administração':'Meus espaços'}
  document.body.classList.toggle('na-empresa',!!c)
@@ -660,7 +662,10 @@ function planView(){
 function extraLinks(){
  return '<div class="shortcuts">'+(isClient()?'':link('Tarefas','go','tasks',c.tasks.filter(t=>current(t)&&t.state!=='Concluída').length+' em aberto'))+kinds().map(m=>link(m,'kind',m,c.orders.filter(o=>current(o)&&o.kind===m&&o.stage!=='Concluído').length+' em aberto')).join('')+(c.modules.includes('Turmas')?link('Turmas','go','agenda','Horários e reservas'):'')+link('Avisos','go','notices',unread().length+(unread().length===1?' novo':' novos'))+'</div>'
 }
-function more(){return title('Mais',c.name)+grid(stack((isClient()?'':link('Atendimento','go','tickets','Conversas com os clientes','no-menu')+link('Equipe','go','team')+link('Suporte da equipe','go','help',openHelp().length+' em aberto')+link('Relatórios','go','reports','','no-menu'))+link('Configurações','go','config')+link('Trocar de espaço','switcher'))+extraLinks())}
+function more(){
+ if(isTeam())return title('Mais',c.name)+card(stack(link('Meus espaços','spaces','','Convites, reservas e avisos da sua conta')+link('Trocar de espaço','switcher','','Pessoal e outras empresas')))
+ return title('Mais',c.name)+grid(stack((isClient()?'':link('Atendimento','go','tickets','Conversas com os clientes','no-menu')+link('Equipe','go','team')+link('Suporte da equipe','go','help',openHelp().length+' em aberto')+link('Relatórios','go','reports','','no-menu'))+link('Configurações','go','config')+link('Trocar de espaço','switcher'))+extraLinks())
+}
 const normalize=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
 function lookup(label){return '<label>'+label+'<input id="lookup" type="search" placeholder="Pesquisar…" value="'+h(state.search)+'"></label>'}
 function filterField(label,opts){return select(label,'filter',[['','Todos'],...opts],state.filter,'data-filter="filter"')}
