@@ -3406,7 +3406,7 @@ async function paginaEstagiario(el) {
 }
 
 /* ---------- contatos diários: Professor, Personal, Corredor e Versículo do Dia ---------- */
-// Texto pronto, um por dia, escolhido pelo servidor. Só aparece quando o banco avisa que tem as funções. O Versículo só existe para quem ligou.
+// Texto pronto, um por dia, escolhido pelo servidor. Só aparece quando o banco avisa que tem as funções. Todos nascem ligados; só se desliga em Configurações.
 // Não entram na conta de mensagens novas do menu: lá ficam só as pessoas, os grupos e o Estagiário.
 let contatos = { l: [] }, pedindoContatos = null;
 const temContatos = () => Boolean(eu) && temFerramenta('contatos');
@@ -3433,7 +3433,7 @@ function cartaoContato() {
   const l = meusContatos().filter((c) => !c.opcional && c.ligado && c.pode && c.titulo), c = l[Math.floor((agora() - 10800) / 86400) % l.length];
   return c?.novo && h('a', { class: 'cartao linha-msg', href: '#/contato/' + c.slug, 'data-k': 'contato-do-dia' }, rostoContato(c, 36), h('span', { class: 'min-w-0 flex-1' }, h('span', { class: 'suave mini block' }, `Mensagem de hoje · ${c.nome}`), h('strong', { class: 'block truncate' }, c.titulo)), seta(DIREITA_CONTATO));
 }
-// O Versículo não é contato: é um aviso do dia, inteiro, só para quem ligou. Some ao abrir ou dispensar.
+// O Versículo não é contato: é um aviso do dia, inteiro. Some ao abrir ou dispensar.
 function avisoVersiculo() {
   const c = meusContatos().find((x) => x.opcional && x.ligado && x.pode && x.novo && x.texto); if (!c) return null;
   const fechar = h('button', { class: 'icone', type: 'button', 'aria-label': `Dispensar ${c.nome}`, onclick: () => { guardarContato({ slug: c.slug, novo: false }); rpc('daily_contact_mark_read', { p_content_id: c.id }).catch((e) => { guardarContato({ slug: c.slug, novo: true }); aviso(e.message, true); }); } }, svg('0 0 24 24', [{ d: 'M6 6l12 12M18 6L6 18' }], { width: 20, height: 20, stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round' }));
