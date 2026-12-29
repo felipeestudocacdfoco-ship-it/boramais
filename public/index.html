@@ -865,6 +865,20 @@ dialog.previa{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;
 .loja .cartao{display:grid;gap:8px;align-content:space-between;padding:12px}
 .loja .amostra{display:grid;place-items:center;width:100%;height:96px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
 .anuncio{border:1px dashed var(--line);border-radius:var(--raio-g);padding:12px 16px;margin:12px 0}
+/* ---------- conquistas ---------- */
+.cq-emblema{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:50%;background:var(--cheio);color:var(--nele);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--nele) 22%,transparent)}
+.cq-emblema.falta{background:none;color:var(--muted);box-shadow:none;border:2px dashed var(--contorno)}
+.cq-nivel{display:grid;place-items:center;flex:none;width:64px;height:64px;border-radius:var(--raio-cartao);background:var(--cheio);color:var(--nele);font-size:var(--t-tela);font-weight:700}
+.cq-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:16px 8px;margin-top:16px}
+.cq-lista li{display:grid;justify-items:center;align-content:start;gap:4px;text-align:center;font-size:var(--t-nota);line-height:1.3}
+.cq-linha{display:flex;flex-wrap:wrap;gap:8px 16px}
+.cq-linha li{display:flex;align-items:center;gap:8px;font-size:var(--t-nota)}
+.cq-linha .cq-emblema{width:32px;height:32px}.cq-linha svg{width:16px;height:16px}
+#avisos .cq-aviso{display:flex;align-items:center;gap:12px;pointer-events:auto;padding:12px;width:100%}
+#avisos .cq-aviso .grid{flex:1;min-width:0}
+#avisos .cq-aviso button{min-height:44px;min-width:44px;padding:0 12px;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+@keyframes cq-ganha{from{transform:scale(.4) rotate(-25deg);opacity:0}60%{transform:scale(1.12) rotate(4deg);opacity:1}to{transform:none}}
+.cq-aviso .cq-emblema,.cq-lista .ganhou .cq-emblema{animation:cq-ganha .6s var(--curva) both}
 /* ---------- progresso e cartões ---------- */
 .desenho-pessoa{display:block;width:100%;height:auto;aspect-ratio:8/3;border-radius:var(--raio-cartao)}
 .pj-area{position:relative;height:150px;margin:20px 8px 0 0;border-bottom:1px solid var(--line);color:var(--green);touch-action:pan-y}
@@ -2167,7 +2181,7 @@ const paraVoce = (t = meuTour()) => {
 };
 const ITENS_MAIS = (todos) => { const meus = todos ? [] : paraVoce(), ja = meus.map(([r]) => r); return [['Para você', meus], ...GRUPOS_MAIS(todos).map(([g, l]) => [g, l.filter(([r]) => !ja.includes(r))])].filter(([, l]) => l.length); };
 const GRUPOS_MAIS = (todos) => [
-  ['Rotina', [cel() && ['agenda', 'Agenda', 'agenda'], ['meudia/estudo', 'Estudos', 'estudos'], ['meudia/treino', 'Academia', 'academia'], ['meudia/corrida', 'Corrida', 'corrida'], ['meudia/rotina', 'Rotina', 'agenda'], temFerramenta('cartoes') && ['cartoes', 'Cartões', 'cartoes'], temFerramenta('progresso') && ['progresso', 'Progresso', 'progresso']]],
+  ['Rotina', [cel() && ['agenda', 'Agenda', 'agenda'], ['meudia/estudo', 'Estudos', 'estudos'], ['meudia/treino', 'Academia', 'academia'], ['meudia/corrida', 'Corrida', 'corrida'], ['meudia/rotina', 'Rotina', 'agenda'], temFerramenta('cartoes') && ['cartoes', 'Cartões', 'cartoes'], temFerramenta('progresso') && ['progresso', 'Progresso', 'progresso'], temFerramenta('conquistas') && ['conquistas', 'Conquistas', 'conquistas']]],
   ['Comunidade', [['grupos', 'Grupos', 'pessoas'], cel() && ['mural', 'Mural', 'mural'], ['tarefas/ranking', 'Ranking', 'ranking'], temNoticias() && ['mural/noticias', 'Notícias', 'noticias']]],
   ['Você', [cel() && ['perfil', 'Perfil e configurações', 'perfil'], ['ajuda', 'Ajuda', 'ajuda']]],
 ].map(([grupo, itens]) => [grupo, itens.filter((i) => i && (todos || !escondidos().includes(i[0])))]).filter(([, itens]) => itens.length);
@@ -2183,7 +2197,7 @@ function abrirMais() {
       botao('Mostrar', async () => { await guardarTour({ mostrar: true }); j.fechar(); abrirMais(); }))), { classe: 'mais gaveta' });
 }
 // 3 é o Mais: os lugares que se acham por ele
-const DENTRO_DE = { meudia: 0, conversas: 1, conversa: 1, estagiario: 1, convite: 1, tarefas: 2, agenda: 3, mural: 3, grupos: 3, perfil: 3, config: 3, loja: 3, ajuda: 3, dono: 3, planos: 3, progresso: 3, planejador: 3, prova: 3, cartoes: 3 };
+const DENTRO_DE = { meudia: 0, conversas: 1, conversa: 1, estagiario: 1, convite: 1, tarefas: 2, agenda: 3, mural: 3, grupos: 3, perfil: 3, config: 3, loja: 3, ajuda: 3, dono: 3, planos: 3, progresso: 3, planejador: 3, prova: 3, cartoes: 3, conquistas: 3 };
 const lugarNaBarra = (rota = partes()) => (window.BMBModulos && noMais(rota.join('/')) ? 3 : !window.BMBModulos && rota[0] === 'mural' ? 0 : DENTRO_DE[rota[0]]);
 function desenharBarra(tela) {
   const nav = $('#barra'), abas = window.BMBModulos ? ABAS_BARRA : [['mural', 'Mural', 'mural'], ABAS_BARRA[1]];
@@ -3587,6 +3601,7 @@ const DESENHOS = {
   lupa: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16.2 16.2L20.5 20.5',
   pessoas: 'M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 19.5a6.5 6.5 0 0 1 13 0M16 4.9a3.5 3.5 0 0 1 0 6.2M18 13.7a6.5 6.5 0 0 1 3.5 5.8',
   agenda: 'M5 6h14v14H5zM5 10.5h14M9 3.5V8M15 3.5V8', estudos: 'M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13', academia: 'M7 7v10M4 9.5v5M17 7v10M20 9.5v5M7 12h10',
+  conquistas: 'M12 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM8.5 13L7 21l5-2.500 5 2.500-1.500-8',
   cartoes: 'M4 8h12v12H4zM8 8V4h12v12h-4', progresso: 'M4 20V4M4 20h16M7.5 15l4-4.5 3 2.500 5-6.500',
   corrida: 'M12 21a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM12 10v3.5l2.5 1.5M9.5 3h5', ranking: 'M5 20v-7h4v7M10 20V5h4v15M15 20v-9h4v9M3 20h18', noticias: 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2h-1M7.5 9h6M7.5 12.5h6M7.5 16h3.5',
   ajuda: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.500h.01', tarefas: 'M5 5h14v14H5zM8.5 12l2.5 2.5 4.5-5', casa: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', mural: 'M4 5h16M4 10h16M4 15h10M4 20h7',
@@ -3707,7 +3722,7 @@ async function chamar(nome, args) {
   try { r = await pedir(nome, args || {}); } catch { Som.falhou(nome); throw new Error(semRede(0)); }
   // Resposta que chegou depois de trocar de conta não vale: poria dados de uma pessoa na tela de outra.
   if (sessao?.user?.id !== dono) throw new Error('A conta mudou. Abra a tela de novo.');
-  if (!r.error) { if (nome === 'get_me' || nome === 'get_mural') manutencao = ''; if (TOUR_CONTA.has(nome)) tourMudou(); Som.acao(nome, args, r.data); return r.data; }
+  if (!r.error) { if (nome === 'get_me' || nome === 'get_mural') manutencao = ''; if (TOUR_CONTA.has(nome)) tourMudou(); if (DA_CONQUISTA.has(nome)) verConquistas(); Som.acao(nome, args, r.data); return r.data; }
   if (!['P0001', 'PT429'].includes(r.error.code)) { console.warn('BMB', nome, r.error.code || r.status); if (r.status !== 401) Som.falhou(nome); throw new Error(r.status === 401 ? 'Sua sessão venceu. Entre de novo.' : semRede(r.status)); }
   const e = new Error(r.error.message);
   e.dica = r.error.hint;
@@ -6597,6 +6612,7 @@ async function abrirPessoa(u) {
     h('div', { class: 'grid grid-cols-3 gap-2 my-5' }, dado(p.sequencia, 'dia seguido', 'dias seguidos'), dado(p.total, 'check-in', 'check-ins'), dado(p.boras, 'Bora! recebido', 'Bora! recebidos')),
     !p.eu && h('div', { class: 'grid gap-2' }, botao('Mandar mensagem', async () => { const c = await rpc('start_direct', { p_username: p.username }); j.fechar(); ir('conversa/' + c.id); }, 'verde'),
       h('div', { class: 'grid grid-cols-2 gap-2' }, botao('Bloquear', () => { j.fechar(); return bloquear(p.username, () => ir('mural')); }), botao('Denunciar', () => { j.fechar(); denunciarPessoa(p.username); }, 'perigo')))), p.enfeites));
+  if (p.conquistas) $('.cartao-perfil .grid-cols-3', j.el)?.after(h('div', { class: 'mb-5' }, h('h3', { class: 'font-semibold mb-2' }, plural(p.conquistas.length, 'conquista', 'conquistas')), h('ul', { class: 'cq-linha' }, p.conquistas.map((c) => h('li', {}, emblema(c.grupo), h('span', {}, c.nome))))));
 }
 
 /* ---------- conversas ---------- */
@@ -6919,6 +6935,8 @@ async function paginaPerfil(el) {
     !temConfig && h('section', { class: 'cartao' }, h('h2', {}, 'Excluir Minha Conta'), h('p', { class: 'suave mt-1 mb-3' }, `Apaga na hora seu login, perfil, check-ins, mensagens${window.BMBModulos ? ', fotos, tarefas, agenda e registros. O que você compartilhou com um grupo fica nele, sem o seu nome' : ' e fotos'}. Não dá para desfazer.`), h('button', { class: 'btn perigo', type: 'button', onclick: excluirConta }, 'Excluir Minha Conta')),
     // no celular, quem entrou não vê o rodapé: sem a tela de Configurações, os links ficam aqui
     !temConfig && cel() && h('nav', { class: 'sobre', 'aria-label': 'Informações' }, linkRegras(), h('a', { href: '#/termos', 'data-legal': 'termos' }, 'Termos de Uso'), h('a', { href: '#/privacidade', 'data-legal': 'privacidade' }, 'Política de Privacidade'), h('a', { href: 'mailto:contato.boramaisbrasil@gmail.com' }, 'contato.boramaisbrasil@gmail.com'), h('span', {}, 'Altiplano: grátis nesta fase.'))));
+  if (!minhaAssinatura()) await lerAssinatura().catch(() => {});
+  if (temFerramenta('conquistas')) $('.btn.cheio', meuCartao)?.after(h('a', { class: 'btn cheio mt-2', href: '#/conquistas' }, 'Conquistas'));
   // banco sem a parte da loja: o perfil fica como sempre foi
   rpc('profile_customization_get').then((c) => { enfeitar(meuCartao, visivelNoPerfil(c)); $('.btn.cheio', meuCartao)?.after(h('a', { class: 'btn cheio mt-2', href: '#/loja' }, 'Personalizar perfil')); }).catch(() => {});
   if (!temConfig) rpc('list_blocks').then((bs) => { if (bs.length) troca(bloqueados, h('h2', { class: 'mt-5 mb-1' }, 'Bloqueados'), bs.map((u) => h('div', { class: 'item flex items-center justify-between' }, '@' + u, botao('Desbloquear', async (b) => { await rpc('unblock_user', { p_username: u }); b.closest('.item').remove(); })))); }).catch(() => {});
@@ -7249,6 +7267,53 @@ function projecao(k, { de, hoje, ate, meses, total, semana, ritmo }) {
     h('details', { class: 'pg-numeros' }, h('summary', { class: 'mini' }, 'Ver em números'), h('ul', { class: 'mini num' }, pontos.map((p) => h('li', {}, h('span', {}, `${diaDe(p.d).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace(' de ', ' ').replace('.', '')}, ${p.tipo}`), h('span', {}, medida(k, p.v)))))));
 }
 
+/* ---------- conquistas ---------- */
+// Quem decide o que foi ganho é o banco. Não valem ponto nem posição no ranking.
+const GRUPOS_CONQUISTA = { chama: ['Dias seguidos', 'M12 3c1 4 5 5.500 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .5 1.500 1.500 2 2 2 0-3-.5-5 1-8z'], estudo: ['Estudo', DESENHOS.estudos], checkin: ['Check-ins', 'M5 12.500l4.500 4.500L19 7.500'], tarefa: ['Tarefas', DESENHOS.tarefas],
+  projeto: ['Projetos', 'M6 21V4M6 5h11l-2.500 3.500L17 12H6'], grupo: ['Grupos', DESENHOS.pessoas], treino: ['Treinos', DESENHOS.academia], corrida: ['Corrida', DESENHOS.corrida] };
+const emblema = (grupo, falta) => h('span', { class: 'cq-emblema' + (falta ? ' falta' : ''), 'aria-hidden': 'true' }, svg('0 0 24 24', [{ d: GRUPOS_CONQUISTA[grupo]?.[1] || DESENHOS.conquistas }], { width: 24, height: 24, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+const NIVEIS_CONQUISTA = [0, 3, 8, 13, 18];
+const DA_CONQUISTA = new Set(['register_checkin', 'activity_add', 'live_finish', 'task_set_status', 'task_item_toggle', 'project_set_status', 'group_new', 'create_group', 'join_group', 'community_join']);
+let esperaConquista = 0;
+// depois de um registro: pergunta ao banco se algo novo foi ganho. Falhou: fica para a próxima, sem avisar
+function verConquistas() {
+  if (!temFerramenta('conquistas') || trancado('badges')) return;
+  const dono = eu.id; clearTimeout(esperaConquista);
+  esperaConquista = setTimeout(async () => {
+    if (eu?.id !== dono) return;
+    let r; try { r = await pedir('badges_state', { p_so_novas: true }); } catch { return; }
+    if (!r.error && eu?.id === dono && partes()[0] !== 'conquistas') avisarConquistas(r.data);
+  }, 900);
+}
+// várias de uma vez viram um aviso só
+function avisarConquistas({ novas, primeira }) {
+  if (!novas?.length) return;
+  const uma = novas.length === 1 && !primeira, ultima = novas.at(-1), d = aviso('', false, 7000);
+  d.className = 'cq-aviso'; d.append(emblema(ultima.grupo), h('span', { class: 'grid' }, h('strong', {}, primeira ? `Você já tem ${plural(novas.length, 'conquista', 'conquistas')}` : uma ? ultima.nome : `${novas.length} conquistas`), h('span', { class: 'mini' }, primeira ? 'Pelo que já registrou até aqui.' : uma ? 'Você ganhou uma conquista.' : novas.map((x) => x.nome).join(', ') + '.')),
+    h('button', { type: 'button', onclick: () => { d.remove(); for (const j of janelasAbertas()) j.close(); ir('conquistas'); } }, 'Ver'));
+}
+async function paginaConquistas(el) {
+  const corpo = h('div', { class: 'grid gap-3' }); telaConfig(el, 'Conquistas', 'perfil', corpo);
+  if (!minhaAssinatura()) await lerAssinatura().catch(() => {});
+  if (!temFerramenta('conquistas')) return troca(corpo, h('p', { class: 'cartao suave' }, 'Ainda não está disponível.'));
+  let s; try { s = await rpc('badges_state'); } catch (e) { return troca(corpo, h('p', { class: 'cartao suave' }, e.message)); }
+  const minhas = s.lista.filter((x) => x.em), n = minhas.length, novas = new Set(s.primeira ? [] : s.novas.map((x) => x.id));
+  const nivel = NIVEIS_CONQUISTA.filter((v) => n >= v).length, prox = NIVEIS_CONQUISTA[nivel], quanto = (g, v) => (g === 'chama' ? plural(v, 'dia', 'dias') : g === 'grupo' ? plural(v, 'grupo', 'grupos') : g === 'projeto' ? plural(v, 'projeto', 'projetos') : medida(g, v));
+  const barra = (v, alvo, nome) => { const p = Math.min(100, Math.floor((v / alvo) * 100)), b = h('div', { class: 'barra mt-2', role: 'progressbar', 'aria-label': nome, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': p }, h('i', {})); b.firstChild.style.width = p + '%'; return b; };
+  const mostrar = chaveConfig('Mostrar no meu perfil', 'Quem abre o seu perfil vê os nomes das conquistas. Treino e corrida nunca aparecem.', s.publico, async (on) => { const i = $('input', mostrar); i.disabled = true; try { await rpc('badges_public', { p_on: on }); aviso(on ? 'Suas conquistas aparecem no seu perfil.' : 'Só você vê as suas conquistas.'); } catch (e) { i.checked = !on; aviso(e.message, true); } finally { i.disabled = false; } });
+  const datadas = minhas.filter((x) => !x.antiga).sort((a, b) => b.em - a.em), antigas = n - datadas.length;
+  troca(corpo,
+    h('section', { class: 'cartao' }, h('div', { class: 'flex items-center gap-4' }, h('span', { class: 'cq-nivel', 'aria-hidden': 'true' }, nivel), h('div', { class: 'min-w-0 flex-1' }, h('h2', {}, `Nível ${nivel} de ${NIVEIS_CONQUISTA.length}`), h('p', { class: 'suave' }, `${n} de ${plural(s.lista.length, 'conquista', 'conquistas')}`), prox && barra(n - NIVEIS_CONQUISTA[nivel - 1], prox - NIVEIS_CONQUISTA[nivel - 1], 'Caminho até o próximo nível'))),
+      h('p', { class: 'suave mini mt-3' }, (prox ? `${prox - n === 1 ? 'Falta 1 conquista' : `Faltam ${prox - n} conquistas`} para o nível ${nivel + 1}. ` : 'Você chegou ao último nível. ') + 'Conquista não vale ponto nem muda o ranking.')),
+    !s.pode && cartaoTrancado('Ganhar mais conquistas', 'O que você já ganhou continua seu.', trancado('badges') || 'Plus'),
+    (s.pode || s.publico) && h('section', { class: 'grupo-config' }, h('h2', {}, 'Quem vê'), mostrar),
+    Object.keys(GRUPOS_CONQUISTA).map((g) => { const l = s.lista.filter((x) => x.grupo === g), falta = l.find((x) => !x.em); if (!l.length) return null;
+      return h('section', { class: 'cartao' }, h('h2', {}, GRUPOS_CONQUISTA[g][0]), falta && s.pode && h('div', { class: 'mt-1' }, h('p', { class: 'suave' }, `Próxima: ${falta.nome}. Você tem ${quanto(g, falta.valor)}.`), barra(falta.valor, falta.alvo, falta.nome)),
+        h('ul', { class: 'cq-lista' }, l.map((x) => h('li', { class: novas.has(x.id) ? 'ganhou' : null }, emblema(g, !x.em), h('span', {}, x.nome), h('small', { class: 'suave' }, x.em ? (x.antiga ? 'Já tinha' : dataBR(x.em)) : 'Falta'))))); }),
+    n > 0 && h('section', { class: 'cartao' }, h('h2', {}, 'Histórico'), datadas.length > 0 && h('ol', { class: 'grid gap-2 mt-2' }, datadas.map((x) => h('li', { class: 'flex justify-between gap-3' }, h('span', {}, x.nome), h('span', { class: 'suave num' }, dataBR(x.em))))),
+      antigas > 0 && h('p', { class: 'suave mini mt-2' }, `${plural(antigas, 'conquista veio', 'conquistas vieram')} do que você registrou antes de abrir esta tela. O dia certo não ficou guardado.`)),
+    !s.saude && h('p', { class: 'suave mini' }, 'Treino e corrida ficam de fora até você autorizar em Configurações.'));
+}
 async function paginaProjecao(el) {
   const corpo = h('div', { class: 'grid gap-3' }); telaConfig(el, 'Projeção até dezembro', 'progresso', corpo);
   if (!minhaAssinatura()) await lerAssinatura().catch(() => {});
@@ -7504,7 +7569,7 @@ PARTES_CONFIG.widgets = ['Widgets do celular', async (el) => {
 // Só aparecem quando o banco responde que tem as funções (ferramentas.hoje). Nada aqui guarda dado novo: o Pomodoro é a mesma sessão da tela
 // Estudos, e a matriz muda só a prioridade e a data da tarefa.
 Object.assign(DESENHOS, { pomodoro: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.500 1.500M9.500 2.500h5', mover: 'M8 20V5M4.500 8.500L8 5l3.500 3.500M16 4v15M12.500 15.500L16 19l3.500-3.500', ampliar: 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7' });
-Object.assign(NOMES_TELA, { progresso: 'Progresso', planejador: 'Planejar a semana', prova: 'Modo prova', cartoes: 'Cartões', matriz: 'Urgente e importante' });
+Object.assign(NOMES_TELA, { progresso: 'Progresso', planejador: 'Planejar a semana', prova: 'Modo prova', cartoes: 'Cartões', conquistas: 'Conquistas', matriz: 'Urgente e importante' });
 DENTRO_DE.matriz = 2;
 
 /* próximo passo: a sugestão do servidor para quando não há nada por perto. Vem junto com o dia, para o cartão não mudar depois de pintado */
@@ -7746,7 +7811,7 @@ function ligarCadeados() {
 const tocouCadeado = (e) => { const x = vigiaCadeados && e.target.closest?.('[data-trava]'); if (!x || (e.type === 'keydown' && (!x.dataset.travaPapel || !['Enter', ' '].includes(e.key)))) return; e.preventDefault(); e.stopImmediatePropagation(); avisarPlano(x.dataset.trava, x.dataset.nota); };
 document.addEventListener('click', tocouCadeado, true); document.addEventListener('keydown', tocouCadeado, true);
 
-const PAGINAS = { progresso: paginaProgresso, planejador: paginaPlanejador, prova: paginaProva, cartoes: paginaCartoes, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, titular: paginaTitular, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, confirmar: paginaConfirmar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
+const PAGINAS = { progresso: paginaProgresso, planejador: paginaPlanejador, prova: paginaProva, cartoes: paginaCartoes, conquistas: paginaConquistas, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, titular: paginaTitular, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, confirmar: paginaConfirmar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
 PAGINAS.matriz = paginaMatriz;
 
 /* ---------- boas-vindas da montanha ---------- */
