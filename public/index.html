@@ -294,7 +294,13 @@ dialog .comentar{position:sticky;bottom:0}
 .plano-fundador{display:grid;gap:10px;justify-items:start;border-color:var(--gold)!important}
 .plano-fundador h2{color:var(--gold)}
 .faixa-plano{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:10px}
-.faixa-plano .btn{grid-row:2;justify-self:start}
+.faixa-plano>.btn,.faixa-plano .comprar-aqui{grid-column:1/-1;justify-self:start}
+.faixa-plano .comprar-aqui{justify-self:stretch}
+.comprar-aqui{display:grid;gap:8px}
+.comprar-aqui:empty{display:none}
+.comprar-aqui>p:not(:first-child):has(strong){margin-top:8px}
+.opcao-compra{justify-content:space-between;flex-wrap:wrap;gap:0 12px;width:100%;padding-block:8px}
+.opcao-compra .num{font-weight:400}
 .faixa-plano .icone{grid-area:1/2;margin:-10px -10px 0 0}
 .tabela-planos,.tabela-planos tbody{display:grid;gap:12px}
 .tabela-planos thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -927,10 +933,41 @@ let recusaPlano = '';
 const aVenda = (ofertas, id) => ofertas?.cobranca_ligada === true && ofertas.planos?.some((x) => PLANO_DO_SERVIDOR[x.plano] === id && x.a_venda);
 function explicarPlano(texto) {
   recusaPlano = texto; setTimeout(() => { recusaPlano = ''; }, 1500);
-  const plano = /faz parte do (Plus|Max)/.exec(texto)?.[1], venda = h('span', { role: 'status' });
-  const j = janela(plano ? `Recurso do ${plano}` : 'Limite do seu plano', h('div', {}, h('p', { class: 'suave mb-5' }, texto, ' ', venda), h('div', { class: 'flex gap-2 justify-end flex-wrap' },
-    h('button', { class: 'btn', type: 'button', onclick: () => j.fechar() }, 'Agora não'), h('button', { class: 'btn verde', type: 'button', autofocus: true, onclick: () => { j.fechar(); ir('planos'); } }, 'Ver planos'))));
-  if (plano) rpc('subscription_plans').then((o) => { venda.textContent = aVenda(o, plano.toLowerCase()) ? 'Assine para desbloquear.' : `A assinatura do ${plano} ainda não abriu.`; }, () => {});
+  const plano = /faz parte do (Plus|Max)/.exec(texto)?.[1], venda = h('span', { role: 'status' }), ids = plano ? [plano.toLowerCase()] : meuEstado()?.plano === 'plus' ? ['max'] : meuEstado()?.plano === 'max' ? [] : ['plus', 'max'];
+  const j = janela(plano ? `Recurso do ${plano}` : 'Limite do seu plano', h('div', {}, h('p', { class: 'suave mb-4' }, texto, ' ', venda), comprarAqui(ids, { fim: () => j.fechar() }), h('div', { class: 'flex gap-2 justify-end flex-wrap mt-4' },
+    h('button', { class: 'btn', type: 'button', onclick: () => j.fechar() }, 'Agora não'), h('button', { class: 'btn', type: 'button', autofocus: true, onclick: () => { j.fechar(); ir('planos'); } }, 'Ver planos'))));
+  if (plano) lerOfertas().then((o) => { venda.textContent = aVenda(o.venda, plano.toLowerCase()) ? 'Assine para desbloquear.' : `A assinatura do ${plano} ainda não abriu.`; }, () => {});
+}
+
+/* ---------- comprar dentro da mensagem ---------- */
+// Pedido do Felipe em 29/12/2026: preço e botão de assinar no próprio aviso, sem passar antes pela tela Planos.
+// A compra é a mesma da tela Planos: assinar() mostra preço e renovação, e só então abre o Google Play.
+let ofertas = null; // guardada por 1 minuto, para um aviso redesenhado não perguntar de novo
+function lerOfertas() {
+  if (ofertas?.dono !== eu?.id || Date.now() - ofertas.em > 6e4) {
+    const p = Promise.all([rpc('subscription_plans'), playLoja()]).then(async ([venda, loja]) => ({ venda, loja, precos: await playPrecos(loja, venda?.cobranca_ligada ? venda.planos.flatMap((x) => (x.a_venda ? Object.values(x.produtos || {}) : [])) : []) }));
+    ofertas = { dono: eu?.id, em: Date.now(), p }; p.catch(() => { ofertas = null; });
+  }
+  return ofertas.p;
+}
+function comprarAqui(ids, { fim, soVenda } = {}) {
+  const el = h('div', { class: 'comprar-aqui' }, !soVenda && ids.length > 0 && h('p', { class: 'suave mini' }, 'Buscando os preços…'));
+  const pintar = (o) => {
+    const a = meuEstado()?.assinatura;
+    const linhas = PLANOS.filter((p) => ids.includes(p.id)).map((p) => {
+      const v = o?.venda?.planos?.find((x) => PLANO_DO_SERVIDOR[x.plano] === p.id), vende = aVenda(o?.venda, p.id), nome = nomeCurto(p); if (soVenda && !vende) return null;
+      const cheio = { ...p, produtos: v?.produtos || {} }, topo = (...f) => h('p', { class: 'flex flex-wrap items-baseline justify-between gap-x-3' }, h('strong', {}, nome), f), texto = `${reais(v?.mensal ?? p.mensal)} por mês`;
+      if (!vende) return [topo(h('span', { class: 'num suave' }, texto)), h('button', { class: 'btn cheio', type: 'button', disabled: true }, nome + ': em breve')];
+      if (!o.loja) return [topo(h('span', { class: 'num suave' }, `${texto} ou ${reais(v.anual)} por ano`)), h('p', { class: 'suave' }, 'A assinatura é feita no app para Android.')];
+      if (a && a.status !== 'active') return [topo(), h('p', { class: 'suave' }, 'Regularize a assinatura atual na Google Play antes de mudar.')];
+      const botoes = ['monthly', 'annual'].filter((c) => o.precos[cheio.produtos[c]]).map((c) => { const preco = o.precos[cheio.produtos[c]], b = botao('', async () => { if (await assinar(cheio, c, preco)) { ofertas = null; fim?.(); } }, 'opcao-compra' + (c === 'monthly' ? ' verde' : ''));
+        b.append(h('span', {}, `Assinar ${nome} ${CICLOS[c][0]}`), h('span', { class: 'num' }, `${preco.texto} ${CICLOS[c][1]}`)); return b; });
+      return botoes.length ? [botoes, h('p', { class: 'suave mini' }, 'O pagamento é pelo Google Play. A assinatura renova sozinha, e você cancela na Google Play.')] : [topo(), h('p', { class: 'suave' }, 'Preço indisponível agora.')];
+    });
+    troca(el, linhas);
+  };
+  if (ids.length) lerOfertas().then(pintar, () => pintar(null));
+  return el;
 }
 
 /* ---------- avisos do plano: teste do Max, Free e selo no perfil ---------- */
@@ -940,19 +977,19 @@ const diasDeTeste = (s = meuEstado()) => (s?.travas_ligadas && s.origem === 'tes
 const testeAcabou = (s = meuEstado()) => Boolean(s?.travas_ligadas && s.origem === 'gratis' && s.teste?.dias === 0);
 const recursosDoTeste = () => [PRONTAS.has('estatisticas') && 'estatísticas', PRONTAS.has('planejador') && 'planejador', PRONTAS.has('flashcards') && 'flashcards', 'corrida com GPS', 'Pomodoro completo', 'grupos sem limite no plano'].filter(Boolean).slice(0, 4);
 const naMinhaCasa = () => { const [a, b] = partes(); return a === 'meudia' && !b; };
-function faixaPlano(chave, ate, ...texto) {
-  return h('section', { class: 'cartao faixa-plano', 'aria-label': 'Aviso sobre o seu plano' }, h('p', {}, texto),
+function faixaPlano(chave, ate, vende, ...texto) {
+  return h('section', { class: 'cartao faixa-plano', 'aria-label': 'Aviso sobre o seu plano' }, h('p', {}, texto), vende && comprarAqui(['plus', 'max'], { soVenda: true }),
     h('a', { class: 'btn', href: '#/planos', onclick: () => { voltaPlanos = inicio(); } }, 'Ver planos'),
     h('button', { class: 'icone', type: 'button', 'aria-label': 'Fechar o aviso', onclick: () => { preferir(chave, ate); pintarAvisosPlano(); focarTitulo($('#conteudo')); } }, svg('0 0 24 24', [{ d: 'M6 6l12 12M18 6L6 18' }], { width: 22, height: 22, stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round' })));
 }
 const AVISOS_PLANO = {
   teste(s) { // faltam 3, 2 e 1 dias; quem fecha só vê de novo no dia seguinte
     const n = diasDeTeste(s), chave = `mod.${eu.id}.teste`; if (!n || n > 3 || preferencia(chave) === String(n)) return null;
-    return faixaPlano(chave, n, h('strong', {}, `Seu teste do Max termina em ${plural(n, 'dia', 'dias')}.`), ' ', s.cobranca_ligada ? `Assine para continuar com ${recursosDoTeste()[0]}.` : 'Depois, sua conta volta para o Free. Nada será cobrado.');
+    return faixaPlano(chave, n, s.cobranca_ligada, h('strong', {}, `Seu teste do Max termina em ${plural(n, 'dia', 'dias')}.`), ' ', s.cobranca_ligada ? `Assine para continuar com ${recursosDoTeste()[0]}.` : 'Depois, sua conta volta para o Free. Nada será cobrado.');
   },
   free(s) { // quem fecha fica 7 dias sem ver
     const chave = `mod.${eu.id}.free`; if (!s.travas_ligadas || !s.cobranca_ligada || s.plano !== 'free' || Number(preferencia(chave)) > Date.now()) return null;
-    return faixaPlano(chave, Date.now() + 7 * 864e5, h('strong', {}, 'Você está no Free.'), ' Conheça o Plus e o Max.');
+    return faixaPlano(chave, Date.now() + 7 * 864e5, true, h('strong', {}, 'Você está no Free.'), ' Conheça o Plus e o Max.');
   },
   perfil(s) {
     if (!s.travas_ligadas && !s.fundador_max) return null;
@@ -978,12 +1015,8 @@ function janelasDoTeste(s) {
       h('button', { class: 'btn verde cheio', type: 'button', autofocus: true, onclick: () => { j.fechar(); ir('meudia'); } }, 'Começar')));
   } else if (testeAcabou(s) && !preferencia(fim)) {
     preferir(fim, 1);
-    const botoes = h('div', { class: 'grid gap-2' }), assinar = (id, nome, vende) => h('button', { class: 'btn cheio' + (vende ? ' verde' : ''), type: 'button', disabled: !vende, onclick: () => { j.fechar(); ir('planos'); } }, vende ? 'Assinar ' + nome : nome + ': em breve');
-    const pintar = (o) => troca(botoes, assinar('plus', 'Plus', aVenda(o, 'plus')), assinar('max', 'Max', aVenda(o, 'max')));
-    pintar(null);
     const j = janela('Seu teste do Max acabou', h('div', {}, h('p', {}, `Você voltou para o Free. Quer continuar com ${emLista(recursosDoTeste())}?`), h('p', { class: 'suave mt-2 mb-5' }, 'O que você registrou continua guardado.'),
-      botoes, h('button', { class: 'btn cheio mt-2', type: 'button', autofocus: true, onclick: () => j.fechar() }, 'Continuar no Free')));
-    rpc('subscription_plans').then(pintar, () => {});
+      comprarAqui(['plus', 'max'], { fim: () => j.fechar() }), h('button', { class: 'btn cheio mt-4', type: 'button', autofocus: true, onclick: () => j.fechar() }, 'Continuar no Free')));
   }
 }
 
@@ -1059,9 +1092,11 @@ async function assinar(p, ciclo, preco) {
   }
   const cancelar = 'Você cancela quando quiser na Google Play, sem multa, e usa até o fim do período pago. Nos primeiros 7 dias, pode desistir e receber o dinheiro de volta: escreva para ' + CONTATO + '.';
   if (!await confirmar(a ? `Mudar para o ${nomeCurto(p)} ${CICLOS[ciclo][0]}?` : `Assinar o ${nomeCurto(p)} ${CICLOS[ciclo][0]}`,
-    h('span', {}, a ? `Você paga ${preco.texto} agora. O tempo que ainda não usou da assinatura atual é somado ao novo período. Depois, ${preco.texto} ${sempre}, até você cancelar.` : `${preco.texto} ${por}. A assinatura renova sozinha ${sempre}, até você cancelar.`, h('br'), h('br'), cancelar, h('br'), h('br'), 'O pagamento é feito pelo Google Play.'), 'Continuar para o Google Play')) return;
-  if (await comprar(codigo, extra)) { await lerAssinatura(); aviso(a ? 'Plano atualizado.' : `Boas-vindas ao ${nomeCurto(p)}.`); }
-  await navegar();
+    h('span', {}, a ? `Você paga ${preco.texto} agora. O tempo que ainda não usou da assinatura atual é somado ao novo período. Depois, ${preco.texto} ${sempre}, até você cancelar.` : `${preco.texto} ${por}. A assinatura renova sozinha ${sempre}, até você cancelar.`, h('br'), h('br'), cancelar, h('br'), h('br'), 'O pagamento é feito pelo Google Play.'), 'Continuar para o Google Play')) return false;
+  const entregue = await comprar(codigo, extra);
+  if (entregue) { await lerAssinatura(); aviso(a ? 'Plano atualizado.' : `Boas-vindas ao ${nomeCurto(p)}.`); }
+  if (entregue || partes()[0] === 'planos') await navegar(); // desistiu dentro de um aviso: a tela fica como estava
+  return entregue;
 }
 const linkAssinaturas = (codigo) => 'https://play.google.com/store/account/subscriptions?package=br.com.boramaisbrasil.altiplano' + (codigo ? '&sku=' + encodeURIComponent(codigo) : '');
 function cartaoAssinatura(s) {
