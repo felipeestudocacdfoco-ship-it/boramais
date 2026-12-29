@@ -3264,7 +3264,7 @@ function pintarRecado(t) {
 /* ---------- "Estagiário": o contato do app, que manda as novidades. Não é uma pessoa, e a tela diz isso ---------- */
 // Vem no get_me: { n: sem ler, txt: começo da última, em }. Nulo enquanto o dono não mandou nada: aí ele não aparece em lugar nenhum.
 const ESTAGIARIO = 'Estagiário', SOBRE_ESTAGIARIO = 'Conta automática do Altiplano';
-const rostoEstagiario = (t = 44) => { const a = h('span', { class: 'letra da-casa', 'aria-hidden': 'true' }, montanha()); a.style.setProperty('--t', t + 'px'); return a; };
+const rostoEstagiario = (t = 44) => { const a = h('span', { class: 'letra da-casa', 'aria-hidden': 'true' }, montanha()); a.style.setProperty('--t', t + 'px'); return fotoContato(a, 'estagiario', t); };
 const linhaEstagiario = (e = eu?.estagiario) => e && h('a', { class: 'item linha-msg' + (e.n > 0 ? ' nova' : ''), href: '#/estagiario' }, rostoEstagiario(), h('span', { class: 'min-w-0 flex-1' }, h('strong', { class: 'block truncate' }, ESTAGIARIO, h('span', { class: 'selo ml-2' }, 'Altiplano')), h('span', { class: 'previa block truncate' }, e.txt)),
   h('span', { class: 'grid justify-items-end gap-1' }, h('span', { class: 'suave mini num' }, agora() - e.em < 86400 ? horaBR(e.em) : dataBR(e.em).slice(0, 5)), e.n > 0 && h('span', { class: 'bolha', 'aria-label': e.n + (e.n === 1 ? ' nova' : ' novas') }, e.n)));
 // em Minha Casa, enquanto a pessoa não abre
@@ -3304,9 +3304,9 @@ function lerContatos(denovo) {
 const guardarContato = (c) => { contatos.l = contatos.l.map((x) => (x.slug === c.slug ? { ...x, ...c } : x)); pintarFaixa(); };
 const DESENHO_CONTATO = { livro: 'estudos', halter: 'academia', tenis: 'corrida', vela: 'vela' };
 const rostoContato = (c, t = 44) => { const a = h('span', { class: 'letra', 'aria-hidden': 'true' }, icone(DESENHO_CONTATO[c.icone] || 'conversas', Math.round(t * .5))); a.style.setProperty('--t', t + 'px');
-  // a foto cobre o desenho; se não carregar, o desenho continua ali
-  if (FOTO_CONTATO.has(c.slug)) { const f = h('img', { class: 'foto', src: `contato-${c.slug}.webp`, alt: '', width: t, height: t, decoding: 'async' }); f.addEventListener('error', () => f.remove()); a.append(f); }
-  return a; };
+  return FOTO_CONTATO.has(c.slug) ? fotoContato(a, c.slug, t) : a; };
+// a foto cobre o desenho; se não carregar, o desenho continua ali
+function fotoContato(a, slug, t) { const f = h('img', { class: 'foto', src: `contato-${slug}.webp`, alt: '', width: t, height: t, decoding: 'async' }); f.addEventListener('error', () => f.remove()); a.append(f); return a; }
 const FOTO_CONTATO = new Set(['professor', 'personal', 'corredor']); // fotos do Unsplash, só ilustrativas
 const linhaContato = (c) => h('a', { class: 'item linha-msg' + (c.novo ? ' nova' : ''), href: '#/contato/' + c.slug, 'data-k': 'conversa-' + c.slug }, rostoContato(c), h('span', { class: 'min-w-0 flex-1' }, h('strong', { class: 'block truncate' }, c.nome), h('span', { class: 'previa block truncate' }, c.pode ? c.titulo || c.sobre : c.sobre)),
   !c.pode ? h('span', { class: 'selo' }, c.plano) : c.novo && h('span', { class: 'ponto-novo', role: 'img', 'aria-label': 'Ainda não lido' }));
