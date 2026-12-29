@@ -961,6 +961,33 @@ button.bm-marca::after{inset:-12px}
 .situacao button[aria-pressed=true]{border-color:var(--sc);box-shadow:inset 0 0 0 1px var(--sc);background:color-mix(in srgb,var(--sc) 12%,transparent)}
 .situacao p{margin-top:8px}
 }
+/* passeio e tutoriais */
+dialog.passeio{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:transparent;overflow:hidden}
+dialog.passeio::backdrop{background:transparent}
+.passeio-furo{position:absolute;border-radius:18px;box-shadow:0 0 0 3px #fff,0 0 0 200vmax rgb(10 20 15/.74);transition:left .22s,top .22s,width .22s,height .22s}
+.passeio-cartao{position:absolute;display:grid;gap:8px;width:min(360px,calc(100vw - 24px));padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--painel);color:var(--text);box-shadow:0 8px 32px rgb(0 0 0/.3)}
+.passeio-acoes{display:flex;align-items:center;gap:8px;margin-top:4px}
+@media(prefers-reduced-motion:reduce){.passeio-furo{transition:none}}
+.passeio-cartao{max-height:calc(100dvh - 16px);overflow:auto}
+.passeio-selo{justify-self:start;padding:3px 10px;border-radius:999px;background:var(--surface-2);font-size:13px;font-weight:600}
+.passeio-nao{justify-self:center;min-height:44px}
+.demo{display:grid;gap:6px;padding:10px 12px 12px;border:1px dashed var(--muted);border-radius:14px;background:var(--surface-2)}
+.demo-nome{font-size:13px;color:var(--muted)}
+.demo-palco{display:grid}
+.demo-quadro{grid-area:1/1;display:grid;gap:8px;align-content:start;visibility:hidden}
+.demo-quadro.vista{visibility:visible;animation:demo-entra .3s}
+.demo-linha{display:flex;align-items:center;gap:8px;min-width:0}
+.demo-chip{flex:none;justify-self:start;padding:2px 9px;border:1px solid var(--line);border-radius:999px;background:var(--painel);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.demo-chip.novo{border-color:var(--green);background:var(--green);color:var(--on-green)}
+.demo-marca{flex:none;display:grid;place-items:center;width:22px;height:22px;border:2px solid var(--muted);border-radius:50%;font-size:13px;line-height:1}
+.demo-marca.ok{border-color:var(--green);background:var(--green);color:var(--on-green)}
+.demo-campo{padding:8px 12px;border:1px solid var(--muted);border-radius:12px;background:var(--painel)}
+.demo-cursor{display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-2px;background:currentColor}
+.demo-grande{font-size:34px;line-height:1.1}
+.demo-fala{justify-self:start;max-width:85%;margin:0;padding:7px 12px;border-radius:14px;background:var(--painel);border:1px solid var(--line)}
+.demo-fala.minha{justify-self:end;background:var(--green);color:var(--on-green);border-color:var(--green)}
+@keyframes demo-entra{from{opacity:.35;transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){.demo-quadro.vista{animation:none}}
 </style>
 <style type="text/tailwindcss">
 @custom-variant claro (&:where([data-tema=claro] *));
@@ -1788,7 +1815,7 @@ const apoioPix = () => [
 function paginaAjuda(el, parte = 'como-usar') {
   const comPix = !noAppDaPlay(), dobra = (id, titulo, corpo) => dobraAjuda(titulo, corpo, { parte: id, aberta: id === parte });
   telaConfig(el, 'Ajuda', eu ? 'config' : 'mural', h('p', { class: 'mb-3' }, comPix ? 'Como usar o Altiplano, seus dados, contato e como apoiar.' : 'Como usar o Altiplano, seus dados e contato.'), h('div', { class: 'grid gap-3' },
-    dobra('como-usar', 'Como usar o Altiplano', perguntas(DUVIDAS())),
+    dobra('como-usar', 'Como usar o Altiplano', [eu && listaTutoriais(), perguntas(DUVIDAS())]),
     comPix && dobra('apoio', 'Apoie o projeto', apoioPix()),
     dobra('dados', 'Privacidade e seus dados', [perguntas([
       ['O que é público?', 'Seus check-ins no Mural, com o seu @ e o seu estado, por 24 horas. Quem tem conta também vê seu perfil, o Chat geral e sua posição no ranking.'],
@@ -4684,8 +4711,8 @@ async function paginaComecar(el, refazer) {
         erro.textContent = '';
       } }),
       h('span', { class: 'flex justify-between min-h-7 [&>:last-child]:invisible peer-checked:[&>:last-child]:visible' }, desenhoTour(DESENHO_QUIZ[desenho || id]), h('span', { class: 'text-[var(--green-text)]' }, desenhoTour('M5 12.5l4.5 4.5L19 7.5', 22))), h('strong', {}, nome)));
-    quadro(h('div', { class: 'grid gap-2' }, h('p', { class: 'suave mini', id: 'passo-quiz' }, `Pergunta ${n + 1} de ${QUIZ.length}`), h('div', { class: 'barra', 'aria-hidden': 'true' }, barra)),
-      h('fieldset', { class: 'grid gap-5 border-0 p-0 m-0 min-w-0', 'aria-labelledby': 'comecar', 'aria-describedby': 'passo-quiz' }, h('div', {}, titulo(texto), h('p', { class: 'suave mt-2' }, varias ? 'Marque uma ou mais.' : 'Escolha uma.')), h('div', { class: 'grid grid-cols-2 gap-3' }, cartoes)), erro,
+    quadro(h('div', { class: refazer ? 'grid gap-2' : 'no-topo grid gap-2' }, h('p', { class: 'suave mini', id: 'passo-quiz' }, `Pergunta ${n + 1} de ${QUIZ.length}`), h('div', { class: 'barra', 'aria-hidden': 'true' }, barra), h('div', { class: 'mt-2' }, titulo(texto), h('p', { class: 'suave mt-2' }, varias ? 'Marque uma ou mais.' : 'Escolha uma.'))),
+      h('fieldset', { class: 'grid gap-5 border-0 p-0 m-0 min-w-0', 'aria-labelledby': 'comecar', 'aria-describedby': 'passo-quiz' }, h('div', { class: 'grid grid-cols-2 gap-3' }, cartoes)), erro,
       h('div', { class: 'grid gap-2' }, botao('Continuar', () => {
         if (varias ? !r.escolhas.length : !r[chave]) { erro.textContent = `${varias ? 'Marque pelo menos uma' : 'Escolha uma'}, ou toque em ${refazer ? 'Cancelar' : 'Pular por agora'}.`; return; }
         if (++n < QUIZ.length) { pergunta(); foco(); } else return final();
@@ -4716,10 +4743,12 @@ async function paginaComecar(el, refazer) {
       if (casa?.layout && novaOrdem.checked) await rpc('home_save', { p: { layout: null } });
       await guardarTour(respostas());
       if (partes()[0] === 'meudia' || !partes()[0]) await navegar(); else ir('meudia');
+      // o aviso do teste grátis abre na mesma hora: o passeio espera a pessoa fechar
+      if (!refazer) setTimeout(async () => { const j = document.querySelector('dialog[open]:not([data-pagina])'); if (j) await new Promise((ok) => j.addEventListener('close', ok, { once: true })); if (naMinhaCasa()) passeio(); }, 900);
     }, 'verde cheio');
     // o campo segura o foco até o toque terminar; senão a barra de baixo volta no meio e engole o toque
     comecar.addEventListener('mousedown', (e) => e.preventDefault());
-    quadro(h('div', {}, titulo('Pronto! Sua Minha Casa vai ficar assim'), h('p', { class: 'suave mt-2' }, 'Para mudar depois: Configurações, Refazer quiz.')),
+    quadro(h('div', { class: refazer ? null : 'no-topo' }, titulo('Pronto! Sua Minha Casa vai ficar assim'), h('p', { class: 'suave mt-2' }, 'Para mudar depois: Configurações, Refazer quiz.')),
       h('section', { class: 'cartao grid gap-3' }, h('h3', {}, 'O que muda'), h('ul', { class: 'grid gap-3 list-none p-0 m-0' }, ordem.map(linha),
         (!dono.respondeu || dono.passos) && linha(`Primeiros passos: ${emLista(passosDe(t).filter((x) => x !== 'checkin').map((x) => PASSOS[x].passo.replace(/^./, (c) => c.toLowerCase())))}.`),
         fora.length > 0 && linha(`${emLista(fora)} ${fora.length > 1 ? 'saem' : 'sai'} do menu Mais. Para trazer de volta, abra o Mais e toque em Mostrar.`)),
@@ -4782,7 +4811,7 @@ CASA.padrao = (_, t = meuTour()) => {
 // Um cartão por tela, logo abaixo do título: a primeira ação de quem acabou de escolher, ou uma dica. Fechou, não volta.
 function soltarDica() { pintarDica?.fim(); pintarDica = null; }
 function porDica(pagina, nome, args) {
-  const rota = [nome, ...args].filter(Boolean).join('/'), texto = DICAS[rota]; if (!eu || !texto) return;
+  const rota = [nome, ...args].filter(Boolean).join('/'), texto = DICAS[rota]; if (eu) tutorialArea(rota).catch(() => {}); if (!eu || !texto) return;
   const id = rota.replace('meudia/', '');
   let card = null, qual = '';
   function lugar() {
@@ -4792,7 +4821,7 @@ function porDica(pagina, nome, args) {
   }
   const olho = new MutationObserver(lugar); olho.observe(pagina, { childList: true, subtree: true });
   function pintar() {
-    const t = meuTour(); if (!t?.dicas) return;
+    const t = meuTour(); if (!t?.dicas || t.respondeu) return; // quem fez o quiz recebe o tutorial da área no lugar da dica
     const escolheu = escolhidas(t).includes(id), quer = t.dicas.includes(id) ? '' : escolheu ? (t.passos && !t.usou[id] ? 'acao' : '') : 'dica';
     if (quer === qual) return;
     card?.remove(); card = null; qual = quer; if (!quer) return;
@@ -4805,6 +4834,206 @@ function porDica(pagina, nome, args) {
   pintarDica = Object.assign(pintar, { fim: () => olho.disconnect() });
   lerTour().then(() => { if (pintarDica === pintar) pintar(); });
 }
+
+/* ---------- passeio guiado: destaca uma ferramenta por vez ----------
+   Só usa endereços e nomes de seção, nunca posição nem cor da tela: se o visual mudar, o destaque acompanha.
+   O que não existe ou não aparece na tela é pulado. Não guarda nada no servidor. */
+const SOBRE_FERRAMENTA = {
+  tarefas: 'O que você precisa fazer. Marque quando terminar.',
+  conversas: 'Suas conversas com amigos e grupos.',
+  agenda: 'Seus compromissos, com dia e hora.',
+  'meudia/estudo': 'Marca o tempo de estudo, com Pomodoro se você quiser.',
+  'meudia/treino': 'Suas fichas de treino, com séries e cargas.',
+  'meudia/corrida': 'Mede distância e ritmo das suas corridas.',
+  grupos: 'Junte seus amigos em um grupo fechado, só com código.',
+  mural: 'O que as pessoas fizeram hoje. Check-in some em 24 horas.',
+  'tarefas/ranking': 'Seus pontos da semana, ao lado dos outros.',
+  'mural/noticias': 'Notícias para ler rápido, com a fonte.',
+  perfil: 'Seu perfil, sua foto e as configurações.',
+  ajuda: 'Dúvidas e contato. O passeio também fica aqui.',
+};
+const naTela = (e) => (e && e.getClientRects().length ? e : null);
+const itemMenu = (rota) => [...document.querySelectorAll(`#barra a[href="#/${rota}"], .menu a[href="#/${rota}"]`)].find(naTela);
+const botaoMais = () => [...document.querySelectorAll('#barra button, .menu button')].find((b) => naTela(b) && b.textContent.trim() === 'Mais');
+// tudo em ordem: o campo de anotar, a barra, cada item do Mais e, por fim, os 3 passos
+const paradasPasseio = () => [
+  { onde: () => naTela(document.querySelector('[data-secao=captura]') || document.querySelector('#conteudo .bm-caixa')?.closest('.cartao')), titulo: 'Anote sem pensar onde', texto: 'Escreva uma tarefa, um compromisso ou uma ideia. O app guarda no lugar certo.' },
+  ...[['tarefas', 'Tarefas'], ['conversas', 'Mensagens'], ['agenda', 'Agenda'], ['mural', 'Mural'], ['perfil', 'Perfil']].map(([rota, titulo]) => ({ onde: () => itemMenu(rota), titulo, texto: SOBRE_FERRAMENTA[rota] })),
+  { onde: botaoMais, titulo: 'Mais', texto: 'As outras ferramentas ficam aqui. Veja uma por uma.' },
+  ...ITENS_MAIS().flatMap(([, itens]) => itens).filter(([rota]) => SOBRE_FERRAMENTA[rota]).map(([rota, titulo]) => ({ mais: true, onde: () => naTela(document.querySelector(`dialog.mais a[href="#/${rota}"]`)), titulo, texto: SOBRE_FERRAMENTA[rota] })),
+  { onde: () => naTela(document.querySelector('[data-secao=passos]')), titulo: 'Comece por aqui', texto: 'São 3 passos, escolhidos pelas suas respostas. Faça um de cada vez.' },
+];
+
+// parada sem `onde` é um cartão no meio da tela; com `demo`, mostra a ferramenta funcionando
+function mostrarPasseio(todas, { ultimo = 'Começar', fim, naoMais } = {}) {
+  const paradas = todas.filter((p) => p.mais || !p.onde || p.onde()); if (!paradas.length) return;
+  let n = 0, alvo = null, trocando = 0, vez = 0;
+  const oMais = () => document.querySelector('dialog.mais[open]');
+  const furo = h('div', { class: 'passeio-furo', 'aria-hidden': 'true' }), cartao = h('div', { class: 'passeio-cartao' });
+  const d = h('dialog', { class: 'passeio', 'aria-labelledby': 'passeio-titulo' }, furo, cartao);
+  const fechar = () => { if (d.open) d.close(); }, sumirFuro = () => Object.assign(furo.style, { left: '-20px', top: '-20px', width: '0', height: '0' });
+  function arrumar() {
+    if (!d.open) return;
+    if (paradas[n] && !paradas[n].onde) { sumirFuro(); cartao.style.top = `${Math.max((window.innerHeight - cartao.offsetHeight) / 2, 8)}px`; cartao.style.left = `${(window.innerWidth - cartao.offsetWidth) / 2}px`; return; }
+    if (!alvo?.isConnected) return;
+    const r = alvo.getBoundingClientRect(), H = window.innerHeight, m = 6, alto = cartao.offsetHeight, livre = 14;
+    const topo = Math.max(r.top - m, 4), acima = topo >= alto + livre + 8, abaixo = H - Math.min(r.bottom + m, H - 4) >= alto + livre + 8;
+    // alvo alto, sem espaço dos lados: o cartão fica no pé da tela e o destaque termina antes dele
+    const base = Math.min(r.bottom + m, acima || abaixo ? H - 4 : H - alto - livre - 8);
+    Object.assign(furo.style, { left: `${Math.max(r.left - m, 4)}px`, top: `${topo}px`, width: `${Math.min(r.right + m, window.innerWidth - 4) - Math.max(r.left - m, 4)}px`, height: `${Math.max(base - topo, 0)}px` });
+    cartao.style.top = `${abaixo || !acima ? base + livre : topo - alto - livre}px`;
+    cartao.style.left = `${Math.min(Math.max((r.left + r.right) / 2 - cartao.offsetWidth / 2, 12), window.innerWidth - cartao.offsetWidth - 12)}px`;
+  }
+  // o Mais abre por baixo do passeio, e fecha quando a parada volta para a tela
+  async function preparar(p) {
+    if (Boolean(oMais()) === Boolean(p.mais)) return;
+    cartao.style.visibility = 'hidden'; sumirFuro(); alvo = null;
+    if (p.mais) { trocando++; d.close(); abrirMais(); document.body.append(d); d.showModal(); await espera(semMovimento() ? 60 : 420); } else { oMais().close(); await espera(60); }
+    cartao.style.visibility = '';
+  }
+  async function pintar(passo = 1) {
+    const p = paradas[n], fimDaLinha = n === paradas.length - 1, minha = ++vez;
+    await preparar(p); if (minha !== vez || !d.open) return;
+    alvo = p.onde?.() || null;
+    if (!alvo && p.onde) { if (!paradas[n + passo]) return fechar(); n += passo; return pintar(passo); }
+    if (alvo && !alvo.closest('#barra, .menu')) alvo.scrollIntoView({ block: 'center', behavior: 'auto' });
+    const ir1 = (x) => () => { n += x; return pintar(x); }, segue = botao(fimDaLinha ? ultimo : 'Próximo', fimDaLinha ? fechar : ir1(1), 'verde');
+    troca(cartao, h('p', { class: 'suave mini' }, `${n + 1} de ${paradas.length}`), p.selo && h('p', { class: 'passeio-selo' }, p.selo), h('h2', { id: 'passeio-titulo' }, p.titulo), p.demo?.(), h('p', { role: 'status' }, p.texto),
+      h('div', { class: 'passeio-acoes' }, n > 0 && botao('Voltar', ir1(-1)), h('span', { class: 'grow' }), !fimDaLinha && botao('Pular', fechar), segue),
+      n === 0 && naoMais && h('button', { class: 'texto-btn mini passeio-nao', type: 'button', onclick: () => { fechar(); naoMais(); } }, 'Não abrir mais tutoriais sozinho'));
+    cartao.scrollTop = 0;
+    const alto = cartao.offsetHeight + 28, c = alvo?.getBoundingClientRect();
+    if (alvo && !alvo.closest('#barra, .menu, dialog') && c.top < alto && window.innerHeight - c.bottom < alto) window.scrollBy(0, c.top - ($('#topo')?.offsetHeight || 0) - 12);
+    arrumar(); segue.focus({ preventScroll: true });
+  }
+  window.addEventListener('resize', arrumar); window.addEventListener('scroll', arrumar, true);
+  const olho = new ResizeObserver(arrumar);
+  d.addEventListener('close', () => {
+    if (trocando) { trocando--; return; }
+    window.removeEventListener('resize', arrumar); window.removeEventListener('scroll', arrumar, true); olho.disconnect(); d.remove(); oMais()?.close(); fim?.();
+  });
+  document.body.append(d); d.showModal(); olho.observe(cartao); olho.observe(document.body); pintar();
+}
+const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+// começa sozinho só depois do quiz; na Ajuda, quando a pessoa pedir
+async function passeio() {
+  if (partes().join('/') !== 'meudia') { ir('meudia'); await espera(300); }
+  for (let i = 0; i < 30 && !naTela(document.querySelector('#conteudo [data-secao]')); i++) await espera(100);
+  if (partes().join('/') !== 'meudia' || document.querySelector('dialog[open]')) return;
+  mostrarPasseio(paradasPasseio());
+}
+
+/* ---------- tutorial de cada área ----------
+   Abre no primeiro toque na área, depois do quiz, e só se a pessoa ainda não tem nada ali. Cada um começa mostrando a ferramenta
+   funcionando com um exemplo inventado, que não cria nada na conta. Visto ou pulado, não volta sozinho: fica na Ajuda. */
+const dl = (...x) => h('div', { class: 'demo-linha' }, x), dc = (texto, classe = '') => h('span', { class: 'demo-chip ' + classe }, texto), dg = (texto, x) => h('span', { class: 'grow min-w-0' }, texto, x && h('small', { class: 'block suave' }, x));
+const dv = (ok) => h('span', { class: 'demo-marca' + (ok ? ' ok' : '') }, ok ? '✓' : ''), dcampo = (texto, vazio) => h('div', { class: 'demo-campo' }, texto || h('span', { class: 'suave' }, vazio), texto && h('i', { class: 'demo-cursor' }));
+const dbarra = (n) => { const i = h('i'); i.style.width = n + '%'; return h('div', { class: 'barra' }, i); }, dgrande = (x) => h('strong', { class: 'demo-grande num' }, x);
+// quadros que passam sozinhos; com movimento reduzido, fica só o último
+function demonstracao(conta, quadros, ms = 1300) {
+  const palco = h('div', { class: 'demo-palco' }), el = h('div', { class: 'demo', role: 'img', 'aria-label': 'Exemplo: ' + conta }, h('span', { class: 'demo-nome', 'aria-hidden': 'true' }, 'Exemplo'), palco);
+  palco.setAttribute('aria-hidden', 'true');
+  // o quadro mais alto guarda a altura, para o cartão não pular
+  const todos = quadros.map((q) => h('div', { class: 'demo-quadro' }, q()));
+  troca(palco, todos);
+  let n = 0; const ver = () => todos.forEach((x, i) => x.classList.toggle('vista', i === n));
+  if (semMovimento()) n = quadros.length - 1; else { const t = setInterval(() => { if (!el.isConnected) return clearInterval(t); n = (n + 1) % quadros.length; ver(); }, ms); }
+  ver(); return el;
+}
+const alvoK = (k) => () => naTela(document.querySelector(`#conteudo [data-k="${k}"]`)), alvoS = (s) => () => naTela(document.querySelector('#conteudo ' + s));
+const AREAS = {
+  tarefas: { nome: 'Tarefas', rota: 'tarefas/hoje', em: ['tarefas', 'tarefas/hoje', 'tarefas/todas'], paradas: () => [
+    { titulo: 'Tarefas, funcionando', texto: 'Escreva, adicione e marque quando terminar.', demo: () => demonstracao('a pessoa escreve Comprar caderno, adiciona e marca como feita.', [
+      () => [dcampo('', 'O que precisa ser feito hoje?'), dl(dv(), dg('Pagar a conta de luz'))], () => [dcampo('Comprar cad'), dl(dv(), dg('Pagar a conta de luz'))],
+      () => [dcampo('', 'O que precisa ser feito hoje?'), dl(dv(), dg('Pagar a conta de luz')), dl(dv(), dg('Comprar caderno'))], () => [dcampo('', 'O que precisa ser feito hoje?'), dl(dv(), dg('Pagar a conta de luz')), dl(dv(1), dg(h('s', {}, 'Comprar caderno')))]]) },
+    { onde: alvoK('rapida'), titulo: 'Comece por aqui', texto: 'Escreva uma coisa só, pequena o bastante para fazer hoje.' },
+    { onde: alvoK('detalhes'), titulo: 'Mais detalhes', texto: 'Dia, horário, prioridade, repetição e lembrete.' },
+    { onde: () => alvoS('a[href="#/tarefas/projetos"]')(), titulo: 'Projetos', texto: 'Junte as tarefas de um trabalho maior no mesmo lugar.' }] },
+  conversas: { nome: 'Mensagens', rota: 'conversas', em: ['conversas'], paradas: () => [
+    { titulo: 'Mensagens, funcionando', texto: 'Você chama alguém pelo @. As mensagens somem em 24 horas.', demo: () => demonstracao('uma conversa curta entre duas pessoas.', [
+      () => [h('p', { class: 'demo-fala minha' }, 'Bora estudar às 19h?')], () => [h('p', { class: 'demo-fala minha' }, 'Bora estudar às 19h?'), h('p', { class: 'demo-fala' }, 'Bora! Levo o resumo.')],
+      () => [h('p', { class: 'demo-fala minha' }, 'Bora estudar às 19h?'), h('p', { class: 'demo-fala' }, 'Bora! Levo o resumo.'), h('p', { class: 'demo-fala minha' }, 'Fechado.')]]) },
+    { onde: alvoK('novo'), titulo: 'Chamar alguém', texto: 'Toque em Novo e procure a pessoa pelo @.' },
+    { onde: alvoS('a.btn[href^="#/grupos"]'), titulo: 'Conversar em grupo', texto: 'Cada grupo tem a própria conversa.' }] },
+  agenda: { nome: 'Agenda', rota: 'agenda', em: ['agenda', 'agenda/dia', 'agenda/semana', 'agenda/mes'], paradas: () => [
+    { titulo: 'Agenda, funcionando', texto: 'Compromisso tem dia e hora marcados. O que não tem hora fica melhor em Tarefas.', demo: () => demonstracao('um dia com aula e dentista recebe um treino às 18h.', [
+      () => [dl(dc('08:00'), dg('Aula de inglês')), dl(dc('15:00'), dg('Dentista'))], () => [dl(dc('08:00'), dg('Aula de inglês')), dl(dc('15:00'), dg('Dentista')), dl(dc('18:00', 'novo'), dg('Treino', 'aviso 30 min antes'))]], 1700) },
+    { onde: alvoK('novo'), titulo: 'Marcar um compromisso', texto: 'Toque em Novo, dê um nome e escolha dia e horário.' },
+    { onde: () => alvoK('ver-semana')()?.parentElement, titulo: 'Dia, semana ou mês', texto: 'Escolha quanto tempo quer ver de uma vez.' },
+    { onde: alvoK('lembretes'), titulo: 'Lembretes', texto: 'Escolha o que o app deve avisar.' }] },
+  estudo: { nome: 'Estudos', rota: 'meudia/estudo', em: ['meudia/estudo'], paradas: () => [
+    { titulo: 'Estudos, funcionando', texto: 'Você diz a matéria, o app conta o tempo e guarda no histórico.', demo: () => demonstracao('uma sessão de História no Pomodoro: 25 minutos de foco, 5 de pausa e o tempo guardado.', [
+      () => [h('strong', {}, 'História'), dgrande('25:00'), dbarra(2), dc('Foco')], () => [h('strong', {}, 'História'), dgrande('11:40'), dbarra(54), dc('Foco')],
+      () => [h('strong', {}, 'Pausa'), dgrande('05:00'), dbarra(100), dc('Levante e beba água', 'novo')], () => [h('strong', {}, 'Guardado'), dl(dv(1), dg('História', '25 min hoje'))]], 1500) },
+    { onde: alvoK('materia'), titulo: 'O que você vai estudar', texto: 'Uma matéria por vez. Quanto mais exato, melhor: "Brasil Império" em vez de "História".' },
+    { onde: alvoK('ritmo'), titulo: 'Escolha o ritmo', texto: 'Livre conta direto. Pomodoro divide em foco e pausa: comece pelo 25/5.' },
+    { onde: alvoK('iniciar'), titulo: 'Começar', texto: 'O tempo corre a partir daqui. Esqueceu de ligar? Use Registrar à mão.' },
+    { titulo: 'Como estudar: feche o material', texto: 'Leia um trecho, feche e explique com as suas palavras. O que travar é o que falta estudar.', demo: () => demonstracao('ler, fechar o livro, explicar e conferir.', [
+      () => [dl(dc('1'), dg('Leia um trecho'))], () => [dl(dc('1'), dg('Leia um trecho')), dl(dc('2'), dg('Feche e explique sem olhar'))], () => [dl(dc('1'), dg('Leia um trecho')), dl(dc('2'), dg('Feche e explique sem olhar')), dl(dc('3', 'novo'), dg('Abra e confira o que faltou'))]]) },
+    { titulo: 'Como estudar: volte ao assunto', texto: 'Rever em dias separados fixa mais do que ler tudo de uma vez. Marque as revisões na Agenda.', demo: () => demonstracao('o mesmo assunto revisto amanhã, em 3 dias e em 1 semana.', [
+      () => [dl(dv(1), dg('Hoje', 'Brasil Império'))], () => [dl(dv(1), dg('Hoje', 'Brasil Império')), dl(dv(), dg('Amanhã', '10 min de revisão'))], () => [dl(dv(1), dg('Hoje', 'Brasil Império')), dl(dv(), dg('Amanhã', '10 min de revisão')), dl(dv(), dg('Daqui a 3 dias e a 1 semana', 'de novo, sem olhar'))]]) },
+    { onde: alvoK('metas'), titulo: 'Sua meta', texto: 'Defina horas por dia, semana ou mês. Comece com pouco e aumente depois.' }] },
+  treino: { nome: 'Academia', rota: 'meudia/treino', em: ['meudia/treino'], paradas: () => [
+    { titulo: 'Academia, funcionando', texto: 'No treino, marque cada série com repetições e carga. O descanso conta sozinho.', demo: () => demonstracao('três séries de supino marcadas uma a uma, com descanso no meio.', [
+      () => [h('strong', {}, 'Supino reto'), dl(dv(), dg('Série 1'), dc('10 × 20 kg')), dl(dv(), dg('Série 2'), dc('10 × 20 kg'))], () => [h('strong', {}, 'Supino reto'), dl(dv(1), dg('Série 1'), dc('10 × 20 kg')), dl(dv(), dg('Série 2'), dc('10 × 20 kg')), dc('Descanso 1:00', 'novo')],
+      () => [h('strong', {}, 'Supino reto'), dl(dv(1), dg('Série 1'), dc('10 × 20 kg')), dl(dv(1), dg('Série 2'), dc('10 × 22,5 kg', 'novo'))]], 1600) },
+    { onde: alvoK('montar'), titulo: 'Montar minha semana', texto: 'Diga quantos dias você treina, e a semana sai pronta para ajustar.' },
+    { onde: () => [1, 2, 3, 4, 5, 6, 7].map((n) => alvoK('mudar-' + n)()).find(Boolean) || alvoK('dia-1')(), titulo: 'Cada dia', texto: 'Toque para escolher o treino daquele dia ou deixar descanso.' },
+    { onde: alvoK('nova-ficha'), titulo: 'Nova ficha', texto: 'Já tem um treino? Escreva os exercícios, as séries e as repetições.' },
+    { titulo: 'Sua carga subindo', texto: 'Depois de alguns treinos, toque em um exercício para ver a evolução. Só você vê as cargas.', demo: () => demonstracao('a carga do supino sobe de 20 para 25 quilos em três semanas.', [
+      () => [dl(dg('Semana 1'), dc('20 kg')), dbarra(60)], () => [dl(dg('Semana 2'), dc('22,5 kg')), dbarra(80)], () => [dl(dg('Semana 3'), dc('25 kg', 'novo')), dbarra(100)]]) }] },
+  corrida: { nome: 'Corrida', rota: 'meudia/corrida', em: ['meudia/corrida'], paradas: () => [
+    { titulo: 'Corrida, funcionando', texto: 'O GPS mede a distância e o ritmo enquanto você corre.', demo: () => demonstracao('uma corrida de 3 quilômetros, com tempo e ritmo.', [
+      () => [dgrande('0,4 km'), dbarra(13), dl(dg('Tempo', '02:30'), dg('Ritmo', '6:15 por km'))], () => [dgrande('1,8 km'), dbarra(60), dl(dg('Tempo', '11:06'), dg('Ritmo', '6:10 por km'))], () => [dgrande('3,0 km'), dbarra(100), dl(dg('Tempo', '18:18'), dg('Ritmo', '6:06 por km')), dc('Meta de hoje feita', 'novo')]], 1500) },
+    { onde: alvoK('km'), titulo: 'Quantos quilômetros', texto: 'Está começando? 2 ou 3 km já valem, andando e correndo.' },
+    { onde: alvoK('iniciar'), titulo: 'Iniciar corrida', texto: 'Deixe a tela acesa: o GPS para quando ela apaga.' },
+    { onde: alvoK('mao'), titulo: 'Registrar à mão', texto: 'Correu na esteira ou esqueceu o celular? Anote aqui.' }] },
+  grupos: { nome: 'Grupos', rota: 'grupos', em: ['grupos'], paradas: () => [
+    { titulo: 'Grupos, funcionando', texto: 'Um grupo é fechado: só entra quem tem o código.', demo: () => demonstracao('um grupo de estudos recebe duas pessoas e soma as horas da semana.', [
+      () => [h('strong', {}, 'Estudos da noite'), dl(dg('Código'), dc('EX4MPL0'))], () => [h('strong', {}, 'Estudos da noite'), dl(dc('A'), dg('Ana entrou')), dl(dc('B'), dg('Beto entrou'))], () => [h('strong', {}, 'Horas na semana'), dl(dc('1º'), dg('Ana'), dc('6 h')), dl(dc('2º'), dg('Beto'), dc('4 h')), dl(dc('3º', 'novo'), dg('Você'), dc('3 h'))]], 1600) },
+    { onde: alvoK('mais'), titulo: 'Criar ou entrar', texto: 'Em Novo você cria o seu grupo ou usa o código de um amigo.' },
+    { onde: () => alvoK('novo-corrida')()?.parentElement, titulo: 'Tipos de grupo', texto: 'Cada tipo já vem com as ferramentas certas: corrida, estudos, academia ou disciplina.' }] },
+  mural: { nome: 'Mural', rota: 'mural', em: ['mural'], paradas: () => [
+    { titulo: 'Mural, funcionando', texto: 'Conte em uma frase o que você fez hoje. É público e some em 24 horas.', demo: () => demonstracao('a pessoa publica um check-in e recebe dois Bora.', [
+      () => [dcampo('Li dez pág')], () => [dl(dc('V'), dg('Li dez páginas hoje.', 'some em 24 h')), dc('Bora! 0')], () => [dl(dc('V'), dg('Li dez páginas hoje.', 'some em 24 h')), dc('Bora! 2', 'novo')]]) },
+    { onde: alvoK('publicar'), titulo: 'Seu check-in', texto: 'Um por dia em cada trilha: Estudo, Shape e Rotina. Dias seguidos aumentam a sua chama.' },
+    { onde: alvoS('.feed'), titulo: 'O que os outros fizeram', texto: 'Toque em Bora! para dar força.' },
+    { onde: alvoS('section[aria-label="Placar Nacional"]'), titulo: 'Placar Nacional', texto: 'Cada check-in soma um ponto para o seu estado.' }] },
+  ranking: { nome: 'Ranking', rota: 'tarefas/ranking', em: ['tarefas/ranking'], paradas: () => [
+    { titulo: 'Ranking, funcionando', texto: 'Check-in, tarefas e tempo de estudo e treino viram pontos na semana.', demo: () => demonstracao('os pontos do dia sobem de zero a vinte.', [
+      () => [dgrande('0'), dbarra(0), dc('pontos hoje')], () => [dgrande('10'), dbarra(10), dc('+10 check-in', 'novo')], () => [dgrande('15'), dbarra(15), dc('+5 tarefa feita', 'novo')], () => [dgrande('20'), dbarra(20), dc('+5 por 10 min de estudo', 'novo')]]) },
+    { onde: () => alvoK('esc-brasil')()?.parentElement, titulo: 'Com quem comparar', texto: 'Brasil, seu estado, amigos ou estados. Zera na segunda.' },
+    { onde: alvoK('como'), titulo: 'As regras', texto: 'Aqui está quanto vale cada coisa. Não vale prêmio nem dinheiro, e você pode sair do ranking.' }] },
+  noticias: { nome: 'Notícias', rota: 'mural/noticias', em: ['mural/noticias'], paradas: () => [
+    { titulo: 'Notícias, funcionando', texto: 'Uma notícia por tela. Arraste para cima para ver a próxima.', demo: () => demonstracao('duas notícias passam, uma por vez.', [
+      () => [dc('Esportes'), h('strong', {}, 'Corrida de rua reúne famílias no parque')], () => [dc('Economia', 'novo'), h('strong', {}, 'Feira de bairro abre mais cedo')]], 1700) },
+    { titulo: 'Leia na fonte', texto: 'O app mostra um resumo e o link da matéria original. No alto, escolha o assunto.' }] },
+  perfil: { nome: 'Perfil', rota: 'perfil', em: ['perfil'], paradas: () => [
+    { onde: alvoS('.trocar-foto'), titulo: 'Sua foto', texto: 'Toque na câmera para colocar uma foto. É opcional.' },
+    { onde: alvoS('a[aria-label="Configurações"]'), titulo: 'Configurações', texto: 'Aparência, notificações, quem vê o quê e Refazer quiz.' }] },
+};
+const MODOS = {}; // Startup e Empresa entram aqui só na prévia. No app, o tutorial deles fica em /empresa/
+const areaDe = (rota) => Object.keys(AREAS).find((id) => AREAS[id].em.includes(rota));
+let areaPedida = null;
+async function tutorialArea(rota) {
+  const id = areaDe(rota); if (!id) return;
+  const pedida = areaPedida === id; areaPedida = null;
+  const t = await lerTour(), aqui = () => partes().join('/') === rota || (rota === 'agenda' && partes()[0] === 'agenda');
+  if (!pedida && (!t?.respondeu || t.dicas.includes(id) || t.usou[{ tarefas: 'tarefa', grupos: 'grupo', mural: 'checkin' }[id] || id])) return;
+  const p = AREAS[id].paradas(), pronta = () => p.some((x) => x.onde?.());
+  for (let i = 0; i < 40 && aqui() && p.some((x) => x.onde) && !pronta(); i++) await espera(100);
+  await espera(250); // a tela assenta antes do destaque
+  if (!aqui() || document.querySelector('dialog[open]:not([data-pagina])')) return;
+  const visto = (l) => { for (const x of l) if (meuTour() && !tour.dicas.includes(x)) { tour.dicas.push(x); guardarTour({ dica: x }).catch(() => {}); } };
+  mostrarPasseio(p, { ultimo: 'Entendi', fim: () => { visto([id]); pintarDica?.(); }, naoMais: pedida ? null : () => { visto(Object.keys(AREAS)); aviso('Os tutoriais ficam na Ajuda.'); } });
+}
+function abrirTutorial(id) {
+  if (MODOS[id]) return mostrarPasseio(MODOS[id].paradas().map((x) => ({ ...x, selo: 'Ainda não está no ar' })), { ultimo: 'Entendi' });
+  areaPedida = id; ir(AREAS[id].rota);
+}
+const listaTutoriais = () => h('div', { class: 'grid gap-3 mb-4' }, botao('Fazer o passeio', passeio, 'cheio'),
+  h('div', {}, h('h3', { class: 'mb-2' }, 'Tutorial de cada área'), h('div', { class: 'grid grid-cols-2 gap-2' }, Object.entries(AREAS).filter(([id]) => id !== 'noticias' || temNoticias()).map(([id, a]) => botao(a.nome, () => abrirTutorial(id), 'cheio')))),
+  Object.keys(MODOS).length > 0 && h('div', {}, h('h3', { class: 'mb-2' }, 'Modos que ainda não estão no ar'), h('div', { class: 'grid grid-cols-2 gap-2' }, Object.entries(MODOS).map(([id, a]) => botao(a.nome, () => abrirTutorial(id), 'cheio')))));
 
 // Nulo: o servidor ainda não tem as funções de Minha Casa. A tela funciona sem escolher prioridades, organizar nem guardar notas.
 async function estadoCasa() {
