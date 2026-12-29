@@ -914,6 +914,17 @@ select.ed-estado[data-s=dominado]{border-color:var(--green);color:var(--green-te
 [data-t=tema-outono]{--tp:#b4552d}
 [data-t=tema-inverno]{--tp:#4b7fa8}
 [data-t=tema-primavera]{--tp:#b0507f}
+/* ---------- Dupla de Foco ---------- */
+.dp-cartao{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
+.dp-par{display:flex;flex:none}.dp-par>*+*{margin-left:-14px;box-shadow:0 0 0 3px var(--surface)}
+.dp-cutucou{display:flex;align-items:center;gap:12px;border-left:4px solid var(--green)}
+.dp-nome .texto-btn{min-height:44px}
+.dp-dela{margin-top:16px;padding-top:4px;border-top:1px solid var(--line)}
+.dp-frase{font-size:1.0625rem;overflow-wrap:anywhere}
+.dp-lista,.dp-dias{display:grid;gap:16px;margin-top:12px}
+.dp-dias li{overflow-wrap:anywhere}.dp-dias li+li{padding-top:14px;border-top:1px solid var(--line)}
+.dp-ok{display:inline-flex;align-items:center;gap:4px;color:var(--green-text);font-weight:400;font-size:var(--t-etiqueta)}
+.dp-passos{display:grid;gap:8px;margin-top:12px;padding-left:1.25rem;list-style:decimal}
 /* ---------- tela Hoje: Pomodoro e matriz ---------- */
 #avisos .oferta button{flex:none;white-space:nowrap}
 .casa-lado{display:flex;align-items:center;gap:2px;margin:-10px -10px -10px 0}
@@ -1499,6 +1510,7 @@ const PARTES_CONFIG = {
     blocoConfig('Qualquer pessoa', h('p', { class: 'suave mt-1' }, 'Seu @, estado, check-ins no Mural, patente, selo de Fundador, sequência e Bora!.')),
     blocoConfig('Quem tem conta no Altiplano', h('p', { class: 'suave mt-1' }, 'A sua bio e os seus totais, no seu perfil', enfeitesVisiveis(), montanhaVisivel(), '. O que você publica no Chat geral, por 24 horas, com o seu @, o seu estado e o total de votos. Quem votou, ninguém vê.' + (window.BMBModulos?.temRanking() ? ' No ranking da semana, o seu @, o seu estado, a sua posição e os seus pontos, nunca o que você fez.' : ''))),
     blocoConfig('Só quem está na conversa', h('p', { class: 'suave mt-1' }, 'Mensagens e fotos. Elas somem em 24 horas.')),
+    duplaVisivel(),
     window.BMBModulos && blocoConfig('O grupo', h('p', { class: 'suave mt-1' }, 'O que você compartilhar com ele, os hábitos que marcar nele e o seu total nos desafios em que entrar.')),
     window.BMBModulos && blocoConfig('Só você', h('p', { class: 'suave mt-1' }, 'Tarefas, agenda, corridas, estudos e treinos que você não compartilhar. O trajeto da corrida fica só no aparelho.')),
     blocoConfig('Ninguém no site', h('p', { class: 'suave mt-1' }, 'Seu e-mail e sua data de nascimento.')),
@@ -1563,7 +1575,7 @@ const PLANOS = [
 // As que dependem do banco entram sozinhas, quando ele responde que já tem as funções (campo ferramentas).
 // Quem fica em cada plano: matriz confirmada pelo Felipe em 29/12/2026 (docs/MATRIZ-PLANOS-ATUALIZADA.md, no altiplano-servidor)
 const PRONTAS = new Set([]);
-const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], edital: ['edital', 'cicloauto'], montanha: ['temporadas'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades'] };
+const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], edital: ['edital', 'cicloauto'], montanha: ['temporadas'], dupla: ['dupla'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades'] };
 const lerProntas = (r) => { for (const [nome, codigos] of Object.entries(DO_BANCO)) if (r?.ferramentas) for (const c of codigos) PRONTAS[nome.split('+').every((n) => r.ferramentas[n] === true) ? 'add' : 'delete'](c); };
 // [recurso, Free, Plus, Max, código]. 1 = incluído, 0 = não incluído, texto = quantidade. Com código fora de PRONTAS, o 1 vira "Em breve".
 const TABELA_PLANOS = [
@@ -1571,7 +1583,7 @@ const TABELA_PLANOS = [
   ['Estudos', [['Cronômetro livre e Pomodoro 25/5', 1, 1, 1], ['Pomodoro 50/10, 90/20 e blocos', 0, 1, 1], ['Flashcards', 0, 1, 1, 'flashcards'], ['Edital e ciclo de estudos', 0, 1, 1, 'edital'], ['Ciclo sugerido pelo app', 0, 0, 1, 'cicloauto'], ['Análise do estudo', 0, 1, 1, 'foco'], ['Modo prova e caderno de erros avançado', 0, 0, 1, 'prova']]],
   ['Academia e corrida', [['Fichas da Academia', '1', '14', '14'], ['Exercícios por ficha', '6', '20', '20'], ['Evolução da carga', 0, 1, 1], ['Recordes', 0, 1, 1, 'recordes'], ['Volume por músculo', 0, 0, 1, 'volume'], ['Periodização de treino', 0, 0, 1, 'periodizacao'], ['Corrida registrada à mão', 1, 1, 1], ['Corrida com GPS, histórico e ritmo', 0, 1, 1]]],
   ['Tarefas', [['Tarefas básicas', 1, 1, 1], ['Subtarefas, projetos e quadro', 0, 1, 1], ['Etiquetas', 0, 1, 1, 'etiquetas'], ['Matriz urgente e importante', 0, 1, 1, 'prioridades'], ['Dependências, marcos, linha do tempo e estimativas', 0, 0, 1, 'dependencias']]],
-  ['Comunidade', [['Mural, check-in, chat e notícias', 1, 1, 1], ['Ranking e chama', 1, 1, 1], ['Sua Montanha', 1, 1, 1, 'temporadas'], ['Temporadas com metas e prêmios', 0, 1, 1, 'temporadas'], ['Grupos, no limite do plano', 'Até 2', 'Até 5', 'Sem limite'], ['Filtros de check-in', 0, 1, 1, 'filtros'], ['Gráfico dos check-ins', 0, 1, 1, 'checkins'], ['Salvar notícias', 0, 1, 1, 'salvar'], ['Criar e entrar em startup', 0, 1, 1, 'startup'], ['Metas coletivas avançadas', 0, 0, 1, 'coletivas']]],
+  ['Comunidade', [['Mural, check-in, chat e notícias', 1, 1, 1], ['Ranking e chama', 1, 1, 1], ['Sua Montanha', 1, 1, 1, 'temporadas'], ['Temporadas com metas e prêmios', 0, 1, 1, 'temporadas'], ['Dupla de Foco', 0, 1, 1, 'dupla'], ['Grupos, no limite do plano', 'Até 2', 'Até 5', 'Sem limite'], ['Filtros de check-in', 0, 1, 1, 'filtros'], ['Gráfico dos check-ins', 0, 1, 1, 'checkins'], ['Salvar notícias', 0, 1, 1, 'salvar'], ['Criar e entrar em startup', 0, 1, 1, 'startup'], ['Metas coletivas avançadas', 0, 0, 1, 'coletivas']]],
   ['Relatórios e dados', [['Relatório da semana', 0, 1, 1, 'relatorio'], ['Estatísticas avançadas', 0, 0, 1, 'estatisticas'], ['Relatório mensal e anual', 0, 0, 1, 'relatorios'], ['Metas avançadas', 0, 0, 1, 'metas'], ['Exportar CSV', 0, 1, 1, 'csv'], ['Exportar PDF e backup completo', 0, 0, 1, 'pdf']]],
   ['Extras', [['Temas extras', 0, 1, 1, 'temas'], ['Temas e selo exclusivos do Max', 0, 0, 1, 'max'], ['Sem anúncios, quando houver anúncios', 0, 1, 1, 'anuncios'], ['Suporte prioritário e acesso antecipado', 0, 0, 1, 'suporte'], ['IA', 0, 0, 1, 'ia']]],
 ];
@@ -2106,7 +2118,7 @@ const ABAS_BARRA = [['meudia', 'Minha Casa', 'casa'], ['conversas', 'Mensagens',
 // o que não cabe na barra nem no menu do topo, em grupos. No computador, some daqui o que já está no menu
 const ITENS_MAIS = (todos) => [
   ['Rotina', [cel() && ['agenda', 'Agenda', 'agenda'], ['meudia/estudo', 'Estudos', 'estudos'], temFerramenta('edital') && ['edital', 'Edital', 'edital'], ['meudia/treino', 'Academia', 'academia'], ['meudia/corrida', 'Corrida', 'corrida'], ['meudia/rotina', 'Rotina', 'agenda'], temFerramenta('cartoes') && ['cartoes', 'Cartões', 'cartoes'], temFerramenta('progresso') && ['progresso', 'Progresso', 'progresso'], temFerramenta('montanha') && ['montanha', 'Sua Montanha', 'montanha']]],
-  ['Comunidade', [['grupos', 'Grupos', 'pessoas'], cel() && ['mural', 'Mural', 'mural'], ['tarefas/ranking', 'Ranking', 'ranking'], temNoticias() && ['mural/noticias', 'Notícias', 'noticias']]],
+  ['Comunidade', [['grupos', 'Grupos', 'pessoas'], temFerramenta('dupla') && ['dupla', 'Dupla de Foco', 'dupla'], cel() && ['mural', 'Mural', 'mural'], ['tarefas/ranking', 'Ranking', 'ranking'], temNoticias() && ['mural/noticias', 'Notícias', 'noticias']]],
   ['Você', [cel() && ['perfil', 'Perfil e configurações', 'perfil'], ['ajuda', 'Ajuda', 'ajuda']]],
 ].map(([grupo, itens]) => [grupo, itens.filter((i) => i && (todos || !escondidos().includes(i[0])))]).filter(([, itens]) => itens.length);
 // o que a pessoa disse no quiz que não faz. A tela continua existindo: só sai daqui, até ela tocar em Mostrar ou começar a usar
@@ -4201,6 +4213,7 @@ function enfeitesVisiveis() {
   rpc('profile_customization_get').then(() => troca(t, ', com a capa, a moldura, o tema, o pet e os selos que você escolher mostrar')).catch(() => {});
   return t;
 }
+function duplaVisivel() { const s = blocoConfig('Só a sua Dupla de Foco', h('p', { class: 'suave mt-1' }, 'A frase do dia que você escreve para ela. Tudo é apagado quando a dupla acaba.')), por = () => { s.hidden = !temFerramenta('dupla'); }; s.hidden = true; if (minhaAssinatura()) por(); else lerAssinatura().then(por, () => {}); return s; }
 function montanhaVisivel() { const t = h('span', {}), por = () => { if (temFerramenta('montanha')) t.textContent = ', e a sua montanha, se você ligar'; }; if (minhaAssinatura()) por(); else lerAssinatura().then(por, () => {}); return t; }
 const TIPOS_LOJA = [['banner', 'Capas', 'capa'], ['frame', 'Molduras', 'moldura'], ['pet', 'Pets', 'pet'], ['theme', 'Temas', 'tema'], ['badge', 'Selos', 'selos']];
 function amostraItem(i) {
@@ -4516,7 +4529,7 @@ function desenharCheckin(el, aoPublicar) {
 const CASA = {
   // atalhos ficam no botão Mais; hábitos, dentro de tarefas; atividades recentes, dentro do progresso
   secoes: { captura: 'O que você quer registrar?', prioridades: 'Tarefas de hoje', linha: 'Agenda', checkin: 'Check-in', progresso: 'Progresso', grupos: 'Seus grupos' },
-  direita: ['checkin', 'linha', 'progresso', 'montanha'], // no computador, a coluna da direita
+  direita: ['dupla', 'checkin', 'linha', 'progresso', 'montanha'], // no computador, a coluna da direita
   dobram: ['prioridades', 'linha', 'progresso', 'grupos'],
   inicial: { ocultas: ['grupos'], recolhidas: ['progresso'] },
   topo: [],     // funções (dados, k) => elemento ou null. Fica logo abaixo do foco; sem nada no dia, ocupa o lugar dele
@@ -4832,7 +4845,7 @@ function desenharCasa(el, d, k, est) {
     pintar();
   }
 
-  const montar = { montanha: lugarMontanha, captura, checkin, prioridades: tarefasDoDia, linha: linhaDoTempo, progresso, grupos: () => dia.groups.length > 0 && secao('grupos', link('Ver todos', 'grupos'), h('div', { class: 'bm-cartoes um' }, dia.groups.slice(0, 4).map(k.grupo))) };
+  const montar = { montanha: lugarMontanha, dupla: lugarDupla, captura, checkin, prioridades: tarefasDoDia, linha: linhaDoTempo, progresso, grupos: () => dia.groups.length > 0 && secao('grupos', link('Ver todos', 'grupos'), h('div', { class: 'bm-cartoes um' }, dia.groups.slice(0, 4).map(k.grupo))) };
   const blocos = arr.ordem.filter((id) => !arr.ocultas.includes(id)).map((id) => [id, montar[id]()]).filter(([, x]) => x);
   const coluna = (l) => h('div', { class: 'bm-pilha' }, l.map(([, x]) => x)), direita = blocos.filter(([id]) => CASA.direita.includes(id)), esquerda = blocos.filter(([id]) => !CASA.direita.includes(id));
   pintarTopo();
@@ -5268,10 +5281,11 @@ const listaTutoriais = () => h('div', { class: 'grid gap-3 mb-4' }, botao('Fazer
 
 // Nulo: o servidor ainda não tem as funções de Minha Casa. A tela funciona sem escolher prioridades, organizar nem guardar notas.
 async function estadoCasa() {
-  const naCasa = partes()[0] !== 'matriz', passo = naCasa && Promise.all([lerSugestao(), subindo = lerMontanha().catch(() => null)]);
+  const naCasa = partes()[0] !== 'matriz', passo = naCasa && Promise.all([lerSugestao(), subindo = lerMontanha().catch(() => null), chamando = lerDupla().catch(() => null)]);
   let r; try { r = await pedir('home_state', {}); } catch { throw new Error(semRede(0)); }
   await planoVindo; await Promise.race([passo, new Promise((ok) => setTimeout(ok, 700))]); // a sugestão e a montanha não seguram a tela
   if (temFerramenta('montanha')) CASA.secoes.montanha = 'Sua Montanha'; else delete CASA.secoes.montanha;
+  const { captura, dupla, ...resto } = CASA.secoes; CASA.secoes = { captura, ...(temFerramenta('dupla') && { dupla: 'Dupla de Foco' }), ...resto }; // convite e cutucada ficam no alto
   if (!r.error) return r.data;
   if (r.error.code === 'PGRST202') return null;
   throw new Error(semRede(r.status));
@@ -6453,7 +6467,7 @@ function denunciar(tipo, alvo, nome, depois) {
   }); });
 }
 async function bloquear(u, depois) {
-  if (!await confirmar('Bloquear @' + u + '?', 'Vocês deixam de se ver no mural e a conversa privada de vocês é apagada. Dá para desfazer em Configurações.', 'Bloquear', true)) return;
+  if (!await confirmar('Bloquear @' + u + '?', 'Vocês deixam de se ver no mural e a conversa privada de vocês é apagada.' + (temFerramenta('dupla') ? ' Se vocês forem Dupla de Foco, ela acaba e as frases somem.' : '') + ' Dá para desbloquear em Configurações.', 'Bloquear', true)) return;
   await rpc('block_user', { p_username: u });
   aviso('@' + u + ' bloqueado.');
   depois?.();
@@ -6469,6 +6483,7 @@ async function abrirPessoa(u) {
   const j = janela('@' + p.username, enfeitar(h('div', { class: 'cartao-perfil' }, h('div', { class: 'flex items-center gap-3' }, carinha(p.username, 60), h('div', {}, h('div', {}, UFS[p.uf]), h('div', { class: 'flex flex-wrap items-center gap-2 mt-1' }, fundador(p.fundador), patente(p.patente)))), p.bio && h('p', { class: 'mt-4' }, p.bio),
     h('div', { class: 'grid grid-cols-3 gap-2 my-5' }, dado(p.sequencia, 'dia seguido', 'dias seguidos'), dado(p.total, 'check-in', 'check-ins'), dado(p.boras, 'Bora! recebido', 'Bora! recebidos')), p.montanha && h('p', { class: 'flex items-center gap-2 mb-5' }, icone('montanha'), `Montanha: ${metros(p.montanha.altitude)}, ${p.montanha.etapa}`),
     !p.eu && h('div', { class: 'grid gap-2' }, botao('Mandar mensagem', async () => { const c = await rpc('start_direct', { p_username: p.username }); j.fechar(); ir('conversa/' + c.id); }, 'verde'),
+      temFerramenta('dupla') && botao('Convidar para Dupla de Foco', async () => { await convidarDupla(p.username); j.fechar(); }),
       h('div', { class: 'grid grid-cols-2 gap-2' }, botao('Bloquear', () => { j.fechar(); return bloquear(p.username, () => ir('mural')); }), botao('Denunciar', () => { j.fechar(); denunciarPessoa(p.username); }, 'perigo')))), p.enfeites));
 }
 
@@ -7545,6 +7560,64 @@ async function paginaMontanha(el) {
 }
 Object.assign(NOMES_TELA, { montanha: 'Sua Montanha' }); DENTRO_DE.montanha = 3;
 
+/* ---------- Dupla de Foco ---------- */
+// Duas pessoas, uma frase por dia, só entre elas. O servidor confere o convite, o bloqueio, o plano e o limite de cutucadas.
+Object.assign(DESENHOS, { dupla: 'M8.500 11.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM15.500 11.500a3.500 3.500 0 1 0 0-7M2.500 19.500c0-3.300 2.500-5.500 6-5.500s6 2.200 6 5.500M17 14.200c2.700.5 4.500 2.500 4.500 5.300' });
+let chamando = null, duplaDe = null; // { dono, d }: lida junto com Minha Casa
+const temDupla = (d) => Boolean(d.dupla || d.recebidos.length);
+async function lerDupla() { const dono = eu?.id; if (!dono) return null; await planoVindo; if (!temFerramenta('dupla')) { duplaDe = null; return null; } const d = await rpc('focus_partner_list'); duplaDe = { dono, d }; return d; }
+function lugarDupla() { if (!temFerramenta('dupla')) return null; if (duplaDe?.dono === eu.id) return temDupla(duplaDe.d) && cartaoDupla(duplaDe.d); const x = h('div', {}); chamando?.then((d) => (d && temDupla(d) ? x.replaceWith(cartaoDupla(d)) : x.remove())); return x; }
+const textoDupla = (p) => (p.cutucadas ? `@${p.usuario} cutucou você.` : p.eu && p.par ? 'Vocês dois já escreveram hoje.' : p.par ? `@${p.usuario} já escreveu hoje. Falta você.` : p.eu ? `Você já escreveu. Falta @${p.usuario}.` : 'Ninguém escreveu hoje ainda.');
+function cartaoDupla({ dupla: p, recebidos: r }) {
+  const quem = p ? p.usuario : r[0].usuario;
+  return h('a', { class: 'cartao dp-cartao', href: '#/dupla', 'data-secao': 'dupla' }, quem ? carinha(quem, 40) : icone('dupla'), h('span', { class: 'min-w-0 flex-1' }, h('strong', { class: 'block' }, 'Dupla de Foco'),
+    h('span', { class: 'suave mini block' }, !p ? (r.length > 1 ? `${plural(r.length, 'convite', 'convites')} para responder.` : `@${quem} convidou você.`) : quem ? textoDupla(p) : 'A outra conta não está disponível.')), p?.sequencia > 0 && h('span', { class: 'num shrink-0 font-semibold' }, plural(p.sequencia, 'dia', 'dias')));
+}
+async function convidarDupla(u) { const r = await rpc('focus_partner_invite', { p_username: u }); aviso(r.status === 'active' ? 'Dupla formada!' : 'Convite enviado.'); return r; }
+
+async function paginaDupla(el) {
+  const corpo = h('div', { class: 'grid gap-3' }); telaConfig(el, 'Dupla de Foco', inicio(), corpo);
+  if (!minhaAssinatura()) await lerAssinatura().catch(() => {});
+  if (!temFerramenta('dupla')) return troca(corpo, h('p', { class: 'cartao suave' }, 'Ainda não está disponível.'));
+  let d, dias = [], visto = '', cutucou = false;
+  const ler = async () => { d = await rpc('focus_partner_list'); if (d.dupla?.usuario) { cutucou = d.dupla.cutucadas > 0 || (cutucou && !d.dupla.eu); dias = await rpc('focus_partner_checkin_list', { p_pair_id: d.dupla.id }); } else dias = []; };
+  const abrir = async () => { await ler(); desenhar(); }, fixa = () => JSON.stringify([d, dias, cutucou]);
+  const encerrar = async () => { if (!await confirmar('Encerrar a dupla?', 'As frases, os dias seguidos e as cutucadas são apagados para os dois. Não dá para desfazer.', 'Encerrar', true)) return; await rpc('focus_partner_end', { p_id: d.dupla.id }); cutucou = false; aviso('Dupla encerrada.'); await abrir(); };
+  const convidar = () => formulario('Convidar para a dupla', 'O @ da pessoa', h('input', { type: 'text', maxlength: 21, required: true, autocapitalize: 'none', autocomplete: 'off', spellcheck: 'false', placeholder: '@nome' }), 'A dupla começa quando a pessoa aceitar.', 'Convidar', async (v, j) => { await convidarDupla(v); j.fechar(); await abrir(); });
+  function desenhar() { visto = fixa(); troca(corpo, d.dupla ? minha(d.dupla) : semDupla()); }
+  function semDupla() {
+    const plano = !d.pode && (trancado('focus_partner') || 'Plus'), linha = (x, texto, ...botoes) => h('li', {}, h('div', { class: 'flex items-center gap-3' }, carinha(x.usuario, 40), h('span', { class: 'min-w-0 flex-1' }, h('span', { class: 'dp-nome block truncate' }, pessoa(x.usuario)), h('span', { class: 'suave mini block' }, texto))), h('div', { class: 'flex gap-2 mt-2' }, botoes));
+    return [d.recebidos.length > 0 && blocoConfig(d.recebidos.length > 1 ? 'Convites para você' : 'Convite para você', h('ul', { class: 'dp-lista' }, d.recebidos.map((x) => linha(x, 'quer ser a sua Dupla de Foco', botao('Recusar', async () => { await rpc('focus_partner_decline', { p_id: x.id }); await abrir(); }, 'flex-1'), !plano && botao('Aceitar', async () => { await rpc('focus_partner_accept', { p_id: x.id }); aviso('Dupla formada!'); await abrir(); }, 'verde flex-1'))))),
+      h('section', { class: 'cartao' }, h('h2', {}, 'Uma pessoa para seguir junto com você'), h('ol', { class: 'dp-passos' }, ['Convide alguém pelo @.', 'Todo dia, cada um escreve uma frase sobre o que fez.', 'Os dias em que os dois escrevem viram a sequência da dupla.'].map((x) => h('li', {}, x))),
+        plano ? [h('p', { class: 'mt-4 font-semibold' }, `Faz parte do ${plano}.`), h('a', { class: 'btn mt-3', href: '#/planos' }, 'Ver planos')] : h('button', { class: 'btn verde cheio mt-4', type: 'button', onclick: convidar }, 'Convidar pelo @')),
+      d.enviados.length > 0 && blocoConfig('Esperando resposta', h('ul', { class: 'dp-lista' }, d.enviados.map((x) => linha(x, 'ainda não respondeu', botao('Cancelar convite', async () => { await rpc('focus_partner_decline', { p_id: x.id }); await abrir(); }))))),
+      privacidade()];
+  }
+  const privacidade = () => blocoConfig('Quem vê', h('p', { class: 'suave mt-1' }, 'Só vocês dois veem as frases e a sequência. A dupla não aparece no perfil nem no ranking. O resto do que você registra no app, a outra pessoa não vê.'));
+  function minha(p) {
+    if (!p.usuario) return blocoConfig('A outra conta não está disponível', h('p', { class: 'suave mt-1 mb-4' }, 'Você pode encerrar esta dupla e convidar outra pessoa.'), botao('Encerrar a dupla', encerrar, 'perigo'));
+    const cutucada = p.cutuquei && agora() - p.cutuquei < 10800;
+    return [h('section', { class: 'cartao' }, h('div', { class: 'flex items-center gap-3' }, h('span', { class: 'dp-par' }, carinha(eu.username, 52), carinha(p.usuario, 52)), h('div', { class: 'min-w-0' }, h('div', { class: 'dp-nome truncate' }, 'Você e ', pessoa(p.usuario)), h('p', { class: 'suave mini' }, 'Desde ' + diaCurto(p.desde)))),
+        h('div', { class: 'grid grid-cols-2 gap-2 mt-5' }, dado(p.sequencia, 'dia seguido da dupla', 'dias seguidos da dupla'), dado(p.melhor, 'melhor sequência'))),
+      cutucou && !p.eu && h('p', { class: 'cartao dp-cutucou', role: 'status' }, icone('dupla'), h('span', {}, `@${p.usuario} cutucou você. Conte como foi o seu dia.`)),
+      blocoConfig('Hoje', d.pode ? escrever(p) : p.eu ? frase('Você', p.eu, botao('Apagar', async () => { await rpc('focus_partner_checkin_save', { p_pair_id: p.id, p_note: '' }); await abrir(); })) : h('p', { class: 'mt-2' }, `Escrever faz parte do ${trancado('focus_partner') || 'Plus'}. `, h('a', { href: '#/planos' }, 'Ver planos')),
+        h('div', { class: 'dp-dela' }, frase('@' + p.usuario, p.par || 'Ainda não escreveu hoje.', !p.par && d.pode && (cutucada ? h('p', { class: 'suave mini' }, 'Você cutucou ' + haTempo(p.cutuquei) + '.') : botao('Cutucar', async () => { await rpc('focus_partner_nudge_send', { p_pair_id: p.id }); aviso('Cutucada enviada.'); await abrir(); })), !p.par))),
+      dias.length > 0 && blocoConfig('Dias anteriores', h('ol', { class: 'dp-dias' }, dias.map((x) => h('li', {}, h('p', { class: 'flex items-center gap-2 font-semibold' }, diaCurto(x.d), x.eu && x.par && h('span', { class: 'dp-ok' }, icone('feito', 16), 'os dois')), h('p', {}, h('span', { class: 'suave' }, 'Você: '), x.eu || h('span', { class: 'suave' }, 'não escreveu')), h('p', {}, h('span', { class: 'suave' }, `@${p.usuario}: `), x.par || h('span', { class: 'suave' }, 'não escreveu')))))),
+      privacidade(), botao('Encerrar a dupla', encerrar, 'perigo')];
+  }
+  const frase = (quem, texto, acao, vazia) => h('div', { class: 'mt-3' }, h('p', { class: 'suave mini' }, quem), h('p', { class: vazia ? 'suave' : 'dp-frase' }, texto), acao && h('div', { class: 'mt-2' }, acao));
+  function escrever(p) {
+    const t = h('textarea', { maxlength: 140, rows: 2, 'data-frase': '', placeholder: 'Ex.: Estudei 2 horas de Português' }), b = h('button', { class: 'btn verde', type: 'submit' }, p.eu ? 'Salvar mudança' : 'Escrever'), f = h('form', { class: 'mt-3' }, campo('O que você fez hoje?', t, 'Uma frase, até 140 letras. Dá para mudar até o fim do dia.'), h('div', { class: 'flex flex-wrap gap-2 mt-2' }, b, p.eu && botao('Apagar', async () => { await rpc('focus_partner_checkin_save', { p_pair_id: p.id, p_note: '' }); await abrir(); })));
+    t.value = p.eu || ''; f.addEventListener('submit', (e) => { e.preventDefault(); if (!t.value.trim()) { t.focus(); return; } ocupar(b, async () => { await rpc('focus_partner_checkin_save', { p_pair_id: p.id, p_note: t.value }); aviso('Escrito. Só a sua dupla vê.'); cutucou = false; await abrir(); }); });
+    return f;
+  }
+  await abrir();
+  // a outra pessoa pode escrever com a tela aberta. Quem está digitando não perde o texto
+  const relogioDupla = setInterval(async () => { const t = $('[data-frase]', corpo); if (document.hidden || document.querySelector('dialog[open]') || corpo.contains(document.activeElement) || (t && t.value !== (d.dupla?.eu || ''))) return; try { await ler(); if (visto !== fixa()) desenhar(); } catch { /* tenta de novo depois */ } }, 45000);
+  return () => clearInterval(relogioDupla);
+}
+Object.assign(NOMES_TELA, { dupla: 'Dupla de Foco' }); DENTRO_DE.dupla = 3;
+
 /* ---------- baixar em planilha (CSV) ---------- */
 // Ponto e vírgula, vírgula nos números e marca de UTF-8: é o que o Excel em português abre direto.
 // Texto que começa como fórmula ganha um apóstrofo, para a planilha não executar nada.
@@ -7810,7 +7883,7 @@ const tocouCadeado = (e) => { const x = vigiaCadeados && e.target.closest?.('[da
 document.addEventListener('click', tocouCadeado, true); document.addEventListener('keydown', tocouCadeado, true);
 
 const PAGINAS = { progresso: paginaProgresso, planejador: paginaPlanejador, prova: paginaProva, cartoes: paginaCartoes, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, titular: paginaTitular, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, confirmar: paginaConfirmar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
-PAGINAS.matriz = paginaMatriz; PAGINAS.edital = paginaEdital; PAGINAS.montanha = paginaMontanha;
+PAGINAS.matriz = paginaMatriz; PAGINAS.edital = paginaEdital; PAGINAS.montanha = paginaMontanha; PAGINAS.dupla = paginaDupla;
 
 /* ---------- partida ---------- */
 let CONFIG = {};
