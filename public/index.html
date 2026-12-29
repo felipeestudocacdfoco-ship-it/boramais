@@ -893,6 +893,24 @@ select.ed-estado[data-s=dominado]{border-color:var(--green);color:var(--green-te
 .ed-blocos select{min-height:44px;min-width:0;width:100%}
 .ed-mexe{grid-column:1/-1;display:flex;justify-content:flex-end;gap:4px;margin:-4px 0}
 @media(min-width:760px){.ed-blocos li{grid-template-columns:32px minmax(0,1fr) 8rem 140px}.ed-mexe{grid-column:auto;margin:0}}
+/* ---------- Sua Montanha ---------- */
+.mt-cartao{--ceu:#dcebe8;--sol:#fff6d8;--longe:#bfd6cf;--perto:#9fc0b3;--nevoa:rgb(220 235 232/.78);display:block;padding:0;overflow:hidden;color:inherit;text-decoration:none}
+[data-tema=escuro] .mt-cartao{--ceu:#13231f;--sol:#e9e2c4;--longe:#1b332d;--perto:#24443b;--nevoa:rgb(19 35 31/.74)}
+.mt-desenho{display:block;width:100%;height:auto}
+.mt-texto{padding:14px 18px 16px}
+.mt-ceu{fill:var(--ceu)}.mt-sol{fill:var(--sol)}.mt-longe{fill:var(--longe)}.mt-perto{fill:var(--perto)}.mt-nevoa{fill:var(--nevoa)}
+.mt-f0{fill:#5f9468}.mt-f1{fill:#33684b}.mt-f2{fill:#6d8a55}.mt-f3{fill:#b79c57}.mt-f4{fill:#8d7a6c}.mt-f5{fill:#f3f6f5}
+.mt-sombra{fill:rgb(10 30 25/.16)}
+.mt-trilha{fill:none;stroke:#fff;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 1.200px rgb(10 30 25/.7))}
+.mt-trilha.falta{stroke-width:1.6;stroke-dasharray:1 5}
+.mt-haste{stroke:#15362b;stroke-width:2;stroke-linecap:round}.mt-bandeira{fill:#e8620f;stroke:#fff;stroke-width:1;stroke-linejoin:round}.mt-voce{fill:#fff;stroke:#15362b;stroke-width:2.500}
+.mt-temporada{border-top:4px solid var(--tp)}
+.mt-premios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.mt-premios li{display:grid;justify-items:start;align-content:start;gap:8px}
+[data-t=tema-verao]{--tp:#d98a1a}
+[data-t=tema-outono]{--tp:#b4552d}
+[data-t=tema-inverno]{--tp:#4b7fa8}
+[data-t=tema-primavera]{--tp:#b0507f}
 /* ---------- tela Hoje: Pomodoro e matriz ---------- */
 #avisos .oferta button{flex:none;white-space:nowrap}
 .casa-lado{display:flex;align-items:center;gap:2px;margin:-10px -10px -10px 0}
@@ -1475,7 +1493,7 @@ const PARTES_CONFIG = {
 
   'quem-ve': ['Quem vê o quê', (el) => troca(el,
     blocoConfig('Qualquer pessoa', h('p', { class: 'suave mt-1' }, 'Seu @, estado, check-ins no Mural, patente, selo de Fundador, sequência e Bora!.')),
-    blocoConfig('Quem tem conta no Altiplano', h('p', { class: 'suave mt-1' }, 'A sua bio e os seus totais, no seu perfil', enfeitesVisiveis(), '. O que você publica no Chat geral, por 24 horas, com o seu @, o seu estado e o total de votos. Quem votou, ninguém vê.' + (window.BMBModulos?.temRanking() ? ' No ranking da semana, o seu @, o seu estado, a sua posição e os seus pontos, nunca o que você fez.' : ''))),
+    blocoConfig('Quem tem conta no Altiplano', h('p', { class: 'suave mt-1' }, 'A sua bio e os seus totais, no seu perfil', enfeitesVisiveis(), montanhaVisivel(), '. O que você publica no Chat geral, por 24 horas, com o seu @, o seu estado e o total de votos. Quem votou, ninguém vê.' + (window.BMBModulos?.temRanking() ? ' No ranking da semana, o seu @, o seu estado, a sua posição e os seus pontos, nunca o que você fez.' : ''))),
     blocoConfig('Só quem está na conversa', h('p', { class: 'suave mt-1' }, 'Mensagens e fotos. Elas somem em 24 horas.')),
     window.BMBModulos && blocoConfig('O grupo', h('p', { class: 'suave mt-1' }, 'O que você compartilhar com ele, os hábitos que marcar nele e o seu total nos desafios em que entrar.')),
     window.BMBModulos && blocoConfig('Só você', h('p', { class: 'suave mt-1' }, 'Tarefas, agenda, corridas, estudos e treinos que você não compartilhar. O trajeto da corrida fica só no aparelho.')),
@@ -1539,7 +1557,7 @@ const PLANOS = [
 // As que dependem do banco entram sozinhas, quando ele responde que já tem as funções (campo ferramentas).
 // Quem fica em cada plano: matriz confirmada pelo Felipe em 29/12/2026 (docs/MATRIZ-PLANOS-ATUALIZADA.md, no altiplano-servidor)
 const PRONTAS = new Set([]);
-const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], edital: ['edital', 'cicloauto'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades'] };
+const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], edital: ['edital', 'cicloauto'], montanha: ['temporadas'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades'] };
 const lerProntas = (r) => { for (const [nome, codigos] of Object.entries(DO_BANCO)) if (r?.ferramentas) for (const c of codigos) PRONTAS[nome.split('+').every((n) => r.ferramentas[n] === true) ? 'add' : 'delete'](c); };
 // [recurso, Free, Plus, Max, código]. 1 = incluído, 0 = não incluído, texto = quantidade. Com código fora de PRONTAS, o 1 vira "Em breve".
 const TABELA_PLANOS = [
@@ -1547,7 +1565,7 @@ const TABELA_PLANOS = [
   ['Estudos', [['Cronômetro livre e Pomodoro 25/5', 1, 1, 1], ['Pomodoro 50/10, 90/20 e blocos', 0, 1, 1], ['Flashcards', 0, 1, 1, 'flashcards'], ['Edital e ciclo de estudos', 0, 1, 1, 'edital'], ['Ciclo sugerido pelo app', 0, 0, 1, 'cicloauto'], ['Análise do estudo', 0, 1, 1, 'foco'], ['Modo prova e caderno de erros avançado', 0, 0, 1, 'prova']]],
   ['Academia e corrida', [['Fichas da Academia', '1', '14', '14'], ['Exercícios por ficha', '6', '20', '20'], ['Evolução da carga', 0, 1, 1], ['Recordes', 0, 1, 1, 'recordes'], ['Volume por músculo', 0, 0, 1, 'volume'], ['Periodização de treino', 0, 0, 1, 'periodizacao'], ['Corrida registrada à mão', 1, 1, 1], ['Corrida com GPS, histórico e ritmo', 0, 1, 1]]],
   ['Tarefas', [['Tarefas básicas', 1, 1, 1], ['Subtarefas, projetos e quadro', 0, 1, 1], ['Etiquetas', 0, 1, 1, 'etiquetas'], ['Matriz urgente e importante', 0, 1, 1, 'prioridades'], ['Dependências, marcos, linha do tempo e estimativas', 0, 0, 1, 'dependencias']]],
-  ['Comunidade', [['Mural, check-in, chat e notícias', 1, 1, 1], ['Ranking e chama', 1, 1, 1], ['Grupos, no limite do plano', 'Até 2', 'Até 5', 'Sem limite'], ['Filtros de check-in', 0, 1, 1, 'filtros'], ['Gráfico dos check-ins', 0, 1, 1, 'checkins'], ['Salvar notícias', 0, 1, 1, 'salvar'], ['Criar e entrar em startup', 0, 1, 1, 'startup'], ['Metas coletivas avançadas', 0, 0, 1, 'coletivas']]],
+  ['Comunidade', [['Mural, check-in, chat e notícias', 1, 1, 1], ['Ranking e chama', 1, 1, 1], ['Sua Montanha', 1, 1, 1, 'temporadas'], ['Temporadas com metas e prêmios', 0, 1, 1, 'temporadas'], ['Grupos, no limite do plano', 'Até 2', 'Até 5', 'Sem limite'], ['Filtros de check-in', 0, 1, 1, 'filtros'], ['Gráfico dos check-ins', 0, 1, 1, 'checkins'], ['Salvar notícias', 0, 1, 1, 'salvar'], ['Criar e entrar em startup', 0, 1, 1, 'startup'], ['Metas coletivas avançadas', 0, 0, 1, 'coletivas']]],
   ['Relatórios e dados', [['Relatório da semana', 0, 1, 1, 'relatorio'], ['Estatísticas avançadas', 0, 0, 1, 'estatisticas'], ['Relatório mensal e anual', 0, 0, 1, 'relatorios'], ['Metas avançadas', 0, 0, 1, 'metas'], ['Exportar CSV', 0, 1, 1, 'csv'], ['Exportar PDF e backup completo', 0, 0, 1, 'pdf']]],
   ['Extras', [['Temas extras', 0, 1, 1, 'temas'], ['Temas e selo exclusivos do Max', 0, 0, 1, 'max'], ['Sem anúncios, quando houver anúncios', 0, 1, 1, 'anuncios'], ['Suporte prioritário e acesso antecipado', 0, 0, 1, 'suporte'], ['IA', 0, 0, 1, 'ia']]],
 ];
@@ -1982,7 +2000,7 @@ function botaoTema() {
 const ABAS_BARRA = [['meudia', 'Minha Casa', 'casa'], ['conversas', 'Mensagens', 'conversas'], ['tarefas', 'Tarefas', 'tarefas']];
 // o que não cabe na barra nem no menu do topo, em grupos. No computador, some daqui o que já está no menu
 const ITENS_MAIS = (todos) => [
-  ['Rotina', [cel() && ['agenda', 'Agenda', 'agenda'], ['meudia/estudo', 'Estudos', 'estudos'], temFerramenta('edital') && ['edital', 'Edital', 'edital'], ['meudia/treino', 'Academia', 'academia'], ['meudia/corrida', 'Corrida', 'corrida'], ['meudia/rotina', 'Rotina', 'agenda'], temFerramenta('cartoes') && ['cartoes', 'Cartões', 'cartoes'], temFerramenta('progresso') && ['progresso', 'Progresso', 'progresso']]],
+  ['Rotina', [cel() && ['agenda', 'Agenda', 'agenda'], ['meudia/estudo', 'Estudos', 'estudos'], temFerramenta('edital') && ['edital', 'Edital', 'edital'], ['meudia/treino', 'Academia', 'academia'], ['meudia/corrida', 'Corrida', 'corrida'], ['meudia/rotina', 'Rotina', 'agenda'], temFerramenta('cartoes') && ['cartoes', 'Cartões', 'cartoes'], temFerramenta('progresso') && ['progresso', 'Progresso', 'progresso'], temFerramenta('montanha') && ['montanha', 'Sua Montanha', 'montanha']]],
   ['Comunidade', [['grupos', 'Grupos', 'pessoas'], cel() && ['mural', 'Mural', 'mural'], ['tarefas/ranking', 'Ranking', 'ranking'], temNoticias() && ['mural/noticias', 'Notícias', 'noticias']]],
   ['Você', [cel() && ['perfil', 'Perfil e configurações', 'perfil'], ['ajuda', 'Ajuda', 'ajuda']]],
 ].map(([grupo, itens]) => [grupo, itens.filter((i) => i && (todos || !escondidos().includes(i[0])))]).filter(([, itens]) => itens.length);
@@ -4050,6 +4068,7 @@ function enfeitesVisiveis() {
   rpc('profile_customization_get').then(() => troca(t, ', com a capa, a moldura, o tema, o pet e os selos que você escolher mostrar')).catch(() => {});
   return t;
 }
+function montanhaVisivel() { const t = h('span', {}), por = () => { if (temFerramenta('montanha')) t.textContent = ', e a sua montanha, se você ligar'; }; if (minhaAssinatura()) por(); else lerAssinatura().then(por, () => {}); return t; }
 const TIPOS_LOJA = [['banner', 'Capas', 'capa'], ['frame', 'Molduras', 'moldura'], ['pet', 'Pets', 'pet'], ['theme', 'Temas', 'tema'], ['badge', 'Selos', 'selos']];
 function amostraItem(i) {
   if (tem(CAPAS, i.slug)) return h('span', { class: 'capa-perfil' }, CAPAS[i.slug]());
@@ -4364,7 +4383,7 @@ function desenharCheckin(el, aoPublicar) {
 const CASA = {
   // atalhos ficam no botão Mais; hábitos, dentro de tarefas; atividades recentes, dentro do progresso
   secoes: { captura: 'O que você quer registrar?', prioridades: 'Tarefas de hoje', linha: 'Agenda', checkin: 'Check-in', progresso: 'Progresso', grupos: 'Seus grupos' },
-  direita: ['checkin', 'linha', 'progresso'], // no computador, a coluna da direita
+  direita: ['checkin', 'linha', 'progresso', 'montanha'], // no computador, a coluna da direita
   dobram: ['prioridades', 'linha', 'progresso', 'grupos'],
   inicial: { ocultas: ['grupos'], recolhidas: ['progresso'] },
   topo: [],     // funções (dados, k) => elemento ou null. Fica logo abaixo do foco; sem nada no dia, ocupa o lugar dele
@@ -4680,7 +4699,7 @@ function desenharCasa(el, d, k, est) {
     pintar();
   }
 
-  const montar = { captura, checkin, prioridades: tarefasDoDia, linha: linhaDoTempo, progresso, grupos: () => dia.groups.length > 0 && secao('grupos', link('Ver todos', 'grupos'), h('div', { class: 'bm-cartoes um' }, dia.groups.slice(0, 4).map(k.grupo))) };
+  const montar = { montanha: lugarMontanha, captura, checkin, prioridades: tarefasDoDia, linha: linhaDoTempo, progresso, grupos: () => dia.groups.length > 0 && secao('grupos', link('Ver todos', 'grupos'), h('div', { class: 'bm-cartoes um' }, dia.groups.slice(0, 4).map(k.grupo))) };
   const blocos = arr.ordem.filter((id) => !arr.ocultas.includes(id)).map((id) => [id, montar[id]()]).filter(([, x]) => x);
   const coluna = (l) => h('div', { class: 'bm-pilha' }, l.map(([, x]) => x)), direita = blocos.filter(([id]) => CASA.direita.includes(id)), esquerda = blocos.filter(([id]) => !CASA.direita.includes(id));
   pintarTopo();
@@ -5116,9 +5135,10 @@ const listaTutoriais = () => h('div', { class: 'grid gap-3 mb-4' }, botao('Fazer
 
 // Nulo: o servidor ainda não tem as funções de Minha Casa. A tela funciona sem escolher prioridades, organizar nem guardar notas.
 async function estadoCasa() {
-  const passo = partes()[0] !== 'matriz' && lerSugestao();
+  const naCasa = partes()[0] !== 'matriz', passo = naCasa && Promise.all([lerSugestao(), subindo = lerMontanha().catch(() => null)]);
   let r; try { r = await pedir('home_state', {}); } catch { throw new Error(semRede(0)); }
-  await planoVindo; await Promise.race([passo, new Promise((ok) => setTimeout(ok, 700))]); // a sugestão não segura a tela
+  await planoVindo; await Promise.race([passo, new Promise((ok) => setTimeout(ok, 700))]); // a sugestão e a montanha não seguram a tela
+  if (temFerramenta('montanha')) CASA.secoes.montanha = 'Sua Montanha'; else delete CASA.secoes.montanha;
   if (!r.error) return r.data;
   if (r.error.code === 'PGRST202') return null;
   throw new Error(semRede(r.status));
@@ -6308,7 +6328,7 @@ async function abrirPessoa(u) {
   let p;
   try { p = await rpc('get_profile', { p_username: u }); } catch (e) { aviso(e.message, true); return; }
   const j = janela('@' + p.username, enfeitar(h('div', { class: 'cartao-perfil' }, h('div', { class: 'flex items-center gap-3' }, carinha(p.username, 60), h('div', {}, h('div', {}, UFS[p.uf]), h('div', { class: 'flex flex-wrap items-center gap-2 mt-1' }, fundador(p.fundador), patente(p.patente)))), p.bio && h('p', { class: 'mt-4' }, p.bio),
-    h('div', { class: 'grid grid-cols-3 gap-2 my-5' }, dado(p.sequencia, 'dia seguido', 'dias seguidos'), dado(p.total, 'check-in', 'check-ins'), dado(p.boras, 'Bora! recebido', 'Bora! recebidos')),
+    h('div', { class: 'grid grid-cols-3 gap-2 my-5' }, dado(p.sequencia, 'dia seguido', 'dias seguidos'), dado(p.total, 'check-in', 'check-ins'), dado(p.boras, 'Bora! recebido', 'Bora! recebidos')), p.montanha && h('p', { class: 'flex items-center gap-2 mb-5' }, icone('montanha'), `Montanha: ${metros(p.montanha.altitude)}, ${p.montanha.etapa}`),
     !p.eu && h('div', { class: 'grid gap-2' }, botao('Mandar mensagem', async () => { const c = await rpc('start_direct', { p_username: p.username }); j.fechar(); ir('conversa/' + c.id); }, 'verde'),
       h('div', { class: 'grid grid-cols-2 gap-2' }, botao('Bloquear', () => { j.fechar(); return bloquear(p.username, () => ir('mural')); }), botao('Denunciar', () => { j.fechar(); denunciarPessoa(p.username); }, 'perigo')))), p.enfeites));
 }
@@ -6633,6 +6653,7 @@ async function paginaPerfil(el) {
     !temConfig && h('section', { class: 'cartao' }, h('h2', {}, 'Excluir Minha Conta'), h('p', { class: 'suave mt-1 mb-3' }, `Apaga na hora seu login, perfil, check-ins, mensagens${window.BMBModulos ? ', fotos, tarefas, agenda e registros. O que você compartilhou com um grupo fica nele, sem o seu nome' : ' e fotos'}. Não dá para desfazer.`), h('button', { class: 'btn perigo', type: 'button', onclick: excluirConta }, 'Excluir Minha Conta')),
     // no celular, quem entrou não vê o rodapé: sem a tela de Configurações, os links ficam aqui
     !temConfig && cel() && h('nav', { class: 'sobre', 'aria-label': 'Informações' }, h('a', { href: '#/termos', 'data-legal': 'termos' }, 'Termos de Uso'), h('a', { href: '#/privacidade', 'data-legal': 'privacidade' }, 'Política de Privacidade'), h('a', { href: 'mailto:contato.boramaisbrasil@gmail.com' }, 'contato.boramaisbrasil@gmail.com'), h('span', {}, 'Altiplano: grátis nesta fase.'))));
+  if (temFerramenta('montanha')) lerMontanha().then((d) => { if (d) meuCartao.after(cartaoMontanha(d)); }).catch(() => {});
   // banco sem a parte da loja: o perfil fica como sempre foi
   rpc('profile_customization_get').then((c) => { enfeitar(meuCartao, visivelNoPerfil(c)); $('.btn.cheio', meuCartao)?.after(h('a', { class: 'btn cheio mt-2', href: '#/loja' }, 'Personalizar perfil')); }).catch(() => {});
   if (!temConfig) rpc('list_blocks').then((bs) => { if (bs.length) troca(bloqueados, h('h2', { class: 'mt-5 mb-1' }, 'Bloqueados'), bs.map((u) => h('div', { class: 'item flex items-center justify-between' }, '@' + u, botao('Desbloquear', async (b) => { await rpc('unblock_user', { p_username: u }); b.closest('.item').remove(); })))); }).catch(() => {});
@@ -7318,6 +7339,73 @@ function entradaDoEdital() {
   const x = document.querySelector('#conteudo .bm-comeco'); if (x && x.nextElementSibling?.dataset.k !== 'ver-edital') x.after(h('a', { class: 'btn cheio mt-3', href: '#/edital', 'data-k': 'ver-edital' }, 'Edital e ciclo de estudos'));
 }
 
+/* ---------- Sua Montanha e temporadas ---------- */
+// A altura vem do servidor: 1 ponto vale 1 metro, e ficar parado não faz descer. O desenho é próprio, só com formas, e a cor vem do tema.
+Object.assign(DESENHOS, { montanha: 'M2.500 19.500L9.500 7l3.500 5.500L15.500 9l6 10.500zM7.500 10.500l2 1.500 2-1.500' });
+const metros = (n) => `${n.toLocaleString('pt-BR')} m`;
+function etapaDe(m, etapas) { let i = 0; while (i < etapas.length - 1 && m >= etapas[i + 1].de) i++; const de = etapas[i].de, ate = etapas[i + 1]?.de; return { i, nome: etapas[i].nome, prox: etapas[i + 1], pct: ate ? Math.floor((m - de) / (ate - de) * 100) : 100, sobe: ate ? (i + (m - de) / (ate - de)) / (etapas.length - 1) : 1 }; }
+let nDesenho = 0;
+function desenhoMontanha(m, etapas) {
+  const e = etapaDe(m, etapas), id = 'mt' + ++nDesenho, S = (tag, attrs, ...f) => { const x = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(attrs || {})) x.setAttribute(k, v); x.append(...f.flat()); return x; };
+  const BASE = 192, TOPO = 26, ESQ = [[0, 184], [36, 166], [74, 148], [106, 118], [140, 95], [168, 66], [192, 42], [208, TOPO]], DIR = [[208, TOPO], [222, 44], [248, 65], [270, 94], [304, 120], [332, 150], [360, 170]];
+  const xEm = (l, y) => { for (let i = 1; i < l.length; i++) { const [a, b] = [l[i - 1], l[i]]; if ((y - a[1]) * (y - b[1]) <= 0) return a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]); } return y > 160 ? (l === ESQ ? 0 : 360) : 208; };
+  const corpo = `M0 200L${[...ESQ, ...DIR].map((p) => p.join(' ')).join('L')}L360 200z`, nivel = (f) => BASE - (BASE - TOPO) * f, passos = 12;
+  // trilha em zigue-zague, do pé ao cume
+  const tr = Array.from({ length: passos + 1 }, (_, k) => { const y = nivel(k / passos), a = xEm(ESQ, y), b = xEm(DIR, y); return [k === passos ? 208 : a + (b - a) * (k % 2 ? .66 : .36), y]; });
+  const pos = e.sobe * passos, k = Math.min(passos - 1, Math.floor(pos)), t = pos - k, eu1 = [tr[k][0] + (tr[k + 1][0] - tr[k][0]) * t, tr[k][1] + (tr[k + 1][1] - tr[k][1]) * t], linha = (l) => 'M' + l.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L');
+  const faixas = etapas.slice(0, -1).map((_, i) => { const y = nivel(i / (etapas.length - 1)), n = i ? 0 : 20; return S('path', { class: 'mt-f' + i, d: `M0 ${y + n}${Array.from({ length: 13 }, (_, j) => `L${j * 30} ${(y + n + (j % 2 ? -3 : 3)).toFixed(1)}`).join('')}L360 0L0 0z` }); });
+  const s = S('svg', { viewBox: '0 0 360 200', class: 'mt-desenho', role: 'img', 'aria-label': `Desenho da sua montanha. Você está a ${metros(m)}, na etapa ${e.nome}.` },
+    S('defs', {}, S('clipPath', { id }, S('path', { d: corpo })), S('clipPath', { id: id + 'n' }, S('rect', { x: 0, y: 0, width: 360, height: eu1[1] }))),
+    S('rect', { class: 'mt-ceu', width: 360, height: 200 }), S('circle', { class: 'mt-sol', cx: 74, cy: 46, r: 15 }),
+    S('path', { class: 'mt-longe', d: 'M0 128L40 100L78 122L118 92L150 116L214 88L262 112L306 84L360 118V200H0z' }), S('path', { class: 'mt-perto', d: 'M0 160L52 134L96 152L300 146L336 126L360 138V200H0z' }),
+    S('g', { 'clip-path': `url(#${id})` }, faixas, S('path', { class: 'mt-sombra', d: `M208 ${TOPO}L222 44L248 65L270 94L304 120L332 150L360 170V200H214L230 150L204 112L222 74z` }), S('g', { 'clip-path': `url(#${id}n)` }, S('path', { class: 'mt-nevoa', d: corpo }))),
+    S('path', { class: 'mt-trilha falta', d: linha([eu1, ...tr.slice(k + 1)]) }), S('path', { class: 'mt-trilha', d: linha([...tr.slice(0, k + 1), eu1]) }),
+    S('g', { transform: `translate(${eu1[0].toFixed(1)} ${eu1[1].toFixed(1)})` }, S('path', { class: 'mt-haste', d: 'M0 0V-21' }), S('path', { class: 'mt-bandeira', d: 'M0 -21L15 -16.500L0 -12z' }), S('circle', { class: 'mt-voce', r: 5 })));
+  return s;
+}
+let montanhaDe = null; // { dono, d }: lida junto com Minha Casa, para o cartão já vir na primeira pintura
+async function lerMontanha() { const dono = eu?.id; if (!dono) return null; await planoVindo; if (!temFerramenta('montanha')) { montanhaDe = null; return null; } const d = await rpc('mountain_get'); montanhaDe = { dono, d }; return d; }
+// na rede lenta a tela não espera: o cartão entra quando a resposta chega
+let subindo = null;
+function lugarMontanha() { if (!temFerramenta('montanha')) return null; if (montanhaDe?.dono === eu.id) return cartaoMontanha(montanhaDe.d); const x = h('div', {}); subindo?.then((d) => (d ? x.replaceWith(cartaoMontanha(d)) : x.remove())); return x; }
+const somaHoje = (x) => (x ? x.checkin + x.tarefa + x.tempo + x.habito : 0);
+const faltaEtapa = (d) => { const e = etapaDe(d.altitude, d.etapas); return e.prox ? `Faltam ${metros(e.prox.de - d.altitude)} para ${e.prox.nome}` : 'Você chegou ao cume. A altura continua subindo.'; };
+function cartaoMontanha(d) {
+  const el = h('a', { class: 'cartao mt-cartao', href: '#/montanha', 'data-secao': 'montanha' }), pintar = () => { const e = etapaDe(d.altitude, d.etapas), hoje = somaHoje(d.hoje);
+    troca(el, desenhoMontanha(d.altitude, d.etapas), h('div', { class: 'mt-texto' }, h('div', { class: 'flex items-baseline justify-between gap-3' }, h('h2', {}, 'Sua Montanha'), h('strong', { class: 'num shrink-0' }, metros(d.altitude))), h('p', { class: 'suave mini' }, `${e.nome}${hoje ? ` · ${metros(hoje)} hoje` : ''} · ${faltaEtapa(d)}`))); };
+  pintar(); checkinsNaTela.add({ el, desenhar: () => lerMontanha().then((n) => { if (n) { d = n; pintar(); } }).catch(() => {}) });
+  return el;
+}
+async function paginaMontanha(el) {
+  const corpo = h('div', { class: 'grid gap-3' }); telaConfig(el, 'Sua Montanha', inicio(), corpo);
+  if (!minhaAssinatura()) await lerAssinatura().catch(() => {});
+  if (!temFerramenta('montanha')) return troca(corpo, h('p', { class: 'cartao suave' }, 'Ainda não está disponível.'));
+  let [d, s] = await Promise.all([rpc('mountain_get'), rpc('season_get')]);
+  const desenhar = () => {
+    const e = etapaDe(d.altitude, d.etapas), hoje = d.hoje || { checkin: 0, tarefa: 0, tempo: 0, habito: 0 };
+    const chave = h('input', { type: 'checkbox', role: 'switch', checked: d.publico }); chave.addEventListener('change', () => { chave.disabled = true; rpc('mountain_share_set', { p_on: chave.checked }).then((on) => { d.publico = on; aviso(on ? 'Agora aparece no seu perfil.' : 'Agora só você vê.'); }, (x) => { chave.checked = !chave.checked; aviso(x.message, true); }).finally(() => { chave.disabled = false; }); });
+    troca(corpo, h('section', { class: 'cartao mt-cartao' }, desenhoMontanha(d.altitude, d.etapas), h('div', { class: 'mt-texto' }, h('p', { class: 'suave' }, e.nome), h('p', { class: 'num text-4xl font-bold' }, metros(d.altitude)), h('p', { class: 'mt-1' }, faltaEtapa(d)), e.prox && h('div', { class: 'mt-3' }, barraEdital(e.pct, 'Caminho até ' + e.prox.nome)))),
+      blocoConfig(somaHoje(hoje) ? `Hoje você subiu ${metros(somaHoje(hoje))}` : 'Hoje você ainda não subiu', h('ul', { class: 'pg-lista num mt-2' }, [['Check-in', hoje.checkin, 30], ['Tarefas', hoje.tarefa, 30], ['Estudo, treino e corrida', hoje.tempo, 40], ['Hábitos', hoje.habito, 20]].map(([n, v, max]) => h('li', {}, h('span', {}, n), h('span', {}, h('strong', {}, metros(v)), h('span', { class: 'suave' }, ` de ${max}`))))),
+        h('p', { class: 'suave mini mt-2' }, 'Cada check-in vale 10 m. Cada tarefa ou hábito, 5 m. Cada 10 minutos de estudo, treino ou corrida, 5 m. Dia parado não faz você descer.')),
+      temporada(),
+      d.semanas.some((w) => w.v) && blocoConfig('Últimas 8 semanas', graficoColunas(d.semanas.map((w) => ({ v: w.v, nome: diaCurto(w.d) })), metros, 'Metros por semana')),
+      blocoConfig('Etapas', h('ol', { class: 'pg-lista mt-2' }, d.etapas.map((x, i) => h('li', { 'aria-current': i === e.i ? 'step' : null, class: i > e.i ? 'suave' : i === e.i ? 'font-semibold' : '' }, h('span', { class: 'flex items-center gap-2' }, i <= e.i ? icone('feito', 18) : h('span', { class: 'w-[18px] shrink-0' }), x.nome, i === e.i && h('span', { class: 'suave mini font-normal' }, 'você está aqui')), h('span', { class: 'num' }, metros(x.de)))))),
+      blocoConfig('Quem vê', h('p', { class: 'suave mt-1' }, 'Só você. Se ligar, quem tem conta e abre o seu perfil vê a altura, a etapa e os emblemas das temporadas. Nunca o que você fez.'), h('label', { class: 'linha-config' }, h('span', { class: 'nome' }, 'Mostrar no meu perfil'), chave)));
+  };
+  function temporada() {
+    const fim = `Até ${diaCurto(s.fim)}${s.faltam > 0 ? `, ${s.faltam === 1 ? 'falta' : 'faltam'} ${plural(s.faltam, 'dia', 'dias')}` : ', último dia'}`, plano = trancado('seasons'), un = (g, v) => (g.id === 'estudo' ? `${v} h` : v.toLocaleString('pt-BR')), feitos = s.metas.filter((g) => g.dia).length;
+    return [h('section', { class: 'cartao mt-temporada', 'data-t': 'tema-' + s.tema }, h('p', { class: 'suave' }, 'Temporada'), h('h2', { class: 'text-2xl' }, s.nome), h('p', { class: 'suave' }, plano ? fim : `${fim} · ${metros(s.pontos)} nesta temporada`),
+      h('ul', { class: 'grid gap-4 mt-4' }, s.metas.map((g) => h('li', {}, h('div', { class: 'flex items-baseline justify-between gap-3' }, h('span', { class: g.dia ? 'font-semibold' : '' }, g.nome), h('span', { class: 'num shrink-0' + (g.dia ? '' : ' suave') }, plano ? '' : g.dia ? 'Feito' : `${un(g, g.feito)} de ${un(g, g.alvo)}`)), !plano && h('div', { class: 'mt-1' }, barraEdital(g.dia ? 100 : Math.min(100, Math.floor(g.feito / g.alvo * 100)), g.nome))))),
+      h('h3', { class: 'mt-5' }, 'Prêmios'), h('p', { class: 'suave mini' }, 'Só mudam a aparência do perfil. Não dão pontos nem vantagem.'),
+      h('ul', { class: 'mt-premios' }, s.premios.map((i) => h('li', {}, amostraItem(i), h('span', { class: 'mini' + (i.meu ? ' font-semibold' : ' suave') }, i.meu ? (i.tipo === 'badge' ? 'Emblema ganho' : 'Cor do perfil ganha') : `${i.tipo === 'badge' ? 'Emblema' : 'Cor do perfil'}: ${plural(i.marcos, 'meta', 'metas')}${feitos && i.marcos > feitos ? `, faltam ${i.marcos - feitos}` : ''}`),
+        i.meu && i.tipo === 'theme' && botao(i.usando ? 'Remover do perfil' : 'Usar no perfil', async () => { await (i.usando ? rpc('store_unequip', { p_slot: 'theme' }) : rpc('store_equip', { p_item_id: i.id, p_slot: 'theme' })); s = await rpc('season_get'); desenhar(); })))),
+      plano && h('div', { class: 'mt-4' }, h('p', { class: 'font-semibold' }, `Faz parte do ${plano}.`), h('p', { class: 'suave' }, 'A sua montanha continua subindo em qualquer plano.'), h('a', { class: 'btn mt-3', href: '#/planos' }, 'Ver planos'))),
+    s.passadas.length > 0 && blocoConfig('Temporadas passadas', h('ul', { class: 'pg-lista num mt-2' }, s.passadas.map((x) => h('li', {}, h('span', {}, x.nome), h('span', { class: 'suave' }, `${metros(x.pontos)} · ${x.marcos} de ${plural(x.metas, 'meta', 'metas')}`)))))];
+  }
+  desenhar();
+}
+Object.assign(NOMES_TELA, { montanha: 'Sua Montanha' }); DENTRO_DE.montanha = 3;
+
 /* ---------- baixar em planilha (CSV) ---------- */
 // Ponto e vírgula, vírgula nos números e marca de UTF-8: é o que o Excel em português abre direto.
 // Texto que começa como fórmula ganha um apóstrofo, para a planilha não executar nada.
@@ -7583,7 +7671,7 @@ const tocouCadeado = (e) => { const x = vigiaCadeados && e.target.closest?.('[da
 document.addEventListener('click', tocouCadeado, true); document.addEventListener('keydown', tocouCadeado, true);
 
 const PAGINAS = { progresso: paginaProgresso, planejador: paginaPlanejador, prova: paginaProva, cartoes: paginaCartoes, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, titular: paginaTitular, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, confirmar: paginaConfirmar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
-PAGINAS.matriz = paginaMatriz; PAGINAS.edital = paginaEdital;
+PAGINAS.matriz = paginaMatriz; PAGINAS.edital = paginaEdital; PAGINAS.montanha = paginaMontanha;
 
 /* ---------- partida ---------- */
 let CONFIG = {};
