@@ -28,4 +28,11 @@
 .fe-cartao{display:block;width:100%;max-width:340px;height:auto;margin:0 auto;border-radius:var(--raio-cartao);box-shadow:var(--sombra-1)}
 .fe-meta{display:grid;gap:8px;color:inherit;text-decoration:none}
 .fe-trilho{position:relative;margin:8px 0}.fe-trilho b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--text)}
+.fe-humor{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.fe-humor button{display:grid;justify-items:center;align-content:start;gap:4px;min-height:84px;padding:10px 2px;border:1px solid var(--line);border-radius:var(--raio-m);background:none;color:inherit;font-size:.8125rem;line-height:1.2;cursor:pointer}
+.fe-humor button[aria-pressed=true]{background:var(--ok-f);border:2px solid var(--green);font-weight:600}
+.fe-timer{gap:4px}.fe-timer .texto-btn{min-height:44px;min-width:44px}.fe-abre{flex:1;min-width:0;display:grid;gap:2px;min-height:52px;align-content:center;padding:4px 0;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
+.fe-tempo{display:flex;gap:12px;border:0;padding:0;margin:0}.fe-tempo legend{font-weight:600;margin-bottom:6px;padding:0}.fe-tempo label{display:flex;align-items:center;gap:8px;flex:1}.fe-tempo input{min-width:0;width:100%}
+.fe-relogio{padding-block:28px;border:3px solid transparent}.fe-relogio p{margin:0}.fe-relogio .fe-fase{font-size:1.375rem;font-weight:700;margin-top:12px}.fe-relogio .fe-conta{font-size:clamp(4rem,24vw,7rem);line-height:1.1;font-weight:700}
+.fe-relogio[data-fase=esforco]{border-color:var(--green)}.fe-relogio[data-fase=descanso]{border-color:var(--line)}
 @media print{header,footer,#barra,.no-papel,.topo-config a{display:none!important}body,html{background:#fff!important}.cartao{box-shadow:none!important;break-inside:avoid}}

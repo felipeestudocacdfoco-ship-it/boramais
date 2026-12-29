@@ -1,11 +1,14 @@
-// Mostra notificações (mensagem nova, fim do Pomodoro e, para a equipe, denúncia) e, sem internet, a página de aviso. Guarda só essa página: o site em si vem sempre da rede.
-const SEM_REDE = '/sem-internet.html';
+// Mostra notificações (mensagem nova, fim do Pomodoro e, para a equipe, denúncia) e, sem internet, a página de aviso. Guarda só essa página e o formulário dela (sem-internet.js), que deixa registros no aparelho: o site em si vem sempre da rede.
+const SEM_REDE = '/sem-internet.html', FORMULARIO = '/sem-internet.js';
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open('altiplano-sem-rede').then((c) => c.add(new Request(SEM_REDE, { cache: 'reload' }))).catch(() => {}));
+  e.waitUntil(caches.open('altiplano-sem-rede').then((c) => c.addAll([SEM_REDE, FORMULARIO].map((x) => new Request(x, { cache: 'reload' })))).catch(() => {}));
 });
 self.addEventListener('fetch', (e) => {
-  if (e.request.mode !== 'navigate') return;
+  if (e.request.mode !== 'navigate') {
+    if (new URL(e.request.url).pathname === FORMULARIO) e.respondWith(fetch(e.request).catch(async () => (await caches.match(FORMULARIO)) || Response.error()));
+    return;
+  }
   e.respondWith(fetch(e.request).catch(async () => (await caches.match(SEM_REDE)) || Response.error()));
 });
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));

@@ -544,6 +544,7 @@ dialog.nf{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;bord
 .tr-nota h3{font-size:1rem}
 .bm-dados>div{display:grid;gap:2px;align-content:start}
 .bm-dados>div>strong{font-size:1.25rem;line-height:1.2}
+#fila{display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 16px;background:var(--text);color:var(--surface);font-weight:600;text-align:center;text-decoration:none}
 .tr-chave{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;cursor:pointer}
 .tr-chave>span{display:grid;gap:2px;font-weight:500}
 .tr-chave small{font-weight:400}
@@ -1641,12 +1642,12 @@ const PLANOS = [
 // O widget do Android fica fora até existir a versão do app que o tem. A data em uma frase já existe no app, por isso não tem código.
 // Quem fica em cada plano: matriz confirmada pelo Felipe em 29/12/2026 (docs/MATRIZ-PLANOS-ATUALIZADA.md, no altiplano-servidor)
 const PRONTAS = new Set([]);
-const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades', 'campo', 'pomocasa', 'passo'], notas: ['notas'], simulados: ['simulados', 'comparasim'], salas: ['salas'], arquivos: ['trazer'], temas: ['cores'], perfil_publico: ['pagina', 'cartao'], metas: ['longas', 'metas', 'metagrupo'] };
+const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades', 'campo', 'pomocasa', 'passo'], notas: ['notas'], simulados: ['simulados', 'comparasim'], salas: ['salas'], arquivos: ['trazer'], temas: ['cores'], perfil_publico: ['pagina', 'cartao'], metas: ['longas', 'metas', 'metagrupo'], sono_humor: ['sono', 'medias'], timers: ['contagem', 'intervalado'], sem_internet: ['semrede'] };
 const lerProntas = (r) => { for (const [nome, codigos] of Object.entries(DO_BANCO)) if (r?.ferramentas) for (const c of codigos) PRONTAS[nome.split('+').every((n) => r.ferramentas[n] === true) ? 'add' : 'delete'](c); };
 // [recurso, Free, Plus, Max, código]. 1 = incluído, 0 = não incluído, texto = quantidade. Com código fora de PRONTAS, o 1 vira "Em breve".
 const TABELA_PLANOS = [
   ['Rotina', [['Minha Casa', 1, 1, 1], ['Agenda com 1 lembrete', 1, 1, 1], ['Agenda que se repete', 0, 1, 1], ['Vários lembretes por compromisso', 0, 1, 1, 'lembretes'], ['Escrever a data em uma frase', 0, 1, 1], ['Tarefa, compromisso, nota e ideia em um campo só', 0, 1, 1, 'campo'], ['Pomodoro na Minha Casa', 0, 1, 1, 'pomocasa'], ['Próximo passo sugerido', 0, 0, 1, 'passo'], ['Planejador de rotina', 0, 0, 1, 'planejador']]],
-  ['Estudos', [['Cronômetro livre e Pomodoro 25/5', 1, 1, 1], ['Pomodoro 50/10, 90/20 e blocos', 0, 1, 1], ['Flashcards', 0, 1, 1, 'flashcards'], ['Notas em pastas, com busca', 0, 1, 1, 'notas'], ['Simulados e redação', 0, 1, 1, 'simulados'], ['Comparação entre simulados', 0, 0, 1, 'comparasim'], ['Salas de estudo por código', 0, 1, 1, 'salas'], ['Trazer cartões do Anki ou de planilha', 0, 1, 1, 'trazer'], ['Outras cores para o app', 0, 1, 1, 'cores'], ['Página pública do perfil', 0, 1, 1, 'pagina'], ['Metas longas com partes menores', 0, 1, 1, 'longas'], ['Meta somada do grupo', 0, 0, 1, 'metagrupo'], ['Cartão para compartilhar', 0, 1, 1, 'cartao'], ['Análise do estudo', 0, 1, 1, 'foco'], ['Modo prova e caderno de erros avançado', 0, 0, 1, 'prova']]],
+  ['Estudos', [['Cronômetro livre e Pomodoro 25/5', 1, 1, 1], ['Pomodoro 50/10, 90/20 e blocos', 0, 1, 1], ['Flashcards', 0, 1, 1, 'flashcards'], ['Notas em pastas, com busca', 0, 1, 1, 'notas'], ['Simulados e redação', 0, 1, 1, 'simulados'], ['Comparação entre simulados', 0, 0, 1, 'comparasim'], ['Salas de estudo por código', 0, 1, 1, 'salas'], ['Trazer cartões do Anki ou de planilha', 0, 1, 1, 'trazer'], ['Outras cores para o app', 0, 1, 1, 'cores'], ['Página pública do perfil', 0, 1, 1, 'pagina'], ['Metas longas com partes menores', 0, 1, 1, 'longas'], ['Meta somada do grupo', 0, 0, 1, 'metagrupo'], ['Registro de sono e humor', 1, 1, 1, 'sono'], ['Médias de sono e humor', 0, 0, 1, 'medias'], ['Contagem regressiva', 0, 1, 1, 'contagem'], ['Treino intervalado', 0, 0, 1, 'intervalado'], ['Registrar sem internet', 1, 1, 1, 'semrede'], ['Cartão para compartilhar', 0, 1, 1, 'cartao'], ['Análise do estudo', 0, 1, 1, 'foco'], ['Modo prova e caderno de erros avançado', 0, 0, 1, 'prova']]],
   ['Academia e corrida', [['Fichas da Academia', '1', '14', '14'], ['Exercícios por ficha', '6', '20', '20'], ['Evolução da carga', 0, 1, 1], ['Recordes', 0, 1, 1, 'recordes'], ['Volume por músculo', 0, 0, 1, 'volume'], ['Periodização de treino', 0, 0, 1, 'periodizacao'], ['Corrida registrada à mão', 1, 1, 1], ['Corrida com GPS, histórico e ritmo', 0, 1, 1]]],
   ['Tarefas', [['Tarefas básicas', 1, 1, 1], ['Subtarefas, projetos e quadro', 0, 1, 1], ['Etiquetas', 0, 1, 1, 'etiquetas'], ['Matriz urgente e importante', 0, 1, 1, 'prioridades'], ['Dependências, marcos, linha do tempo e estimativas', 0, 0, 1, 'dependencias']]],
   ['Comunidade', [['Mural, check-in, chat e notícias', 1, 1, 1], ['Ranking e chama', 1, 1, 1], ['Grupos, no limite do plano', 'Até 2', 'Até 5', 'Sem limite'], ['Filtros de check-in', 0, 1, 1, 'filtros'], ['Gráfico dos check-ins', 0, 1, 1, 'checkins'], ['Salvar notícias', 0, 1, 1, 'salvar'], ['Criar e entrar em startup', 0, 1, 1, 'startup'], ['Metas coletivas avançadas', 0, 0, 1, 'coletivas']]],
@@ -2210,7 +2211,7 @@ function botaoTema() {
 const ABAS_BARRA = [['meudia', 'Minha Casa', 'casa'], ['conversas', 'Mensagens', 'conversas'], ['tarefas', 'Tarefas', 'tarefas']];
 // o que não cabe na barra nem no menu do topo, em grupos. No computador, some daqui o que já está no menu
 const ITENS_MAIS = (todos) => [
-  ['Rotina', [cel() && ['agenda', 'Agenda', 'agenda'], ['meudia/estudo', 'Estudos', 'estudos'], ['meudia/treino', 'Academia', 'academia'], ['meudia/corrida', 'Corrida', 'corrida'], ['meudia/rotina', 'Rotina', 'agenda'], temFerramenta('notas') && ['notas', 'Notas', 'notas'], temFerramenta('cartoes') && ['cartoes', 'Cartões', 'cartoes'], temFerramenta('simulados') && ['simulados', 'Simulados', 'simulados'], temFerramenta('salas') && ['salas', 'Salas de estudo', 'salas'], temFerramenta('metas') && ['metas', 'Metas', 'metas'], temFerramenta('progresso') && ['progresso', 'Progresso', 'progresso']]],
+  ['Rotina', [cel() && ['agenda', 'Agenda', 'agenda'], ['meudia/estudo', 'Estudos', 'estudos'], ['meudia/treino', 'Academia', 'academia'], ['meudia/corrida', 'Corrida', 'corrida'], ['meudia/rotina', 'Rotina', 'agenda'], temFerramenta('notas') && ['notas', 'Notas', 'notas'], temFerramenta('cartoes') && ['cartoes', 'Cartões', 'cartoes'], temFerramenta('simulados') && ['simulados', 'Simulados', 'simulados'], temFerramenta('salas') && ['salas', 'Salas de estudo', 'salas'], temFerramenta('metas') && ['metas', 'Metas', 'metas'], temFerramenta('timers') && ['timers', 'Timers', 'timers'], temFerramenta('sono_humor') && ['sono', 'Sono e humor', 'sono'], temFerramenta('progresso') && ['progresso', 'Progresso', 'progresso']]],
   ['Comunidade', [['grupos', 'Grupos', 'pessoas'], cel() && ['mural', 'Mural', 'mural'], ['tarefas/ranking', 'Ranking', 'ranking'], temNoticias() && ['mural/noticias', 'Notícias', 'noticias']]],
   ['Você', [cel() && ['perfil', 'Perfil e configurações', 'perfil'], ['ajuda', 'Ajuda', 'ajuda']]],
 ].map(([grupo, itens]) => [grupo, itens.filter((i) => i && (todos || !escondidos().includes(i[0])))]).filter(([, itens]) => itens.length);
@@ -3650,6 +3651,7 @@ const logo = () => h('span', { class: 'nome-app' }, 'Altiplano');
 /* ---------- avisos, janelas e botões ---------- */
 function aviso(texto, ruim, dura = ruim ? 6000 : 3500) {
   if (ruim && texto === recusaPlano) return; // a janela do plano já disse isso
+  if (ruim && /^Sem internet: ficou guardado/.test(texto)) ruim = false;
   const caixa = $('#avisos'), cima = [...document.querySelectorAll('dialog[open]')].at(-1) || document.body;
   if (caixa.parentNode !== cima) cima.append(caixa); // janela aberta cobre a página: o aviso vai para dentro dela
   const d = h('div', { class: ruim ? 'ruim' : null, role: ruim ? 'alert' : 'status' }, texto);
@@ -3804,6 +3806,7 @@ function contar(evento) {
   bancoConta().then((sim) => sim && permiteContagem() && chamar('product_event_save', { p_evento: evento })).catch(() => {});
 }
 async function rpc(nome, args) {
+  if (navigator.onLine === false && podeEsperar(nome, args)) return guardarNaFila(nome, args);
   if (PUBLICA.has(nome)) await avisarRegras();
   const confere = CONFERE[nome];
   if (!confere) {
@@ -3959,13 +3962,63 @@ window.addEventListener('online', async () => {
   if (sessao && !eu) await carregarEu();
   if ($('#conteudo [data-falhou]')) navegar();
 });
+/* ---------- registrar sem internet ----------
+   Tarefa, estudo, treino, corrida, check-in e marcar tarefa ficam no aparelho, por conta, e seguem quando a internet volta (sync_push).
+   Só quando o aparelho sabe que está sem internet: pedido que saiu e ficou sem resposta não entra aqui, para não repetir.
+   sem-internet.js usa as mesmas chaves e o mesmo formato, para quem abre o app já sem internet. */
+const chaveFila = () => 'altiplano.fila.' + eu.id, FILA_LIGADA = 'altiplano.fila.ligada', horaSP = (d) => d.toLocaleTimeString('sv', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }), diaSP = (d) => d.toLocaleDateString('sv', { timeZone: 'America/Sao_Paulo' });
+const lerFila = () => { try { const l = JSON.parse(localStorage.getItem(chaveFila())); return Array.isArray(l) ? l : []; } catch { return []; } };
+const gravarFila = (l) => { if (l.length) localStorage.setItem(chaveFila(), JSON.stringify(l)); else localStorage.removeItem(chaveFila()); pintarFila(); };
+const podeEsperar = (nome, a) => Boolean(eu && !window.PREVIA && temFerramenta('sem_internet') && (nome === 'activity_add' || nome === 'task_set_status' || nome === 'task_save' && !a?.p_id || nome === 'register_checkin' && preferencia('regras')));
+function guardarNaFila(nome, args) {
+  const a = JSON.parse(JSON.stringify(args)), d = new Date(), l = lerFila();
+  if (nome === 'activity_add' && !a.p.time && (!a.p.day || a.p.day === diaSP(d))) { const ini = new Date(d - (Number(a.p.minutes) || 0) * 6e4); a.p.day = diaSP(d); if (diaSP(ini) === a.p.day) a.p.time = horaSP(ini); }
+  const igual = l.find((x) => x.f === nome && JSON.stringify(x.o) === JSON.stringify(args) && d - new Date(x.em) < 6e5), texto = 'Sem internet: ficou guardado neste aparelho e segue quando ela voltar.';
+  if (!igual) {
+    if (l.length >= 100) throw new Error('Já há 100 registros esperando. Conecte à internet para enviar.');
+    try { gravarFila([...l, { k: crypto.randomUUID(), f: nome, a, o: args, em: d.toISOString() }]); } catch { throw new Error('Sem internet, e este aparelho não deixou guardar o registro.'); }
+  }
+  if (nome !== 'task_set_status') { document.querySelectorAll('dialog[open]').forEach((x) => x.close()); setTimeout(() => ir('pendentes')); }
+  throw Object.assign(new Error(texto), { dica: 'GUARDADO' });
+}
+let enviandoFila = false;
+async function enviarFila() {
+  if (enviandoFila || !eu || navigator.onLine === false || !temFerramenta('sem_internet')) return; const dono = eu.id, l = lerFila().filter((x) => !x.erro).slice(0, 50); if (!l.length) return; enviandoFila = true; let foi = 0;
+  try {
+    const r = new Map((await chamar('sync_push', { p_items: l.map(({ k, f, a, em }) => ({ k, f, a, em })) })).map((x) => [x.k, x])); if (eu?.id !== dono) return;
+    gravarFila(lerFila().filter((x) => !(r.get(x.k)?.ok && ++foi)).map((x) => (r.has(x.k) ? { ...x, erro: r.get(x.k).msg, tipo: r.get(x.k).tipo } : x)));
+    const parou = l.length - foi; if (foi) aviso(`${plural(foi, 'registro enviado', 'registros enviados')}.`); if (parou) aviso(`${plural(parou, 'registro precisa', 'registros precisam')} de você. Toque no aviso do topo.`, true);
+    if (partes()[0] === 'pendentes') navegar();
+  } catch { /* fica na fila; a próxima volta da internet tenta de novo */ } finally { enviandoFila = false; }
+  if (foi && lerFila().some((x) => !x.erro)) enviarFila();
+}
+function pintarFila() {
+  let f = $('#fila'); const pode = eu && temFerramenta('sem_internet'), l = pode ? lerFila() : [], fora = navigator.onLine === false, erros = l.filter((x) => x.erro).length;
+  if (!pode || !fora && !l.length) { f?.remove(); return; }
+  if (!f) { f = h('a', { id: 'fila', href: '#/pendentes', role: 'status' }); $('#topo').before(f); }
+  f.textContent = erros ? `${plural(erros, 'registro precisa', 'registros precisam')} de você` : fora ? `Sem internet${l.length ? `: ${plural(l.length, 'registro pendente', 'registros pendentes')}` : '. O que você registrar fica guardado aqui'}` : `${plural(l.length, 'registro pendente', 'registros pendentes')} de envio`;
+}
+function ligarFila() { if (!eu || window.PREVIA) return; try { if (temFerramenta('sem_internet')) localStorage.setItem(FILA_LIGADA, eu.id); else localStorage.removeItem(FILA_LIGADA); } catch { /* sem armazenamento */ } pintarFila(); enviarFila(); }
+window.addEventListener('online', () => { pintarFila(); setTimeout(enviarFila, 1500); }); window.addEventListener('offline', () => pintarFila());
+const FILA_NOMES = { task_save: 'Tarefa', task_set_status: 'Tarefa marcada', register_checkin: 'Check-in' }, FILA_TIPOS = { estudo: 'Estudo', treino: 'Treino', corrida: 'Corrida' };
+async function paginaPendentes(el) {
+  const muda = (k, fn) => { gravarFila(lerFila().map((x) => (x.k === k ? fn(x) : x)).filter(Boolean)); pintar(); }, corpo = h('div', { class: 'grid gap-3' });
+  const nome = (x) => { const p = x.a.p || x.a.p_task || {}; return [FILA_NOMES[x.f] || FILA_TIPOS[p.kind] || 'Registro', p.title || x.a.p_legenda, p.meters && `${(p.meters / 1000).toLocaleString('pt-BR')} km`, p.minutes && duracao(p.minutes * 60)].filter(Boolean).join(' · '); };
+  const pintar = () => { const l = lerFila(), fora = navigator.onLine === false;
+    troca(corpo, h('p', { class: 'cartao' }, !l.length ? 'Tudo enviado. Sem internet, você ainda pode registrar tarefa, estudo, treino, corrida e check-in: eles ficam aqui até ela voltar.' : fora ? 'Guardado neste aparelho. Quando a internet voltar, segue sozinho.' : 'Estes registros estão neste aparelho.'),
+      l.map((x) => h('section', { class: 'cartao' }, h('p', { class: 'font-semibold wrap-anywhere' }, nome(x)), h('p', { class: 'suave mini' }, `${new Date(x.em).toLocaleString('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${x.erro ? 'Não entrou' : 'Pendente'}`), x.erro && h('p', { class: 'mt-2' }, x.erro),
+        h('div', { class: 'flex gap-2 flex-wrap mt-3' }, x.erro && (x.f !== 'task_set_status' || x.tipo !== 'conflito') && h('button', { class: 'btn', type: 'button', onclick: () => { muda(x.k, (y) => ({ ...y, erro: undefined, tipo: undefined, ...(y.tipo === 'conflito' ? { em: new Date().toISOString() } : {}) })); enviarFila(); } }, x.tipo === 'conflito' ? 'Usar como check-in de hoje' : 'Tentar de novo'),
+          h('button', { class: 'btn', type: 'button', onclick: async () => { if (x.erro && x.tipo === 'conflito' || await confirmar('Apagar este registro?', 'Ele ainda não foi enviado e some deste aparelho.', 'Apagar', true)) muda(x.k, () => null); } }, x.erro && x.f === 'task_set_status' ? 'Entendi' : 'Apagar')))),
+      !fora && l.some((x) => !x.erro) && botao('Enviar agora', enviarFila, 'verde')); };
+  troca(el, h('div', { class: 'max-w-2xl mx-auto' }, topoConfig('Registros guardados', inicio()), corpo)); if (!minhaAssinatura()) await lerAssinatura().catch(() => {}); if (!eu || !temFerramenta('sem_internet')) return void troca(corpo, h('p', { class: 'cartao suave' }, 'Ainda não está disponível.')); pintar();
+}
 async function carregarEu() {
   if (!sessao) { eu = null; esquecerRostos(); return desenharTopo(); }
   const dono = sessao.user.id; let novo = null;
   try { novo = await rpc('get_me'); acertar(novo.agora); } catch (e) { if (e.dica === 'SUSPENSA') aviso(e.message, true); }
   if (sessao?.user?.id !== dono) return; // a conta mudou no caminho: quem entrou carrega a própria
   eu = novo; desenharTopo(); lerTour();
-  if (eu) { pintarRecado(eu.recado); planoVindo = lerAssinatura().catch(() => {}); recuperarCompras().catch(() => {}); usarIndicado(); }
+  if (eu) { pintarRecado(eu.recado); planoVindo = lerAssinatura().catch(() => {}); planoVindo.then(ligarFila); recuperarCompras().catch(() => {}); usarIndicado(); }
 }
 // convite que a pessoa abriu antes de criar a conta (ver telas.c em ferramentas.js). O nome não começa com bmb. para não contar como aparelho já usado
 async function usarIndicado() {
@@ -3980,7 +4033,7 @@ async function sair(calado) {
   await window.BMBModulos?.sair?.();
   sessao = null; eu = null; espacos = null;
   await sb.auth.signOut({ scope: 'local' }).catch(() => {});
-  esquecerRostos(); desenharTopo();
+  esquecerRostos(); desenharTopo(); $('#fila')?.remove(); try { localStorage.removeItem('altiplano.fila.ligada'); } catch { /* sem armazenamento */ }
   if (!calado) { limparAparelho(); ir('mural'); aviso('Você saiu.'); }
 }
 // saiu em outra aba, ou a sessão venceu: nada da conta continua aberto nesta tela
@@ -6384,7 +6437,7 @@ const ROTINA = (() => {
   const MODOS = { normal: ['Dia normal', 'Tudo como você planejou.'], corrido: ['Dia corrido', 'Rotinas na versão curta e metas menores, quando você definiu uma.'], livre: ['Dia livre', 'Nada é cobrado hoje, e sua sequência não quebra.'] };
   // modelos: nome, período, passos "texto|minutos|curta"
   const MODELOS = [['Manhã tranquila', 'manha', 'Beber água|1|1;Arrumar a cama|3|1;Alongar|5|;Tomar café sem tela|15|;Ver a agenda do dia|3|1'], ['Volta do trabalho', 'tarde', 'Guardar as coisas|5|1;Pausa sem tela|10|;Adiantar o jantar|20|;Escolher uma tarefa|2|1'], ['Preparar o sono', 'noite', 'Separar a roupa de amanhã|5|1;Higiene|10|1;Ler um pouco|15|;Deixar o celular longe|1|1'], ['Casa no fim de semana', 'fds', 'Arrumar um cômodo|30|1;Lavar roupa|15|;Compras da semana|60|;Planejar a semana|15|1']];
-  const HABITOS = [['Ler', { kind: 'paginas', target: 10, short_target: 2 }], ['Beber água', { kind: 'quantidade', unit: 'copos', target: 8 }], ['Caminhar', { kind: 'minutos', target: 30, short_target: 10 }], ['Exercício', { period: 'semana', target: 3 }], ['Arrumar a cama', {}]];
+  const HABITOS = [['Ler', { kind: 'paginas', target: 10, short_target: 2 }], ['Beber água', { kind: 'quantidade', unit: 'copos', target: 8 }], ['Caminhar', { kind: 'minutos', target: 30, short_target: 10 }], ['Exercício', { period: 'semana', target: 3 }], ['Meditar', { kind: 'minutos', target: 10, short_target: 3 }], ['Arrumar a cama', {}]];
   let k = null, e = null; // e: a última resposta de day_routine_state
 
   const un = (x) => (x.kind === 'minutos' ? 'min' : x.kind === 'paginas' ? 'páginas' : x.kind === 'distancia' ? 'km' : x.unit || ''), qtd = (v, x) => `${num(v)}${un(x) ? ' ' + un(x) : ''}`;
@@ -7649,15 +7702,15 @@ async function paginaNotas(el, parte, id) {
   }
 }
 /* ---------- ferramentas.js: só baixa quando a pessoa abre uma tela dela ---------- */
-Object.assign(DESENHOS, { metas: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16.500a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9zM12 12v.01', salas: 'M4 21V4h11v17M15 7h5v14M2 21h20M11.500 12.500v.01', simulados: 'M9 4h6v3H9zM9 5.500H6V20h12V5.500h-3M9 12l1.500 1.500L13.500 10.500M9 17h6' });
-Object.assign(NOMES_TELA, { simulados: 'Simulados', redacao: 'Redação', salas: 'Salas de estudo', arquivos: 'Trazer e levar', resumo: 'Resumo', p: 'Perfil público', pagina: 'Página pública', cartao: 'Cartão para compartilhar', convidar: 'Convidar amigos', c: 'Convite', metas: 'Metas' }); DENTRO_DE.metas = DENTRO_DE.convidar = DENTRO_DE.pagina = DENTRO_DE.cartao = DENTRO_DE.resumo = DENTRO_DE.arquivos = DENTRO_DE.salas = DENTRO_DE.simulados = DENTRO_DE.redacao = 3;
+Object.assign(DESENHOS, { sono: 'M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z', timers: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.500 2M9.500 2h5M18.500 5.500l1.500 1.500', metas: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16.500a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9zM12 12v.01', salas: 'M4 21V4h11v17M15 7h5v14M2 21h20M11.500 12.500v.01', simulados: 'M9 4h6v3H9zM9 5.500H6V20h12V5.500h-3M9 12l1.500 1.500L13.500 10.500M9 17h6' });
+Object.assign(NOMES_TELA, { simulados: 'Simulados', redacao: 'Redação', salas: 'Salas de estudo', arquivos: 'Trazer e levar', resumo: 'Resumo', p: 'Perfil público', pagina: 'Página pública', cartao: 'Cartão para compartilhar', convidar: 'Convidar amigos', c: 'Convite', metas: 'Metas', sono: 'Sono e humor', timers: 'Timers' }); DENTRO_DE.sono = DENTRO_DE.timers = DENTRO_DE.metas = DENTRO_DE.convidar = DENTRO_DE.pagina = DENTRO_DE.cartao = DENTRO_DE.resumo = DENTRO_DE.arquivos = DENTRO_DE.salas = DENTRO_DE.simulados = DENTRO_DE.redacao = 3;
 let ferramentas = null, tentouFerr = 0;
 const copiarOuMandar = async (t) => { if (navigator.share) return navigator.share({ url: t }).catch(() => {}); await navigator.clipboard.writeText(t).catch(() => { throw new Error('Não deu para copiar. O endereço é ' + t); }); aviso('Endereço copiado.'); };
 const telaFerramenta = (nome) => async (el, ...args) => {
   if (!ferramentas || ferramentas.de !== eu?.id) {
     const css = $('link[href="ferramentas.css"]') || h('link', { rel: 'stylesheet', href: 'ferramentas.css' }), pronto = css.sheet ? null : new Promise((ok, nao) => { css.addEventListener('load', ok); css.addEventListener('error', nao); }); if (!css.isConnected) document.head.append(css);
     try { await Promise.all([window.BMBFerramentas || import('./ferramentas.js' + (tentouFerr ? '?' + tentouFerr : '')), pronto]); } catch { tentouFerr++; css.remove(); throw new Error('Não deu para abrir. Confira sua internet e tente de novo.'); }
-    ferramentas = { de: eu?.id, telas: window.BMBFerramentas({ h, troca, botao, campo, janela, confirmar, aviso, rpc, ir, partes, topoConfig, linhaConfig, blocoConfig, plural, trancado, avisarPlano, cartaoTrancado, temFerramenta, lerAssinatura, minhaAssinatura, inicio, eu, agora, acertar, ocupar, tempoRelogio, duracao, barras, graficoColunas, csv, barraNota, textoNota, diaCurto, carinha, abrirPessoa, telaDoGrupo, MEDIDAS, medida, diaDe, somarDias, letra, UFS, fundador, copiar: copiarOuMandar }) };
+    ferramentas = { de: eu?.id, telas: window.BMBFerramentas({ h, troca, botao, campo, janela, confirmar, aviso, rpc, ir, partes, topoConfig, linhaConfig, blocoConfig, plural, trancado, avisarPlano, cartaoTrancado, temFerramenta, lerAssinatura, minhaAssinatura, inicio, eu, agora, acertar, ocupar, tempoRelogio, duracao, barras, graficoColunas, csv, barraNota, textoNota, diaCurto, carinha, abrirPessoa, telaDoGrupo, MEDIDAS, medida, diaDe, somarDias, letra, UFS, fundador, copiar: copiarOuMandar, svg, som: Som.tocar }) };
   }
   return ferramentas.telas[nome](el, ...args);
 };
@@ -7953,8 +8006,8 @@ const tocouCadeado = (e) => { const x = vigiaCadeados && e.target.closest?.('[da
 document.addEventListener('click', tocouCadeado, true); document.addEventListener('keydown', tocouCadeado, true);
 
 const PAGINAS = { notas: paginaNotas, progresso: paginaProgresso, planejador: paginaPlanejador, prova: paginaProva, cartoes: paginaCartoes, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, titular: paginaTitular, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, confirmar: paginaConfirmar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
-PAGINAS.matriz = paginaMatriz;
-for (const nome of ['simulados', 'redacao', 'salas', 'arquivos', 'resumo', 'p', 'c', 'pagina', 'cartao', 'convidar', 'metas']) PAGINAS[nome] = telaFerramenta(nome);
+PAGINAS.matriz = paginaMatriz; PAGINAS.pendentes = paginaPendentes; NOMES_TELA.pendentes = 'Registros guardados'; DENTRO_DE.pendentes = 3;
+for (const nome of ['simulados', 'redacao', 'salas', 'arquivos', 'resumo', 'p', 'c', 'pagina', 'cartao', 'convidar', 'metas', 'sono', 'timers']) PAGINAS[nome] = telaFerramenta(nome);
 
 /* ---------- partida ---------- */
 let CONFIG = {};
