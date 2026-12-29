@@ -2039,6 +2039,8 @@ const ASSUNTOS = () => [
     ['Esqueci minha senha.', 'Peça um link por e-mail e crie outra. Nunca mande sua senha para ninguém, nem para o suporte.', eu ? ['nova-senha', 'Trocar a senha'] : ['recuperar', 'Recuperar a senha']],
     ['Onde encontro cada parte do app?', 'No celular, a barra de baixo tem Minha Casa, Mensagens, Tarefas e Mais. Em Mais ficam Agenda, Estudos, Academia, Corrida, Rotina, Grupos, Mural, Ranking e o seu perfil. No computador, parte disso está no menu do alto.'],
     ['Para que serve o quiz do começo?', 'Suas respostas ordenam a Minha Casa, sugerem metas e escondem do menu o que você disse que não usa. Dá para pular, e dá para refazer em Configurações. Para ver o que foi escondido, toque em Mais e em Mostrar.', eu && ['config/quiz', 'Quiz']],
+    ['Marquei ENEM ou concurso no quiz. O que acontece?', 'Você recebe um projeto com metas prontas. Desmarque as que não quiser: ele só é criado quando você toca em Começar. A data da prova não vem pronta, então confira no edital.', 'se:subida'],
+    ['Como vejo a subida da montanha de novo?', 'Em Configurações, toque em “Ver a montanha de novo”. A música só toca se você ligar.', 'se:subida', ['config', 'Configurações']],
     ['Como vejo os tutoriais de novo?', 'Eles ficam no alto desta Ajuda: escolha a área e assista. Para rever o passeio pelo app, vá em Configurações e toque em “Ver tour de novo”.', eu && ['config', 'Configurações']],
     ['Por que só maiores de 18 anos?', 'O Altiplano tem conversa e conteúdo de outras pessoas, e foi pensado para adultos. Contas de menores são apagadas.'],
   ]],
@@ -2081,6 +2083,13 @@ const ASSUNTOS = () => [
     ['Como fecho o dia?', 'Em Rotina, toque em “Fechar o dia”. Você vê o que fez, decide o que fazer com o que ficou pendente e pode escrever uma frase, só para você.'],
     ['Como vejo e planejo a semana?', 'Em Rotina, abra a semana. Ela mostra o que você fez, o que ficou pendente e um espaço para uma frase.'],
     ['Qual a diferença entre arquivar e apagar?', 'Arquivar tira da tela e guarda o histórico, e dá para voltar a usar. Apagar some com tudo e não tem volta.'],
+  ]],
+  ['respirar', 'Respirar', [
+    ['Como uso a tela Respirar?', 'Escolha o ritmo e o tempo. Puxe o ar quando o círculo cresce e solte quando ele diminui. Pode parar quando quiser: não vale ponto nem quebra a sua sequência.', 'se:respiracao', ['respirar', 'Respirar']],
+    ['Quais são os ritmos?', 'Caixa tem quatro tempos iguais de 4 segundos. No 4-7-8, você puxa o ar em 4, segura em 7 e solta em 8. Na Profunda, são 4 para puxar e 4 para soltar. Em “Meu ritmo”, você escolhe os segundos.', 'se:respiracao'],
+    ['Dá para colocar um som de fundo?', 'Sim. Escolha o som na própria tela. Ele segue o volume dos Sons do app.', 'se:respiracao'],
+    ['Alguém vê minhas pausas?', 'Não. O resumo das pausas fica só no seu aparelho.', 'se:respiracao'],
+    ['Respirar substitui um tratamento?', 'Não. É só uma pausa guiada. Se sentir tontura, pare e respire normalmente. Se estiver difícil, ligue 188 (CVV), gratuito e 24 horas.', 'se:respiracao'],
   ]],
   ['estudos', 'Estudos', [
     ['Como funcionam os Estudos?', 'Escreva o que vai estudar, escolha o ritmo e comece. O app conta o tempo e guarda o histórico.', ['meudia/estudo', 'Estudos']],
@@ -2128,12 +2137,19 @@ const ASSUNTOS = () => [
     ['Tem resumo do mês e do ano?', 'Sim, na parte “Mês e ano”. Ela mostra os totais, em quantos dias você registrou algo e a maior sequência.', 'se:analise', ['progresso/periodo', 'Mês e ano']],
     ['O que tem em Estatísticas?', 'Gráficos, tendência, constância e recordes. Nos estudos, também o tempo por matéria e a hora do dia em que você mais estuda.', 'se:progresso', ['progresso/estatisticas', 'Estatísticas']],
     ['O app me ajuda a planejar a semana?', 'Sim. “Planejar a semana” olha os horários em que você costuma estudar e treinar e sugere os próximos 7 dias. Nada entra na agenda sem o seu toque.', 'se:analise', ['planejador', 'Planejar a semana']],
+    ['O que é a projeção até dezembro?', 'Mostra o que você já registrou e aonde chega se cumprir a sua meta da semana. É uma estimativa, não uma garantia.', 'se:projecao', ['progresso/dezembro', 'Projeção até dezembro']],
     ['Como baixo meus registros em planilha?', 'Em Configurações, toque em “Baixar em planilha” e escolha o que quer. O arquivo abre no Excel e no Google Planilhas.', 'se:progresso', ['config/baixar', 'Baixar em planilha']],
   ]],
   ['tarefas', 'Tarefas e projetos', [
     ['Como crio uma tarefa?', 'Escreva no campo do alto e toque no +. Em “Mais detalhes” você escolhe dia, horário, prioridade, categoria, repetição e lembrete.', ['tarefas', 'Tarefas']],
     ['Como divido uma tarefa grande?', 'Abra a tarefa e escreva as subtarefas, até 30. Para algo maior, crie um projeto.'],
     ['Como funciona um projeto?', 'Ele junta tarefas, prazo e progresso. Em Projetos, toque em criar, dê um nome e escolha se é só seu ou de um grupo. Quando acabar, conclua ou arquive.', ['tarefas/projetos', 'Projetos']],
+    ['Como crio um projeto em passos?', 'Em Projetos, toque em “Novo projeto”. Você diz o foco, quem participa, o nome, os primeiros itens e o jeito de ver. Dá para voltar, pular e continuar depois.', 'se:quadro', ['tarefas/projetos', 'Projetos']],
+    ['De que jeitos posso ver um projeto?', 'Tabela, Kanban, Cartões, Calendário, Cronograma e Gantt. São as mesmas tarefas em todos: o que você muda em um aparece nos outros. Em projeto de grupo, cada pessoa escolhe o seu jeito de ver.', 'se:quadro'],
+    ['Como mudo uma tarefa no quadro?', 'Na tabela, mude situação, responsável, prazo e prioridade ali mesmo. No Kanban, arraste o cartão no computador ou use a lista do cartão no celular.', 'se:quadro'],
+    ['Como escolho o que aparece no quadro?', 'Em Colunas, mostre ou esconda informações, como prazo, notas e orçamento. Esconder não apaga. Você também pode filtrar por pessoa, situação ou prioridade.', 'se:quadro'],
+    ['Posso colocar um arquivo no projeto?', 'Você cola o link do arquivo, do Google Drive, por exemplo. O arquivo continua onde está.', 'se:quadro'],
+    ['O que mostra o painel do projeto?', 'Quantas tarefas existem, quanto já foi feito, o que está atrasado e com quem está cada uma. Abra o projeto e toque em Painel.', 'se:painel'],
     ['Não consegui fazer. E agora?', 'Abra a tarefa e escolha: adiar para outra data, marcar como não feita ou cancelar. O que foi encerrado aparece na lista por 60 dias.'],
     ['Excluí uma tarefa sem querer.', 'Toque em Desfazer no aviso que aparece logo depois. Passado o aviso, ela não volta.'],
     ['O que é o Quadro?', 'É outro jeito de ver as tarefas, em colunas, do que falta ao que está pronto. Use as setas para mudar de coluna.'],
@@ -2159,6 +2175,10 @@ const ASSUNTOS = () => [
     ['O que o grupo vê de mim?', 'Seu perfil, o que você escreve lá e o que escolher compartilhar. Seu tempo de estudo, suas corridas e seus treinos só aparecem se você ligar. Cargas e trajeto, nunca.', eu && ['config/grupos', 'Compartilhar com grupos']],
     ['Quem cuida do grupo pode fazer o quê?', 'O dono muda nome, foto, metas e código, escolhe quem modera, remove pessoas e pode passar o grupo para outra pessoa. Trocar o código cancela o convite antigo.'],
     ['Como saio de um grupo?', 'Em Participantes, toque em “Sair do grupo”. Se você é o dono, passe o grupo para alguém antes, ou exclua.'],
+    ['O que é uma comunidade?', 'Um lugar aberto sobre um assunto, como ENEM, concursos ou corrida. Ela aparece em uma lista para todos. O grupo é fechado e precisa de código.', 'se:comunidades', ['comunidades', 'Comunidades']],
+    ['Como entro em uma comunidade?', 'Em Comunidades, escolha uma e toque em Entrar. Em algumas, você pede e espera aceitarem. Para sair, abra a comunidade e toque em “Sair da comunidade”.', 'se:comunidades'],
+    ['Quem me vê na comunidade?', 'Quem participa vê o seu @, o seu estado e o que você escreve. Seu estudo, treino e corrida só aparecem se você ligar.', 'se:comunidades'],
+    ['Como crio uma comunidade?', 'Em Comunidades, toque em criar e escolha nome, assunto e descrição. O Altiplano confere antes de ela aparecer na lista. Cabem até 50 pessoas, e cada pessoa cuida de até 3.', 'se:comunidades'],
   ]],
   ['mural', 'Mural, Chat e Notícias', [
     ['O que é o check-in?', 'É avisar “hoje eu fiz”. Pode ser um por dia em cada trilha: Estudo, Shape e Rotina.', ['mural', 'Mural']],
@@ -2179,6 +2199,9 @@ const ASSUNTOS = () => [
     ['O que vale ponto?', 'Check-ins, tarefas concluídas e tempo de estudo, treino e corrida, com um limite por dia. Os valores estão em “Como funcionam os pontos”, na tela do Ranking.'],
     ['Com quem eu me comparo?', 'Você escolhe: Brasil, seu estado, amigos ou estados. Amigos são as pessoas dos seus grupos e das suas conversas.'],
     ['Posso sair do ranking?', 'Sim, na própria tela dele. Seu @ some na hora, e você pode voltar quando quiser.'],
+    ['O que são as conquistas?', 'Marcas que você ganha pelo que registra, como dias seguidos, estudo e tarefas. O nível vai de 1 a 5, pela quantidade. Elas não valem prêmio, não mudam o ranking e não se perdem.', 'se:conquistas', ['conquistas', 'Conquistas']],
+    ['Outras pessoas veem minhas conquistas?', 'Só se você ligar “Mostrar no meu perfil”. As de treino e corrida nunca aparecem para os outros.', 'se:conquistas'],
+    ['Por que uma conquista diz “Já tinha”?', 'Porque você já tinha feito aquilo antes de abrir a tela, e o app não sabe o dia certo.', 'se:conquistas'],
   ]],
   ['perfil', 'Perfil e aparência', [
     ['Como mudo minha foto e minha bio?', 'No Perfil, toque na câmera para a foto e em “Editar perfil” para a bio. Quem tem conta no Altiplano vê os dois.', eu && ['perfil', 'Perfil']],
@@ -2189,6 +2212,8 @@ const ASSUNTOS = () => [
   ['avisos', 'Avisos, sons e widgets', [
     ['Como ligo as notificações?', 'Em Configurações, Notificações, toque em “Ativar notificações” e permita no aparelho. Depois use “Testar aviso” para ver se chega.', eu && ['config/notificacoes', 'Notificações']],
     ['O que posso escolher receber?', 'Mensagens, lembrete do check-in, compromissos, prazos, tarefas atrasadas e eventos dos grupos. Dá para tirar o som e a vibração à noite.'],
+    ['O que é “Hora do seu foco”?', 'Um aviso por dia, no horário que você escolher, para começar a estudar. Ligue em Notificações.', 'se:avisos', ['config/notificacoes', 'Notificações']],
+    ['O que é o horário silencioso?', 'No período da noite que você escolher, o aviso chega sem som nem vibração. O fim do Pomodoro toca mesmo assim.', 'se:avisos'],
     ['Os avisos não chegam no iPhone.', 'No Safari, toque em Compartilhar e em “Adicionar à Tela de Início”. Abra o Altiplano por lá e ative as notificações.'],
     ['Como mudo ou desligo os sons?', 'Em Sons, ajuste o volume, ouça cada som ou desligue todos. O modo silencioso do celular também vale.', eu && ['config/som', 'Sons']],
     ['Como coloco um widget no celular?', 'Os widgets vêm com o aplicativo Android. Segure um ponto vazio da tela inicial, toque em Widgets e procure Altiplano. Em Configurações, você decide se os seus dados aparecem neles.', eu && ['config/widgets', 'Widgets do celular']],
@@ -2197,6 +2222,8 @@ const ASSUNTOS = () => [
   ['recados', 'Recados do Estagiário', [
     ['Quem é o Estagiário?', 'Uma conta automática que manda novidades do app e um recado por dia. Não é uma pessoa nem inteligência artificial, e não lê respostas.'],
     ['Como paro de receber?', 'Abra o contato Estagiário, em Mensagens, e desligue o que não quiser.', eu && ['estagiario', 'Estagiário']],
+    ['Quem são o Professor, o Personal e o Corredor?', 'Contas automáticas que mandam uma dica por dia, em Mensagens. Não são pessoas nem inteligência artificial, e não leem respostas.', 'se:contatos', ['conversas', 'Mensagens']],
+    ['Como desligo os contatos diários?', 'Em Configurações, toque em “Contatos diários” e desligue o que não quiser. O Versículo do Dia fica no mesmo lugar.', 'se:contatos', ['config/contatos', 'Contatos diários']],
   ]],
   ['empresa', 'Empresa e startup', [
     ['Como peço o modo empresa?', 'Em Configurações, toque em “Solicitar modo empresarial” e preencha o pedido. O Altiplano analisa cada um, e você acompanha a resposta no mesmo lugar.', 'se:empresa', ['config', 'Configurações']],
@@ -2220,6 +2247,7 @@ const ASSUNTOS = () => [
     ['O que é público?', 'Seus check-ins no Mural, com o seu @ e o seu estado, por 24 horas. Quem tem conta também vê seu perfil, o Chat geral e sua posição no ranking.', eu && ['config/quem-ve', 'Quem vê o quê']],
     ['O que é privado?', 'Minha Casa, agenda, rotina, tarefas, estudos, treinos e corridas são só seus. Um grupo vê apenas o que você compartilhar com ele. Mensagens, só quem está na conversa. Conteúdo denunciado pode ser visto pela moderação.'],
     ['Como recebo uma cópia dos meus dados?', 'Escreva para o suporte, do mesmo e-mail da sua conta, e escolha “Meus dados”.', ['ajuda/contato', 'Falar com o suporte']],
+    ['O app conta o que eu uso?', 'Só se você deixar. Em Configurações, “Dados neste aparelho”, você permite ou não que o app conte o uso, sem dizer quem é você. O app funciona igual.', 'se:subida', ['config/contagens', 'Dados neste aparelho']],
     ['Como saio da conta neste aparelho?', 'Em Configurações, no fim da lista, toque em Sair. Seus dados continuam guardados na conta.'],
     ['Como excluo minha conta?', 'Em Configurações, toque em Excluir Minha Conta. Se não conseguir entrar, veja a página de exclusão.', ['/excluir-conta', 'Excluir conta']],
   ]],
@@ -2236,8 +2264,8 @@ const ASSUNTOS = () => [
 ];
 const dobraAjuda = (titulo, corpo, { parte, aberta } = {}) => h('details', { class: parte ? 'cartao dobra-ajuda' : 'dobra-ajuda', 'data-parte': parte, open: Boolean(aberta) },
   h('summary', {}, parte ? h('h2', {}, titulo) : h('span', {}, titulo), iconeConfig('seta', 18)), h('div', { class: 'pb-2' }, corpo));
-// o que cada 'se:x' pede: a Ajuda não ensina uma tela que a pessoa não consegue abrir
-const naAjuda = (nome) => (nome === 'noticias' ? temNoticias() : Boolean(eu) && (nome === 'empresa' ? espacos?.conta === eu.id && Boolean(espacos.dados) : nome === 'startup' ? espacos?.conta === eu.id && Boolean(espacos.dados?.startup) : temFerramenta(nome)));
+// o que cada 'se:x' pede: a Ajuda não ensina uma tela que a pessoa não consegue abrir. O typeof espera telas de ramos que ainda não entraram
+const naAjuda = (nome) => (nome === 'noticias' ? temNoticias() : nome === 'subida' ? typeof reverMontanha === 'function' && Boolean(eu) : Boolean(eu) && (nome === 'projecao' ? typeof paginaProjecao === 'function' && temFerramenta('progresso') : nome === 'empresa' ? espacos?.conta === eu.id && Boolean(espacos.dados) : nome === 'startup' ? espacos?.conta === eu.id && Boolean(espacos.dados?.startup) : temFerramenta(nome)));
 const assuntosVisiveis = () => ASSUNTOS().map(([id, titulo, lista]) => [id, titulo, lista.filter((q) => q.every((x) => typeof x !== 'string' || !x.startsWith('se:') || naAjuda(x.slice(3))))]).filter(([, , lista]) => lista.length);
 const perguntas = (lista) => lista.map(([pergunta, resposta, ...links]) => dobraAjuda(pergunta, [h('p', { class: 'suave' }, resposta), links.filter(Array.isArray).map((l) => linkAjuda(...l))]));
 const apoioPix = () => [
