@@ -3777,7 +3777,7 @@ function cartaoContato() {
 // O Versículo não é contato: é um aviso do dia, inteiro. Some ao abrir ou ao tocar em Amém.
 function avisoVersiculo() {
   const c = meusContatos().find((x) => x.opcional && x.ligado && x.pode && x.novo && x.texto); if (!c) return null;
-  const amem = h('button', { class: 'btn leve self-end', type: 'button', 'aria-label': `Amém, tirar o ${c.nome}`, 'data-k': 'amem', onclick: () => { guardarContato({ slug: c.slug, novo: false }); rpc('daily_contact_mark_read', { p_content_id: c.id }).catch((e) => { guardarContato({ slug: c.slug, novo: true }); aviso(e.message, true); }); } }, 'Amém');
+  const amem = h('button', { class: 'btn self-end', type: 'button', 'aria-label': `Amém, tirar o ${c.nome}`, 'data-k': 'amem', onclick: () => { guardarContato({ slug: c.slug, novo: false }); rpc('daily_contact_mark_read', { p_content_id: c.id }).catch((e) => { guardarContato({ slug: c.slug, novo: true }); aviso(e.message, true); }); } }, 'Amém');
   return h('div', { class: 'cartao aviso-dia flex flex-col gap-2', 'data-k': 'aviso-do-dia' }, h('a', { class: 'flex items-start gap-3 min-w-0', href: '#/contato/' + c.slug }, rostoContato(c, 36), h('span', { class: 'min-w-0 flex-1' }, h('span', { class: 'suave mini block' }, c.nome), h('span', { class: 'block wrap-anywhere' }, c.texto), h('span', { class: 'suave mini block mt-1' }, c.fonte))), amem);
 }
 const DIREITA_CONTATO = 'M9 5l7 7-7 7';
