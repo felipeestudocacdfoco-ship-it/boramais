@@ -1515,7 +1515,7 @@ async function paginaConfig(el, parte) {
     titularDe,
     m && grupo('Como você usa o Altiplano', meuTour()?.quiz && linhaConfig('quiz', meuTour().respondeu ? 'Refazer quiz' : 'Responder o quiz', 'config/quiz'), linhaConfig('atividade', 'Sua atividade', 'config/atividade'), temFerramenta('progresso') && linhaConfig('atividade', 'Meu progresso', 'progresso'), temFerramenta('progresso') && linhaConfig('texto', 'Baixar em planilha', 'config/baixar'), temFerramenta('arquivos') && linhaConfig('atividade', 'Trazer e levar arquivos', 'arquivos'), linhaConfig('sino', 'Notificações', 'config/notificacoes')),
     grupo('Quem pode ver seu conteúdo', linhaConfig('olho', 'Quem vê o quê', 'config/quem-ve'), linhaContagens, m && linhaConfig('grupos', 'Compartilhar com grupos', 'config/grupos'), m && aparecer),
-    grupo('Como outras pessoas podem interagir com você', bloqueados, linhaConfig('convite', 'Convidar amigos', convidarAmigos)),
+    grupo('Como outras pessoas podem interagir com você', bloqueados, temFerramenta('perfil_publico') && linhaConfig('perfil', 'Página pública e cartão', 'pagina'), linhaConfig('convite', 'Convidar amigos', convidarAmigos)),
     grupo('Seu app', linhaConfig('tema', 'Tema e leitura', 'config/tema', { valor: preferencia('auto') === 'sim' ? 'Automático' : temaClaro() ? 'Claro' : 'Escuro' }), linhaConfig('paisagem', 'Topo e movimento', 'config/paisagem'), linhaConfig('som', 'Sons', 'config/som', { valor: Som.ligado() ? Som.volume() + '%' : 'Desligado' }), m && linhaConfig('widgets', 'Widgets do celular', 'config/widgets'), linhaConfig('aparelho', 'Permissões do aparelho', 'config/permissoes')),
     grupo('Ajuda e informações', linhaConfig('ajuda', 'Ajuda', 'ajuda'), meuTour()?.dicas && linhaConfig('ajuda', 'Ver tour de novo', async () => { await guardarTour({ de_novo: true }); ir('meudia'); }), linhaConfig('carta', 'Falar com o suporte', 'config/contato'), linhaConfig('grupos', 'Regras da Comunidade', 'regras', { legal: 'regras' }), linhaConfig('texto', 'Termos de Uso', 'termos', { legal: 'termos' }), linhaConfig('escudo', 'Política de Privacidade', 'privacidade', { legal: 'privacidade' })),
     grupo('Entrar e sair', linhaConfig('sair', 'Sair', async () => { if (await confirmar('Sair da conta?', `Você sai de @${eu.username} neste aparelho.`, 'Sair', true)) await sair(); }, { perigo: true }), linhaConfig('lixo', 'Excluir Minha Conta', () => ir('config/excluir'), { perigo: true }))));
@@ -1572,7 +1572,7 @@ const PARTES_CONFIG = {
     h('p', { class: 'suave mini' }, 'O histórico completo de cada um, com a opção de excluir um registro.'))],
 
   'quem-ve': ['Quem vê o quê', (el) => troca(el,
-    blocoConfig('Qualquer pessoa', h('p', { class: 'suave mt-1' }, 'Seu @, estado, check-ins no Mural, patente, selo de Fundador, sequência e Bora!.')),
+    blocoConfig('Qualquer pessoa', h('p', { class: 'suave mt-1' }, 'Seu @, estado, check-ins no Mural, patente, selo de Fundador, sequência e Bora!.' + (temFerramenta('perfil_publico') ? ' Se você ligar a Página pública, também o que marcar nela.' : ''))),
     blocoConfig('Quem tem conta no Altiplano', h('p', { class: 'suave mt-1' }, 'A sua bio e os seus totais, no seu perfil', enfeitesVisiveis(), '. O que você publica no Chat geral, por 24 horas, com o seu @, o seu estado e o total de votos. Quem votou, ninguém vê.' + (window.BMBModulos?.temRanking() ? ' No ranking da semana, o seu @, o seu estado, a sua posição e os seus pontos, nunca o que você fez.' : ''))),
     blocoConfig('Só quem está na conversa', h('p', { class: 'suave mt-1' }, 'Mensagens e fotos. Elas somem em 24 horas.')),
     window.BMBModulos && blocoConfig('O grupo', h('p', { class: 'suave mt-1' }, 'O que você compartilhar com ele, os hábitos que marcar nele e o seu total nos desafios em que entrar.')),
@@ -1640,12 +1640,12 @@ const PLANOS = [
 // O widget do Android fica fora até existir a versão do app que o tem. A data em uma frase já existe no app, por isso não tem código.
 // Quem fica em cada plano: matriz confirmada pelo Felipe em 29/12/2026 (docs/MATRIZ-PLANOS-ATUALIZADA.md, no altiplano-servidor)
 const PRONTAS = new Set([]);
-const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades', 'campo', 'pomocasa', 'passo'], notas: ['notas'], simulados: ['simulados', 'comparasim'], salas: ['salas'], arquivos: ['trazer'], temas: ['cores'] };
+const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades', 'campo', 'pomocasa', 'passo'], notas: ['notas'], simulados: ['simulados', 'comparasim'], salas: ['salas'], arquivos: ['trazer'], temas: ['cores'], perfil_publico: ['pagina', 'cartao'] };
 const lerProntas = (r) => { for (const [nome, codigos] of Object.entries(DO_BANCO)) if (r?.ferramentas) for (const c of codigos) PRONTAS[nome.split('+').every((n) => r.ferramentas[n] === true) ? 'add' : 'delete'](c); };
 // [recurso, Free, Plus, Max, código]. 1 = incluído, 0 = não incluído, texto = quantidade. Com código fora de PRONTAS, o 1 vira "Em breve".
 const TABELA_PLANOS = [
   ['Rotina', [['Minha Casa', 1, 1, 1], ['Agenda com 1 lembrete', 1, 1, 1], ['Agenda que se repete', 0, 1, 1], ['Vários lembretes por compromisso', 0, 1, 1, 'lembretes'], ['Escrever a data em uma frase', 0, 1, 1], ['Tarefa, compromisso, nota e ideia em um campo só', 0, 1, 1, 'campo'], ['Pomodoro na Minha Casa', 0, 1, 1, 'pomocasa'], ['Próximo passo sugerido', 0, 0, 1, 'passo'], ['Planejador de rotina', 0, 0, 1, 'planejador']]],
-  ['Estudos', [['Cronômetro livre e Pomodoro 25/5', 1, 1, 1], ['Pomodoro 50/10, 90/20 e blocos', 0, 1, 1], ['Flashcards', 0, 1, 1, 'flashcards'], ['Notas em pastas, com busca', 0, 1, 1, 'notas'], ['Simulados e redação', 0, 1, 1, 'simulados'], ['Comparação entre simulados', 0, 0, 1, 'comparasim'], ['Salas de estudo por código', 0, 1, 1, 'salas'], ['Trazer cartões do Anki ou de planilha', 0, 1, 1, 'trazer'], ['Outras cores para o app', 0, 1, 1, 'cores'], ['Análise do estudo', 0, 1, 1, 'foco'], ['Modo prova e caderno de erros avançado', 0, 0, 1, 'prova']]],
+  ['Estudos', [['Cronômetro livre e Pomodoro 25/5', 1, 1, 1], ['Pomodoro 50/10, 90/20 e blocos', 0, 1, 1], ['Flashcards', 0, 1, 1, 'flashcards'], ['Notas em pastas, com busca', 0, 1, 1, 'notas'], ['Simulados e redação', 0, 1, 1, 'simulados'], ['Comparação entre simulados', 0, 0, 1, 'comparasim'], ['Salas de estudo por código', 0, 1, 1, 'salas'], ['Trazer cartões do Anki ou de planilha', 0, 1, 1, 'trazer'], ['Outras cores para o app', 0, 1, 1, 'cores'], ['Página pública do perfil', 0, 1, 1, 'pagina'], ['Cartão para compartilhar', 0, 1, 1, 'cartao'], ['Análise do estudo', 0, 1, 1, 'foco'], ['Modo prova e caderno de erros avançado', 0, 0, 1, 'prova']]],
   ['Academia e corrida', [['Fichas da Academia', '1', '14', '14'], ['Exercícios por ficha', '6', '20', '20'], ['Evolução da carga', 0, 1, 1], ['Recordes', 0, 1, 1, 'recordes'], ['Volume por músculo', 0, 0, 1, 'volume'], ['Periodização de treino', 0, 0, 1, 'periodizacao'], ['Corrida registrada à mão', 1, 1, 1], ['Corrida com GPS, histórico e ritmo', 0, 1, 1]]],
   ['Tarefas', [['Tarefas básicas', 1, 1, 1], ['Subtarefas, projetos e quadro', 0, 1, 1], ['Etiquetas', 0, 1, 1, 'etiquetas'], ['Matriz urgente e importante', 0, 1, 1, 'prioridades'], ['Dependências, marcos, linha do tempo e estimativas', 0, 0, 1, 'dependencias']]],
   ['Comunidade', [['Mural, check-in, chat e notícias', 1, 1, 1], ['Ranking e chama', 1, 1, 1], ['Grupos, no limite do plano', 'Até 2', 'Até 5', 'Sem limite'], ['Filtros de check-in', 0, 1, 1, 'filtros'], ['Gráfico dos check-ins', 0, 1, 1, 'checkins'], ['Salvar notícias', 0, 1, 1, 'salvar'], ['Criar e entrar em startup', 0, 1, 1, 'startup'], ['Metas coletivas avançadas', 0, 0, 1, 'coletivas']]],
@@ -4216,7 +4216,7 @@ async function navegar() {
   if (ponto > 0 && minha === vez) voltarAoPonto(ponto, minha);
   async function abrir(nome, args) {
     limpar?.(); limpar = null; soltarTrilha?.(); soltarTrilha = null; soltarDica(); if (tour) tour.festa = false;
-    const publico = ['mural', 'planos', 'ajuda', 'entrar', 'criar', 'confirmar', 'recuperar'].includes(nome);
+    const publico = ['mural', 'planos', 'ajuda', 'entrar', 'criar', 'confirmar', 'recuperar', 'p'].includes(nome);
     if (!publico && !eu && manutencao) { desenharTopo(); return void troca(el, h('div', { class: 'cartao text-center' }, h('p', { class: 'mb-4' }, manutencao), botao('Tentar de novo', async () => { await carregarEu(); await navegar(); }))); }
     if (!publico && !eu) { if (nome !== 'nova-senha') { guardar('volta', location.hash.slice(2)); } nome = 'entrar'; args = []; }
     if (nome === 'empresa' && eu) { location.replace('/empresa/'); return; }
@@ -7642,13 +7642,14 @@ async function paginaNotas(el, parte, id) {
 }
 /* ---------- ferramentas.js: só baixa quando a pessoa abre uma tela dela ---------- */
 Object.assign(DESENHOS, { salas: 'M4 21V4h11v17M15 7h5v14M2 21h20M11.500 12.500v.01', simulados: 'M9 4h6v3H9zM9 5.500H6V20h12V5.500h-3M9 12l1.500 1.500L13.500 10.500M9 17h6' });
-Object.assign(NOMES_TELA, { simulados: 'Simulados', redacao: 'Redação', salas: 'Salas de estudo', arquivos: 'Trazer e levar', resumo: 'Resumo' }); DENTRO_DE.resumo = DENTRO_DE.arquivos = DENTRO_DE.salas = DENTRO_DE.simulados = DENTRO_DE.redacao = 3;
+Object.assign(NOMES_TELA, { simulados: 'Simulados', redacao: 'Redação', salas: 'Salas de estudo', arquivos: 'Trazer e levar', resumo: 'Resumo', p: 'Perfil público', pagina: 'Página pública', cartao: 'Cartão para compartilhar' }); DENTRO_DE.pagina = DENTRO_DE.cartao = DENTRO_DE.resumo = DENTRO_DE.arquivos = DENTRO_DE.salas = DENTRO_DE.simulados = DENTRO_DE.redacao = 3;
 let ferramentas = null, tentouFerr = 0;
+const copiarOuMandar = async (t) => { if (navigator.share) return navigator.share({ url: t }).catch(() => {}); await navigator.clipboard.writeText(t).catch(() => { throw new Error('Não deu para copiar. O endereço é ' + t); }); aviso('Endereço copiado.'); };
 const telaFerramenta = (nome) => async (el, ...args) => {
-  if (!ferramentas || ferramentas.de !== eu.id) {
+  if (!ferramentas || ferramentas.de !== eu?.id) {
     const css = $('link[href="ferramentas.css"]') || h('link', { rel: 'stylesheet', href: 'ferramentas.css' }), pronto = css.sheet ? null : new Promise((ok, nao) => { css.addEventListener('load', ok); css.addEventListener('error', nao); }); if (!css.isConnected) document.head.append(css);
     try { await Promise.all([window.BMBFerramentas || import('./ferramentas.js' + (tentouFerr ? '?' + tentouFerr : '')), pronto]); } catch { tentouFerr++; css.remove(); throw new Error('Não deu para abrir. Confira sua internet e tente de novo.'); }
-    ferramentas = { de: eu.id, telas: window.BMBFerramentas({ h, troca, botao, campo, janela, confirmar, aviso, rpc, ir, partes, topoConfig, linhaConfig, blocoConfig, plural, trancado, avisarPlano, cartaoTrancado, temFerramenta, lerAssinatura, minhaAssinatura, inicio, eu, agora, acertar, ocupar, tempoRelogio, duracao, barras, graficoColunas, csv, barraNota, textoNota, diaCurto, carinha, abrirPessoa, telaDoGrupo, MEDIDAS, medida, diaDe, somarDias }) };
+    ferramentas = { de: eu?.id, telas: window.BMBFerramentas({ h, troca, botao, campo, janela, confirmar, aviso, rpc, ir, partes, topoConfig, linhaConfig, blocoConfig, plural, trancado, avisarPlano, cartaoTrancado, temFerramenta, lerAssinatura, minhaAssinatura, inicio, eu, agora, acertar, ocupar, tempoRelogio, duracao, barras, graficoColunas, csv, barraNota, textoNota, diaCurto, carinha, abrirPessoa, telaDoGrupo, MEDIDAS, medida, diaDe, somarDias, letra, UFS, fundador, copiar: copiarOuMandar }) };
   }
   return ferramentas.telas[nome](el, ...args);
 };
@@ -7945,7 +7946,7 @@ document.addEventListener('click', tocouCadeado, true); document.addEventListene
 
 const PAGINAS = { notas: paginaNotas, progresso: paginaProgresso, planejador: paginaPlanejador, prova: paginaProva, cartoes: paginaCartoes, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, titular: paginaTitular, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, confirmar: paginaConfirmar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
 PAGINAS.matriz = paginaMatriz;
-for (const nome of ['simulados', 'redacao', 'salas', 'arquivos', 'resumo']) PAGINAS[nome] = telaFerramenta(nome);
+for (const nome of ['simulados', 'redacao', 'salas', 'arquivos', 'resumo', 'p', 'pagina', 'cartao']) PAGINAS[nome] = telaFerramenta(nome);
 
 /* ---------- partida ---------- */
 let CONFIG = {};
