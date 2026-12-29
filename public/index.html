@@ -3435,7 +3435,7 @@ function pintarRecado(t) {
 /* ---------- "Estagiário": o contato do app, que manda as novidades. Não é uma pessoa, e a tela diz isso ---------- */
 // Vem no get_me: { n: sem ler, txt: começo da última, em }. Nulo enquanto o dono não mandou nada: aí ele não aparece em lugar nenhum.
 const ESTAGIARIO = 'Estagiário', SOBRE_ESTAGIARIO = 'Conta automática do Altiplano';
-const rostoEstagiario = (t = 44) => { const a = h('span', { class: 'letra da-casa', 'aria-hidden': 'true' }, montanha()); a.style.setProperty('--t', t + 'px'); return a; };
+const rostoEstagiario = (t = 44) => { const a = h('span', { class: 'letra da-casa', 'aria-hidden': 'true' }, montanha()); a.style.setProperty('--t', t + 'px'); return fotoContato(a, 'estagiario', t); };
 const linhaEstagiario = (e = eu?.estagiario) => e && h('a', { class: 'item linha-msg' + (e.n > 0 ? ' nova' : ''), href: '#/estagiario' }, rostoEstagiario(), h('span', { class: 'min-w-0 flex-1' }, h('strong', { class: 'block truncate' }, ESTAGIARIO, h('span', { class: 'selo ml-2' }, 'Altiplano')), h('span', { class: 'previa block truncate' }, e.txt)),
   h('span', { class: 'grid justify-items-end gap-1' }, h('span', { class: 'suave mini num' }, agora() - e.em < 86400 ? horaBR(e.em) : dataBR(e.em).slice(0, 5)), e.n > 0 && h('span', { class: 'bolha', 'aria-label': e.n + (e.n === 1 ? ' nova' : ' novas') }, e.n)));
 // em Minha Casa, enquanto a pessoa não abre
@@ -3459,7 +3459,7 @@ async function paginaEstagiario(el) {
 }
 
 /* ---------- contatos diários: Professor, Personal, Corredor e Versículo do Dia ---------- */
-// Texto pronto, um por dia, escolhido pelo servidor. Só aparece quando o banco avisa que tem as funções. O Versículo só existe para quem ligou.
+// Texto pronto, um por dia, escolhido pelo servidor. Só aparece quando o banco avisa que tem as funções. Todos nascem ligados; só se desliga em Configurações.
 // Não entram na conta de mensagens novas do menu: lá ficam só as pessoas, os grupos e o Estagiário.
 let contatos = { l: [] }, pedindoContatos = null;
 const temContatos = () => Boolean(eu) && temFerramenta('contatos');
@@ -3475,9 +3475,9 @@ function lerContatos(denovo) {
 const guardarContato = (c) => { contatos.l = contatos.l.map((x) => (x.slug === c.slug ? { ...x, ...c } : x)); pintarFaixa(); };
 const DESENHO_CONTATO = { livro: 'estudos', halter: 'academia', tenis: 'corrida', vela: 'vela' };
 const rostoContato = (c, t = 44) => { const a = h('span', { class: 'letra', 'aria-hidden': 'true' }, icone(DESENHO_CONTATO[c.icone] || 'conversas', Math.round(t * .5))); a.style.setProperty('--t', t + 'px');
-  // a foto cobre o desenho; se não carregar, o desenho continua ali
-  if (FOTO_CONTATO.has(c.slug)) { const f = h('img', { class: 'foto', src: `contato-${c.slug}.webp`, alt: '', width: t, height: t, decoding: 'async' }); f.addEventListener('error', () => f.remove()); a.append(f); }
-  return a; };
+  return FOTO_CONTATO.has(c.slug) ? fotoContato(a, c.slug, t) : a; };
+// a foto cobre o desenho; se não carregar, o desenho continua ali
+function fotoContato(a, slug, t) { const f = h('img', { class: 'foto', src: `contato-${slug}.webp`, alt: '', width: t, height: t, decoding: 'async' }); f.addEventListener('error', () => f.remove()); a.append(f); return a; }
 const FOTO_CONTATO = new Set(['professor', 'personal', 'corredor']); // fotos do Unsplash, só ilustrativas
 const linhaContato = (c) => h('a', { class: 'item linha-msg' + (c.novo ? ' nova' : ''), href: '#/contato/' + c.slug, 'data-k': 'conversa-' + c.slug }, rostoContato(c), h('span', { class: 'min-w-0 flex-1' }, h('strong', { class: 'block truncate' }, c.nome), h('span', { class: 'previa block truncate' }, c.pode ? c.titulo || c.sobre : c.sobre)),
   !c.pode ? h('span', { class: 'selo' }, c.plano) : c.novo && h('span', { class: 'ponto-novo', role: 'img', 'aria-label': 'Ainda não lido' }));
@@ -3486,7 +3486,7 @@ function cartaoContato() {
   const l = meusContatos().filter((c) => !c.opcional && c.ligado && c.pode && c.titulo), c = l[Math.floor((agora() - 10800) / 86400) % l.length];
   return c?.novo && h('a', { class: 'cartao linha-msg', href: '#/contato/' + c.slug, 'data-k': 'contato-do-dia' }, rostoContato(c, 36), h('span', { class: 'min-w-0 flex-1' }, h('span', { class: 'suave mini block' }, `Mensagem de hoje · ${c.nome}`), h('strong', { class: 'block truncate' }, c.titulo)), seta(DIREITA_CONTATO));
 }
-// O Versículo não é contato: é um aviso do dia, inteiro, só para quem ligou. Some ao abrir ou dispensar.
+// O Versículo não é contato: é um aviso do dia, inteiro. Some ao abrir ou dispensar.
 function avisoVersiculo() {
   const c = meusContatos().find((x) => x.opcional && x.ligado && x.pode && x.novo && x.texto); if (!c) return null;
   const fechar = h('button', { class: 'icone', type: 'button', 'aria-label': `Dispensar ${c.nome}`, onclick: () => { guardarContato({ slug: c.slug, novo: false }); rpc('daily_contact_mark_read', { p_content_id: c.id }).catch((e) => { guardarContato({ slug: c.slug, novo: true }); aviso(e.message, true); }); } }, svg('0 0 24 24', [{ d: 'M6 6l12 12M18 6L6 18' }], { width: 20, height: 20, stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round' }));
@@ -3509,18 +3509,16 @@ async function paginaContato(el, slug = '') {
   const nomeDoDia = (d) => { const hoje = diaDe(dataISO()), n = Math.round((hoje - diaDe(d)) / 864e5); return n === 1 ? 'Ontem' : diaDe(d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }); };
   function desenhar(c) {
     titulo.textContent = c.nome; sobre.textContent = c.opcional ? 'Aviso do dia' : 'Conta automática, não é uma pessoa'; if (c.opcional) voltar.href = '#/meudia'; troca(rosto, rostoContato(c, 38)); rosto.className = 'flex';
-    if (!c.pode) return troca(corpo, cartaoTrancado(c.nome, `${c.sobre}.`, c.plano), c.ligado && desligar(c));
+    if (!c.pode) return troca(corpo, cartaoTrancado(c.nome, `${c.sobre}.`, c.plano), c.ligado && ajustar());
     if (!c.ligado) return troca(corpo, h('section', { class: 'cartao' }, h('h2', {}, c.opcional ? 'Aviso desligado' : 'Contato desligado'), h('p', { class: 'suave mt-1 mb-3' }, c.sobre + '.', c.nota && c.opcional && ' ' + c.nota), botao('Ligar', async () => { await ligarContato(c, true); await abrir(); }, 'verde')));
     const antigos = h('div', { class: 'folha' }), linha = (x) => h('details', { class: 'item contato-antigo' }, h('summary', {}, h('span', { class: 'min-w-0 flex-1' }, h('strong', { class: 'block wrap-anywhere' }, x.titulo), h('span', { class: 'suave mini' }, nomeDoDia(x.dia))), seta(BAIXO)), paragrafo(x), fonte(c, x), h('button', { class: 'texto-btn mini suave min-h-11', type: 'button', onclick: () => avisarErro(x) }, 'Avisar um erro'));
     let quantos = c.historico.length; troca(antigos, c.historico.map(linha));
     const mais = c.historico.length === 30 && botao('Ver mais antigos', async () => { const l = await rpc('daily_contact_history', { p_slug: c.slug, p_limit: 30, p_offset: quantos }); quantos += l.length; antigos.append(...l.map(linha)); if (l.length < 30) mais.remove(); }, 'cheio');
     troca(corpo, c.hoje ? h('article', { class: 'cartao contato-hoje' }, h('p', { class: 'suave mini' }, 'Hoje'), h('h2', { class: 'mt-1' }, c.hoje.titulo), paragrafo(c.hoje), fonte(c, c.hoje), h('button', { class: 'texto-btn mini suave min-h-11 mt-1', type: 'button', onclick: () => avisarErro(c.hoje) }, 'Avisar um erro')) : h('p', { class: 'cartao suave' }, 'Nenhum texto para hoje.'),
       h('p', { class: 'suave mini px-1' }, c.nota, FOTO_CONTATO.has(c.slug) && ' Foto ilustrativa.'),
-      c.historico.length > 0 && [h('h2', { class: 'mt-2 px-1' }, 'Dias anteriores'), antigos, mais], desligar(c));
+      c.historico.length > 0 && [h('h2', { class: 'mt-2 px-1' }, 'Dias anteriores'), antigos, mais], ajustar());
   }
-  const desligar = (c) => h('div', { class: 'flex flex-wrap gap-2 justify-center mt-2' }, botao(c.opcional ? 'Desligar aviso' : 'Desligar contato', async () => {
-    if (c.opcional && !await confirmar('Desligar o aviso?', 'A sua escolha e o que você já leu são apagados.', 'Desligar')) return;
-    await ligarContato(c, false); aviso(`${c.nome} desligado.`); ir(c.opcional ? 'meudia' : 'conversas'); }), h('a', { class: 'btn', href: '#/config/contatos' }, 'Escolher contatos'));
+  const ajustar = () => h('div', { class: 'flex justify-center mt-2' }, h('a', { class: 'btn', href: '#/config/contatos' }, 'Abrir em Configurações')); // ligar e desligar fica só lá
   async function abrir() {
     const c = await rpc('daily_contact_get', { p_slug: slug }); desenhar(c);
     if (c.hoje && !c.hoje.lido) rpc('daily_contact_mark_read', { p_content_id: c.hoje.id }).then(() => lerContatos(true)).then(() => pintarFaixa()).catch(() => {});
@@ -3534,11 +3532,12 @@ async function parteContatos(el) {
   if (!temContatos()) return troca(el, h('p', { class: 'cartao suave' }, 'Ainda não está disponível.'));
   const chave = (c) => { const i = h('input', { type: 'checkbox', role: 'switch', checked: c.ligado, 'data-k': 'contato-' + c.slug });
     i.addEventListener('change', async () => { const quer = i.checked; i.disabled = true; try { if (quer && !c.pode) { i.checked = false; return avisarPlano(c.plano); } await ligarContato(c, quer); c.ligado = quer; aviso(`${c.nome} ${quer ? 'ligado' : 'desligado'}.`); } catch (e) { i.checked = !quer; aviso(e.message, true); } finally { i.disabled = false; } });
-    return h('label', { class: 'linha-config' }, rostoContato(c, 36), h('span', { class: 'nome' }, c.nome, h('small', { class: 'suave mini block' }, c.sobre)), !c.pode && h('span', { class: 'selo' }, c.plano), i); };
+    return h('label', { class: 'linha-config' }, rostoContato(c, 36), h('span', { class: 'nome' }, c.nome, c.opcional && h('small', { class: 'suave mini block' }, 'Você pode desativar a qualquer momento.')), !c.pode && h('span', { class: 'selo' }, c.plano), i); };
   const l = await lerContatos(true);
-  troca(el, h('p', { class: 'suave' }, 'Cada contato traz um texto curto por dia, em Mensagens. São contas automáticas: não leem respostas. As fotos são ilustrativas.'),
+  troca(el, h('p', { class: 'suave' }, 'Contas automáticas, com fotos ilustrativas.'),
     h('div', { class: 'config' }, l.filter((c) => !c.opcional).map(chave)),
-    h('div', { class: 'config' }, linhaConfig('sino', 'Avisos dos contatos e Versículo do dia', 'config/notificacoes')),
+    l.some((c) => c.opcional) && h('section', { class: 'grupo-config' }, h('h2', {}, 'Aviso do dia, conteúdo religioso opcional'), l.filter((c) => c.opcional).map(chave)),
+    h('div', { class: 'config' }, linhaConfig('sino', 'Avisos no celular', 'config/notificacoes')),
     h('p', { class: 'suave mini' }, 'Só você vê quais contatos ligou e o que já leu.'));
 }
 
@@ -7883,20 +7882,20 @@ function paginaAvisos(el) {
       try { await rpc('reminder_prefs_save', { p_prefs: daConta.v }); window.BMBModulos.mudou(); } catch (e) { daConta.v = { ...daConta.v, [id]: antes[id] }; caixa.checked = antes[id]; aviso(e.message, true); }
     }), caixa = l.querySelector('input'); caixa.disabled = true; l.dataset.k = 'av-' + id; daConta[id] = caixa; return l;
   };
-  // contatos diários: uma chave e um horário para cada. O Versículo liga e desliga inteiro aqui
+  // contatos diários: uma chave e um horário para cada. Aqui é só o aviso; ligar e desligar o contato fica em Contatos diários
   const diarios = h('div', { class: 'grid gap-3 empty:hidden' });
   const diario = (c) => {
-    const vers = c.opcional, nome = vers ? 'Receber o versículo' : `Dica do ${c.nome}`, dica = vers ? 'Conteúdo religioso opcional. Um por dia, só para você.' : 'Um aviso por dia. Não aparece se você já leu.', k = 'av-' + c.slug;
+    const vers = c.opcional, nome = vers ? c.nome : `Dica do ${c.nome}`, dica = 'Um aviso por dia. Não aparece se você já leu.', k = 'av-' + c.slug;
     if (!c.pode) return h('button', { class: 'linha-config', type: 'button', 'data-trava': c.plano, 'data-k': k }, h('span', { class: 'nome' }, nome, h('small', { class: 'suave mini block' }, dica)));
-    if (!vers && !c.ligado) return null;
+    if (!c.ligado) return null;
     const quando = h('input', { type: 'time', required: true, value: c.hora || '08:00', 'data-k': k + 'Hora', onchange: () => { if (quando.value) salvar(true); } });
     const mais = h('div', { class: 'grid gap-2', hidden: !(c.ligado && c.avisar) }, campo('Horário', quando), vers && chave('versiculoTexto', 'Mostrar o texto no aviso', 'O versículo pode aparecer com a tela bloqueada. Desligado, o aviso diz só "Sua mensagem do dia".'), vers && h('a', { class: 'btn leve justify-self-start', href: '#/contato/versiculo' }, 'Ler o de hoje'));
-    const salvar = async (liga) => { try { await rpc('daily_contact_prefs_set', { p_slug: c.slug, p_notify: liga, ...(vers && { p_enabled: liga }), ...(liga && { p_notify_time: quando.value }) }); c.ligado = vers ? liga : true; c.avisar = liga; mais.hidden = !liga; await lerDiarios(true); } catch (e) { l.querySelector('input').checked = Boolean(c.ligado && c.avisar); aviso(e.message, true); } };
+    const salvar = async (liga) => { try { await rpc('daily_contact_prefs_set', { p_slug: c.slug, p_notify: liga, ...(liga && { p_notify_time: quando.value }) }); c.avisar = liga; mais.hidden = !liga; await lerDiarios(true); } catch (e) { l.querySelector('input').checked = Boolean(c.ligado && c.avisar); aviso(e.message, true); } };
     const l = chaveConfig(nome, dica, Boolean(c.ligado && c.avisar), salvar); l.dataset.k = k; return [l, mais];
   };
   const pintarDiarios = () => temContatos() && lerDiarios(true).then((l) => {
-    const dicas = l.filter((c) => !c.opcional).map(diario).filter(Boolean), v = l.find((c) => c.opcional);
-    troca(diarios, dicas.length > 0 && blocoConfig('Contatos diários', dicas), v && blocoConfig('Versículo do dia', diario(v)));
+    const dicas = l.map(diario).filter(Boolean);
+    troca(diarios, dicas.length > 0 && blocoConfig('Contatos diários', dicas));
   }).catch((e) => aviso(e.message, true));
   const freq = h('select', { 'data-k': 'av-freq', onchange: () => gravar({ freq: Number(freq.value) }) }, [[0, 'Sempre que chegar'], [30, 'No máximo a cada 30 minutos'], [60, 'No máximo uma por hora']].map(([v, t]) => h('option', { value: v, selected: v === a.freq }, t)));
   const quanto = !A.nativo() && h('div', { hidden: !a.mensagens }, campo('Com que frequência', freq)), noite = h('div', { class: 'grid grid-cols-2 gap-3', hidden: !a.quieto }, hora('de', 'Das'), hora('ate', 'Até'));
