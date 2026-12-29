@@ -3338,18 +3338,16 @@ async function paginaContato(el, slug = '') {
   const nomeDoDia = (d) => { const hoje = diaDe(dataISO()), n = Math.round((hoje - diaDe(d)) / 864e5); return n === 1 ? 'Ontem' : diaDe(d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }); };
   function desenhar(c) {
     titulo.textContent = c.nome; sobre.textContent = c.opcional ? 'Aviso do dia' : 'Conta automática, não é uma pessoa'; if (c.opcional) voltar.href = '#/meudia'; troca(rosto, rostoContato(c, 38)); rosto.className = 'flex';
-    if (!c.pode) return troca(corpo, cartaoTrancado(c.nome, `${c.sobre}.`, c.plano), c.ligado && desligar(c));
+    if (!c.pode) return troca(corpo, cartaoTrancado(c.nome, `${c.sobre}.`, c.plano), c.ligado && ajustar());
     if (!c.ligado) return troca(corpo, h('section', { class: 'cartao' }, h('h2', {}, c.opcional ? 'Aviso desligado' : 'Contato desligado'), h('p', { class: 'suave mt-1 mb-3' }, c.sobre + '.', c.nota && c.opcional && ' ' + c.nota), botao('Ligar', async () => { await ligarContato(c, true); await abrir(); }, 'verde')));
     const antigos = h('div', { class: 'folha' }), linha = (x) => h('details', { class: 'item contato-antigo' }, h('summary', {}, h('span', { class: 'min-w-0 flex-1' }, h('strong', { class: 'block wrap-anywhere' }, x.titulo), h('span', { class: 'suave mini' }, nomeDoDia(x.dia))), seta(BAIXO)), paragrafo(x), fonte(c, x), h('button', { class: 'texto-btn mini suave min-h-11', type: 'button', onclick: () => avisarErro(x) }, 'Avisar um erro'));
     let quantos = c.historico.length; troca(antigos, c.historico.map(linha));
     const mais = c.historico.length === 30 && botao('Ver mais antigos', async () => { const l = await rpc('daily_contact_history', { p_slug: c.slug, p_limit: 30, p_offset: quantos }); quantos += l.length; antigos.append(...l.map(linha)); if (l.length < 30) mais.remove(); }, 'cheio');
     troca(corpo, c.hoje ? h('article', { class: 'cartao contato-hoje' }, h('p', { class: 'suave mini' }, 'Hoje'), h('h2', { class: 'mt-1' }, c.hoje.titulo), paragrafo(c.hoje), fonte(c, c.hoje), h('button', { class: 'texto-btn mini suave min-h-11 mt-1', type: 'button', onclick: () => avisarErro(c.hoje) }, 'Avisar um erro')) : h('p', { class: 'cartao suave' }, 'Nenhum texto para hoje.'),
       h('p', { class: 'suave mini px-1' }, c.nota, FOTO_CONTATO.has(c.slug) && ' Foto ilustrativa.'),
-      c.historico.length > 0 && [h('h2', { class: 'mt-2 px-1' }, 'Dias anteriores'), antigos, mais], desligar(c));
+      c.historico.length > 0 && [h('h2', { class: 'mt-2 px-1' }, 'Dias anteriores'), antigos, mais], ajustar());
   }
-  const desligar = (c) => h('div', { class: 'flex flex-wrap gap-2 justify-center mt-2' }, botao(c.opcional ? 'Desligar aviso' : 'Desligar contato', async () => {
-    if (c.opcional && !await confirmar('Desligar o aviso?', 'A sua escolha e o que você já leu são apagados.', 'Desligar')) return;
-    await ligarContato(c, false); aviso(`${c.nome} desligado.`); ir(c.opcional ? 'meudia' : 'conversas'); }), h('a', { class: 'btn', href: '#/config/contatos' }, 'Escolher contatos'));
+  const ajustar = () => h('div', { class: 'flex justify-center mt-2' }, h('a', { class: 'btn', href: '#/config/contatos' }, 'Abrir em Configurações')); // ligar e desligar fica só lá
   async function abrir() {
     const c = await rpc('daily_contact_get', { p_slug: slug }); desenhar(c);
     if (c.hoje && !c.hoje.lido) rpc('daily_contact_mark_read', { p_content_id: c.hoje.id }).then(() => lerContatos(true)).then(() => pintarFaixa()).catch(() => {});
