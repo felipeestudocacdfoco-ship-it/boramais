@@ -552,6 +552,36 @@ dialog.previa{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;
 .loja .cartao{display:grid;gap:8px;align-content:space-between;padding:12px}
 .loja .amostra{display:grid;place-items:center;width:100%;height:96px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
 .anuncio{border:1px dashed var(--line);border-radius:16px;padding:12px 14px;margin:12px 0}
+/* ---------- progresso e cartões ---------- */
+.pg-graf{margin:14px 0 0}
+.pg-cols{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid var(--line);touch-action:pan-y}
+.pg-cols span{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center}
+.pg-cols i{width:100%;max-width:28px;border-radius:4px 4px 0 0;background:var(--green)}
+.pg-cols span:hover i{opacity:.75}
+.pg-eixo{display:flex;justify-content:space-between;margin-top:4px}
+.pg-numeros summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.pg-numeros li,.pg-lista li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.pg-numeros li:last-child,.pg-lista li:last-child{border:0}
+.pg-lista li>:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.pg-barras{display:grid;gap:12px;margin-top:12px}
+.pg-barras i{display:block;height:8px;margin-top:4px;border-radius:0 4px 4px 0;background:var(--green)}
+.pg-totais{display:grid;gap:14px}
+.pg-totais li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline}
+.pg-totais strong{font-size:1.125rem}
+.pg-totais .mini{grid-column:1/-1}
+.pg-mapa{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;aspect-ratio:26/7}
+.pg-mapa i{border-radius:2px;background:var(--surface-2)}
+.pg-mapa i.fora{background:none}
+.pg-mapa [data-n="1"]{background:color-mix(in srgb,var(--green) 35%,transparent)}.pg-mapa [data-n="2"]{background:color-mix(in srgb,var(--green) 55%,transparent)}.pg-mapa [data-n="3"]{background:color-mix(in srgb,var(--green) 78%,transparent)}.pg-mapa [data-n="4"]{background:var(--green)}
+.btn.pg-nota{flex-direction:column;gap:2px;min-height:60px}
+.pg-filtro{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+.pg-filtro select{min-height:44px;flex:1;min-width:130px}
+/* cadeado: só existe com as travas dos planos ligadas */
+[data-trava]:not(.bm-graf)::before{content:"";order:1;display:inline-block;flex:none;width:14px;height:14px;margin-right:4px;vertical-align:-2px;background:currentColor;--c:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4'%3E%3Cpath d='M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E");-webkit-mask:var(--c) center/contain no-repeat;mask:var(--c) center/contain no-repeat}
+[data-trava]::after{content:attr(data-trava);order:2;display:inline-block;margin-left:4px;padding:3px 7px;border:1px solid currentColor;border-radius:999px;font-size:.6875rem;font-weight:600;line-height:1}
+.bm-graf[data-trava]{position:relative;min-height:88px;cursor:pointer}
+.bm-graf[data-trava]>*{visibility:hidden}
+.bm-graf[data-trava]::after{content:"Gráfico de evolução no " attr(data-trava);position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:12px;border-style:dashed;border-radius:14px;font-size:.875rem;background:none}
 .selo-camera{position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--marca);color:var(--bg);border:2px solid var(--bg)}
 .recorte{width:min(288px,100%);height:auto;aspect-ratio:1;border-radius:50%;touch-action:none;cursor:grab;border:1px solid var(--borda)}
 .fala .quem .letra{margin-right:2px}
@@ -749,7 +779,7 @@ async function paginaConfig(el, parte) {
   telaConfig(el, 'Configurações e atividade', 'perfil', h('div', { class: 'config' },
     eu.mod !== undefined && grupo('Cuidar do Altiplano', linhaConfig('escudo', 'Painel', 'dono', { valor: eu.mod || '' })),
     grupo('Sua conta', linhaConfig('perfil', 'Editar perfil', editarPerfil), linhaConfig('foto', 'Foto de perfil', () => trocarFoto()), linhaConfig('senha', 'E-mail e senha', 'config/conta'), linhaConfig('plano', 'Planos e assinatura', 'planos', { valor: nomeCurto(planoDaConta()) })),
-    m && grupo('Como você usa o Altiplano', linhaConfig('atividade', 'Sua atividade', 'config/atividade'), linhaConfig('sino', 'Notificações', 'config/notificacoes')),
+    m && grupo('Como você usa o Altiplano', linhaConfig('atividade', 'Sua atividade', 'config/atividade'), temFerramenta('progresso') && linhaConfig('atividade', 'Meu progresso', 'progresso'), temFerramenta('progresso') && linhaConfig('texto', 'Baixar em planilha', 'config/baixar'), linhaConfig('sino', 'Notificações', 'config/notificacoes')),
     grupo('Quem pode ver seu conteúdo', linhaConfig('olho', 'Quem vê o quê', 'config/quem-ve'), m && linhaConfig('grupos', 'Compartilhar com grupos', 'config/grupos'), m && aparecer),
     grupo('Como outras pessoas podem interagir com você', bloqueados, linhaConfig('convite', 'Convidar amigos', convidarAmigos)),
     grupo('Seu app', linhaConfig('tema', 'Tema', 'config/tema', { valor: temaClaro() ? 'Claro' : 'Escuro' }), linhaConfig('paisagem', 'Paisagem e efeitos', 'config/paisagem'), linhaConfig('som', 'Som dos botões', 'config/som', { valor: somLigado() ? 'Ligado' : 'Desligado' }), m && linhaConfig('widgets', 'Widgets do celular', 'config/widgets'), linhaConfig('aparelho', 'Permissões do aparelho', 'config/permissoes')),
@@ -859,7 +889,7 @@ const CICLOS = { monthly: ['mensal', 'por mês', 'todo mês'], annual: ['anual',
 async function lerAssinatura() {
   const dono = eu?.id; if (!dono) return null;
   const r = await rpc('subscription_status'); if (eu?.id !== dono) return null;
-  assinatura = { ...r, dono }; desenharTopo(); return assinatura;
+  assinatura = { ...r, dono }; desenharTopo(); ligarCadeados(); return assinatura;
 }
 // O servidor recusou por causa do plano: explica e oferece a tela Planos, em vez de só um aviso de erro.
 let recusaPlano = '';
@@ -1202,7 +1232,7 @@ document.addEventListener('click', (e) => {
 const ABAS_BARRA = [['meudia', 'Minha Casa', 'casa'], ['conversas', 'Mensagens', 'conversas'], ['tarefas', 'Tarefas', 'tarefas']];
 // o Mural e a Agenda moram em Minha Casa, e os grupos, em Mensagens
 // o que não cabe na barra nem no menu do topo. No computador, some daqui o que já está no menu
-const ITENS_MAIS = () => [['meudia/treino', 'Academia'], ['meudia/estudo', 'Estudo'], ['meudia/corrida', 'Corrida'], cel() && ['agenda', 'Agenda'], ['tarefas/ranking', 'Ranking'], cel() && ['mural', 'Mural'], ['grupos', 'Grupos'], temNoticias() && ['mural/noticias', 'Notícias'], cel() && ['perfil', 'Perfil'], ['ajuda', 'Ajuda']].filter(Boolean);
+const ITENS_MAIS = () => [['meudia/treino', 'Academia'], ['meudia/estudo', 'Estudo'], ['meudia/corrida', 'Corrida'], cel() && ['agenda', 'Agenda'], temFerramenta('cartoes') && ['cartoes', 'Cartões'], temFerramenta('progresso') && ['progresso', 'Progresso'], ['tarefas/ranking', 'Ranking'], cel() && ['mural', 'Mural'], ['grupos', 'Grupos'], temNoticias() && ['mural/noticias', 'Notícias'], cel() && ['perfil', 'Perfil'], ['ajuda', 'Ajuda']].filter(Boolean);
 function abrirMais() {
   const j = janela('Mais', h('nav', { class: 'grid grid-cols-3 gap-2', 'aria-label': 'Mais lugares' }, ITENS_MAIS().map(([rota, nome]) => h('a', { class: 'btn px-1!', href: '#/' + rota, onclick: () => j.fechar() }, nome))), { classe: 'mais' });
 }
@@ -3058,24 +3088,28 @@ async function paginaMural(el, aba, sub, resto) {
   const curto = cel();
   const placar = h('section', { class: 'cartao', 'aria-label': 'Placar Nacional' }, h('div', { class: 'esqueleto w-1/2' }), h('div', { class: 'esqueleto mt-4' }), h('div', { class: 'esqueleto mt-4 w-3/4' }));
   const topo = h('section', {}), lista = h('section', { class: 'feed', 'aria-label': 'Mural das últimas 24 horas' }), rodape = h('div', { class: 'mt-4' });
+  const filtro = { p_trilha: null, p_uf: null }, filtrando = () => Boolean(filtro.p_trilha || filtro.p_uf);
+  const escolha = (k, rotulo, todas, lista) => h('select', { 'aria-label': rotulo, onchange: (e) => { const p = trancado('news_filter'); if (p) { e.target.value = ''; return avisarPlano(p); } filtro[k] = e.target.value || null; carregar(true).catch((x) => aviso(x.message, true)); } }, h('option', { value: '' }, todas), lista.map(([v, n]) => h('option', { value: v }, n)));
+  const filtros = eu && temFerramenta('progresso') && h('div', { class: 'pg-filtro' }, escolha('p_trilha', 'Filtrar por trilha', 'Todas as trilhas', Object.keys(TRILHAS).map((x) => [x, x])), escolha('p_uf', 'Filtrar por estado', 'Todos os estados', Object.entries(UFS)));
   const atualizar = botao('', () => carregar(true), 'icone border-transparent! -mr-2');
   atualizar.setAttribute('aria-label', 'Atualizar o mural'); atualizar.title = 'Atualizar'; atualizar.append(icone('girar', 20));
   troca(el, entrada, abasMural('checkins'), h('div', { class: 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:gap-x-10' },
     curto && eu && topo,
     h('div', { class: 'lg:col-start-2 lg:row-start-1 lg:row-span-2' }, h('div', { class: 'lg:sticky lg:top-[77px]' }, placar)),
-    h('div', { class: 'min-w-0 lg:col-start-1' }, !curto && topo, h('div', { class: 'flex items-center justify-between' }, h('h2', {}, 'Mural de 24 h'), curto ? atualizar : botao('Atualizar', () => carregar(true), 'border-transparent px-3 -mr-3 text-suave')), lista, rodape)));
+    h('div', { class: 'min-w-0 lg:col-start-1' }, !curto && topo, h('div', { class: 'flex items-center justify-between' }, h('h2', {}, 'Mural de 24 h'), curto ? atualizar : botao('Atualizar', () => carregar(true), 'border-transparent px-3 -mr-3 text-suave')), filtros, lista, rodape)));
   if (eu) desenharCheckin(topo, () => { meuPonto = { uf: eu.uf, n: (placarVisto.get(eu.uf) || 0) + 1, ate: Date.now() + 25000 }; return carregar(true); });
   let ultimo = null, em = 0;
   async function carregar(inicio) {
-    const d = await rpc('get_mural', inicio ? {} : { p_before: ultimo });
+    const f = filtrando(), d = await rpc(f ? 'mural_filter' : 'get_mural', { ...(f ? filtro : {}), ...(inicio ? {} : { p_before: ultimo }) });
     acertar(d.agora);
-    if (inicio) { pintarRecado(d.recado); em = Date.now(); lista.replaceChildren(); desenharPlacar(placar, juntarMeuPonto(d.placar), d.vira, () => { carregarEu().then(navegar); }); }
+    if (inicio) { em = Date.now(); lista.replaceChildren(); }
+    if (inicio && !f) { pintarRecado(d.recado); desenharPlacar(placar, juntarMeuPonto(d.placar), d.vira, () => { carregarEu().then(navegar); }); }
     lista.append(...d.itens.map((i) => itemMural(i, vazio))); porAnuncios(lista, 8);
     if (d.itens.length) ultimo = d.itens.at(-1).id;
     troca(rodape, d.mais && botao('Carregar mais', () => carregar(false), 'cheio'));
     vazio();
   }
-  function vazio() { if (!lista.children.length) lista.append(h('p', { class: 'suave py-8 text-center' }, 'O mural está vazio. ' + (eu ? 'Faça o primeiro check-in.' : 'Crie sua conta e faça o primeiro check-in.'))); }
+  function vazio() { if (!lista.children.length) lista.append(h('p', { class: 'suave py-8 text-center' }, (filtrando() ? 'Nenhum check-in com esse filtro agora. ' : 'O mural está vazio. ') + (filtrando() ? '' : eu ? 'Faça o primeiro check-in.' : 'Crie sua conta e faça o primeiro check-in.'))); }
   await carregar(true);
   const volta = () => { if (!document.hidden && Date.now() - em > 120000) carregar(true).catch(() => {}); };
   document.addEventListener('visibilitychange', volta);
@@ -4165,7 +4199,210 @@ function paginaNovaSenha(el) {
   troca(el, quadro('Senha nova', `Conta @${eu.username}`, f));
 }
 
-const PAGINAS = { mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
+/* ---------- ferramentas: progresso, cartões de revisão, planilha ---------- */
+// Só aparecem quando o banco avisa que tem as funções (subscription_status.ferramentas). Quem manda no plano é o servidor.
+const minhaAssinatura = () => (eu && assinatura?.dono === eu.id ? assinatura : null);
+const temFerramenta = (nome) => minhaAssinatura()?.ferramentas?.[nome] === true;
+// 'Plus' ou 'Max' quando o recurso falta à pessoa; vazio quando ela pode usar, e sempre vazio com as travas desligadas
+const trancado = (recurso) => ({ plus: 'Plus', max: 'Max' })[minhaAssinatura()?.bloqueados?.[recurso]] || '';
+const avisarPlano = (plano) => explicarPlano(`Este recurso faz parte do ${plano}.`);
+const cartaoTrancado = (titulo, texto, plano) => h('section', { class: 'cartao' }, h('h2', {}, titulo), h('p', { class: 'suave mt-1' }, texto), h('p', { class: 'mt-3 font-semibold' }, `Faz parte do ${plano}.`), h('a', { class: 'btn mt-3', href: '#/planos' }, 'Ver planos'));
+
+const MEDIDAS = { estudo: 'Estudo', treino: 'Treinos', corrida: 'Corrida', tarefa: 'Tarefas', checkin: 'Check-ins' };
+const duracao = (s) => { const m = Math.round(s / 60), hs = Math.floor(m / 60); return hs ? `${hs.toLocaleString('pt-BR')} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`; };
+const medida = (k, v) => (k === 'estudo' ? duracao(v) : k === 'corrida' ? `${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km` : plural(v, ...{ treino: ['treino', 'treinos'], tarefa: ['tarefa', 'tarefas'], checkin: ['check-in', 'check-ins'] }[k]));
+const ritmoKm = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')} por km`;
+// data sem hora ("2026-12-29"): lida ao meio-dia para não mudar de dia com o fuso do aparelho
+const diaDe = (d) => new Date(d + 'T12:00:00');
+const diaCurto = (d) => diaDe(d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace(' de ', ' ').replace('.', '');
+const somarDias = (d, n) => { const x = diaDe(d); x.setDate(x.getDate() + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+function comparado(k, agora, antes, quando) {
+  if (!antes) return agora ? `Sem registro ${quando}.` : 'Nada registrado.';
+  if (agora === antes) return `Igual ${quando === 'na semana anterior' ? 'à semana anterior' : 'ao período anterior'}.`;
+  return `${medida(k, Math.abs(agora - antes))} a ${agora > antes ? 'mais' : 'menos'} que ${quando}.`;
+}
+// Uma série de colunas. Passar o dedo ou o mouse mostra o valor; a lista embaixo traz tudo em números.
+function graficoColunas(itens, texto, nome) {
+  const maior = Math.max(...itens.map((i) => i.v)); if (!(maior > 0)) return null;
+  const leitura = h('p', { class: 'suave mini num mt-2', 'aria-live': 'polite' }), parado = () => { leitura.textContent = `Maior: ${texto(maior)}`; }; parado();
+  const ler = (i) => { leitura.textContent = `${i.nome}: ${i.v ? texto(i.v) : 'nada registrado'}`; };
+  return h('figure', { class: 'pg-graf' },
+    h('div', { class: 'pg-cols', role: 'img', 'aria-label': `${nome}. Maior valor: ${texto(maior)}.`, onpointerleave: parado },
+      itens.map((i) => h('span', { onpointerenter: () => ler(i), onpointerdown: () => ler(i) }, h('i', { class: i.v ? null : 'zero', style: `height:${i.v ? Math.max(4, (i.v / maior) * 100) : 0}%` })))),
+    h('div', { class: 'pg-eixo suave mini num', 'aria-hidden': 'true' }, h('span', {}, itens[0].nome), itens.length > 1 && h('span', {}, itens.at(-1).nome)), leitura,
+    h('details', { class: 'pg-numeros' }, h('summary', { class: 'mini' }, 'Ver em números'), h('ul', { class: 'mini num' }, itens.filter((i) => i.v).map((i) => h('li', {}, h('span', {}, i.nome), h('span', {}, texto(i.v)))))));
+}
+const barras = (itens, texto) => { const maior = Math.max(1, ...itens.map((i) => i.v)); return h('ul', { class: 'pg-barras' }, itens.map((i) => h('li', {}, h('div', { class: 'flex justify-between gap-3' }, h('span', { class: 'min-w-0 truncate' }, i.nome), h('span', { class: 'num shrink-0' }, texto(i.v))), h('i', { style: `width:${i.v ? Math.max(1, (i.v / maior) * 100) : 0}%` })))); };
+// 26 semanas, de segunda a domingo. Quanto mais forte, mais a pessoa fez.
+function mapaConstancia(k, de, dias) {
+  const maior = Math.max(...Object.values(dias)), hoje = new Date().toLocaleDateString('sv');
+  const leitura = h('p', { class: 'suave mini num mt-2', 'aria-live': 'polite' }), n = Object.keys(dias).length, parado = () => { leitura.textContent = `${plural(n, 'dia', 'dias')} com registro em 26 semanas.`; }; parado();
+  const quadros = [];
+  for (let i = 0; i < 182; i++) {
+    const d = somarDias(de, i), v = dias[d] || 0; if (d > hoje) { quadros.push(h('i', { class: 'fora' })); continue; }
+    const ler = () => { leitura.textContent = `${diaCurto(d)}: ${v ? medida(k, v) : 'nada registrado'}`; };
+    quadros.push(h('i', { 'data-n': v ? Math.ceil((v / maior) * 4) : 0, onpointerenter: ler, onpointerdown: ler }));
+  }
+  return h('figure', { class: 'pg-graf' }, h('div', { class: 'pg-mapa', role: 'img', 'aria-label': `Constância: ${n} dias com registro em 26 semanas.`, onpointerleave: parado }, quadros), leitura);
+}
+
+async function paginaProgresso(el, parte) {
+  const corpo = h('div', { class: 'grid gap-3' }), lugar = h('div', { class: 'grid gap-3' }); let vez = 0;
+  telaConfig(el, 'Meu progresso', inicio(), corpo);
+  if (!minhaAssinatura()) await lerAssinatura().catch(() => {});
+  if (!temFerramenta('progresso')) return troca(corpo, h('p', { class: 'cartao suave' }, 'Ainda não está disponível.'));
+  const estat = parte === 'estatisticas';
+  troca(corpo, h('div', { class: 'abas', role: 'group', 'aria-label': 'Partes do progresso' }, [['Semana', 'progresso', !estat], ['Estatísticas', 'progresso/estatisticas', estat]].map(([n, r, on]) => h('button', { type: 'button', 'aria-pressed': String(on), onclick: () => { if (!on) ir(r); } }, n))), lugar);
+  const mostrar = async (fn) => { const minha = ++vez; lugar.setAttribute('aria-busy', 'true'); try { const x = await fn(); if (minha === vez) troca(lugar, x); } catch (e) { if (minha === vez) troca(lugar, h('p', { class: 'cartao suave' }, e.message)); } finally { if (minha === vez) lugar.removeAttribute('aria-busy'); } };
+  if (!estat) { if (trancado('report')) return troca(lugar, cartaoTrancado('Relatório da semana', 'O resumo de estudo, treino, corrida e tarefas, comparado com a semana anterior.', trancado('report'))); return mostrar(() => semana(null)); }
+  if (trancado('stats_advanced')) return troca(lugar, cartaoTrancado('Estatísticas', 'Gráficos por semana, mês e ano, tendência, horários em que você mais estuda, volume por músculo, recordes e ritmo das corridas.', trancado('stats_advanced')));
+  let k = lembrar('pg.k') || 'estudo', periodo = 'mes';
+  const caixa = h('div', { class: 'grid gap-3' }), escolher = (lista, atual, rotulo, fn) => h('label', { class: 'campo' }, h('span', {}, rotulo), h('select', { onchange: (e) => fn(e.target.value) }, Object.entries(lista).map(([v, n]) => h('option', { value: v, selected: v === atual }, n))));
+  if (!MEDIDAS[k]) k = 'estudo';
+  const recarregar = async () => { guardar('pg.k', k); const minha = ++vez; caixa.setAttribute('aria-busy', 'true'); try { const s = await rpc('progress_stats', { p_kind: k, p_period: periodo }); if (minha === vez) troca(caixa, estatisticas(s, k, periodo)); } catch (e) { if (minha === vez) troca(caixa, h('p', { class: 'cartao suave' }, e.message)); } finally { if (minha === vez) caixa.removeAttribute('aria-busy'); } };
+  troca(lugar, h('div', { class: 'grid grid-cols-2 gap-3' }, escolher(MEDIDAS, k, 'O que ver', (v) => { k = v; recarregar(); }), escolher({ semana: 'Esta semana', mes: 'Este mês', ano: 'Este ano' }, periodo, 'Período', (v) => { periodo = v; recarregar(); })), caixa);
+  await recarregar();
+
+  async function semana(qual) {
+    const s = await rpc('progress_report', qual ? { p_week: qual } : {}), t = s.totais, outra = (d) => mostrar(() => semana(d)), partesT = [];
+    if (t.estudo.agora) partesT.push(`estudou ${medida('estudo', t.estudo.agora)}`); if (t.treino?.agora) partesT.push(`fez ${medida('treino', t.treino.agora)}`);
+    if (t.corrida?.agora) partesT.push(`correu ${medida('corrida', t.corrida.agora)}`); if (t.tarefa.agora) partesT.push(`concluiu ${medida('tarefa', t.tarefa.agora)}`); if (t.checkin.agora) partesT.push(`fez ${medida('checkin', t.checkin.agora)}`);
+    const frase = partesT.length ? `Você ${partesT.length > 1 ? partesT.slice(0, -1).join(', ') + ' e ' + partesT.at(-1) : partesT[0]}. Teve registro em ${plural(s.dias_ativos, 'dia', 'dias')}.` : 'Nada registrado nesta semana.';
+    const quando = s.em_andamento ? 'nos mesmos dias da semana anterior' : 'na semana anterior';
+    return [h('div', { class: 'flex items-center justify-between gap-2' }, h('button', { class: 'btn', type: 'button', 'aria-label': 'Semana anterior', onclick: () => outra(somarDias(s.semana, -7)) }, 'Anterior'),
+      h('p', { class: 'num text-center font-semibold' }, `${diaCurto(s.semana)} a ${diaCurto(s.fim)}`), h('button', { class: 'btn', type: 'button', disabled: s.em_andamento || diaDe(s.fim) >= new Date(), 'aria-label': 'Próxima semana', onclick: () => outra(somarDias(s.semana, 7)) }, 'Próxima')),
+    h('section', { class: 'cartao' }, h('h2', {}, s.em_andamento ? 'Sua semana até agora' : 'Sua semana'), h('p', { class: 'mt-1' }, frase)),
+    h('section', { class: 'cartao' }, h('ul', { class: 'pg-totais' }, Object.keys(MEDIDAS).filter((k) => t[k]).map((k) => h('li', {}, h('span', { class: 'suave' }, MEDIDAS[k]), h('strong', { class: 'num' }, medida(k, t[k].agora)), h('span', { class: 'suave mini' }, comparado(k, t[k].agora, t[k].antes, quando)))))),
+    !s.saude && h('p', { class: 'suave mini' }, 'Treino e corrida ficam de fora até você autorizar em Configurações.'),
+    s.materias.length > 0 && blocoConfig('Tempo por matéria', barras(s.materias, duracao)),
+    s.por_dia && Object.keys(MEDIDAS).filter((k) => s.por_dia[k]?.some((v) => v)).map((k) => blocoConfig(`${MEDIDAS[k]} por dia`, graficoColunas(s.por_dia[k].map((v, i) => ({ v, nome: diaCurto(somarDias(s.semana, i)) })), (v) => medida(k, v), `${MEDIDAS[k]} por dia`)))];
+  }
+}
+function estatisticas(s, k, periodo) {
+  const quando = `de ${diaCurto(s.antes_de)} a ${diaCurto(s.antes_ate)}`, nomes = periodo === 'ano' ? (d) => diaDe(d).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '') : diaCurto;
+  const TEND = { subindo: 'Subindo', caindo: 'Caindo', estavel: 'Estável' }, HORAS = { madrugada: 'Madrugada', manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' };
+  const horas = s.horarios && Object.entries(s.horarios).sort((a, b) => b[1] - a[1]), ritmos = [...(s.corridas || [])];
+  return [
+    h('section', { class: 'cartao' }, h('h2', {}, MEDIDAS[k]), h('p', { class: 'preco num' }, medida(k, s.agora)), h('p', { class: 'suave' }, s.antes ? `${s.agora === s.antes ? 'O mesmo' : medida(k, Math.abs(s.agora - s.antes)) + ' a ' + (s.agora > s.antes ? 'mais' : 'menos')} que ${quando}.` : `Nada registrado ${quando}.`),
+      graficoColunas((s.serie || []).map((i) => ({ v: i.v, nome: nomes(i.d) })), (v) => medida(k, v), `${MEDIDAS[k]} no período`)),
+    blocoConfig('Tendência', h('p', { class: 'mt-1' }, s.tendencia ? h('strong', {}, TEND[s.tendencia]) : 'Ainda há poucos registros para dizer.'), h('p', { class: 'suave mini mt-1' }, 'Compara as últimas 4 semanas completas com as 4 anteriores.')),
+    Object.keys(s.mapa).length > 0 && blocoConfig('Constância', mapaConstancia(k, s.mapa_de, s.mapa)),
+    k === 'estudo' && blocoConfig('Quando você mais estuda', horas ? [h('p', { class: 'mt-1' }, h('strong', {}, HORAS[horas[0][0]])), barras(Object.keys(HORAS).map((x) => ({ nome: HORAS[x], v: s.horarios[x] })), duracao)] : h('p', { class: 'mt-1' }, 'Aparece depois de 5 sessões cronometradas em 90 dias.')),
+    s.materias?.length > 0 && blocoConfig('Tempo por matéria', barras(s.materias, duracao)),
+    k === 'corrida' && s.recordes?.maior && blocoConfig('Recordes', h('ul', { class: 'pg-totais' }, h('li', {}, h('span', { class: 'suave' }, 'Maior distância'), h('strong', { class: 'num' }, `${(s.recordes.maior / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} km`)), s.recordes.melhor_ritmo && h('li', {}, h('span', { class: 'suave' }, 'Melhor ritmo, em 1 km ou mais'), h('strong', { class: 'num' }, ritmoKm(s.recordes.melhor_ritmo))))),
+    ritmos.length > 0 && blocoConfig('Ritmo das últimas corridas', h('p', { class: 'suave mini mt-1' }, 'Quanto menor o tempo por km, mais rápido.'), h('ul', { class: 'pg-lista num' }, ritmos.reverse().slice(0, 12).map((c) => h('li', {}, h('span', {}, diaCurto(c.d)), h('span', { class: 'suave' }, `${(c.m / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} km`), h('span', {}, ritmoKm(c.ritmo)))))),
+    s.volume?.length > 0 && blocoConfig('Volume por músculo', h('p', { class: 'suave mini mt-1' }, 'Repetições vezes carga, sem o aquecimento.'), barras(s.volume, (v) => `${v.toLocaleString('pt-BR')} kg`)),
+    k === 'treino' && s.recordes?.length > 0 && blocoConfig('Recordes de carga', h('ul', { class: 'pg-lista num' }, s.recordes.map((r) => h('li', {}, h('span', {}, r.nome), h('strong', {}, `${r.kg.toLocaleString('pt-BR')} kg × ${r.reps}`), h('span', { class: 'suave' }, diaDe(r.d).toLocaleDateString('pt-BR'))))))];
+}
+
+/* ---------- cartões de revisão e caderno de erros ---------- */
+async function paginaCartoes(el, parte, id) {
+  const corpo = h('div', { class: 'grid gap-3' }), desenhar = (...f) => troca(corpo, f);
+  telaConfig(el, parte === 'erros' ? 'Caderno de erros' : parte === 'revisar' ? 'Revisar' : 'Cartões de revisão', parte ? 'cartoes' : inicio(), corpo);
+  if (!minhaAssinatura()) await lerAssinatura().catch(() => {});
+  if (!temFerramenta('cartoes')) return desenhar(h('p', { class: 'cartao suave' }, 'Ainda não está disponível.'));
+  const plano = trancado('flashcards'), area = (valor, linhas = 3) => h('textarea', { rows: linhas, maxlength: 1000, value: valor || '' }), linha = (valor, max, extra) => h('input', { type: 'text', maxlength: max, value: valor || '', autocomplete: 'off', ...extra });
+  const pede = (fn) => (plano ? () => avisarPlano(plano) : fn);
+  const formulario = (titulo, campos, enviar) => { const f = h('form', { class: 'grid gap-4' }, campos, h('button', { class: 'btn verde cheio', type: 'submit' }, 'Salvar')), j = janela(titulo, f); f.addEventListener('submit', (e) => { e.preventDefault(); ocupar(f.lastElementChild, async () => { if (await enviar(j) !== false) j.fechar(); }); }); return j; };
+  const editarBaralho = (b, aoFim) => { const n = linha(b?.nome, 60, { required: true, placeholder: 'Ex.: Tratados' }), m = linha(b?.materia, 60, { placeholder: 'Ex.: Direito Internacional' }); formulario(b ? 'Editar baralho' : 'Novo baralho', [campo('Nome', n), campo('Matéria (opcional)', m)], async () => { const r = await rpc('flashcard_deck_save', { p_id: b?.id || null, p_name: n.value, p_subject: m.value }); await aoFim(r); }); };
+  const anotarErro = (c, aoFim) => { const q = area(c?.frente), e = area('', 2), a = area(c?.verso, 2), m = !c && linha('', 60); formulario('Anotar um erro', [campo('Questão', q), campo('O que respondi', e), campo('Resposta certa', a), m && campo('Matéria (opcional)', m)], async () => { await rpc('flashcard_error_save', { p_card_id: c?.id || null, p_question: q.value, p_wrong: e.value, p_correct: a.value, ...(m ? { p_subject: m.value } : {}) }); aviso('Anotado no caderno.'); await aoFim?.(); }); };
+
+  if (parte === 'erros') return erros(); if (parte === 'revisar') return revisar(); if (parte) return baralho(); return lista();
+
+  async function lista() {
+    const [bs, st] = await Promise.all([rpc('flashcard_deck_list'), plano ? null : rpc('flashcard_stats')]), hoje = bs.reduce((n, b) => n + b.para_hoje, 0);
+    desenhar(plano && cartaoTrancado('Cartões de revisão', 'Escreva pergunta e resposta. O app traz cada cartão de volta na hora de lembrar: em 1, 3, 7, 15 e 30 dias.' + (bs.length ? ' O que você já criou continua aqui.' : ''), plano),
+      !plano && h('section', { class: 'cartao' }, h('h2', {}, hoje ? `${plural(hoje, 'cartão', 'cartões')} para hoje` : bs.length ? 'Tudo revisado por hoje' : 'Aprenda sem esquecer'),
+        h('p', { class: 'suave mt-1' }, bs.length ? (st.revisoes_30 ? `Hoje você revisou ${st.revisados_hoje}. Em 30 dias, acertou ${Math.round((st.acertos_30 / st.revisoes_30) * 100)}%.` : 'Suas revisões aparecem aqui.') : 'Crie um baralho, escreva pergunta e resposta, e revise. Cada cartão volta em 1, 3, 7, 15 e 30 dias.'),
+        h('div', { class: 'flex gap-2 flex-wrap mt-4' }, hoje > 0 && h('a', { class: 'btn verde', href: '#/cartoes/revisar' }, 'Revisar agora'), h('button', { class: 'btn' + (bs.length ? '' : ' verde'), type: 'button', onclick: () => editarBaralho(null, (novo) => ir('cartoes/' + novo)) }, 'Novo baralho'))),
+      bs.length > 0 && h('section', { class: 'grupo-config' }, h('h2', {}, 'Baralhos'), bs.map((b) => linhaConfig(null, b.materia ? `${b.nome} · ${b.materia}` : b.nome, 'cartoes/' + b.id, { valor: b.para_hoje ? `${b.para_hoje} hoje` : plural(b.cartoes, 'cartão', 'cartões') }))),
+      h('section', { class: 'grupo-config' }, linhaConfig(null, 'Caderno de erros', 'cartoes/erros')),
+      st?.proximos?.some((d) => d.v) && blocoConfig('Próximos 7 dias', graficoColunas(st.proximos.map((d) => ({ v: d.v, nome: diaCurto(d.d) })), (v) => plural(v, 'cartão', 'cartões'), 'Cartões que voltam nos próximos 7 dias')));
+  }
+  async function baralho() {
+    const b = await rpc('flashcard_list', { p_deck_id: parte });
+    const cartao = (c) => { const f = area(c?.frente), v = area(c?.verso); formulario(c ? 'Editar cartão' : 'Novo cartão', [campo('Pergunta', f), campo('Resposta', v)], async () => { await rpc('flashcard_save', { p_id: c?.id || null, p_deck_id: b.id, p_front: f.value, p_back: v.value }); await baralho(); if (c) return true; f.value = v.value = ''; f.focus(); aviso('Cartão salvo. Pode escrever o próximo.'); return false; }); f.focus(); };
+    const hoje = b.cartoes.filter((c) => c.para_hoje).length;
+    desenhar(h('section', { class: 'cartao' }, h('h2', { class: 'wrap-anywhere' }, b.nome), h('p', { class: 'suave' }, [b.materia, plural(b.cartoes.length, 'cartão', 'cartões'), hoje && `${hoje} para hoje`].filter(Boolean).join(' · ')),
+      h('div', { class: 'flex gap-2 flex-wrap mt-4' }, h('button', { class: 'btn verde', type: 'button', onclick: pede(() => cartao(null)) }, 'Novo cartão'), hoje > 0 && !plano && h('a', { class: 'btn', href: '#/cartoes/revisar/' + b.id }, 'Revisar'), h('button', { class: 'btn', type: 'button', onclick: pede(() => editarBaralho(b, baralho)) }, 'Editar baralho'),
+        botao('Apagar baralho', async () => { if (!await confirmar('Apagar o baralho?', `${b.nome} e ${plural(b.cartoes.length, 'cartão', 'cartões')} somem, com as revisões. Não dá para desfazer.`, 'Apagar', true)) return; await rpc('flashcard_deck_delete', { p_id: b.id }); ir('cartoes'); }, 'perigo'))),
+    b.cartoes.map((c) => h('section', { class: 'cartao' }, h('p', { class: 'font-semibold whitespace-pre-wrap wrap-anywhere' }, c.frente), h('p', { class: 'suave whitespace-pre-wrap wrap-anywhere mt-1' }, c.verso),
+      h('div', { class: 'flex items-center justify-between gap-2 flex-wrap mt-3' }, h('span', { class: 'suave mini num' }, c.novo ? 'Novo' : c.para_hoje ? 'Para hoje' : `Volta em ${diaCurto(c.volta)}`), h('span', { class: 'flex gap-2' }, h('button', { class: 'btn', type: 'button', onclick: pede(() => cartao(c)) }, 'Editar'),
+        botao('Apagar', async () => { if (!await confirmar('Apagar o cartão?', 'O cartão e as revisões dele somem.', 'Apagar', true)) return; await rpc('flashcard_delete', { p_id: c.id }); await baralho(); }, 'perigo'))))));
+  }
+  async function revisar() {
+    if (plano) return desenhar(cartaoTrancado('Revisar', 'A fila de revisão traz cada cartão na hora certa.', plano));
+    const fila = await rpc('flashcard_due', id ? { p_deck_id: id } : {}); let restam = fila.total; const cs = fila.cartoes; let feitos = 0;
+    const NOTAS = [[1, 'Errei', 'Volta amanhã'], [3, 'Difícil', 'Lembrei com esforço'], [4, 'Bom', 'Lembrei'], [5, 'Fácil', 'Na hora']];
+    const proximo = () => {
+      const c = cs.shift();
+      if (!c) { if (restam > 0 && feitos) return revisar(); return desenhar(h('section', { class: 'cartao text-center' }, h('h2', {}, feitos ? 'Revisão feita' : 'Nada para revisar agora'), h('p', { class: 'suave mt-1' }, feitos ? `${plural(feitos, 'cartão revisado', 'cartões revisados')}. O app traz cada um de volta no dia certo.` : 'Os cartões voltam sozinhos quando chega o dia.'), h('a', { class: 'btn verde mt-4', href: '#/cartoes' }, 'Voltar aos cartões'))); }
+      const resposta = h('div', { hidden: true }, h('hr', { class: 'my-4 border-line' }), h('p', { class: 'whitespace-pre-wrap wrap-anywhere text-lg' }, c.verso)), acoes = h('div', { class: 'mt-5' });
+      const nota = async (q) => { await rpc('flashcard_review', { p_card_id: c.id, p_quality: q }); feitos++; restam--; await proximo(); };
+      const ver = h('button', { class: 'btn verde cheio', type: 'button', onclick: () => { resposta.hidden = false; troca(acoes, h('p', { class: 'suave mb-2' }, 'Como foi?'), h('div', { class: 'grid grid-cols-2 gap-2' }, NOTAS.map(([q, n, t]) => { const b = botao(n, () => nota(q)); b.append(h('small', { class: 'suave mini' }, t)); b.classList.add('pg-nota'); return b; })), h('button', { class: 'btn cheio mt-2', type: 'button', onclick: () => anotarErro(c) }, 'Anotar no caderno de erros')); acoes.querySelector('.pg-nota').focus({ preventScroll: true }); } }, 'Mostrar resposta');
+      troca(acoes, ver);
+      desenhar(h('p', { class: 'suave num', role: 'status' }, `${plural(restam, 'cartão', 'cartões')} na fila · ${c.baralho}`), h('section', { class: 'cartao' }, h('p', { class: 'whitespace-pre-wrap wrap-anywhere text-xl font-semibold' }, c.frente), resposta, acoes)); ver.focus({ preventScroll: true });
+    };
+    return proximo();
+  }
+  async function erros() {
+    const l = await rpc('flashcard_error_list'), porMateria = Map.groupBy ? Map.groupBy(l, (e) => e.materia || 'Sem matéria') : l.reduce((m, e) => { const x = e.materia || 'Sem matéria'; return m.set(x, [...(m.get(x) || []), e]); }, new Map()), preso = trancado('error_book');
+    desenhar(preso ? cartaoTrancado('Caderno de erros', 'Guarde as questões que você errou e volte nelas antes da prova.' + (l.length ? ' O que você já anotou continua aqui.' : ''), preso)
+      : h('section', { class: 'cartao' }, h('h2', {}, l.length ? plural(l.length, 'erro anotado', 'erros anotados') : 'Erre uma vez só'), h('p', { class: 'suave mt-1' }, 'Guarde as questões que você errou e volte nelas antes da prova.'), h('button', { class: 'btn verde mt-4', type: 'button', onclick: () => anotarErro(null, erros) }, 'Anotar um erro')),
+    [...porMateria].map(([m, es]) => h('section', { class: 'grid gap-3' }, h('h2', { class: 'mt-2' }, m), es.map((e) => h('div', { class: 'cartao' }, h('p', { class: 'font-semibold whitespace-pre-wrap wrap-anywhere' }, e.questao), e.errada && h('p', { class: 'mt-2 whitespace-pre-wrap wrap-anywhere' }, h('span', { class: 'suave' }, 'Respondi: '), e.errada), e.certa && h('p', { class: 'mt-1 whitespace-pre-wrap wrap-anywhere' }, h('span', { class: 'suave' }, 'Certo: '), e.certa),
+      h('div', { class: 'flex items-center justify-between gap-2 mt-3' }, h('span', { class: 'suave mini num' }, diaDe(e.dia).toLocaleDateString('pt-BR')), botao('Apagar', async () => { if (!await confirmar('Apagar este erro?', 'Ele some do seu caderno.', 'Apagar', true)) return; await rpc('flashcard_error_delete', { p_id: e.id }); await erros(); }, 'perigo')))))));
+  }
+}
+
+/* ---------- baixar em planilha (CSV) ---------- */
+// Ponto e vírgula, vírgula nos números e marca de UTF-8: é o que o Excel em português abre direto.
+// Texto que começa como fórmula ganha um apóstrofo, para a planilha não executar nada.
+function csv({ colunas, linhas }) {
+  const casa = (v) => { let t = v == null ? '' : typeof v === 'number' ? String(v).replace('.', ',') : /^\d{4}-\d\d-\d\d$/.test(v) ? v.split('-').reverse().join('/') : String(v); if (typeof v === 'string' && /^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[";\n\r]/.test(t) ? '"' + t.replaceAll('"', '""') + '"' : t; };
+  return '\uFEFF' + [colunas, ...linhas].map((l) => l.map(casa).join(';')).join('\r\n') + '\r\n';
+}
+async function baixarPlanilha(qual, nome) {
+  const d = await rpc('export_data', { p_what: qual }); if (!d.linhas.length) return aviso(`Você ainda não tem ${nome.toLowerCase()} para baixar.`);
+  const arquivo = new File([csv(d)], `altiplano-${qual}-${new Date().toLocaleDateString('sv')}.csv`, { type: 'text/csv' });
+  // no celular, abre o "compartilhar" do aparelho: dentro do app, o download comum pode não funcionar
+  if (cel() && navigator.canShare?.({ files: [arquivo] })) { try { await navigator.share({ files: [arquivo] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const url = URL.createObjectURL(arquivo), a = h('a', { href: url, download: arquivo.name, hidden: true }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+  aviso(`${plural(d.linhas.length, 'linha baixada', 'linhas baixadas')}.`);
+}
+PARTES_CONFIG.baixar = ['Baixar em planilha', (el) => { const p = trancado('export_csv'); troca(el, p ? cartaoTrancado('Baixar em planilha', 'Seus registros em arquivos que abrem no Excel e no Google Planilhas.', p) : [h('p', { class: 'suave' }, 'Cada arquivo abre no Excel e no Google Planilhas. Traz só o que é seu.'),
+  h('div', { class: 'config' }, [['estudo', 'Sessões de estudo'], ['treino', 'Treinos'], ['corrida', 'Corridas'], ['agenda', 'Compromissos'], ['tarefas', 'Tarefas']].map(([k, n]) => linhaConfig(null, n, () => baixarPlanilha(k, n))))]); }];
+
+/* ---------- cadeados ---------- */
+// Marca nas telas o que o plano da pessoa não tem. Com as travas desligadas não há nada em "bloqueados", e nada disto roda.
+// É só aviso: quem impede de verdade é o servidor. [recurso, seletor, texto do botão (opcional), endereço (opcional)]
+const CADEADOS = [
+  ['task_board', '[data-k=ver-quadro]'], ['task_board', '.bm button', /^Quadro$/], ['task_subtasks', 'dialog button', /^\+ Adicionar subtarefa$/], ['projects', '.bm button', /^Novo projeto$/], ['group_challenges', '.bm [data-k=cd]'],
+  ['run_gps', '.bm-comeco [data-k=iniciar]', /^Iniciar corrida/], ['run_goals', '.bm [data-k=metas]', null, /^#\/meudia\/corrida/],
+  ['run_evolution', '.bm .bm-graf', null, /^#\/meudia\/corrida/], ['workout_evolution', '.bm .bm-graf', null, /^#\/meudia\/treino/],
+];
+const OPCOES_PRESAS = [['pomodoro_long', 'select[name=ritmo] option:is([value=p50],[value=p90])'], ['pomodoro_long', 'select[data-k=ritmo] option:is([value=p50],[value=p90])'], ['task_auto_done', 'select[name=auto_done] option:not([value=""])']];
+function porCadeados() {
+  const presos = minhaAssinatura()?.bloqueados; if (!presos || !Object.keys(presos).length) { for (const x of document.querySelectorAll('[data-trava]')) { delete x.dataset.trava; if (x.dataset.travaPapel) { delete x.dataset.travaPapel; x.removeAttribute('role'); x.removeAttribute('tabindex'); } } return; }
+  for (const [recurso, onde, texto, rota] of CADEADOS) {
+    const plano = trancado(recurso); if (!plano || (rota && !rota.test(location.hash))) continue;
+    for (const x of document.querySelectorAll(onde)) if (!x.dataset.trava && (!texto || texto.test(x.textContent.trim()))) { x.dataset.trava = plano; if (x.matches('.bm-graf')) { x.dataset.travaPapel = '1'; x.setAttribute('role', 'button'); x.setAttribute('tabindex', '0'); x.setAttribute('aria-label', `Gráfico de evolução, faz parte do ${plano}`); } }
+  }
+  for (const [recurso, onde] of OPCOES_PRESAS) {
+    const plano = trancado(recurso); if (!plano) continue;
+    for (const o of document.querySelectorAll(onde)) if (!o.dataset.presa) { o.dataset.presa = '1'; o.textContent += ` (${plano})`; if (o.selected && o.parentNode.dataset.k === 'ritmo') { o.parentNode.value = 'p25'; o.parentNode.dispatchEvent(new Event('change', { bubbles: true })); } if (!o.selected) o.disabled = true; }
+  }
+}
+let vigiaCadeados = null;
+function ligarCadeados() {
+  const precisa = Object.keys(minhaAssinatura()?.bloqueados || {}).length > 0;
+  if (precisa && !vigiaCadeados) { let pedido = 0; vigiaCadeados = new MutationObserver(() => { pedido ||= requestAnimationFrame(() => { pedido = 0; porCadeados(); }); }); vigiaCadeados.observe(document.body, { childList: true, subtree: true }); }
+  if (!precisa && vigiaCadeados) { vigiaCadeados.disconnect(); vigiaCadeados = null; }
+  porCadeados();
+}
+const tocouCadeado = (e) => { const x = vigiaCadeados && e.target.closest?.('[data-trava]'); if (!x || (e.type === 'keydown' && (!x.dataset.travaPapel || !['Enter', ' '].includes(e.key)))) return; e.preventDefault(); e.stopImmediatePropagation(); avisarPlano(x.dataset.trava); };
+document.addEventListener('click', tocouCadeado, true); document.addEventListener('keydown', tocouCadeado, true);
+
+const PAGINAS = { progresso: paginaProgresso, cartoes: paginaCartoes, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
 
 /* ---------- partida ---------- */
 let CONFIG = {};
