@@ -422,3 +422,4 @@ dialog .grid:has(.plain){grid-template-columns:minmax(0,1fr)}
 .badges{list-style:none;margin:0;padding:0}.badges li{display:flex;gap:14px;align-items:flex-start;padding:14px 0}.badges li+li{border-top:1px solid var(--line)}.badges li>div{flex:1;min-width:0}.badges .bar{height:8px;margin-top:8px}.badges .mark{flex:none;width:32px;height:32px;border:2px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--green)}.badges .done .mark{border-color:var(--green);background:var(--surface-2)}
 .faixa4{display:flex;gap:4px}.faixa4 i{width:22px;height:10px;border-radius:5px;border:1px solid var(--line);background:var(--surface-2)}.faixa4 .on{background:var(--green);border-color:var(--green)}
 .check input{flex:none}
+.cena{display:block;width:100%;height:auto;aspect-ratio:8/3;object-fit:cover;border-radius:12px;margin-bottom:16px}.dark .cena{filter:brightness(.86)}@media print{.cena{display:none}}
