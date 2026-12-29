@@ -1,5 +1,5 @@
 // Gera as páginas que abrem sem login e sem JavaScript (/privacidade, /termos, /regras, /ajuda, /excluir-conta), o aviso sem internet
-// e o sitemap.xml. A Política, os Termos e as Regras saem do LEGAL do index.html; a Ajuda, das DUVIDAS.
+// e o sitemap.xml. A Política, os Termos e as Regras saem do LEGAL do index.html; a Ajuda, dos ASSUNTOS.
 // Rode de novo sempre que um deles mudar: node scripts/paginas-publicas.js
 const fs = require('fs'), path = require('path');
 const pub = path.join(__dirname, '..', 'public');
@@ -8,9 +8,10 @@ const inicio = html.indexOf('const LEGAL = {'), fim = html.indexOf('\n};', inici
 if (inicio < 0 || fim < 0) throw new Error('LEGAL não encontrado no index.html');
 const LEGAL = new Function('window', 'com', html.slice(inicio, fim + 3) + '\nreturn LEGAL;')({ BMBModulos: true }, (...x) => x);
 
-const iniD = html.indexOf('const DUVIDAS = () => ['), fimD = html.indexOf('\n];', iniD);
-if (iniD < 0 || fimD < 0) throw new Error('DUVIDAS não encontrado no index.html');
-const DUVIDAS = new Function('eu', 'temNoticias', html.slice(iniD, fimD + 3) + '\nreturn DUVIDAS();')(null, () => false);
+const iniD = html.indexOf('const ASSUNTOS = () => ['), fimD = html.indexOf('\n];', iniD);
+if (iniD < 0 || fimD < 0) throw new Error('ASSUNTOS não encontrado no index.html');
+// a Ajuda de quem não entrou. Se os ASSUNTOS passarem a usar outro nome do app, o erro aparece aqui
+const ASSUNTOS = new Function('eu', 'temNoticias', html.slice(iniD, fimD + 3) + '\nreturn ASSUNTOS();')(null, () => false);
 
 const SITE = 'https://boramaisbrasil.com.br';
 const seguro = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -83,11 +84,9 @@ const semRede = `<p>O Altiplano precisa de internet para abrir. Confira o Wi-Fi 
 <p><a class="botao" href="/">Tentar de novo</a></p>`;
 
 const ajuda = `<p>As dúvidas mais comuns sobre o Altiplano. Para usar o app, <a href="/">abra boramaisbrasil.com.br</a>.</p>
-<h2>Como usar o Altiplano</h2>
-${DUVIDAS.map(([pergunta, resposta]) => `<h3>${seguro(pergunta)}</h3>\n<p>${texto(resposta)}</p>`).join('\n')}
-<h2>Seus dados</h2>
+${ASSUNTOS.map(([id, assunto, duvidas]) => `<h2 id="${id}">${seguro(assunto)}</h2>\n` + duvidas.filter(Boolean).map(([pergunta, resposta]) => `<h3>${seguro(pergunta)}</h3>\n<p>${texto(resposta)}</p>`).join('\n')).join('\n')}
+<h2>Saiba mais</h2>
 <p>A <a href="/privacidade">Política de Privacidade</a> explica o que guardamos e quem vê o quê. Para apagar tudo, veja <a href="/excluir-conta">como excluir a conta</a>.</p>
-<h2>Denúncia e segurança</h2>
 <p>O que pode e o que não pode, como denunciar, bloquear e contestar uma decisão está nas <a href="/regras">Regras da Comunidade</a>.</p>
 <h2>Contato</h2>
 <p>Dúvida, problema ou pedido sobre os seus dados? Escreva para <a href="mailto:${CONTATO}">${CONTATO}</a>.</p>`;
