@@ -19,8 +19,8 @@
      arquivo _headers precisa ser atualizado, senão o navegador bloqueia o site. -->
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>Altiplano</title>
-<meta name="description" content="Agenda, estudos, treino e corrida no mesmo app. Grátis.">
+<title>Altiplano — rotina, estudos, treino e disciplina</title>
+<meta name="description" content="Organize agenda, tarefas, estudos, treino e corrida em um só app. Para maiores de 18 anos, com comunidade e grupos. Grátis nesta fase.">
 <meta name="theme-color" content="#0f4a36">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -33,16 +33,27 @@
 <link rel="canonical" href="https://boramaisbrasil.com.br/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://boramaisbrasil.com.br/">
-<meta property="og:title" content="Altiplano: sua rotina em um lugar só">
-<meta property="og:description" content="Agenda, estudos, treino e corrida no mesmo app. Grátis.">
+<meta property="og:site_name" content="Altiplano">
+<meta property="og:title" content="Altiplano — rotina, estudos, treino e disciplina">
+<meta property="og:description" content="Organize agenda, tarefas, estudos, treino e corrida em um só app. Para maiores de 18 anos, com comunidade e grupos. Grátis nesta fase.">
 <meta property="og:image" content="https://boramaisbrasil.com.br/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Altiplano. Sua rotina em um lugar só. Ao lado, a tela do app no celular.">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Altiplano — rotina, estudos, treino e disciplina">
+<meta name="twitter:description" content="Organize agenda, tarefas, estudos, treino e corrida em um só app. Para maiores de 18 anos, com comunidade e grupos. Grátis nesta fase.">
+<meta name="twitter:image" content="https://boramaisbrasil.com.br/og.jpg">
+<meta name="twitter:image:alt" content="Altiplano. Sua rotina em um lugar só. Ao lado, a tela do app no celular.">
+<!-- O que o site é, para os buscadores. São só dados: não roda nada. -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","@id":"https://boramaisbrasil.com.br/#site","url":"https://boramaisbrasil.com.br/","name":"Altiplano","alternateName":["BoraMaisBrasil","BMB"],"description":"Organize agenda, tarefas, estudos, treino e corrida em um só app. Para maiores de 18 anos, com comunidade e grupos. Grátis nesta fase.","inLanguage":"pt-BR","publisher":{"@id":"https://boramaisbrasil.com.br/#organizacao"}},
+{"@type":"Organization","@id":"https://boramaisbrasil.com.br/#organizacao","name":"Altiplano","alternateName":"BoraMaisBrasil","url":"https://boramaisbrasil.com.br/","logo":"https://boramaisbrasil.com.br/icon-512.png"}
+]}
+</script>
 <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://araabdfbjbwuzpwffgkl.supabase.co" crossorigin>
 
@@ -1068,7 +1079,26 @@ dialog.passeio::backdrop{background:transparent}
 <header id="topo"></header>
 <div id="recado" role="status" hidden></div>
 <main id="conteudo" tabindex="-1">
-  <noscript><p class="cartao">O Altiplano precisa do JavaScript ligado para funcionar.</p></noscript>
+  <noscript>
+    <h1>Altiplano: sua rotina em um lugar só</h1>
+    <p>O Altiplano junta agenda, tarefas, estudos, treino e corrida no mesmo app. É grátis nesta fase e só para maiores de 18 anos.</p>
+    <h2>O que você faz nele</h2>
+    <ul>
+      <li>Organiza o dia com agenda, tarefas e hábitos.</li>
+      <li>Estuda com cronômetro e Pomodoro, e guarda o histórico.</li>
+      <li>Monta as fichas da academia e acompanha a carga.</li>
+      <li>Registra corridas com distância e ritmo.</li>
+      <li>Faz check-in, participa do Mural e cria grupos com amigos.</li>
+    </ul>
+    <p class="cartao">Para usar o app, ligue o JavaScript do navegador. Estas páginas abrem sem ele:</p>
+    <ul>
+      <li><a href="/ajuda">Ajuda</a></li>
+      <li><a href="/regras">Regras da Comunidade</a></li>
+      <li><a href="/termos">Termos de Uso</a></li>
+      <li><a href="/privacidade">Política de Privacidade</a></li>
+      <li><a href="/excluir-conta">Excluir conta</a></li>
+    </ul>
+  </noscript>
 </main>
 <nav id="barra" aria-label="Principal" hidden></nav>
 <footer id="rodape">
@@ -1076,6 +1106,7 @@ dialog.passeio::backdrop{background:transparent}
   <nav aria-label="Informações">
     <a href="#/ajuda">Ajuda</a>
     <a href="#/planos">Planos</a>
+    <a href="#/regras" data-legal="regras">Regras da Comunidade</a>
     <a href="#/termos" data-legal="termos">Termos de Uso</a>
     <a href="#/privacidade" data-legal="privacidade">Política de Privacidade</a>
     <a href="mailto:contato.boramaisbrasil@gmail.com">contato.boramaisbrasil@gmail.com</a>
@@ -1295,6 +1326,44 @@ const LEGAL = {
     'O serviço pode ter falhas, mudar, sair do ar ou perder dados. Nada aqui limita direitos que a lei garante a você, como os do Código de Defesa do Consumidor e do Marco Civil da Internet. Se estes termos mudarem de forma importante, avisamos no site.',
     { t: '8. Sair' },
     'Você pode excluir sua conta quando quiser em Configurações > Excluir Minha Conta. Vale a lei brasileira. Contato: contato.boramaisbrasil@gmail.com.'] },
+  // Resumo claro dos itens 3 e 4 dos Termos. Mudou um, confira o outro. As páginas /regras e /termos saem daqui: node scripts/paginas-publicas.js
+  regras: { titulo: 'Regras da Comunidade', itens: [
+    'Versão de 29/12/2026. O Altiplano é um lugar para cuidar da rotina e apoiar quem faz o mesmo. Estas regras valem para tudo que outra pessoa pode ver: Mural, Chat geral, comentários, grupos, mensagens, fotos, @ e bio. Elas explicam, em palavras simples, os itens 3 e 4 dos Termos de Uso.',
+    { t: '1. Só para maiores de 18 anos' },
+    'Contas de menores são encerradas assim que identificadas. Se você perceber uma, denuncie com o motivo “Parece ser menor de idade”.',
+    { t: '2. O que é bem-vindo' },
+    ['Contar o que você fez hoje, mesmo que tenha sido pouco.',
+     'Incentivar, perguntar e trocar dicas de estudo, treino e rotina.',
+     'Discordar com respeito, falando da ideia e não da pessoa.',
+     'Fotos suas ou que você tem permissão para usar.'],
+    { t: '3. O que é proibido' },
+    ['Assédio, perseguição, humilhação e ameaça.',
+     'Ódio ou discriminação por raça, cor, origem, religião, gênero, orientação sexual, idade ou deficiência.',
+     'Nudez e conteúdo sexual.',
+     'Qualquer conteúdo que sexualize ou explore menores de idade. A conta é banida, e o caso pode ser comunicado às autoridades.',
+     'Violência, incentivo à violência ou apoio a grupos violentos.',
+     'Incentivo à automutilação, ao suicídio ou a transtornos alimentares.',
+     'Conteúdo ilegal, como venda de drogas, armas ou documentos falsos.',
+     'Golpes, spam, venda, links no Mural, no Chat geral ou na bio, contas falsas e robôs.',
+     'Dados ou fotos de outra pessoa sem autorização, como telefone, endereço e documento.',
+     'Guardar ou espalhar uma foto de visualização única sem permissão de quem enviou.'],
+    { t: '4. Como denunciar' },
+    'Toque em Denunciar na publicação, no comentário, na mensagem, na foto, no perfil ou nas opções do grupo e escolha o motivo. A pessoa não fica sabendo quem denunciou. Denúncias falsas repetidas perdem efeito.',
+    { t: '5. Como bloquear' },
+    'Abra o perfil da pessoa e toque em Bloquear. Vocês deixam de se ver no Mural, e a conversa privada entre vocês é apagada. Dá para desfazer em Configurações > Bloqueados.',
+    { t: '6. O que acontece depois de uma denúncia' },
+    ['Suspeita de menor de idade ou nudez tira o conteúdo do ar já na primeira denúncia.',
+     'Nos outros motivos, ele sai do ar quando três pessoas diferentes denunciam.',
+     'Um grupo denunciado continua no ar até a análise.',
+     'Quem decide é uma pessoa da equipe, não um programa.',
+     'A equipe pode liberar, remover, impedir a conta de escrever por um tempo, suspender por alguns dias ou banir. Casos graves podem levar direto ao banimento.',
+     'Cada decisão da equipe fica registrada.'],
+    { t: '7. Como contestar' },
+    'Acha que a decisão foi errada? Escreva para contato.boramaisbrasil@gmail.com com o seu @ e o que aconteceu. Uma pessoa da equipe olha o caso de novo.',
+    { t: '8. Sua responsabilidade' },
+    'Você responde pelo que publica. Antes de enviar, pense se diria aquilo na frente da pessoa. Os Termos de Uso e a Política de Privacidade completam estas regras.',
+    { t: 'Precisa de ajuda agora?' },
+    'Perigo imediato: 190 (Polícia) ou 192 (SAMU). Apoio emocional: 188 (CVV), gratuito e 24 horas. Violência contra crianças e adolescentes: Disque 100.'] },
   privacidade: { titulo: 'Política de Privacidade', itens: [
     'Versão de 26/12/2026, conforme a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018). Responsável e canal de privacidade: contato.boramaisbrasil@gmail.com.',
     { t: '1. O que guardamos' },
@@ -1399,7 +1468,7 @@ async function paginaConfig(el, parte) {
     grupo('Quem pode ver seu conteúdo', linhaConfig('olho', 'Quem vê o quê', 'config/quem-ve'), m && linhaConfig('grupos', 'Compartilhar com grupos', 'config/grupos'), m && aparecer),
     grupo('Como outras pessoas podem interagir com você', bloqueados, linhaConfig('convite', 'Convidar amigos', convidarAmigos)),
     grupo('Seu app', linhaConfig('tema', 'Tema', 'config/tema', { valor: temaClaro() ? 'Claro' : 'Escuro' }), linhaConfig('paisagem', 'Topo e movimento', 'config/paisagem'), linhaConfig('som', 'Sons', 'config/som', { valor: Som.ligado() ? Som.volume() + '%' : 'Desligado' }), m && linhaConfig('widgets', 'Widgets do celular', 'config/widgets'), linhaConfig('aparelho', 'Permissões do aparelho', 'config/permissoes')),
-    grupo('Ajuda e informações', linhaConfig('ajuda', 'Ajuda', 'ajuda'), meuTour()?.dicas && linhaConfig('ajuda', 'Ver tour de novo', async () => { await guardarTour({ de_novo: true }); ir('meudia'); }), linhaConfig('carta', 'Falar com o Altiplano', 'config/contato'), linhaConfig('texto', 'Termos de Uso', 'termos', { legal: 'termos' }), linhaConfig('escudo', 'Política de Privacidade', 'privacidade', { legal: 'privacidade' })),
+    grupo('Ajuda e informações', linhaConfig('ajuda', 'Ajuda', 'ajuda'), meuTour()?.dicas && linhaConfig('ajuda', 'Ver tour de novo', async () => { await guardarTour({ de_novo: true }); ir('meudia'); }), linhaConfig('carta', 'Falar com o Altiplano', 'config/contato'), linhaConfig('grupos', 'Regras da Comunidade', 'regras', { legal: 'regras' }), linhaConfig('texto', 'Termos de Uso', 'termos', { legal: 'termos' }), linhaConfig('escudo', 'Política de Privacidade', 'privacidade', { legal: 'privacidade' })),
     grupo('Entrar e sair', linhaConfig('sair', 'Sair', async () => { if (await confirmar('Sair da conta?', `Você sai de @${eu.username} neste aparelho.`, 'Sair', true)) await sair(); }, { perigo: true }), linhaConfig('lixo', 'Excluir Minha Conta', () => ir('config/excluir'), { perigo: true }))));
   window.scrollTo(0, rolagemConfig);
   rpc('list_blocks').then((l) => bloqueados.valor(l.length || '')).catch(() => {});
@@ -2545,7 +2614,7 @@ async function paginaChat(el) {
     }, 'verde');
     pintarPrevia();
     troca(topo, h('div', { class: 'cartao' }, previa, texto, arquivo, h('div', { class: 'flex items-center gap-2 mt-3' }, !eu.desligados?.includes('fotos') && incluir, conta, h('span', { class: 'ml-auto' }, enviar)),
-      h('p', { class: 'suave mini mt-3' }, 'Quem tem conta no Altiplano vê, por 24 horas. Sem link, telefone, e-mail ou documento. Foto, só sua ou que você possa usar. ', h('a', { href: '#/termos', 'data-legal': 'termos' }, 'Regras'))));
+      h('p', { class: 'suave mini mt-3' }, 'Quem tem conta no Altiplano vê, por 24 horas. Sem link, telefone, e-mail ou documento. Foto, só sua ou que você possa usar. ', linkRegras())));
   }
   async function carregar(inicio) {
     const meu = ++pedido, d = await rpc('chat_feed', { p_sort: ordem, p_before: inicio ? null : ultimo });
@@ -3099,7 +3168,7 @@ async function donoInicio(el) {
 }
 
 /* denúncias: a fila que nasceu com o Chat geral */
-const TIPOS_MOD = { chat: 'Post no Chat geral', checkin: 'Check-in no Mural', message: 'Mensagem', profile: 'Perfil', photo: 'Foto', comment: 'Comentário no Chat geral' };
+const TIPOS_MOD = { chat: 'Post no Chat geral', checkin: 'Check-in no Mural', message: 'Mensagem', profile: 'Perfil', photo: 'Foto', comment: 'Comentário no Chat geral', group: 'Grupo' };
 // a foto só aparece quando a pessoa da equipe pede
 function fotoDenunciada(i) {
   const lugar = h('div', { class: 'mt-3' }), b = botao('Ver a foto', async () => { const { f } = await rpc('mod_photo', { p_report: i.id }); troca(lugar, f ? h('img', { class: 'foto-denunciada', src: f, alt: 'Foto denunciada', width: i.tipo === 'photo' ? 128 : null }) : h('p', { class: 'suave mini' }, 'Essa foto já foi removida ou trocada.')); });
@@ -3519,7 +3588,17 @@ const CONFERE = {
   },
 };
 function verItens(x) { if (!x || typeof x !== 'object') return; if (x.id) vistos.add(String(x.id)); for (const v of Object.values(x)) verItens(v); }
+// Aviso curto das Regras antes da primeira publicação. Uma vez por aparelho; nada vai para o servidor
+const linkRegras = () => h('a', { class: 'underline underline-offset-4', href: '#/regras', 'data-legal': 'regras' }, 'Regras da Comunidade');
+const PUBLICA = new Set(['register_checkin', 'chat_post', 'comment_post', 'send_message', 'send_photo', 'create_group', 'group_new', 'update_bio', 'set_photo']);
+let viuRegras = false;
+async function avisarRegras() {
+  if (viuRegras || window.PREVIA || preferencia('regras')) return;
+  if (!await confirmar('Antes de publicar', ['Respeite as pessoas. Nada de assédio, ódio, nudez, golpe, venda ou dados de outra pessoa. O que quebra as regras sai do ar e pode suspender a conta. Leia as ', linkRegras(), '.'], 'Entendi')) throw Object.assign(new Error('Nada foi enviado.'), { dica: 'REGRAS' });
+  viuRegras = true; preferir('regras', '1');
+}
 async function rpc(nome, args) {
+  if (PUBLICA.has(nome)) await avisarRegras();
   const confere = CONFERE[nome];
   if (!confere) {
     const d = semApagadas(await chamar(nome, args));
@@ -3781,9 +3860,10 @@ function voltarAoPonto(y, minha) {
 }
 // o nome da tela na aba do navegador e no histórico. Sem nome de pessoa, grupo ou projeto
 const NOMES_TELA = { 'meudia/estudo': 'Estudos', 'meudia/treino': 'Academia', 'meudia/corrida': 'Corrida', 'meudia/agora': 'Em andamento', meudia: 'Minha Casa', agenda: 'Agenda', 'tarefas/ranking': 'Ranking', 'tarefas/projeto': 'Projeto', 'tarefas/projetos': 'Projetos', tarefas: 'Tarefas', grupos: 'Grupos', conversas: 'Mensagens', conversa: 'Conversa', convite: 'Convite', estagiario: 'Estagiário', 'mural/noticias': 'Notícias', 'mural/chat': 'Chat geral', 'mural/post': 'Publicação', 'mural/ranking': 'Ranking', mural: 'Mural', perfil: 'Perfil', loja: 'Loja', planos: 'Planos', ajuda: 'Ajuda', config: 'Configurações', dono: 'Painel', entrar: 'Entrar', criar: 'Criar conta', recuperar: 'Recuperar a senha', 'nova-senha': 'Trocar a senha', termos: 'Termos de Uso', privacidade: 'Política de Privacidade' };
+const TITULO = document.title; // o título completo, o mesmo que os buscadores leem
 function nomearAba() {
   const [a, b, c] = partes(), nome = a === 'grupos' && b && b !== 'novo' ? 'Grupo' : a === 'config' && Object.hasOwn(PARTES_CONFIG, b || '') ? PARTES_CONFIG[b][0] : a === 'dono' && nivel() && Object.hasOwn(PARTES_DONO, b || '') && b !== 'inicio' ? PARTES_DONO[b][0] + (c ? '' : ' · Painel') : NOMES_TELA[a + '/' + b] || NOMES_TELA[a];
-  document.title = nome && (eu || !['mural', ''].includes(a) || b) ? nome + ' · Altiplano' : 'Altiplano';
+  document.title = nome && (eu || !['mural', ''].includes(a) || b) ? nome + ' · Altiplano' : eu ? 'Altiplano' : TITULO;
 }
 // o caminho até a tela, no computador. O último nome vem do título da própria tela
 function caminho([a, b, c]) {
@@ -4334,7 +4414,7 @@ function desenharCheckin(el, aoPublicar) {
     desenharTopo(); redesenharCheckins(true);
   }
   caixa(cabeca('O que você fez hoje?'), texto, h('div', { class: 'flex items-center justify-between min-h-11' }, conta, limpar), previa, erro,
-    h('div', { class: 'flex items-center justify-between gap-3 mt-3 flex-wrap' }, h('span', { class: 'suave mini' }, 'Qualquer pessoa vê no mural por 24 h, até sem conta'), enviar));
+    h('div', { class: 'flex items-center justify-between gap-3 mt-3 flex-wrap' }, h('span', { class: 'suave mini' }, 'Qualquer pessoa vê no mural por 24 h, até sem conta. Siga as ', linkRegras(), '.'), enviar));
   pintar();
 }
 
@@ -6256,14 +6336,14 @@ const ROTINA = (() => {
 
 /* ---------- pessoa, denúncia e bloqueio ---------- */
 const dado = (n, um, varios) => h('div', {}, h('strong', { class: 'block text-2xl num' }, n.toLocaleString('pt-BR')), h('span', { class: 'suave mini block' }, n === 1 || !varios ? um : varios));
-const MOTIVOS = { nudez: 'Nudez ou conteúdo sexual', menor: 'Parece ser menor de idade', odio: 'Ódio ou discriminação', ameaca: 'Ameaça ou perseguição', dados: 'Expõe dados ou imagem de alguém', spam: 'Golpe, spam ou venda', outro: 'Outro motivo' };
+const MOTIVOS = { nudez: 'Nudez ou conteúdo sexual', menor: 'Parece ser menor de idade', odio: 'Ódio ou discriminação', ameaca: 'Ameaça ou perseguição', violencia: 'Violência ou incentivo à violência', automutilacao: 'Automutilação ou suicídio', dados: 'Expõe dados ou imagem de alguém', spam: 'Golpe, spam ou venda', outro: 'Outro motivo' };
 function denunciar(tipo, alvo, nome, depois) {
   const form = h('form', {});
   const detalhe = h('textarea', { maxlength: 300, rows: 2, placeholder: 'Detalhes (opcional)', 'aria-label': 'Detalhes' });
   const b = h('button', { class: 'btn verde cheio mt-4', type: 'submit' }, 'Enviar denúncia');
-  form.append(h('fieldset', { class: 'border-0 p-0 m-0' }, h('legend', { class: 'suave mb-1' }, `O que há de errado com ${nome ? '@' + nome : 'este conteúdo'}?`),
+  form.append(h('fieldset', { class: 'border-0 p-0 m-0' }, h('legend', { class: 'suave mb-1' }, `O que há de errado com ${tipo === 'group' ? 'este grupo' : nome ? '@' + nome : 'este conteúdo'}?`),
     Object.entries(MOTIVOS).map(([v, t]) => h('label', { class: 'marcar' }, h('input', { type: 'radio', name: 'm', value: v, required: true }), t))), detalhe, b,
-  h('p', { class: 'suave mini mt-3' }, 'A pessoa não fica sabendo quem denunciou. O conteúdo some para você na hora.'));
+  h('p', { class: 'suave mini mt-3' }, tipo === 'group' ? 'O dono do grupo não fica sabendo quem denunciou. O grupo continua na sua lista: se quiser, saia dele. ' : 'A pessoa não fica sabendo quem denunciou. O conteúdo some para você na hora. ', 'O que é proibido está nas ', linkRegras(), '.'));
   const j = janela('Denunciar', form);
   form.addEventListener('submit', (e) => { e.preventDefault(); ocupar(b, async () => {
     await rpc('report_content', { p_type: tipo, p_target: alvo, p_reason: new FormData(form).get('m'), p_details: detalhe.value });
@@ -6271,7 +6351,7 @@ function denunciar(tipo, alvo, nome, depois) {
   }); });
 }
 async function bloquear(u, depois) {
-  if (!await confirmar('Bloquear @' + u + '?', 'Vocês deixam de se ver no mural e a conversa privada de vocês é apagada. Dá para desfazer em Configurações.', 'Bloquear', true)) return;
+  if (!await confirmar('Bloquear @' + u + '?', 'Vocês deixam de se ver no mural e a conversa privada de vocês é apagada. Dá para desfazer em Configurações. Se a pessoa quebrou as regras, denuncie também.', 'Bloquear', true)) return;
   await rpc('block_user', { p_username: u });
   aviso('@' + u + ' bloqueado.');
   depois?.();
@@ -6343,7 +6423,7 @@ function formulario(titulo, rotulo, entrada, dica, acao, enviar, perigo) {
 const novaConversa = () => formulario('Nova mensagem', 'O @ da pessoa', h('input', { type: 'text', maxlength: 21, required: true, autocapitalize: 'none', autocomplete: 'off', spellcheck: 'false', placeholder: '@nome' }), 'A conversa começa quando a pessoa aceitar.', 'Chamar', async (v, j) => { const c = await rpc('start_direct', { p_username: v }); j.fechar(); ir('conversa/' + c.id); });
 // com os módulos, o grupo abre no painel dele (calendário, tarefas e chat); sem eles, direto no chat
 const telaDoGrupo = (id) => (window.BMBModulos ? 'grupos/' : 'conversa/') + id;
-const novoGrupo = () => formulario('Criar grupo', 'Nome do grupo', h('input', { type: 'text', minlength: 3, maxlength: 40, required: true, autocomplete: 'off', placeholder: 'Esquadrão das 6h' }), 'Só entra quem tiver o código do convite.', 'Criar grupo', async (v, j) => { const c = await rpc('create_group', { p_title: v }); j.fechar(); ir(telaDoGrupo(c.id)); convidar(v, c.codigo); });
+const novoGrupo = () => formulario('Criar grupo', 'Nome do grupo', h('input', { type: 'text', minlength: 3, maxlength: 40, required: true, autocomplete: 'off', placeholder: 'Esquadrão das 6h' }), ['Só entra quem tiver o código do convite. Todos seguem as ', linkRegras(), '.'], 'Criar grupo', async (v, j) => { const c = await rpc('create_group', { p_title: v }); j.fechar(); ir(telaDoGrupo(c.id)); convidar(v, c.codigo); });
 const entrarGrupo = (codigo = '') => formulario('Entrar em um grupo', 'Código do convite', h('input', { type: 'text', maxlength: 12, required: true, autocapitalize: 'characters', autocomplete: 'off', spellcheck: 'false', placeholder: 'ABCD2345', value: codigo }), null, 'Entrar', async (v, j) => { const c = await rpc('join_group', { p_code: v }); if (c.erro) throw new Error(c.erro); j.fechar(); ir(telaDoGrupo(c.id)); });
 function convidar(nome, codigo) {
   const link = location.origin + location.pathname + '#/convite/' + codigo, texto = `Entra no meu grupo "${nome}" no Altiplano: ${link}`;
@@ -6406,9 +6486,9 @@ async function desenharChat(el, id, embutido) {
       await rpc('leave_conversation', { p_conversation: id }); ir('conversas');
     };
     const j = janela(info.nome, h('div', { class: 'grid gap-2' }, grupo
-      ? [botao('Ver participantes', () => { j.fechar(); return participantes(); }), info.papel === 'owner' && botao('Foto do grupo', () => { j.fechar(); trocarFoto(id, info.nome); }), info.papel !== 'owner' && temFoto('g:' + id) && botao('Denunciar a foto do grupo', () => { j.fechar(); denunciarFoto('g:' + id, ''); }), info.papel === 'owner' && botao('Trocar o código do convite', async () => { info.codigo = (await rpc('change_invite_code', { p_conversation: id })).codigo; j.fechar(); convidar(info.nome, info.codigo); })]
+      ? [botao('Ver participantes', () => { j.fechar(); return participantes(); }), info.papel === 'owner' && botao('Foto do grupo', () => { j.fechar(); trocarFoto(id, info.nome); }), info.papel !== 'owner' && temFoto('g:' + id) && botao('Denunciar a foto do grupo', () => { j.fechar(); denunciarFoto('g:' + id, ''); }), info.papel !== 'owner' && botao('Denunciar o grupo', () => { j.fechar(); denunciar('group', id); }, 'perigo'), info.papel === 'owner' && botao('Trocar o código do convite', async () => { info.codigo = (await rpc('change_invite_code', { p_conversation: id })).codigo; j.fechar(); convidar(info.nome, info.codigo); })]
       : [botao('Ver perfil', () => { j.fechar(); return abrirPessoa(u); }), botao('Bloquear', () => { j.fechar(); return bloquear(u, () => ir('conversas')); }), botao('Denunciar', () => { j.fechar(); denunciarPessoa(u); }, 'perigo')],
-    botao(grupo ? 'Sair do grupo' : 'Encerrar a conversa', () => { j.fechar(); return sairDaqui(); }, 'perigo')));
+    botao(grupo ? 'Sair do grupo' : 'Encerrar a conversa', () => { j.fechar(); return sairDaqui(); }, 'perigo'), h('p', { class: 'mini text-center mt-1' }, linkRegras())));
   }
   async function participantes() {
     const ps = await rpc('group_members', { p_conversation: id });
@@ -6609,7 +6689,7 @@ async function paginaPerfil(el) {
     !temConfig && h('section', { class: 'cartao' }, h('h2', { class: 'mb-3' }, 'Conta'), h('div', { class: 'flex flex-wrap gap-2' }, tema, botao('Trocar senha', () => ir('nova-senha')), botao('Sair', () => sair())), bloqueados),
     !temConfig && h('section', { class: 'cartao' }, h('h2', {}, 'Excluir Minha Conta'), h('p', { class: 'suave mt-1 mb-3' }, `Apaga na hora seu login, perfil, check-ins, mensagens${window.BMBModulos ? ', fotos, tarefas, agenda e registros. O que você compartilhou com um grupo fica nele, sem o seu nome' : ' e fotos'}. Não dá para desfazer.`), h('button', { class: 'btn perigo', type: 'button', onclick: excluirConta }, 'Excluir Minha Conta')),
     // no celular, quem entrou não vê o rodapé: sem a tela de Configurações, os links ficam aqui
-    !temConfig && cel() && h('nav', { class: 'sobre', 'aria-label': 'Informações' }, h('a', { href: '#/termos', 'data-legal': 'termos' }, 'Termos de Uso'), h('a', { href: '#/privacidade', 'data-legal': 'privacidade' }, 'Política de Privacidade'), h('a', { href: 'mailto:contato.boramaisbrasil@gmail.com' }, 'contato.boramaisbrasil@gmail.com'), h('span', {}, 'Altiplano: grátis nesta fase.'))));
+    !temConfig && cel() && h('nav', { class: 'sobre', 'aria-label': 'Informações' }, linkRegras(), h('a', { href: '#/termos', 'data-legal': 'termos' }, 'Termos de Uso'), h('a', { href: '#/privacidade', 'data-legal': 'privacidade' }, 'Política de Privacidade'), h('a', { href: 'mailto:contato.boramaisbrasil@gmail.com' }, 'contato.boramaisbrasil@gmail.com'), h('span', {}, 'Altiplano: grátis nesta fase.'))));
   // banco sem a parte da loja: o perfil fica como sempre foi
   rpc('profile_customization_get').then((c) => { enfeitar(meuCartao, visivelNoPerfil(c)); $('.btn.cheio', meuCartao)?.after(h('a', { class: 'btn cheio mt-2', href: '#/loja' }, 'Personalizar perfil')); }).catch(() => {});
   if (!temConfig) rpc('list_blocks').then((bs) => { if (bs.length) troca(bloqueados, h('h2', { class: 'mt-5 mb-1' }, 'Bloqueados'), bs.map((u) => h('div', { class: 'item flex items-center justify-between' }, '@' + u, botao('Desbloquear', async (b) => { await rpc('unblock_user', { p_username: u }); b.closest('.item').remove(); })))); }).catch(() => {});
@@ -6621,7 +6701,7 @@ function editarPerfil() {
   texto.value = eu.bio || '';
   const soma = () => { conta.textContent = `${texto.value.length} de 160`; };
   texto.addEventListener('input', soma); soma();
-  const cb = campo('Bio', texto, 'Quem tem conta no Altiplano pode ler. Sem link, telefone ou endereço.'), cu = campo('Meu estado', uf, trava ? `Você pode trocar a partir de ${dataBR(eu.uf_libera)}.` : 'Depois de trocar, só muda de novo em 30 dias.');
+  const cb = campo('Bio', texto, ['Quem tem conta no Altiplano pode ler. Sem link, telefone ou endereço. Siga as ', linkRegras(), '.']), cu = campo('Meu estado', uf, trava ? `Você pode trocar a partir de ${dataBR(eu.uf_libera)}.` : 'Depois de trocar, só muda de novo em 30 dias.');
   cb.append(conta);
   const b = h('button', { class: 'btn verde cheio', type: 'submit' }, 'Salvar'), f = h('form', { class: 'grid gap-4' }, cb, cu, b), j = janela('Editar perfil', f);
   f.addEventListener('submit', (e) => { e.preventDefault(); ocupar(b, async () => {
@@ -6787,7 +6867,7 @@ function paginaCriar(el) {
   user.addEventListener('input', () => { user.value = user.value.toLowerCase().replace(/[^a-z0-9_]/g, ''); });
   const c = { username: campo('Seu @', user, 'De 3 a 20 letras, números ou _. É assim que todos vão ver você.'), uf: campo('Estado', uf, 'Você soma pontos para ele. Só muda a cada 30 dias.'), email: campo('E-mail', email, 'Ninguém vê. Você vai confirmar por ele.'), senha: campo('Senha', senha, 'Pelo menos 8 caracteres, com letras e números.'), birth_date: campo('Data de nascimento', nasc, 'Só para maiores de 18 anos. Não aparece no perfil.') };
   const f = h('form', { class: 'grid gap-4', novalidate: true }, c.username, c.uf, c.email, c.senha, c.birth_date, robo.el,
-    h('label', { class: 'marcar' }, aceite, h('span', {}, 'Tenho 18 anos ou mais, li e aceito os ', h('a', { href: '#/termos', 'data-legal': 'termos' }, 'Termos de Uso'), ' e a ', h('a', { href: '#/privacidade', 'data-legal': 'privacidade' }, 'Política de Privacidade'), '.')), erro, b, h('p', { class: 'text-center suave' }, 'Já tem conta? ', h('a', { href: '#/entrar' }, 'Entrar')));
+    h('label', { class: 'marcar' }, aceite, h('span', {}, 'Tenho 18 anos ou mais, li e aceito os ', h('a', { href: '#/termos', 'data-legal': 'termos' }, 'Termos de Uso'), ' e a ', h('a', { href: '#/privacidade', 'data-legal': 'privacidade' }, 'Política de Privacidade'), '.')), h('p', { class: 'suave mini' }, 'Mural, chat, grupos e mensagens seguem as ', linkRegras(), '.'), erro, b, h('p', { class: 'text-center suave' }, 'Já tem conta? ', h('a', { href: '#/entrar' }, 'Entrar')));
   f.addEventListener('submit', (e) => { e.preventDefault(); erro.textContent = ''; ocupar(b, async () => {
     const v = [c.username.erro(/^[a-z0-9_]{3,20}$/.test(user.value) ? '' : 'Use de 3 a 20 letras, números ou _.'), c.uf.erro(uf.value ? '' : 'Escolha seu estado.'), c.email.erro(emailOk(email.value.trim()) ? '' : 'Confira o e-mail.'),
       c.senha.erro(senha.value.length >= 8 && /[a-z]/i.test(senha.value) && /\d/.test(senha.value) ? '' : 'Use pelo menos 8 caracteres, com letras e números.'), c.birth_date.erro(!nascimento() ? 'Informe uma data válida, no formato DD/MM/AAAA.' : nascimento() > limite ? 'O Altiplano é só para maiores de 18 anos.' : '')];
