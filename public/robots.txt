@@ -1,0 +1,5 @@
+# O app e as páginas públicas podem aparecer na busca. A área da empresa e a página sem internet pedem noindex nelas mesmas.
+User-agent: *
+Allow: /
+
+Sitemap: https://boramaisbrasil.com.br/sitemap.xml
