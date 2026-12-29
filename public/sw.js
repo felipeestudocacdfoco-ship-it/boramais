@@ -1,4 +1,4 @@
-// Mostra notificações e, sem internet, a página de aviso. Guarda só essa página: o site em si vem sempre da rede.
+// Mostra notificações (mensagem nova e fim do Pomodoro) e, sem internet, a página de aviso. Guarda só essa página: o site em si vem sempre da rede.
 const SEM_REDE = '/sem-internet.html';
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -25,9 +25,22 @@ async function chegou(n) {
   const e = await caches.open('bmb-avisos').then((c) => c.match('/escolhas')).then((r) => r?.json()).catch(() => null) || {};
   await self.registration.showNotification(n > 1 ? `${n} conversas com mensagem nova` : 'Mensagem nova no Altiplano', { tag: 'mensagens', renotify: true, icon: 'icon-192.png', silent: calado(e), data: { caminho: 'conversas' } });
 }
+// Fim do foco ou do intervalo do Pomodoro com o app fora da tela. O horário silencioso não vale: foi a pessoa que ligou o Pomodoro.
+async function pomodoro({ p, b, r, m, s }) {
+  const abas = await self.clients.matchAll({ type: 'window' });
+  if (abas.some((a) => a.visibilityState === 'visible') && !/iPhone|iPad|Macintosh.*Version\//.test(self.navigator.userAgent)) return;
+  const guardado = await caches.open('bmb-avisos').catch(() => null), ler = async (k) => (await guardado?.match(k))?.text().catch(() => '') || '';
+  let som = true; try { som = JSON.parse(await ler('/escolhas')).pomo?.[s] !== false; } catch { /* sem escolha guardada: com som */ }
+  // se a página, escondida, já avisou, este aviso só ocupa o lugar do dela, sem tocar de novo
+  const ja = await ler('/pomodoro') === `${m}|${b}|${p}`;
+  const bloco = Math.max(1, Math.trunc(b) || 1), descanso = Math.trunc(r) || 0;
+  const [titulo, body] = p === 'intervalo' ? ['Fim do intervalo', 'Hora de voltar para o foco.'] : descanso ? [`Bloco ${bloco} concluído`, `Intervalo de ${descanso} minutos.`] : ['Sessão concluída', bloco === 1 ? '1 bloco feito.' : `${bloco} blocos feitos.`];
+  await self.registration.showNotification(titulo, { body, tag: 'pomodoro', renotify: !ja, icon: 'icon-192.png', silent: ja || !som, data: { caminho: 'meudia/agora' } });
+}
 self.addEventListener('push', (e) => {
-  let n = 1; try { n = Math.min(99, Math.max(1, Math.trunc(e.data.json().n) || 1)); } catch { /* aviso sem conteúdo: vale por uma */ }
-  e.waitUntil(chegou(n));
+  let d = {}; try { d = e.data.json() || {}; } catch { /* aviso sem conteúdo: vale por uma mensagem */ }
+  if (d.p === 'foco' || d.p === 'intervalo') { e.waitUntil(pomodoro(d)); return; }
+  e.waitUntil(chegou(Math.min(99, Math.max(1, Math.trunc(d.n) || 1))));
 });
 
 self.addEventListener('notificationclick', (e) => {
