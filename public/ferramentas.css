@@ -26,4 +26,6 @@
 .fe-recado{padding:12px;border-radius:var(--raio-m);background:var(--surface-2)}
 .fe-codigo{font-size:1.75rem;font-weight:700;letter-spacing:.12em;margin:0}
 .fe-cartao{display:block;width:100%;max-width:340px;height:auto;margin:0 auto;border-radius:var(--raio-cartao);box-shadow:var(--sombra-1)}
+.fe-meta{display:grid;gap:8px;color:inherit;text-decoration:none}
+.fe-trilho{position:relative;margin:8px 0}.fe-trilho b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--text)}
 @media print{header,footer,#barra,.no-papel,.topo-config a{display:none!important}body,html{background:#fff!important}.cartao{box-shadow:none!important;break-inside:avoid}}
