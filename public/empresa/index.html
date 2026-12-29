@@ -59,11 +59,19 @@ const toolGroups=[
 const agendaTools={Reservas:['Com reservas','Horários que já têm clientes'],Turmas:['Turmas','Horários com mais de uma vaga'],Chamada:['Sem chamada','Horários que faltam registrar']}
 const labels={draft:'Rascunho',pending:'Em análise',changes_requested:'Precisa de ajustes',approved:'Aprovado',rejected:'Não aprovado',withdrawn:'Retirado',expired:'Expirado'}
 const situations={approved:'Aprovada, falta ativar',active:'Ativa',paused:'Pausada',suspended:'Suspensa',closed:'Encerrada'}
+// Perfil da empresa: muda só a ordem dos atalhos e as sugestões. As chaves são as de perfil.js.
+const about={field:[['academia','Academia ou estúdio'],['escola','Escola ou curso'],['saude','Saúde'],['beleza','Beleza e estética'],['oficina','Oficina ou assistência'],['loja','Loja'],['eventos','Eventos'],['outro','Outro']],
+ size:[['so','Só eu'],['pequena','De 2 a 8 pessoas'],['media','De 9 a 30 pessoas'],['grande','Mais de 30 pessoas']],
+ start:[['agenda','Agenda'],['clientes','Clientes'],['tarefas','Tarefas'],['vendas','Vendas']]}
+const suits={academia:['Reservas','Turmas','Chamada'],escola:['Turmas','Chamada','Inscrições'],saude:['Reservas','Orçamentos'],beleza:['Reservas','Pedidos'],oficina:['Orçamentos','Ordens de serviço','Entregas'],loja:['Pedidos','Entregas','Orçamentos'],eventos:['Inscrições','Orçamentos','Projetos']}
+const wins={clientes10:['10 clientes','Clientes ativos na lista'],clientes50:['50 clientes','Clientes ativos na lista'],clientes100:['100 clientes','Clientes ativos na lista'],reservas100:['100 reservas','Reservas feitas desde o começo'],
+ semAtraso30:['30 dias sem tarefa atrasada','Conta com 5 tarefas concluídas no período'],chamada30:['30 dias com todas as chamadas','Conta com 5 turmas no período, com a chamada feita até um dia depois']}
+const newsKinds=[['agenda','Agenda: mudanças nos seus horários'],['tarefas','Tarefas: tarefa nova para você'],['equipe','Equipe: comunicados do titular'],['suporte','Suporte: mensagem nova'],['reservas','Reservas: horário que você reservou mudou ou foi cancelado']]
 const roles={titular:'Titular',equipe:'Equipe',cliente:'Cliente',convite:'Convite'}
 const days=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado']
 const initial={page:'spaces',id:'',unit:'',date:today(),span:'day',month:today().slice(0,7),filter:'',search:'',step:1,tab:'pending'}
 // c: visão da empresa para quem está olhando. emp: dados do titular (identidade e situação).
-let state={...initial},ctx=null,me=null,c=null,emp=null,pedido=null,avisos=null,reservas=[],fila=null,caso=null,trilha=null,downloads=[],busy=false,timer,restoreFocus
+let state={...initial},ctx=null,me=null,c=null,emp=null,pedido=null,avisos=null,reservas=[],fila=null,caso=null,trilha=null,well=null,downloads=[],busy=false,timer,restoreFocus
 // Formulário aberto: a mesma chave vale para tentar de novo, e "dirty" avisa antes de perder o texto.
 let dirty=false,formKey=null,formSave=null,formCaption='Salvar'
 let client,account
@@ -181,7 +189,7 @@ async function outdated(e){
 const store=(k,v)=>{try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,JSON.stringify(v))}catch{}}
 const stored=k=>{try{return JSON.parse(sessionStorage.getItem(k)||'null')}catch{return null}}
 function forget(){
- ctx=me=c=emp=pedido=avisos=fila=caso=trilha=null;reservas=[];downloads=[];dirty=false;formSave=null;formKey=null
+ ctx=me=c=emp=pedido=avisos=fila=caso=trilha=well=null;reservas=[];downloads=[];dirty=false;formSave=null;formKey=null
  if(modal.open)modal.close();modal.replaceChildren();asker.replaceChildren();root.replaceChildren()
 }
 function signoff(){
@@ -288,17 +296,24 @@ async function spaces(){
  remember();await loadSpaces()
  c=emp=fila=caso=trilha=null;downloads=[];settled();state={...initial};show('spaces')
 }
+// Painel de bem-estar: sem resposta ou desligado no servidor, nada aparece.
+async function wellness(x){
+ if(x.role!=='equipe'&&!(x.role==='titular'&&x.plan==='max'))return null
+ try{const w=await rpc('empresa_bem_estar_estado',{p_empresa:x.id});return w.disponivel&&x.role==='titular'?{...w,...await rpc('empresa_bem_estar_painel',{p_empresa:x.id})}:w}catch{return null}
+}
 async function reload(){
  const id=c.id
  const [x,e]=await Promise.all([api({op:'get',company:id}),owner()?rpc('empresa_atual'):null])
+ const w=await wellness(x)
  if(c?.id!==id)return
- c=x;emp=e
+ c=x;emp=e;well=w
 }
 async function loadCompany(id){
  const mine=ctx.empresa?.id===id
  const [x,e]=await Promise.all([api({op:'get',company:id}),mine?rpc('empresa_atual'):null])
+ const w=await wellness(x)
  fila=caso=trilha=null;if(id!==c?.id)downloads=[]
- c=x;emp=e
+ c=x;emp=e;well=w
 }
 async function openCompany(id,page,extra){
  remember();await loadCompany(id)
@@ -381,7 +396,7 @@ function paint(reset=true){
   state.filter='';setTimeout(()=>toast('A ferramenta '+wanted+' está desligada nesta empresa'))
  }
  const live=!!c?.events
- const pages={spaces:spaceView,pedido:requestView,acompanhar:followView,news:newsView,queue:queueView,review:reviewView,adminCompany:adminCompanyView,home,agenda,clients,detail,tickets,thread,team:teamView,tasks:taskView,notices,orders,more,reports,config,identity,units:unitsView,plan:planView,help:helpView,helpThread,myAgenda,myTasks}
+ const pages={spaces:spaceView,pedido:requestView,acompanhar:followView,news:newsView,queue:queueView,review:reviewView,adminCompany:adminCompanyView,home,agenda,clients,detail,tickets,thread,team:teamView,tasks:taskView,notices,orders,more,reports,config,identity,units:unitsView,plan:planView,about:aboutView,wins:winsView,well:wellView,help:helpView,helpThread,myAgenda,myTasks}
  let nav=''
  if(live&&isTeam())nav=navItem('Início','home','home')+navItem('Agenda','myAgenda','date')+navItem('Tarefas','myTasks','check')+navItem('Suporte','help','chat')+navItem('Mais','more','more')
  else if(live)nav=navItem('Início','home','home')+navItem('Agenda','agenda','date')+(isClient()?navItem('Atendimento','tickets','chat'):navItem('Clientes','clients','people')+navItem('Atendimento','tickets','chat')+navItem('Relatórios','reports','chart',true))+moreItem()
@@ -451,8 +466,8 @@ async function openNews(){
  if(avisos.novos)rpc('empresa_avisos_ler').then(()=>{if(avisos)avisos.novos=0}).catch(()=>{})
 }
 function newsView(){
- const to=a=>({solicitacao:action('Ver pedido','follow'),fila:me.dono?action('Ver pedidos','queue'):'',empresa:ctx.empresa?action('Abrir empresa','open',ctx.empresa.id):'',titularidade:away('Ver convite ou troca','titular'),espaco:ctx.vinculos.some(x=>x.id===a.empresa)?action('Abrir','openNotice',a.id):''})[a.destino]||''
- return title('Avisos','Sobre seus pedidos, suas empresas e os horários de que você participa.',action('Meus espaços','spaces'))+card(avisos.itens.map(a=>row(a.titulo,[a.texto,when(a.em)].filter(Boolean).join('\n'),(a.lido?'':tag('Novo'))+to(a))).join('')||empty('Você ainda não tem avisos.'))
+ const to=a=>({solicitacao:action('Ver pedido','follow'),fila:me.dono?action('Ver pedidos','queue'):'',empresa:ctx.empresa?action('Abrir empresa','open',ctx.empresa.id):'',titularidade:away('Ver convite ou troca','titular'),espaco:ctx.empresa?.id===a.empresa||ctx.vinculos.some(x=>x.id===a.empresa)?action('Abrir','openNotice',a.id):''})[a.destino]||''
+ return title('Avisos','Sobre seus pedidos, suas empresas e os horários de que você participa.',action('Escolher avisos','newsPrefs')+action('Meus espaços','spaces'))+card(avisos.itens.map(a=>row(a.titulo,[a.texto,when(a.em)].filter(Boolean).join('\n'),(a.lido?'':tag('Novo'))+to(a))).join('')||empty('Você ainda não tem avisos.'))
 }
 
 /* ---------- pedido em duas etapas ---------- */
@@ -576,6 +591,7 @@ function prices(act,first){
 /* ---------- início da empresa ---------- */
 // Primeiros passos: o próximo em destaque, os outros em uma lista que abre e fecha.
 const firstSteps=()=>[
+ {name:'Contar sobre a empresa',why:'Três perguntas rápidas colocam primeiro o que você mais usa. Nenhuma ferramenta some.',done:!!c.about,act:['go','about'],skip:!c.about},
  {name:'Cadastrar primeiro cliente',why:'Com clientes na lista, você já pode atender e marcar horários.',done:c.clients.length>0,act:['customer']},
  {name:'Criar horário',why:'O horário aparece na agenda da empresa.',done:c.events.length>0,act:['schedule']},
  {name:'Convidar equipe',why:'Cada pessoa vê só a própria agenda. Se você trabalha por conta própria, marque aqui.',done:c.team.length>0||c.solo,act:['employee'],solo:!c.team.length},
@@ -584,7 +600,7 @@ const soloButton=()=>c.solo?action('Tenho equipe','solo','0'):action('Trabalho p
 const stepList=list=>'<ul class="steplist">'+list.map(s=>'<li class="'+(s.done?'done':'')+'"><span class="mark">'+(s.done?icon('check'):'')+'</span><span>'+h(s.name)+'<small>'+(s.done?s.solo?'Você trabalha por conta própria':'Feito':'Falta fazer')+'</small></span><span class="row">'+(s.done?(s.solo?soloButton():''):action('Fazer agora',...s.act))+'</span></li>').join('')+'</ul>'
 function setupCard(list){
  const next=list.find(s=>!s.done),rest=list.filter(s=>s!==next),done=list.filter(s=>s.done).length
- return '<section class="card setup"><h2>Primeiros passos</h2><small>'+done+' de '+list.length+' feitos</small><h3>'+h(next.name)+'</h3><p>'+h(next.why)+'</p><div class="row">'+b(next.name,...next.act)+(next.solo?soloButton():'')+'</div><details><summary>Ver os outros passos</summary>'+stepList(rest)+'</details></section>'
+ return '<section class="card setup"><h2>Primeiros passos</h2><small>'+done+' de '+list.length+' feitos</small><h3>'+h(next.name)+'</h3><p>'+h(next.why)+'</p><div class="row">'+b(next.name,...next.act)+(next.solo?soloButton():'')+(next.skip?action('Pular','aboutSkip'):'')+'</div><details><summary>Ver os outros passos</summary>'+stepList(rest)+'</details></section>'
 }
 const unitName=x=>byId(c.units,x.unit)?.name||''
 const metric=(n,s,page)=>'<button class="metric" data-a="go" data-id="'+page+'"><b>'+h(n)+'</b><small>'+h(s)+'</small></button>'
@@ -638,7 +654,7 @@ const rollLeft=e=>rollOpen(e)&&e.people.some(q=>!q.mark)
 const myEvent=e=>row(e.title,[when(e.start),e.room,e.place].filter(Boolean).join(' · '),tag(e.cancelled?'Cancelado':e.used+' de '+e.capacity+' vagas',e.cancelled)+(rollLeft(e)?b('Fazer chamada','myEvent',e.id):action('Detalhes','myEvent',e.id)))
 const myTask=t=>row(t.title,[when(t.due),t.place,t.text,t.reason].filter(Boolean).join(' · '),tag(t.state,t.state!=='Concluída'&&t.due<now())+action('Atualizar','move',t.id))
 const helpRow=s=>row(s.subject,[owner()?byId(c.team,s.member)?.name:'',when(s.updated)].filter(Boolean).join(' · '),tag(s.state,s.state===(owner()?'Aguardando titular':'Aguardando equipe')||owner()&&s.state==='Novo')+action('Abrir','helpThread',s.id))
-const seen=()=>grid(card('<ul class="plain">'+['Seu nome e o contato que o titular anotou','Os horários e as tarefas que ela passa a você','A situação que você marca nas tarefas','A chamada que você faz','Quantas pessoas leram cada aviso','O que você escreve no suporte'].map(x=>'<li>'+x+'</li>').join('')+'</ul>','A empresa vê')+card('<ul class="plain">'+['Seus check-ins, treinos e corridas','Seus dados de saúde','Sua agenda e suas metas pessoais','Seus grupos e suas conversas'].map(x=>'<li>'+x+'</li>').join('')+'</ul>','A empresa nunca vê'))
+const seen=()=>grid(card('<ul class="plain">'+[...(well?.disponivel?['Uma faixa mensal do grupo, se você escolher participar do bem-estar']:[]),'Seu nome e o contato que o titular anotou','Os horários e as tarefas que ela passa a você','A situação que você marca nas tarefas','A chamada que você faz','Quantas pessoas leram cada aviso','O que você escreve no suporte'].map(x=>'<li>'+x+'</li>').join('')+'</ul>','A empresa vê')+card('<ul class="plain">'+['Seus check-ins, treinos e corridas','Seus dados de saúde','Sua agenda e suas metas pessoais','Seus grupos e suas conversas'].map(x=>'<li>'+x+'</li>').join('')+'</ul>','A empresa nunca vê'))
 function welcome(){
  return title('Boas-vindas, '+c.member.split(' ')[0],'Este é o seu espaço em '+c.name+'.')+stack('<p>Aqui ficam os seus horários, as suas tarefas, os avisos para a equipe e as conversas com o titular. Sua conta pessoal continua separada. Para trocar, toque no nome da empresa, no topo.</p>'+seen()+'<div class="row">'+b('Entendi, começar','welcome')+'</div>')
 }
@@ -744,15 +760,70 @@ function unitForm(id){
   await change('empresa_unidade_salvar',{p_id:u?.id||null,p_dados:{nome_curto:d.nome_curto,endereco:d.endereco,salas:d.salas.split('\n').map(x=>x.trim()).filter(Boolean),horarios:hours},p_idempotency_key:formKey},'units',u?'Unidade salva':'Unidade criada')
  },u?'Salvar unidade':'Criar unidade')
 }
+const said=k=>about[k].find(x=>x[0]===c.about?.[k])?.[1]||''
+function aboutView(){
+ const ask=(label,k)=>select(label,k,[['','Prefiro não dizer'],...about[k]],c.about?.[k]||'','')
+ return title('Perfil da empresa','Muda a ordem dos atalhos. As ferramentas continuam as mesmas.',action('Voltar','go','config'))+'<div class="narrow">'+card(pageForm('about',ask('Qual é o ramo?','field')+ask('Quantas pessoas trabalham com você?','size')+ask('O que você quer organizar primeiro?','start')+btn('Salvar perfil')))+'</div>'
+}
+pageForms.about=f=>{
+ const save=()=>update('setup',Object.fromEntries(new FormData(f)),'home','Perfil salvo')
+ openForm(save,'Salvar perfil');f.oninput=()=>{dirty=true};f.onsubmit=e=>{e.preventDefault();run(save)}
+}
+const won=()=>(c.badges||[]).filter(x=>x.at).length
+function winsView(){
+ return title('Conquistas','Só você vê. A equipe e os clientes não recebem nada sobre isso.',action('Voltar','go','more'))+card('<ul class="wins">'+(c.badges||[]).map(x=>{const [t,s]=wins[x.id],unit=/30$/.test(x.id)?' dias':''
+  return '<li class="'+(x.at?'done':'')+'"><span class="mark">'+(x.at?icon('check'):'')+'</span><div><h3>'+h(t)+'</h3><small>'+h(x.at?'Conquistada em '+new Date(x.at).toLocaleDateString('pt-BR'):s+' · '+x.value+' de '+x.goal+unit)+'</small>'+(x.at?'':'<div class="bar"><i style="width:'+100*x.value/x.goal+'%"></i></div>')+'</div></li>'}).join('')+'</ul>')
+}
+const wellRange=['0 a 25%','26 a 50%','51 a 75%','76 a 100%'],wellNone='Ainda não há dados suficientes'
+function wellView(){
+ if(!well?.disponivel)return title('Bem-estar da equipe','',action('Voltar','go','config'))+card(empty('Este painel não está disponível.'))
+ const line=(t,v)=>v===null?row(t,wellNone):row(t,wellRange[v]+' das semanas','<span class="steps" aria-hidden="true">'+[0,1,2,3].map(i=>'<i class="'+(i<=v?'on':'')+'"></i>').join('')+'</span>')
+ const months=(well.meses||[]).map(m=>{const none=m.treino===null&&m.estudo===null&&m.metas===null
+  return card(none?note(wellNone+'.'):line('Semanas com treino ou corrida',m.treino)+line('Semanas com estudo',m.estudo)+line('Semanas com as metas cumpridas',m.metas),new Date(m.mes+'T12:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'}))}).join('')
+ return title('Bem-estar da equipe','Faixas do grupo por mês, sem nomes e sem números de ninguém.',action('Voltar','go','config'))+grid(stack(months||card(note(wellNone+'.')))+card('<ul class="plain"><li>Participar é escolha de cada pessoa, e a escolha é privada.</li><li>Você não vê quem participa, nem quantas pessoas.</li><li>O resultado sai no começo do mês seguinte e não muda depois.</li><li>Só há resultado com gente suficiente no mês inteiro.</li><li>Não pergunte à equipe quem participa. Ninguém precisa explicar a escolha.</li></ul>','Como funciona'),'cols')
+}
+// A versão muda junto com este texto, e o servidor recusa a antiga.
+const wellText='2026-12-29'
+function wellAsk(){
+ const on=well.participa
+ popup('Bem-estar da equipe','<p>'+(on?'Você participa. ':'Você não participa. ')+'É opcional e não muda nada no seu trabalho.</p><ul class="plain"><li>O app olha se em cada semana você treinou ou correu, se estudou e se cumpriu as suas metas.</li><li>Isso vira uma faixa do grupo inteiro, uma vez por mês, só com 10 participantes ou mais.</li><li>A empresa não recebe o seu nome, os seus números, nem se você participa.</li><li>Você pode sair quando quiser, e a sua participação termina se você deixar a empresa.</li><li>As faixas de meses já fechados ficam por até 12 meses, sem ligação com você.</li></ul>'+(on?'':check('Concordo com o uso dos meus registros de treino, corrida, estudo e metas só para calcular essa faixa','aceite').replace('type="checkbox"','type="checkbox" required')),async()=>{
+  const out=await rpc('empresa_bem_estar_participar',{p_empresa:c.id,p_participa:!on,p_versao:on?null:wellText})
+  well=out;settled();paint(false);toast(on?'Você saiu':'Você participa')
+ },on?'Deixar de participar':'Participar')
+}
+const wellLink=()=>!well?.disponivel?'':owner()?link('Bem-estar da equipe','go','well','Faixas do mês, sem nomes'):link('Bem-estar da equipe','wellAsk','',well.participa?'Você participa':'Você não participa')
+async function newsPrefs(){
+ const off=(await rpc('empresa_avisos_preferencias')).desligados
+ popup('Escolher avisos',newsKinds.map(([k,t])=>check(t,'ligados',!off.includes(k),k)).join('')+hint('Vale para todas as empresas de que você participa. Sem o aviso de reservas, confira a agenda antes de sair de casa.')+note('Avisos sobre a sua conta e sobre a situação da empresa sempre chegam.'),async(_,fd)=>{
+  const on=fd.getAll('ligados')
+  await rpc('empresa_avisos_preferencias_salvar',{p_desligados:newsKinds.map(x=>x[0]).filter(k=>!on.includes(k))})
+  settled();toast('Avisos salvos')
+ },'Salvar avisos')
+}
+const newsLink=()=>link('Avisos que você recebe','newsPrefs','','Agenda, tarefas, equipe, suporte e reservas')
+// Simulação: nada é guardado nem cobrado, e o limite do plano continua o mesmo.
+const extraPrice=7900,seats={empresa:[8,30],max:[30,50]}
+function extraCost(n){
+ if(!Number.isInteger(n)||n<1)return note('Escreva quantas pessoas, com você.')
+ if(n>50)return note('Acima de 50 pessoas, o preço é combinado com o Altiplano.')
+ const price=k=>n>seats[k][1]?null:plans[k][1]+Math.max(0,n-seats[k][0])*extraPrice
+ const line=k=>{const p=price(k),x=Math.max(0,n-seats[k][0]);return row(plans[k][0],p===null?'Vai até '+seats[k][1]+' pessoas':x?x+(x===1?' pessoa extra':' pessoas extras'):'Sem pessoas extras',p===null?'':'<strong>'+money(p)+'/mês</strong>')}
+ return line('empresa')+line('max')+(n>20&&n<=30?'<div class="space"></div>'+note('Com '+n+' pessoas, o Empresa Max sai mais barato e inclui 5 unidades.'):'')
+}
+const extrasCard=()=>card('<div class="line"><p>'+money(extraPrice)+' por mês por pessoa acima do que o plano inclui.</p>'+tag('Em breve')+'</div>'+field('Quantas pessoas, com você?','people',1+c.team.filter(m=>m.active).length,'number','min="1" max="99" inputmode="numeric" data-extras')+'<div id="extras" role="status">'+extraCost(1+c.team.filter(m=>m.active).length)+'</div>'+hint('Entram na conta você, a equipe e os convites em aberto. Isto é só uma simulação: ainda não dá para contratar.'),'Pessoas extras')
 function planView(){
- return title('Plano',plans[c.plan][0]+(c.pilot?' · piloto gratuito':''),action('Voltar','go','config'))+stack(note(charging()?'A mudança de plano passa pela assinatura. Fale com o suporte.':'No piloto, trocar de plano não gera cobrança.')+prices(id=>c.plan===id?tag('Plano atual'):charging()?'':b('Mudar para '+plans[id][0],'changePlan',id)))
+ return title('Plano',plans[c.plan][0]+(c.pilot?' · piloto gratuito':''),action('Voltar','go','config'))+stack(note(charging()?'A mudança de plano passa pela assinatura. Fale com o suporte.':'No piloto, trocar de plano não gera cobrança.')+prices(id=>c.plan===id?tag('Plano atual'):charging()?'':b('Mudar para '+plans[id][0],'changePlan',id))+extrasCard())
 }
 const kindLink=m=>link(m,'kind',m,c.orders.filter(o=>current(o)&&o.kind===m&&o.stage!=='Concluído').length+' em aberto')
 const noticesLink=()=>link('Avisos','go','notices',unread().length+(unread().length===1?' novo':' novos'))
 const tasksLink=()=>link('Tarefas','go','tasks',c.tasks.filter(t=>current(t)&&t.state!=='Concluída').length+' em aberto')
 const toolLink=m=>link(m,'agendaTool',m,agendaTools[m][1])
+// Para o titular, vem antes o que a empresa quer organizar primeiro, e depois o que combina com o ramo.
 function extraLinks(){
- return '<div class="shortcuts">'+(isClient()?'':tasksLink())+kinds().map(kindLink).join('')+(has('Turmas')?isClient()?link('Turmas','go','agenda','Horários e reservas'):toolLink('Turmas'):'')+noticesLink()+'</div>'
+ const list=[...(isClient()?[]:[['Tarefas',tasksLink()]]),...kinds().map(m=>[m,kindLink(m)]),...(has('Turmas')?[['Turmas',isClient()?link('Turmas','go','agenda','Horários e reservas'):toolLink('Turmas')]]:[]),['Avisos',noticesLink()]]
+ const first=[...({agenda:['Turmas'],clientes:['Avisos'],tarefas:['Tarefas'],vendas:['Orçamentos','Pedidos','Inscrições']})[c.about?.start]||[],...suits[c.about?.field]||[]]
+ const rank=k=>first.includes(k)?first.indexOf(k):99
+ return '<div class="shortcuts">'+list.sort((x,y)=>rank(x[0])-rank(y[0])).map(x=>x[1]).join('')+'</div>'
 }
 // O que já está no menu principal não se repete aqui.
 function moreGroups(){
@@ -760,10 +831,10 @@ function moreGroups(){
  if(isClient())return grupo('Comunicados',[noticesLink()])+grupo('Seus registros',kinds().map(kindLink))+account
  const tools=Object.fromEntries(toolGroups.map(([t,list])=>[t,list.map(x=>x[0]).filter(has)]))
  return grupo('Agenda',tools.Agenda.map(toolLink))+grupo('Clientes',[noticesLink()])+grupo('Vendas',tools.Vendas.map(kindLink))+grupo('Operação',tools['Operação'].map(kindLink))
-  +grupo('Equipe',[link('Equipe','go','team'),tasksLink(),link('Avisar a equipe','teamNotice','','Comunicado que só a equipe vê'),link('Suporte da equipe','go','help',openHelp().length+' em aberto')])+grupo('Análise',[link('Relatórios','go','reports','Resultados do mês')],'no-menu')+account
+  +grupo('Equipe',[link('Equipe','go','team'),tasksLink(),link('Avisar a equipe','teamNotice','','Comunicado que só a equipe vê'),link('Suporte da equipe','go','help',openHelp().length+' em aberto')])+grupo('Análise',[link('Relatórios','go','reports','Resultados do mês','no-menu'),c.badges?link('Conquistas','go','wins',won()+' de '+c.badges.length):''])+account
 }
 function more(){
- if(isTeam())return title('Mais',c.name)+card(stack(noticesLink()+link('Meus espaços','spaces','','Convites, reservas e avisos da sua conta')+link('Trocar de espaço','switcher','','Pessoal e outras empresas')))
+ if(isTeam())return title('Mais',c.name)+card(stack(noticesLink()+link('Meus espaços','spaces','','Convites, reservas e avisos da sua conta')+link('Trocar de espaço','switcher','','Pessoal e outras empresas')+newsLink()+wellLink()))
  return title('Mais',c.name)+'<div class="grupos">'+moreGroups()+'</div>'
 }
 const normalize=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
@@ -932,13 +1003,14 @@ function download(file){
 /* ---------- configurações ---------- */
 const toolRow=([name,text])=>'<div class="line tool"><div><h3>'+h(name)+'</h3><small>'+h(text)+'</small></div>'+tag(has(name)?'Ligada':'Desligada',!has(name))+'</div>'
 function config(){
- const look=card(row('Tema','Claro ou escuro',action('Alternar tema','theme')),'Aparência')
+ const look=card(row('Tema','Claro ou escuro',action('Alternar tema','theme')),'Aparência')+card(newsLink(),'Avisos')
  const account=card(link('Meus espaços','spaces')+'<div class="row space">'+support+'</div>','Conta e ajuda')
  if(!owner())return title('Configurações',c.name)+grid(stack(look+account)+card((c.units||[]).map(u=>row(u.name,[u.address,hoursText(u.hours)].filter(Boolean).join('\n'))).join(''),'Onde fica'))
  const state2=c.status==='paused'?row('Empresa pausada','Motivo: '+(emp.motivo_pausa||'não informado'),b('Reativar','unpause')):c.status==='active'?row('Pausar','Os clientes não fazem reservas novas. Nada é apagado.',action('Pausar empresa','pause')):''
- const tools=card('<p>Agenda, Clientes e Atendimento já vêm em todas as empresas. Ferramentas desligadas não aparecem no menu.</p>'+toolGroups.map(([t,list])=>'<h3 class="eyebrow">'+h(t)+'</h3>'+list.map(toolRow).join('')).join('')+'<div class="space">'+(c.changeRequest?note('Pedido em análise: '+c.changeRequest.text):action('Pedir ferramenta','tools')+hint('A administração do Altiplano liga e desliga as ferramentas.'))+'</div>','Ferramentas')
- return title('Configurações',c.name)+grid(stack(grupo('Empresa',[link('Identidade','go','identity','Nome, logotipo e canal público'),link('Unidades','go','units',c.units.length===1?c.units[0].name:c.units.length+' unidades'),link('Plano','go','plan',plans[c.plan][0]+(c.pilot?' · piloto gratuito':''))])
-   +grupo('Equipe',[link('Equipe e acesso','go','team',(1+c.team.filter(m=>m.active).length)+' com o titular')])+look+account)
+ const tips=(suits[c.about?.field]||[]).filter(m=>!has(m))
+ const tools=card('<p>Agenda, Clientes e Atendimento já vêm em todas as empresas. Ferramentas desligadas não aparecem no menu.</p>'+(tips.length?note('Para o seu ramo, costumam ajudar: '+tips.join(', ')+'.'):'')+toolGroups.map(([t,list])=>'<h3 class="eyebrow">'+h(t)+'</h3>'+list.map(toolRow).join('')).join('')+'<div class="space">'+(c.changeRequest?note('Pedido em análise: '+c.changeRequest.text):action('Pedir ferramenta','tools')+hint('A administração do Altiplano liga e desliga as ferramentas.'))+'</div>','Ferramentas')
+ return title('Configurações',c.name)+grid(stack(grupo('Empresa',[link('Identidade','go','identity','Nome, logotipo e canal público'),link('Perfil da empresa','go','about',said('field')||'Ramo, tamanho e por onde começar'),link('Unidades','go','units',c.units.length===1?c.units[0].name:c.units.length+' unidades'),link('Plano','go','plan',plans[c.plan][0]+(c.pilot?' · piloto gratuito':''))])
+   +grupo('Equipe',[link('Equipe e acesso','go','team',(1+c.team.filter(m=>m.active).length)+' com o titular'),wellLink()])+look+account)
   +stack(tools+card(state2+'<div class="row space">'+away('Passar para outra pessoa','titular/transferir')+away('Encerrar empresa','titular/encerrar','bad')+'</div>','Funcionamento e titularidade')))
 }
 async function logo(file){
@@ -979,7 +1051,7 @@ async function act(a,id){
  // o aviso leva direto à parte que mudou
  case 'openNotice':{
   const a=byId(avisos.itens,id),team=ctx.vinculos.find(x=>x.id===a.empresa)?.papel==='equipe'
-  return openCompany(a.empresa,(team?{espaco_agenda:'myAgenda',espaco_tarefa:'myTasks',espaco_recado:'notices'}:{espaco_reserva:'agenda',espaco_mudou:'agenda'})[a.tipo]||'home',{span:'month'})
+  return openCompany(a.empresa,(a.tipo==='espaco_suporte'?{espaco_suporte:'help'}:team?{espaco_agenda:'myAgenda',espaco_tarefa:'myTasks',espaco_recado:'notices'}:{espaco_reserva:'agenda',espaco_mudou:'agenda'})[a.tipo]||'home',{span:'month'})
  }
  case 'theme':pref('tema',document.documentElement.classList.contains('dark')?'light':'dark');applyTheme();return
  case 'request':return openRequest()
@@ -1046,6 +1118,9 @@ async function act(a,id){
  case 'notice':return noticeForm('')
  case 'teamNotice':return noticeForm('','equipe')
  case 'welcome':return update('welcome',{},null,'Tudo pronto')
+ case 'aboutSkip':return update('setup',{field:'',size:'',start:''},null,'Você pode responder depois, em Configurações')
+ case 'newsPrefs':return newsPrefs()
+ case 'wellAsk':return wellAsk()
  case 'whatSeen':return popup('O que a empresa vê',seen())
  case 'editNotice':return noticeForm(id)
  case 'retireNotice':return confirmAction('Retirar aviso','O comunicado deixa de aparecer para '+(byId(c.notices,id).audience==='equipe'?'a equipe.':'os clientes.'),()=>update('noticeEdit',{id,cancel:true}),'Retirar aviso')
@@ -1084,6 +1159,7 @@ document.addEventListener('keydown',e=>{
 })
 document.addEventListener('input',e=>{
  if(e.target.getAttribute('aria-invalid')){e.target.removeAttribute('aria-invalid');e.target.closest('fieldset,label')?.querySelector('.field-error')?.remove()}
+ if('extras' in e.target.dataset)draw($('extras'),extraCost(Number(e.target.value)))
  if(e.target.id==='lookup'){state.search=e.target.value;draw($('results'),state.page==='clients'?clientResults():state.page==='units'?unitResults():caseResults())}
  else if(modal.open&&formSave&&modal.contains(e.target))dirty=true
 })
