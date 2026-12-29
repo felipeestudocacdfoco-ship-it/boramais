@@ -59,7 +59,7 @@
 
 <script>/*prévia*/if(window.parent!==window){for(const n of ['localStorage','sessionStorage']){const m=new Map();Object.defineProperty(window,n,{value:new Proxy({getItem:(k)=>m.get(String(k))??null,setItem:(k,v)=>{m.set(String(k),String(v))},removeItem:(k)=>{m.delete(String(k))},clear:()=>m.clear(),key:(i)=>[...m.keys()][i]??null},{ownKeys:()=>[...m.keys()],getOwnPropertyDescriptor:(_,k)=>m.has(k)?{value:m.get(k),enumerable:true,configurable:true}:undefined,get:(o,k)=>k==='length'?m.size:o[k]})})}
 window.PREVIA=new Promise((ok)=>{addEventListener('message',(e)=>{if(e.source!==window.parent||e.origin!==location.origin)return;if(e.data?.previa)ok(e.data.previa);if(typeof e.data?.ir==='string')location.replace('#/'+e.data.ir)})});window.parent.postMessage('previa:pronta',location.origin)}</script>
-<script>/*tema*/try{document.documentElement.dataset.tema=localStorage.getItem('bmb.aparencia')||'claro';}catch(e){}</script>
+<script>/*tema*/try{const d=document.documentElement.dataset,l=(k)=>localStorage.getItem('bmb.'+k);d.tema=l('auto')==='sim'?(matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'claro'):l('aparencia')||'claro';for(const k of ['letra','contraste','cores','paleta'])if(l(k))d[k]=l(k);if(l('movimento')==='nao')d.parado='sim';}catch(e){}</script>
 <style>
 @layer theme, base, bmb, components, utilities;
 /* Letras do próprio site: Bodoni Moda na marca e nos títulos, Inter no resto. Números e @ também saem em Inter dentro dos títulos (unicode-range), porque leem melhor. Licença livre OFL */
@@ -89,6 +89,22 @@ window.PREVIA=new Promise((ok)=>{addEventListener('message',(e)=>{if(e.source!==
   --danger-f:rgb(168 42 32/.09);--amber-f:rgb(135 68 19/.1);--ok-f:rgb(15 106 74/.09);--info-f:rgb(31 77 134/.09);
   --borda:transparent;--barra:#fff;--campo:#fff;--sombra-1:0 1px 2px rgb(8 30 22/.06),0 10px 28px rgb(8 30 22/.07);--sombra-barra:0 -8px 24px rgb(8 30 22/.08);color-scheme:light
 }
+/* escolhas da pessoa, guardadas no aparelho: paleta, cores para daltonismo, mais contraste e tamanho da letra. As contas de contraste estão em test/adendo-2/6-telas.cjs, no repositório do servidor */
+[data-paleta=lago]{--topo:#123f63;--topo-2:#0c2c47}[data-paleta=vinho]{--topo:#5a1f33;--topo-2:#401523}[data-paleta=pedra]{--topo:#33383d;--topo-2:#23272b}
+[data-paleta=lago][data-tema=claro]{--bg:#eef3f7;--green:#0f5a8a;--green-text:#0f5a8a;--cheio:#123f63;--marca:#123f63;--foco:#0f5a8a;--surface-2:rgb(18 63 99/.07);--ok-f:rgb(15 90 138/.09)}
+[data-paleta=lago][data-tema=escuro]{--bg:#0a1118;--surface:#15202a;--painel:#17232e;--barra:#15202a;--campo:#0f1922;--line:#253542;--green:#a3cdea;--green-text:#9fdcff;--on-green:#071a26;--cheio:#9fdcff;--nele:#06202f;--marca:#9fdcff;--foco:#9fdcff}
+[data-paleta=vinho][data-tema=claro]{--bg:#f6f1f2;--green:#8a2b4a;--green-text:#8a2b4a;--cheio:#5a1f33;--marca:#5a1f33;--foco:#8a2b4a;--surface-2:rgb(90 31 51/.07);--ok-f:rgb(138 43 74/.08)}
+[data-paleta=vinho][data-tema=escuro]{--bg:#140c0f;--surface:#22171b;--painel:#261a1f;--barra:#22171b;--campo:#1a1115;--line:#3a2830;--green:#ecb3c4;--green-text:#ffc2d3;--on-green:#2a0c16;--cheio:#ffc2d3;--nele:#330d1b;--marca:#ffc2d3;--foco:#ffc2d3}
+[data-paleta=pedra][data-tema=claro]{--bg:#f1f2f3;--green:#3d4a57;--green-text:#3d4a57;--cheio:#33383d;--marca:#33383d;--foco:#3d4a57;--surface-2:rgb(51 56 61/.07);--ok-f:rgb(61 74 87/.09)}
+[data-paleta=pedra][data-tema=escuro]{--bg:#0e0f11;--surface:#1b1d20;--painel:#1f2225;--barra:#1b1d20;--campo:#141618;--line:#303439;--green:#c5cdd6;--green-text:#e3eaf2;--on-green:#14181c;--cheio:#e3eaf2;--nele:#14181c;--marca:#e3eaf2;--foco:#e3eaf2}
+/* azul no lugar do verde de sucesso e laranja no do vermelho: a diferença continua para quem não separa verde de vermelho */
+[data-cores=seguras][data-tema=claro]{--danger:#9a4400;--danger-f:rgb(154 68 0/.1);--ok:#0b5394;--ok-f:rgb(11 83 148/.1)}
+[data-cores=seguras][data-tema=escuro]{--danger:#ffb35c;--danger-f:rgb(255 179 92/.16);--ok:#8cc8ff;--ok-f:rgb(140 200 255/.16)}
+[data-contraste=mais][data-tema=claro]{--bg:#fff;--text:#000;--muted:#2c3833;--text-3:#2c3833;--contorno:#3f4d46;--line:#6d7a73;--borda:#6d7a73;--green-text:#0a4a33;--danger:#8a1a12}
+[data-contraste=mais][data-tema=escuro]{--bg:#000;--surface:#0b0f0d;--painel:#0b0f0d;--barra:#000;--campo:#000;--text:#fff;--muted:#d5dfd9;--text-3:#d5dfd9;--contorno:#a9bab1;--line:#7f9087;--borda:#7f9087}
+[data-contraste=mais] :focus-visible{outline-width:3px}
+html[data-letra="1"]{font-size:112.5%}html[data-letra="2"]{font-size:125%}html[data-letra="3"]{font-size:137.5%}[data-letra] #barra :is(a,button){font-size:12px}
+html[data-parado] :not(body),html[data-parado] ::before,html[data-parado] ::after{transition:none!important;animation:none!important}
 html{background:var(--bg)}
 /* a tela aparece quando o Tailwind termina; se ele não carregar, aparece sozinha em 3 s */
 body{visibility:hidden;animation:mostra 0s 3s forwards}
@@ -113,6 +129,8 @@ body{visibility:hidden;animation:mostra 0s 3s forwards}
   svg{display:block;flex:none}
   .num{font-variant-numeric:tabular-nums}
   .suave{color:var(--muted)}
+  .bolinha-cor{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--contorno)}
+  .tecla{min-width:32px;padding:4px 8px;border:1px solid var(--contorno);border-radius:var(--raio-p);text-align:center;font:600 var(--t-nota)/1.4 var(--letra)}
   .mini{font-size:var(--t-nota);line-height:1.4}
   .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .pular{position:absolute;left:-999px;top:8px;z-index:60;background:var(--cheio);color:var(--nele);padding:8px 16px;border-radius:var(--raio-m);font-weight:600}
@@ -1498,7 +1516,7 @@ async function paginaConfig(el, parte) {
     m && grupo('Como você usa o Altiplano', meuTour()?.quiz && linhaConfig('quiz', meuTour().respondeu ? 'Refazer quiz' : 'Responder o quiz', 'config/quiz'), linhaConfig('atividade', 'Sua atividade', 'config/atividade'), temFerramenta('progresso') && linhaConfig('atividade', 'Meu progresso', 'progresso'), temFerramenta('progresso') && linhaConfig('texto', 'Baixar em planilha', 'config/baixar'), temFerramenta('arquivos') && linhaConfig('atividade', 'Trazer e levar arquivos', 'arquivos'), linhaConfig('sino', 'Notificações', 'config/notificacoes')),
     grupo('Quem pode ver seu conteúdo', linhaConfig('olho', 'Quem vê o quê', 'config/quem-ve'), linhaContagens, m && linhaConfig('grupos', 'Compartilhar com grupos', 'config/grupos'), m && aparecer),
     grupo('Como outras pessoas podem interagir com você', bloqueados, linhaConfig('convite', 'Convidar amigos', convidarAmigos)),
-    grupo('Seu app', linhaConfig('tema', 'Tema', 'config/tema', { valor: temaClaro() ? 'Claro' : 'Escuro' }), linhaConfig('paisagem', 'Topo e movimento', 'config/paisagem'), linhaConfig('som', 'Sons', 'config/som', { valor: Som.ligado() ? Som.volume() + '%' : 'Desligado' }), m && linhaConfig('widgets', 'Widgets do celular', 'config/widgets'), linhaConfig('aparelho', 'Permissões do aparelho', 'config/permissoes')),
+    grupo('Seu app', linhaConfig('tema', 'Tema e leitura', 'config/tema', { valor: preferencia('auto') === 'sim' ? 'Automático' : temaClaro() ? 'Claro' : 'Escuro' }), linhaConfig('paisagem', 'Topo e movimento', 'config/paisagem'), linhaConfig('som', 'Sons', 'config/som', { valor: Som.ligado() ? Som.volume() + '%' : 'Desligado' }), m && linhaConfig('widgets', 'Widgets do celular', 'config/widgets'), linhaConfig('aparelho', 'Permissões do aparelho', 'config/permissoes')),
     grupo('Ajuda e informações', linhaConfig('ajuda', 'Ajuda', 'ajuda'), meuTour()?.dicas && linhaConfig('ajuda', 'Ver tour de novo', async () => { await guardarTour({ de_novo: true }); ir('meudia'); }), linhaConfig('carta', 'Falar com o suporte', 'config/contato'), linhaConfig('grupos', 'Regras da Comunidade', 'regras', { legal: 'regras' }), linhaConfig('texto', 'Termos de Uso', 'termos', { legal: 'termos' }), linhaConfig('escudo', 'Política de Privacidade', 'privacidade', { legal: 'privacidade' })),
     grupo('Entrar e sair', linhaConfig('sair', 'Sair', async () => { if (await confirmar('Sair da conta?', `Você sai de @${eu.username} neste aparelho.`, 'Sair', true)) await sair(); }, { perigo: true }), linhaConfig('lixo', 'Excluir Minha Conta', () => ir('config/excluir'), { perigo: true }))));
   window.scrollTo(0, rolagemConfig);
@@ -1582,7 +1600,7 @@ const PARTES_CONFIG = {
     troca(el, h('div', {}, l.map((u) => h('div', { class: 'item flex items-center justify-between gap-3' }, '@' + u, botao('Desbloquear', async (b) => { await rpc('unblock_user', { p_username: u }); b.closest('.item').remove(); aviso('@' + u + ' desbloqueado.'); if (!$('.item', el)) vazio(); })))));
   }],
 
-  tema: ['Tema', (el) => troca(el, h('fieldset', { class: 'config border-0 m-0' }, h('legend', { class: 'so-leitor' }, 'Tema'), [['escuro', 'Escuro'], ['claro', 'Claro']].map(([v, n]) => h('label', { class: 'linha-config' }, h('span', { class: 'nome' }, n), h('input', { type: 'radio', name: 'tema', value: v, checked: temaClaro() === (v === 'claro'), onchange: () => usarTema(v) })))))],
+  tema: ['Tema e leitura', parteTema],
 
   paisagem: ['Topo e movimento', partePaisagem],
 
@@ -1622,12 +1640,12 @@ const PLANOS = [
 // O widget do Android fica fora até existir a versão do app que o tem. A data em uma frase já existe no app, por isso não tem código.
 // Quem fica em cada plano: matriz confirmada pelo Felipe em 29/12/2026 (docs/MATRIZ-PLANOS-ATUALIZADA.md, no altiplano-servidor)
 const PRONTAS = new Set([]);
-const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades', 'campo', 'pomocasa', 'passo'], notas: ['notas'], simulados: ['simulados', 'comparasim'], salas: ['salas'], arquivos: ['trazer'] };
+const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades', 'campo', 'pomocasa', 'passo'], notas: ['notas'], simulados: ['simulados', 'comparasim'], salas: ['salas'], arquivos: ['trazer'], temas: ['cores'] };
 const lerProntas = (r) => { for (const [nome, codigos] of Object.entries(DO_BANCO)) if (r?.ferramentas) for (const c of codigos) PRONTAS[nome.split('+').every((n) => r.ferramentas[n] === true) ? 'add' : 'delete'](c); };
 // [recurso, Free, Plus, Max, código]. 1 = incluído, 0 = não incluído, texto = quantidade. Com código fora de PRONTAS, o 1 vira "Em breve".
 const TABELA_PLANOS = [
   ['Rotina', [['Minha Casa', 1, 1, 1], ['Agenda com 1 lembrete', 1, 1, 1], ['Agenda que se repete', 0, 1, 1], ['Vários lembretes por compromisso', 0, 1, 1, 'lembretes'], ['Escrever a data em uma frase', 0, 1, 1], ['Tarefa, compromisso, nota e ideia em um campo só', 0, 1, 1, 'campo'], ['Pomodoro na Minha Casa', 0, 1, 1, 'pomocasa'], ['Próximo passo sugerido', 0, 0, 1, 'passo'], ['Planejador de rotina', 0, 0, 1, 'planejador']]],
-  ['Estudos', [['Cronômetro livre e Pomodoro 25/5', 1, 1, 1], ['Pomodoro 50/10, 90/20 e blocos', 0, 1, 1], ['Flashcards', 0, 1, 1, 'flashcards'], ['Notas em pastas, com busca', 0, 1, 1, 'notas'], ['Simulados e redação', 0, 1, 1, 'simulados'], ['Comparação entre simulados', 0, 0, 1, 'comparasim'], ['Salas de estudo por código', 0, 1, 1, 'salas'], ['Trazer cartões do Anki ou de planilha', 0, 1, 1, 'trazer'], ['Análise do estudo', 0, 1, 1, 'foco'], ['Modo prova e caderno de erros avançado', 0, 0, 1, 'prova']]],
+  ['Estudos', [['Cronômetro livre e Pomodoro 25/5', 1, 1, 1], ['Pomodoro 50/10, 90/20 e blocos', 0, 1, 1], ['Flashcards', 0, 1, 1, 'flashcards'], ['Notas em pastas, com busca', 0, 1, 1, 'notas'], ['Simulados e redação', 0, 1, 1, 'simulados'], ['Comparação entre simulados', 0, 0, 1, 'comparasim'], ['Salas de estudo por código', 0, 1, 1, 'salas'], ['Trazer cartões do Anki ou de planilha', 0, 1, 1, 'trazer'], ['Outras cores para o app', 0, 1, 1, 'cores'], ['Análise do estudo', 0, 1, 1, 'foco'], ['Modo prova e caderno de erros avançado', 0, 0, 1, 'prova']]],
   ['Academia e corrida', [['Fichas da Academia', '1', '14', '14'], ['Exercícios por ficha', '6', '20', '20'], ['Evolução da carga', 0, 1, 1], ['Recordes', 0, 1, 1, 'recordes'], ['Volume por músculo', 0, 0, 1, 'volume'], ['Periodização de treino', 0, 0, 1, 'periodizacao'], ['Corrida registrada à mão', 1, 1, 1], ['Corrida com GPS, histórico e ritmo', 0, 1, 1]]],
   ['Tarefas', [['Tarefas básicas', 1, 1, 1], ['Subtarefas, projetos e quadro', 0, 1, 1], ['Etiquetas', 0, 1, 1, 'etiquetas'], ['Matriz urgente e importante', 0, 1, 1, 'prioridades'], ['Dependências, marcos, linha do tempo e estimativas', 0, 0, 1, 'dependencias']]],
   ['Comunidade', [['Mural, check-in, chat e notícias', 1, 1, 1], ['Ranking e chama', 1, 1, 1], ['Grupos, no limite do plano', 'Até 2', 'Até 5', 'Sem limite'], ['Filtros de check-in', 0, 1, 1, 'filtros'], ['Gráfico dos check-ins', 0, 1, 1, 'checkins'], ['Salvar notícias', 0, 1, 1, 'salvar'], ['Criar e entrar em startup', 0, 1, 1, 'startup'], ['Metas coletivas avançadas', 0, 0, 1, 'coletivas']]],
@@ -2113,6 +2131,31 @@ function previaPaisagem(tema, id, nome, usar) {
   j.el.dataset.tema = tema; pintarTopo(j.el, id);
 }
 const chaveConfig = (nome, dica, ligada, mudar) => h('label', { class: 'linha-config' }, h('span', { class: 'nome' }, nome, h('small', { class: 'suave mini block' }, dica)), h('input', { type: 'checkbox', role: 'switch', checked: ligada, onchange: (e) => { mudar(e.target.checked); } }));
+// tema, cores, letra, contraste e atalhos. Tudo fica neste aparelho; o servidor não sabe
+const noEscuro = matchMedia('(prefers-color-scheme: dark)');
+noEscuro.addEventListener('change', () => { if (preferencia('auto') === 'sim') { usarTema(noEscuro.matches ? 'escuro' : 'claro', true); } });
+const usarEscolha = (k, v) => { preferir(k, v || null); const d = document.documentElement.dataset; if (v) d[k] = v; else delete d[k]; corTema(); };
+const PALETAS = [['', 'Montanha', '#0f4a36'], ['lago', 'Lago', '#123f63'], ['vinho', 'Vinho', '#5a1f33'], ['pedra', 'Pedra', '#33383d']];
+async function parteTema(el) {
+  await planoVindo;
+  const radios = (titulo, nome, itens, atual, mudar, dica) => h('section', { class: 'grupo-config', role: 'radiogroup', 'aria-label': titulo }, h('h2', {}, titulo), itens.map(([v, n, cor]) => h('label', { class: 'linha-config' }, cor && (() => { const b = h('i', { class: 'bolinha-cor', 'aria-hidden': 'true' }); b.style.background = cor; return b; })(), h('span', { class: 'nome' }, n), h('input', { type: 'radio', name: nome, value: v, checked: v === atual, onchange: (e) => { if (mudar(v) === false) { e.target.checked = false; parteTema(el); } } }))), dica && h('p', { class: 'suave mini p-3' }, dica));
+  const trava = trancado('theme_extra'), temTeclado = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  troca(el, radios('Tema', 'tema', [['claro', 'Claro'], ['escuro', 'Escuro'], ['auto', 'Automático, como o aparelho']], preferencia('auto') === 'sim' ? 'auto' : temaAtual(), (v) => usarTema(v === 'auto' ? (noEscuro.matches ? 'escuro' : 'claro') : v, v === 'auto')),
+    temFerramenta('temas') && radios('Cor do app', 'paleta', PALETAS, preferencia('paleta') || '', (v) => { if (v && trava) { avisarPlano(trava); return false; } usarEscolha('paleta', v); }, trava && 'As outras cores fazem parte do Plus.'),
+    radios('Tamanho da letra', 'letra', [['', 'Normal'], ['1', 'Grande'], ['2', 'Maior'], ['3', 'Muito grande']], preferencia('letra') || '', (v) => usarEscolha('letra', v)),
+    h('section', { class: 'grupo-config' }, h('h2', {}, 'Para ver melhor'), chaveConfig('Mais contraste', 'Texto mais escuro, ou mais claro no tema escuro, e bordas visíveis.', preferencia('contraste') === 'mais', (on) => usarEscolha('contraste', on && 'mais')), chaveConfig('Cores para daltonismo', 'Azul e laranja no lugar de verde e vermelho nos avisos.', preferencia('cores') === 'seguras', (on) => usarEscolha('cores', on && 'seguras')),
+      chaveConfig('Menos movimento', menosMovimento.matches ? 'Seu aparelho já pede menos movimento.' : 'As telas trocam direto, sem animação.', semMovimento(), (on) => { preferir('movimento', on ? 'nao' : null); const d = document.documentElement.dataset; if (on) d.parado = 'sim'; else delete d.parado; })),
+    temTeclado && h('section', { class: 'grupo-config' }, h('h2', {}, 'Teclado'), chaveConfig('Atalhos do teclado', 'Uma tecla abre cada parte do app.', preferencia('atalhos') !== 'nao', (on) => preferir('atalhos', on ? null : 'nao')), linhaConfig(null, 'Ver os atalhos', verAtalhos)),
+    h('p', { class: 'suave mini' }, 'As escolhas valem neste aparelho.'));
+}
+const ATALHOS = { i: ['Início', () => ir(inicio())], a: ['Agenda', () => ir('agenda')], t: ['Tarefas', () => ir('tarefas')], n: ['Nova tarefa', novaTarefaTecla], e: ['Estudos e Pomodoro', () => ir('meudia/estudo')], b: ['Buscar nas notas', () => { ir('notas'); depoisDe(() => { const c = $('#conteudo input[type=search]'); if (!c) return undefined; c.focus(); return true; }); }, () => temFerramenta('notas')], m: ['Mensagens', () => ir('conversas')], p: ['Meu progresso', () => ir('progresso'), () => temFerramenta('progresso')], '?': ['Mostrar esta lista', () => verAtalhos()] };
+const depoisDe = (fn, n = 0) => setTimeout(() => { if (fn() === undefined && n < 12) depoisDe(fn, n + 1); }, 150);
+function novaTarefaTecla() { ir('tarefas'); depoisDe(() => { const c = $('#conteudo [data-k=rapida]') || [...document.querySelectorAll('#conteudo button')].find((x) => /^Nova tarefa/.test(x.textContent.trim())); if (!c) return undefined; if (c.tagName === 'BUTTON') c.click(); else c.focus(); return true; }); }
+function verAtalhos() { janela('Atalhos do teclado', h('div', {}, h('ul', { class: 'pg-lista' }, Object.entries(ATALHOS).filter(([, x]) => !x[2] || x[2]()).map(([k, [n]]) => h('li', {}, h('span', {}, n), h('kbd', { class: 'tecla' }, k.toUpperCase())))), h('p', { class: 'suave mini mt-3' }, 'Não valem enquanto você escreve. Dá para desligar em Configurações, Tema e leitura.'))); }
+document.addEventListener('keydown', (e) => {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.repeat || !eu || preferencia('atalhos') === 'nao' || document.querySelector('dialog[open]') || e.target.closest?.('input,textarea,select,[contenteditable],[role=radio],[role=slider],[role=tab]')) return;
+  const x = ATALHOS[e.key.toLowerCase()]; if (!x || (x[2] && !x[2]())) return; e.preventDefault(); x[1]();
+});
 function partePaisagem(el) {
   const galeria = (tema) => {
     const atual = paisagemDe(tema), escolher = (id) => { preferir('paisagem.' + tema, id === TRACOS ? null : id); usarPaisagem(); partePaisagem(el); aviso(tema === temaAtual() ? 'Topo trocado.' : `Guardado para o tema ${tema}.`); };
@@ -2129,7 +2172,8 @@ function partePaisagem(el) {
 // Nome novo da preferência (antes era bmb.tema): em 26/12/2026 todo mundo voltou para o claro, e a partir daí cada um escolhe.
 const temaClaro = () => temaAtual() === 'claro';
 const SOL = 'M12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4', LUA = 'M20 14.2A8.3 8.3 0 0 1 9.8 4a8.3 8.3 0 1 0 10.2 10.2z';
-function usarTema(t) {
+function usarTema(t, auto) {
+  preferir('auto', auto ? 'sim' : null);
   document.documentElement.dataset.tema = t;
   preferir('tema', null); preferir('aparencia', t);
   corTema(); usarPaisagem(); pintarSol();
