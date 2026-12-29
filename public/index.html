@@ -910,6 +910,32 @@ dialog.previa{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;
   .pomo-casa{grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:12px 20px}
   .pomo-casa>.pomo-tempo{grid-area:1/2}.pomo-casa>.pomo-pe{grid-area:1/3;margin:0}.pomo-casa>.icone{grid-area:1/4;margin:0 -10px 0 -12px}.pomo-casa>.barra{grid-row:2}
 }
+/* ---------- Notas ---------- */
+.nb-item{display:grid;gap:4px;color:var(--text);text-decoration:none}
+.nb-item:hover{background:var(--surface-2)}
+.nb-pino{flex:none;color:var(--green-text)}
+.nb-pe{overflow-wrap:anywhere}
+.nb-barra{display:flex;flex-wrap:wrap;gap:2px;border:1px solid var(--line);border-radius:var(--raio-m);padding:2px}
+.nb-barra .icone{color:var(--text)}
+.nb-barra .icone:hover{background:var(--surface-2)}
+input.nb-titulo:not([type=checkbox]){font-size:var(--t-cartao);font-weight:600}
+.nb-texto{display:grid;gap:12px;overflow-wrap:anywhere;line-height:1.6}
+.nb-texto>*{margin:0;min-width:0}
+.nb-texto :is(h2,h3){font-weight:700}
+.nb-texto h2{font-size:1.25rem;margin-top:8px}.nb-texto h3{font-size:var(--t-cartao);margin-top:4px}.nb-texto h4{font-size:1rem;font-weight:700}
+.nb-texto :is(ul,ol){padding-left:22px;display:grid;gap:4px}.nb-texto ul{list-style:disc}.nb-texto ol{list-style:decimal}
+.nb-texto li.nb-caixa{list-style:none;margin-left:-22px}
+.nb-caixa label{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:9px 0;cursor:pointer}
+.nb-caixa input,.nb-cartao input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--green)}
+.nb-caixa input:checked+span{color:var(--muted);text-decoration:line-through}
+.nb-texto blockquote{border-left:3px solid var(--green);padding-left:14px;color:var(--muted)}
+.nb-texto code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;background:var(--surface-2);border-radius:6px;padding:1px 5px}
+.nb-texto pre{overflow-x:auto;background:var(--surface-2);border-radius:var(--raio-m);padding:12px}.nb-texto pre code{background:none;padding:0;white-space:pre}
+.nb-par{display:grid;gap:2px;border-left:3px solid var(--green);padding-left:14px}
+.nb-ligas li{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}.nb-ligas li:last-child{border:0}
+.nb-ligas .link{font-size:1rem}
+.nb-exemplo{background:var(--surface-2);border-radius:var(--raio-m);padding:12px}
+.nb-cartao{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:8px}.nb-cartao.nb-fora textarea{opacity:.5}
 /* cadeado: só existe com as travas dos planos ligadas */
 [data-trava]:not(.bm-graf)::before{content:"";order:1;display:inline-block;flex:none;width:14px;height:14px;margin-right:4px;vertical-align:-2px;background:currentColor;--c:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4'%3E%3Cpath d='M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E");-webkit-mask:var(--c) center/contain no-repeat;mask:var(--c) center/contain no-repeat}
 [data-trava]::after{content:attr(data-trava);order:2;display:inline-block;margin-left:4px;padding:3px 7px;border:1px solid currentColor;border-radius:999px;font-size:var(--t-etiqueta);font-weight:600;line-height:1}
@@ -1519,12 +1545,12 @@ const PLANOS = [
 // As que dependem do banco entram sozinhas, quando ele responde que já tem as funções (campo ferramentas).
 // Quem fica em cada plano: matriz confirmada pelo Felipe em 29/12/2026 (docs/MATRIZ-PLANOS-ATUALIZADA.md, no altiplano-servidor)
 const PRONTAS = new Set([]);
-const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades'] };
+const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades'], notas: ['notas'] };
 const lerProntas = (r) => { for (const [nome, codigos] of Object.entries(DO_BANCO)) if (r?.ferramentas) for (const c of codigos) PRONTAS[nome.split('+').every((n) => r.ferramentas[n] === true) ? 'add' : 'delete'](c); };
 // [recurso, Free, Plus, Max, código]. 1 = incluído, 0 = não incluído, texto = quantidade. Com código fora de PRONTAS, o 1 vira "Em breve".
 const TABELA_PLANOS = [
   ['Rotina', [['Minha Casa', 1, 1, 1], ['Agenda com 1 lembrete', 1, 1, 1], ['Agenda que se repete', 0, 1, 1], ['Vários lembretes por compromisso', 0, 1, 1, 'lembretes'], ['Planejador de rotina', 0, 0, 1, 'planejador']]],
-  ['Estudos', [['Cronômetro livre e Pomodoro 25/5', 1, 1, 1], ['Pomodoro 50/10, 90/20 e blocos', 0, 1, 1], ['Flashcards', 0, 1, 1, 'flashcards'], ['Análise do estudo', 0, 1, 1, 'foco'], ['Modo prova e caderno de erros avançado', 0, 0, 1, 'prova']]],
+  ['Estudos', [['Cronômetro livre e Pomodoro 25/5', 1, 1, 1], ['Pomodoro 50/10, 90/20 e blocos', 0, 1, 1], ['Flashcards', 0, 1, 1, 'flashcards'], ['Notas em pastas, com busca', 0, 1, 1, 'notas'], ['Análise do estudo', 0, 1, 1, 'foco'], ['Modo prova e caderno de erros avançado', 0, 0, 1, 'prova']]],
   ['Academia e corrida', [['Fichas da Academia', '1', '14', '14'], ['Exercícios por ficha', '6', '20', '20'], ['Evolução da carga', 0, 1, 1], ['Recordes', 0, 1, 1, 'recordes'], ['Volume por músculo', 0, 0, 1, 'volume'], ['Periodização de treino', 0, 0, 1, 'periodizacao'], ['Corrida registrada à mão', 1, 1, 1], ['Corrida com GPS, histórico e ritmo', 0, 1, 1]]],
   ['Tarefas', [['Tarefas básicas', 1, 1, 1], ['Subtarefas, projetos e quadro', 0, 1, 1], ['Etiquetas', 0, 1, 1, 'etiquetas'], ['Matriz urgente e importante', 0, 1, 1, 'prioridades'], ['Dependências, marcos, linha do tempo e estimativas', 0, 0, 1, 'dependencias']]],
   ['Comunidade', [['Mural, check-in, chat e notícias', 1, 1, 1], ['Ranking e chama', 1, 1, 1], ['Grupos, no limite do plano', 'Até 2', 'Até 5', 'Sem limite'], ['Filtros de check-in', 0, 1, 1, 'filtros'], ['Gráfico dos check-ins', 0, 1, 1, 'checkins'], ['Salvar notícias', 0, 1, 1, 'salvar'], ['Criar e entrar em startup', 0, 1, 1, 'startup'], ['Metas coletivas avançadas', 0, 0, 1, 'coletivas']]],
@@ -1837,12 +1863,13 @@ const DUVIDAS = () => [
   ['Como entro em um grupo?', 'Peça o código ou o link a quem já participa. Ou crie o seu e convide até 50 pessoas no total.', ['grupos', 'Grupos']],
   ['O que são a chama e o ranking?', 'A chama conta quantos dias seguidos você fez check-in. O ranking soma pontos da semana e recomeça na segunda. É brincadeira: não vale prêmio nem dinheiro, e você pode sair dele.', ['tarefas/ranking', 'Ranking']],
   ['De onde vêm as notícias?', 'De sites de notícias, sempre com o link para a matéria original. A categoria é escolhida automaticamente e pode errar.', temNoticias() && ['mural/noticias', 'Notícias']],
+  temFerramenta('notas') && ['Qual a diferença entre a nota rápida e as Notas?', 'A nota rápida é uma frase guardada na tela Minha Casa. Notas é o lugar dos resumos: têm título, pasta, etiquetas e podem virar cartões de revisão. As rápidas podem ir para lá com um toque. Só você vê as duas.', ['notas', 'Notas']],
   ['Quem é o Estagiário?', 'Uma conta automática que manda recados. Não é uma pessoa nem inteligência artificial, e não lê respostas.'],
   ['O que ainda não existe?', 'Inteligência artificial, planos pagos à venda, modo empresa, loja e app próprio para iPhone. No iPhone, use pelo navegador.'],
 ];
 const dobraAjuda = (titulo, corpo, { parte, aberta } = {}) => h('details', { class: parte ? 'cartao dobra-ajuda' : 'dobra-ajuda', 'data-parte': parte, open: Boolean(aberta) },
   h('summary', {}, parte ? h('h2', {}, titulo) : h('span', {}, titulo), iconeConfig('seta', 18)), h('div', { class: 'pb-2' }, corpo));
-const perguntas = (lista) => lista.map(([pergunta, resposta, ...links]) => dobraAjuda(pergunta, [h('p', { class: 'suave' }, resposta), links.filter(Boolean).map((l) => linkAjuda(...l))]));
+const perguntas = (lista) => lista.filter(Boolean).map(([pergunta, resposta, ...links]) => dobraAjuda(pergunta, [h('p', { class: 'suave' }, resposta), links.filter(Boolean).map((l) => linkAjuda(...l))]));
 const apoioPix = () => [
   h('p', {}, 'O Altiplano é gratuito e feito por uma pessoa. Se você quiser apoiar, pode enviar qualquer valor por Pix.'),
   h('p', { class: 'mt-3' }, 'É voluntário e sem contrapartida: você não recebe nada em troca, e o app continua igual para todo mundo. O dinheiro ajuda a pagar hospedagem, domínio e tempo de desenvolvimento.'),
@@ -1854,14 +1881,15 @@ const apoioPix = () => [
   h('p', { class: 'suave mt-3' }, 'Não registramos quem doou nem o valor. O Pix vai direto para o banco.'),
 ];
 // #/ajuda/apoio abre direto no Pix
-function paginaAjuda(el, parte = 'como-usar') {
+async function paginaAjuda(el, parte = 'como-usar') {
+  if (eu && !minhaAssinatura()) await lerAssinatura().catch(() => {}); // a resposta sobre as Notas só entra quando elas existem
   const comPix = !noAppDaPlay(), dobra = (id, titulo, corpo) => dobraAjuda(titulo, corpo, { parte: id, aberta: id === parte });
   telaConfig(el, 'Ajuda', eu ? 'config' : 'mural', h('p', { class: 'mb-3' }, comPix ? 'Como usar o Altiplano, seus dados, contato e como apoiar.' : 'Como usar o Altiplano, seus dados e contato.'), h('div', { class: 'grid gap-3' },
     dobra('como-usar', 'Como usar o Altiplano', [eu && listaTutoriais(), perguntas(DUVIDAS())]),
     comPix && dobra('apoio', 'Apoie o projeto', apoioPix()),
     dobra('dados', 'Privacidade e seus dados', [perguntas([
       ['O que é público?', 'Seus check-ins no Mural, com o seu @ e o seu estado, por 24 horas. Quem tem conta também vê seu perfil, o Chat geral e sua posição no ranking.'],
-      ['O que é privado?', 'Minha Casa, agenda, tarefas, estudos, treinos e corridas são só seus. Um grupo vê apenas o que você compartilhar com ele. Mensagens, só quem está na conversa. Conteúdo denunciado pode ser visto pela moderação.'],
+      ['O que é privado?', `Minha Casa, agenda, tarefas, estudos, ${temFerramenta('notas') ? 'notas, ' : ''}treinos e corridas são só seus. Um grupo vê apenas o que você compartilhar com ele. Mensagens, só quem está na conversa. Conteúdo denunciado pode ser visto pela moderação.`],
       ['Como excluo minha conta?', 'Em Configurações, toque em Excluir Minha Conta. Se não conseguir entrar, veja a página de exclusão.', ['/excluir-conta', 'Excluir conta']]]),
       h('div', { class: 'mt-2' }, linkAjuda('privacidade', 'Política de Privacidade'), linkAjuda('termos', 'Termos de Uso'))]),
     dobra('contato', 'Contato', [h('p', { class: 'wrap-anywhere' }, `Dúvida, problema ou pedido sobre os seus dados? Escreva para ${CONTATO}.`),
@@ -1962,7 +1990,7 @@ function botaoTema() {
 const ABAS_BARRA = [['meudia', 'Minha Casa', 'casa'], ['conversas', 'Mensagens', 'conversas'], ['tarefas', 'Tarefas', 'tarefas']];
 // o que não cabe na barra nem no menu do topo, em grupos. No computador, some daqui o que já está no menu
 const ITENS_MAIS = (todos) => [
-  ['Rotina', [cel() && ['agenda', 'Agenda', 'agenda'], ['meudia/estudo', 'Estudos', 'estudos'], ['meudia/treino', 'Academia', 'academia'], ['meudia/corrida', 'Corrida', 'corrida'], ['meudia/rotina', 'Rotina', 'agenda'], temFerramenta('cartoes') && ['cartoes', 'Cartões', 'cartoes'], temFerramenta('progresso') && ['progresso', 'Progresso', 'progresso']]],
+  ['Rotina', [cel() && ['agenda', 'Agenda', 'agenda'], ['meudia/estudo', 'Estudos', 'estudos'], ['meudia/treino', 'Academia', 'academia'], ['meudia/corrida', 'Corrida', 'corrida'], ['meudia/rotina', 'Rotina', 'agenda'], temFerramenta('notas') && ['notas', 'Notas', 'notas'], temFerramenta('cartoes') && ['cartoes', 'Cartões', 'cartoes'], temFerramenta('progresso') && ['progresso', 'Progresso', 'progresso']]],
   ['Comunidade', [['grupos', 'Grupos', 'pessoas'], cel() && ['mural', 'Mural', 'mural'], ['tarefas/ranking', 'Ranking', 'ranking'], temNoticias() && ['mural/noticias', 'Notícias', 'noticias']]],
   ['Você', [cel() && ['perfil', 'Perfil e configurações', 'perfil'], ['ajuda', 'Ajuda', 'ajuda']]],
 ].map(([grupo, itens]) => [grupo, itens.filter((i) => i && (todos || !escondidos().includes(i[0])))]).filter(([, itens]) => itens.length);
@@ -3947,6 +3975,7 @@ async function navegar() {
       porDica(pagina, nome, args);
       const fim = modulo ? await window.BMBModulos.abrir(pagina, nome, { ...paraModulos(), id: args.join('/') })
         : await (Object.hasOwn(PAGINAS, nome) ? PAGINAS[nome] : PAGINAS.mural)(pagina, ...args);
+      if (minha === vez) ligarEstudos(el, nome, args);
       if (minha === vez) limpar = typeof fim === 'function' ? fim : null; else if (typeof fim === 'function') fim();
     } catch (e) {
       if (minha === vez) troca(pagina, h('div', { class: 'cartao text-center', 'data-falhou': '', role: 'alert' }, h('p', { class: 'mb-4' }, e.message), botao('Tentar de novo', navegar)));
@@ -4608,14 +4637,21 @@ function desenharCasa(el, d, k, est) {
   }
   const listaNotas = (l, depois) => h('ul', { class: 'grid' }, l.map((n) => h('li', {}, h('button', { class: 'texto-btn w-full min-h-11 py-1 font-normal!', type: 'button', onclick: () => abrirNota(n, depois) }, h('span', { class: 'line-clamp-2 wrap-anywhere' }, n.body), n.kind === 'ideia' && h('span', { class: 'suave mini block' }, 'Ideia')))));
   async function todasNotas() {
-    const corpo = h('div', {}), pintar = async () => { const l = await rpc('notes_list'); troca(corpo, l.length ? listaNotas(l, pintar) : h('p', { class: 'suave' }, 'Nenhuma nota guardada.')); };
-    await pintar(); janela('Notas e ideias', corpo, { aoFechar: () => k.recarregar().catch(() => {}) });
+    const corpo = h('div', {}), pintar = async () => { const l = await rpc('notes_list'); troca(corpo, l.length ? [listaNotas(l, pintar), temFerramenta('notas') && h('div', { class: 'mt-4' }, botao('Levar todas para Notas', () => levar(l, () => j?.fechar())), h('p', { class: 'suave mini mt-2' }, 'Lá elas ficam em pastas, com busca e etiquetas.'))] : h('p', { class: 'suave' }, 'Nenhuma nota guardada.')); }; let j;
+    await pintar(); j = janela('Notas e ideias', corpo, { aoFechar: () => k.recarregar().catch(() => {}) });
+  }
+  // sai da lista rápida e vira nota de verdade, com o mesmo texto
+  async function levar(l, fechar) {
+    const p = trancado('notebooks'); if (p) return avisarPlano(p);
+    if (l.length > 1 && !await confirmar('Levar para Notas?', `${plural(l.length, 'nota sai', 'notas saem')} desta lista e ${l.length === 1 ? 'fica' : 'ficam'} em Notas. O texto não muda.`, 'Levar')) return;
+    const r = await rpc('kb_from_quick', { p_ids: l.map((n) => n.id) }); fechar(); aviso(`${plural(r.trazidas, 'nota levada', 'notas levadas')} para Notas.`); ir(r.id ? 'notas/' + r.id : 'notas');
   }
   function abrirNota(n, depois) {
     const texto = h('textarea', { maxlength: 1000, rows: 5, 'aria-label': 'Texto da nota', value: n.body });
     const j = janela(n.kind === 'ideia' ? 'Ideia' : 'Nota', h('div', { class: 'grid gap-3' }, h('p', { class: 'suave mini' }, 'Só você vê.'), texto, h('div', { class: 'flex gap-2 flex-wrap' },
       botao('Salvar', async () => { await rpc('note_save', { p_body: texto.value, p_kind: n.kind, p_id: n.id }); j.fechar(); aviso('Nota salva.'); await depois(); }, 'verde'),
       botao('Criar tarefa com ela', async () => { j.fechar(); if (await k.tarefa({ title: texto.value.replace(/\s+/g, ' ').trim().slice(0, 120), due: dia.today })) { aviso('A nota continua guardada.'); await depois(); } }),
+      temFerramenta('notas') && botao('Levar para Notas', async () => { if (texto.value !== n.body) await rpc('note_save', { p_body: texto.value, p_kind: n.kind, p_id: n.id }); await levar([n], () => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); }); }),
       botao('Excluir', async () => { if (!await confirmar('Excluir esta nota?', 'Não dá para desfazer.', 'Excluir', true)) return; await rpc('note_delete', { p_id: n.id }); j.fechar(); aviso('Nota excluída.'); await depois(); }, 'perigo'))));
   }
 
@@ -7118,6 +7154,231 @@ async function paginaCartoes(el, parte, id) {
   }
 }
 
+/* ---------- Notas: pastas, etiquetas, ligações e nota que vira cartão ---------- */
+// Só aparece quando o banco responde que tem as funções (ferramentas.notas). O texto guardado é Markdown simples; a tela monta cada pedaço
+// como elemento, nunca como HTML. Salva sozinho enquanto a pessoa escreve.
+Object.assign(DESENHOS, { notas: 'M6 3h9l4 4v14H6zM15 3v4h4M9 11h7M9 14.500h7M9 18h4', fixar: 'M9 3h6l-1 6 3 3.500H7L10 9zM12 12.500V21' });
+Object.assign(NOMES_TELA, { notas: 'Notas', 'notas/nova': 'Nova nota' });
+DENTRO_DE.notas = 3;
+// o que não conseguiu salvar (sem internet), por nota: volta quando a pessoa abrir de novo. Só na memória, e só da conta aberta
+const presas = { de: null, m: new Map() }, notasPresas = new Proxy({}, { get: (_, k) => { if (presas.de !== eu?.id) { presas.de = eu?.id; presas.m = new Map(); } return presas.m[k].bind(presas.m); } });
+
+/* o texto vira elementos. aoMarcar(linha) recebe o número da linha da caixa tocada */
+function linhaNota(t) {
+  const partes = []; let i = 0;
+  for (const m of t.matchAll(/`([^`]+)`|\*\*(.+?)\*\*|\*([^*\s](?:[^*]*[^*\s])?)\*/g)) { partes.push(t.slice(i, m.index), m[1] != null ? h('code', {}, m[1]) : m[2] != null ? h('strong', {}, m[2]) : h('em', {}, m[3])); i = m.index + m[0].length; }
+  return [...partes, t.slice(i)].filter((x) => x !== '');
+}
+const LISTA_NOTA = /^( *)(?:([-*]) (?:\[([ xX])\] ?)?|(\d{1,4})\. )(.*)$/;
+const parNota = (l) => { const i = l.indexOf(' :: '), f = i > 0 ? l.slice(0, i).trim() : '', v = i > 0 ? l.slice(i + 4).trim() : ''; return f && v ? [f, v] : null; };
+function textoNota(texto, aoMarcar) {
+  const ls = texto.split('\n'), saida = []; let i = 0;
+  while (i < ls.length) {
+    const l = ls[i];
+    if (/^\s*```/.test(l)) { const dentro = []; i++; while (i < ls.length && !/^\s*```/.test(ls[i])) dentro.push(ls[i++]); i++; saida.push(h('pre', { tabindex: 0, role: 'group', 'aria-label': 'Código' }, h('code', {}, dentro.join('\n')))); continue; }
+    const t = l.match(/^(#{1,3}) +(.+)$/); if (t) { saida.push(h('h' + (t[1].length + 1), {}, linhaNota(t[2]))); i++; continue; }
+    if (/^> ?/.test(l)) { const q = []; while (i < ls.length && /^> ?/.test(ls[i])) q.push(h('p', {}, linhaNota(ls[i++].replace(/^> ?/, '')))); saida.push(h('blockquote', {}, q)); continue; }
+    if (LISTA_NOTA.test(l)) {
+      const num = LISTA_NOTA.exec(l)[4], itens = [];
+      while (i < ls.length) {
+        const m = LISTA_NOTA.exec(ls[i]); if (!m || Boolean(m[4]) !== Boolean(num)) break;
+        const n = i, nivel = Math.min(3, m[1].length >> 1), par = parNota(m[5]), miolo = par ? [h('strong', {}, linhaNota(par[0])), h('span', { class: 'block' }, linhaNota(par[1]))] : linhaNota(m[5]);
+        itens.push(h('li', { style: nivel ? `margin-left:${nivel * 22 - (m[3] != null ? 22 : 0)}px` : null, class: m[3] != null ? 'nb-caixa' : null }, m[3] != null ? h('label', {}, h('input', { type: 'checkbox', checked: m[3] !== ' ', disabled: !aoMarcar, onchange: () => aoMarcar(n) }), h('span', {}, miolo)) : miolo)); i++;
+      }
+      saida.push(h(num ? 'ol' : 'ul', num ? { start: num } : {}, itens)); continue;
+    }
+    if (!l.trim()) { i++; continue; }
+    const par = parNota(l); if (par) { saida.push(h('p', { class: 'nb-par' }, h('strong', {}, linhaNota(par[0])), h('span', {}, linhaNota(par[1])))); i++; continue; }
+    const p = []; while (i < ls.length && ls[i].trim() && !/^\s*```|^#{1,3} +\S|^> ?/.test(ls[i]) && !LISTA_NOTA.test(ls[i]) && !parNota(ls[i])) { if (p.length) p.push(h('br')); p.push(...linhaNota(ls[i++])); }
+    saida.push(h('p', {}, p));
+  }
+  return h('div', { class: 'nb-texto' }, saida);
+}
+/* cartões que a nota já tem, sem inteligência artificial: cada "pergunta :: resposta" e cada título com o texto embaixo dele */
+function cartoesDaNota(texto) {
+  const limpo = (t) => t.replace(/`([^`]+)`|\*\*(.+?)\*\*|\*([^*\s](?:[^*]*[^*\s])?)\*/g, (_, a, b, c) => a ?? b ?? c).trim();
+  const saida = []; let titulo = null, codigo = false;
+  const fechar = () => { if (titulo?.corpo.join('').trim()) saida.push({ frente: titulo.nome, verso: titulo.corpo.join('\n').trim(), n: titulo.n }); titulo = null; };
+  texto.split('\n').forEach((l, n) => {
+    if (/^\s*```/.test(l)) { codigo = !codigo; return; }
+    const t = !codigo && l.match(/^#{1,3} +(.+)$/); if (t) { fechar(); titulo = { nome: limpo(t[1]), corpo: [], n }; return; }
+    const m = !codigo && LISTA_NOTA.exec(l), par = !codigo && parNota(m ? m[5] : l.replace(/^> ?/, ''));
+    if (par) saida.push({ frente: limpo(par[0]), verso: limpo(par[1]), n });
+    else if (titulo) titulo.corpo.push(codigo ? l : m ? `${m[1]}${m[4] ? m[4] + '.' : '•'} ${limpo(m[5])}` : limpo(l.replace(/^> ?/, '')));
+  });
+  fechar();
+  return saida.sort((a, b) => a.n - b.n).map(({ frente, verso }) => ({ frente: frente.slice(0, 1000), verso: verso.slice(0, 1000), cortou: verso.length > 1000 }));
+}
+
+/* barra de formatação: a pessoa toca no botão e não precisa conhecer os sinais */
+function barraNota(texto) {
+  const por = (ini, fim, novo, a, b) => { // insertText mantém o desfazer do teclado; onde não existir, troca direto
+    texto.focus(); texto.setSelectionRange(ini, fim); let foi = false; try { foi = document.execCommand(novo ? 'insertText' : 'delete', false, novo); } catch { /* segue */ }
+    if (!foi) { texto.setRangeText(novo, ini, fim, 'end'); texto.dispatchEvent(new Event('input', { bubbles: true })); }
+    texto.setSelectionRange(a, b);
+  };
+  const envolver = (sinal, exemplo) => () => {
+    const { selectionStart: a, selectionEnd: b, value: v } = texto, s = v.slice(a, b), n = sinal.length;
+    if (v.slice(a - n, a) === sinal && v.slice(b, b + n) === sinal && !(n === 1 && v[a - 2] === '*' && v[a - 3] !== '*')) return por(a - n, b + n, s, a - n, b - n);
+    if (s.includes('\n')) return aviso('Escolha um trecho de uma linha só.');
+    const miolo = s.trim() || exemplo, antes = s.trim() ? s.match(/^\s*/)[0] : ''; por(a, b, antes + sinal + miolo + sinal + (s.trim() ? s.match(/\s*$/)[0] : ''), a + antes.length + n, a + antes.length + n + miolo.length);
+  };
+  const linhas = (sinal) => () => {
+    const { selectionStart: a, selectionEnd: b, value: v } = texto, ini = v.lastIndexOf('\n', a - 1) + 1, f = v.indexOf('\n', Math.max(a, b - (b > a && v[b - 1] === '\n' ? 1 : 0))), fim = f < 0 ? v.length : f;
+    const ls = v.slice(ini, fim).split('\n'), nu = (l) => { const r = l.match(/^ */)[0]; return [r, l.slice(r.length).replace(/^(?:#{1,3} |> |[-*] \[[ xX]\] ?|[-*] |\d{1,4}\. )/, '')]; };
+    const tem = (l) => { const x = l.trimStart(); return sinal === '1. ' ? /^\d{1,4}\. /.test(x) : sinal === '- ' ? /^[-*] (?!\[[ xX]\])/.test(x) : sinal === '- [ ] ' ? /^[-*] \[[ xX]\]/.test(x) : x.startsWith(sinal); };
+    const tirar = ls.every(tem), novo = ls.map((l, i) => { const [r, resto] = nu(l); return (['## ', '> '].includes(sinal) ? '' : r) + (tirar ? '' : sinal === '1. ' ? `${i + 1}. ` : sinal) + resto; }).join('\n');
+    por(ini, fim, novo, a === b ? ini + novo.length : ini, ini + novo.length);
+  };
+  const codigo = () => { const { selectionStart: a, selectionEnd: b, value: v } = texto, s = v.slice(a, b); if (!s.includes('\n')) return envolver('`', 'código')(); const novo = '```\n' + s.replace(/\n$/, '') + '\n```'; por(a, b, novo, a + 4, a + novo.length - 4); };
+  const cartao = () => { const { selectionStart: a, selectionEnd: b, value: v } = texto, s = v.slice(a, b).trim(); if (s.includes('\n')) return aviso('Escolha um trecho de uma linha só.'); const q = s || 'Pergunta', antes = a > 0 && v[a - 1] !== '\n' && !s ? '\n' : ''; por(a, b, `${antes}${q} :: resposta`, a + antes.length + (s ? q.length + 4 : 0), a + antes.length + (s ? q.length + 12 : q.length)); };
+  texto.addEventListener('keydown', (e) => { // Enter continua a lista; em um item vazio, sai dela
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing || texto.selectionStart !== texto.selectionEnd) return;
+    const p = texto.selectionStart, v = texto.value, ini = v.lastIndexOf('\n', p - 1) + 1, m = LISTA_NOTA.exec(v.slice(ini, p)); if (!m) return;
+    e.preventDefault(); if (!m[5].trim()) return por(ini, p, '', ini, ini);
+    const novo = `\n${m[1]}${m[4] ? `${+m[4] + 1}. ` : m[3] != null ? '- [ ] ' : '- '}`; por(p, p, novo, p + novo.length, p + novo.length);
+  });
+  return h('div', { class: 'nb-barra', role: 'group', 'aria-label': 'Formatar o texto', onpointerdown: (e) => { if (e.target.closest('button')) e.preventDefault(); } }, [
+    ['Título', 'M6 5v14M18 5v14M6 12h12', linhas('## ')], ['Negrito', 'M7 5h6a3.500 3.500 0 0 1 0 7H7zM7 12h7a3.500 3.500 0 0 1 0 7H7z', envolver('**', 'negrito')], ['Itálico', 'M10 5h7M7 19h7M14 5l-4 14', envolver('*', 'itálico')], ['Lista', 'M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01', linhas('- ')],
+    ['Lista numerada', 'M10 6h10M10 12h10M10 18h10M4 4.500l1.500-1V9M3.500 15.500c.5-1.500 3-1.200 2.500.500L3.500 19.500H6.200', linhas('1. ')], ['Lista de marcar', 'M4 5h5v5H4zM4 14h5v5H4zM12.500 7.500H20M12.500 16.500H20', linhas('- [ ] ')], ['Citação', 'M5 5v14M9.500 8H20M9.500 12H20M9.500 16h6', linhas('> ')], ['Código', 'M8.500 7L3.500 12l5 5M15.500 7l5 5-5 5', codigo], ['Pergunta e resposta', DESENHOS.cartoes, cartao],
+  ].map(([nome, d, fn]) => botaoIcone(d, nome, fn)));
+}
+
+async function paginaNotas(el, parte, id) {
+  const corpo = h('div', { class: 'grid gap-3' }), desenhar = (...f) => troca(corpo, f), topo = (t, volta) => troca(el, h('div', { class: 'max-w-2xl mx-auto' }, topoConfig(t, volta), corpo));
+  topo('Notas', parte ? 'notas' : inicio()); let aoSair = null;
+  if (!minhaAssinatura()) await lerAssinatura().catch(() => {});
+  if (!temFerramenta('notas')) return desenhar(h('p', { class: 'cartao suave' }, 'Ainda não está disponível.'));
+  const plano = trancado('notebooks'), pede = (fn) => (plano ? () => avisarPlano(plano) : fn);
+  let geral = await rpc('kb_folder_list');
+  const pastaDe = (x) => geral.pastas.find((p) => p.id === x), caminhoDe = (x) => { const l = []; for (let p = pastaDe(x); p && l.length < 4; p = pastaDe(p.pai)) l.unshift(p.nome); return l.join(' › '); };
+  const dentroDe = (x) => { const l = [x]; for (let i = 0; i < l.length; i++) l.push(...geral.pastas.filter((p) => p.pai === l[i]).map((p) => p.id)); return l; };
+  const escolhaPasta = (valor, fora = []) => h('select', {}, h('option', { value: '' }, 'Sem pasta'), geral.pastas.filter((p) => !fora.includes(p.id)).map((p) => [caminhoDe(p.id), p.id]).sort((a, b) => a[0].localeCompare(b[0], 'pt')).map(([n, v]) => h('option', { value: v, selected: v === valor }, n)));
+  if (parte === 'nova') escrever(null, id); else if (parte && parte !== 'pasta') await abrirNota(parte); else await lista(parte ? id : null);
+  return () => aoSair?.();
+
+  /* ---------- lista ---------- */
+  async function lista(pasta) {
+    const p = pasta && pastaDe(pasta); if (pasta && !p) return desenhar(h('section', { class: 'cartao' }, h('p', {}, 'Essa pasta não existe mais.'), h('a', { class: 'btn mt-3', href: '#/notas' }, 'Ver as notas')));
+    if (p) topo(p.nome, p.pai ? 'notas/pasta/' + p.pai : 'notas');
+    const filtro = { q: '', etiqueta: '', materia: '' }, resultado = h('section', { class: 'grid gap-3', 'aria-label': 'Notas' }), conta = h('p', { class: 'suave mini px-1', role: 'status' }); let vezL = 0, notas = [];
+    const buscar = async (mais) => {
+      const minha = ++vezL, f = { ...(p ? { pasta } : {}), ...(filtro.etiqueta ? { etiqueta: filtro.etiqueta } : {}), ...(filtro.materia ? { materia: filtro.materia } : {}), ...(mais ? { pular: notas.length } : {}) };
+      const r = await rpc(...(filtro.q.trim() ? ['kb_note_search', { p_q: filtro.q, p: f }] : ['kb_note_list', { p: f }])); if (minha !== vezL) return;
+      notas = mais ? [...notas, ...r.notas] : r.notas; const filtrando = filtro.q.trim() || filtro.etiqueta || filtro.materia;
+      conta.textContent = r.total ? (filtrando ? plural(r.total, 'nota encontrada', 'notas encontradas') : plural(r.total, 'nota', 'notas')) : ''; conta.hidden = !r.total;
+      troca(resultado, notas.map((n) => h('a', { class: 'cartao nb-item', href: '#/notas/' + n.id }, h('span', { class: 'flex items-start gap-2' }, h('strong', { class: 'grow min-w-0 wrap-anywhere' }, n.titulo), n.fixa && h('span', { class: 'nb-pino' }, icone('fixar', 18), h('span', { class: 'so-leitor' }, 'Fixada'))), n.resumo && n.resumo !== n.titulo && h('span', { class: 'suave mini line-clamp-2 wrap-anywhere' }, n.resumo),
+        h('span', { class: 'suave mini nb-pe' }, [new Date(n.versao).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '').replace(' de ', ' '), ...new Set([!p && caminhoDe(n.pasta), ...n.materias, ...n.etiquetas.map((e) => '#' + e)])].filter(Boolean).join(' · ')))),
+      !r.total && filtrando && h('p', { class: 'cartao suave' }, 'Nenhuma nota com essa busca.'), !r.total && !filtrando && p && h('p', { class: 'cartao suave' }, 'Nenhuma nota nesta pasta.'),
+      r.total > notas.length && botao('Mostrar mais', () => buscar(true), 'cheio'));
+    };
+    const busca = h('input', { type: 'search', maxlength: 80, placeholder: 'Buscar nas notas', 'aria-label': 'Buscar nas notas', autocomplete: 'off', enterkeyhint: 'search' }); let espera;
+    busca.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(() => { filtro.q = busca.value; buscar().catch((e) => aviso(e.message, true)); }, 300); });
+    const escolha = (nome, k, l) => l.length > 0 && h('select', { 'aria-label': 'Filtrar por ' + nome.toLowerCase(), onchange: (e) => { filtro[k] = e.target.value; buscar().catch((x) => aviso(x.message, true)); } }, h('option', { value: '' }, nome + ': todas'), l.map((x) => h('option', { value: x.nome }, `${k === 'etiqueta' ? '#' : ''}${x.nome} (${x.notas})`)));
+    const filhas = geral.pastas.filter((x) => (x.pai || null) === (pasta || null)), novaPasta = h('button', { class: 'btn', type: 'button', onclick: pede(() => editarPasta(null, pasta)) }, 'Nova pasta');
+    const vazio = !geral.total && !geral.pastas.length;
+    desenhar(plano && cartaoTrancado('Notas', 'Escreva resumos em pastas, ligue uma nota à outra e transforme a nota em cartões de revisão.' + (vazio ? '' : ' O que você já escreveu continua aqui.'), plano),
+      vazio ? !plano && h('section', { class: 'cartao' }, h('h2', {}, 'Seus resumos em um lugar só'), h('p', { class: 'suave mt-1' }, 'Escreva por matéria, guarde em pastas e transforme a nota em cartões de revisão. Só você vê.'), h('div', { class: 'flex gap-2 flex-wrap mt-4' }, h('a', { class: 'btn verde', href: '#/notas/nova' }, 'Nova nota'), novaPasta)) : [
+        h('div', { class: 'flex gap-2 flex-wrap' }, plano ? null : h('a', { class: 'btn verde', href: '#/notas/nova' + (p ? '/' + pasta : '') }, 'Nova nota'), novaPasta, p && h('button', { class: 'btn', type: 'button', onclick: () => editarPasta(p) }, 'Editar pasta')),
+        geral.total > 0 && busca, !p && (geral.etiquetas.length > 0 || geral.materias.length > 0) && h('div', { class: 'pg-filtro m-0!' }, escolha('Matéria', 'materia', geral.materias), escolha('Etiqueta', 'etiqueta', geral.etiquetas)),
+        filhas.length > 0 && h('section', { class: 'grupo-config' }, h('h2', {}, 'Pastas'), filhas.map((x) => linhaConfig(null, x.nome, 'notas/pasta/' + x.id, { valor: plural(x.notas, 'nota', 'notas') }))), conta, resultado]);
+    if (!vazio) await buscar();
+  }
+  function editarPasta(p, pai) {
+    const nome = h('input', { type: 'text', maxlength: 40, required: true, value: p?.nome || '', placeholder: 'Ex.: Direito Internacional', autocomplete: 'off' }), onde = escolhaPasta(p ? p.pai : pai, p ? dentroDe(p.id) : []); onde.firstChild.textContent = 'Fora de outras pastas';
+    const f = h('form', { class: 'grid gap-4' }, campo('Nome', nome), geral.pastas.length > (p ? 1 : 0) && campo('Dentro de', onde), h('button', { class: 'btn verde cheio', type: 'submit' }, 'Salvar'), p && botao('Apagar pasta', async () => {
+      if (!await confirmar('Apagar a pasta?', `As notas não são apagadas: elas ${p.pai ? `vão para ${pastaDe(p.pai).nome}` : 'ficam sem pasta'}.`, 'Apagar', true)) return; await rpc('kb_folder_delete', { p_id: p.id }); j.fechar(); aviso('Pasta apagada. As notas continuam.'); ir(p.pai ? 'notas/pasta/' + p.pai : 'notas'); }, 'perigo cheio')), j = janela(p ? 'Editar pasta' : 'Nova pasta', f);
+    f.addEventListener('submit', (e) => { e.preventDefault(); ocupar(f.querySelector('[type=submit]'), async () => { const r = await rpc('kb_folder_save', { p_id: p?.id || null, p_name: nome.value, p_parent: onde.value || null }); j.fechar(); ir('notas/pasta/' + r); }); });
+  }
+
+  /* ---------- ler ---------- */
+  async function abrirNota(qual) {
+    if (notasPresas.has(qual)) { const n = await rpc('kb_note_get', { p_id: qual }); aviso('Recuperei o que não tinha sido salvo.'); return escrever(n); }
+    return ver(await rpc('kb_note_get', { p_id: qual }));
+  }
+  function ver(n) {
+    aoSair = null;
+    topo('Nota', n.pasta ? 'notas/pasta/' + n.pasta : 'notas');
+    const guardar = async (p) => { try { n.versao = (await rpc('kb_note_save', { p_id: n.id, p, p_version: n.versao })).versao; Object.assign(n, p); return true; } catch (e) { aviso(e.message, true); if (e.dica === 'CONFLITO') ver(await rpc('kb_note_get', { p_id: n.id })); return false; } };
+    let fila = Promise.resolve();
+    const texto = h('div', {}), pintar = () => troca(texto, n.texto.trim() ? textoNota(n.texto, (l) => { const ls = n.texto.split('\n'); ls[l] = ls[l].replace(/\[([ xX])\]/, (_, x) => (x === ' ' ? '[x]' : '[ ]')); n.texto = ls.join('\n'); fila = fila.then(() => guardar({ texto: n.texto })).then((ok) => { if (!ok && texto.isConnected) { ls[l] = ls[l].replace(/\[([ xX])\]/, (_, x) => (x === ' ' ? '[x]' : '[ ]')); n.texto = ls.join('\n'); pintar(); } }); }) : h('p', { class: 'suave' }, 'Nota sem texto.'));
+    pintar();
+    const fixar = botao(n.fixa ? 'Desafixar' : 'Fixar', async () => { if (await guardar({ fixa: !n.fixa })) { fixar.textContent = n.fixa ? 'Desafixar' : 'Fixar'; aviso(n.fixa ? 'Fixada no alto da lista.' : 'Saiu do alto da lista.'); } });
+    const ligadas = h('section', { class: 'cartao' }), pintarLigadas = () => troca(ligadas, h('h2', {}, 'Ligações'),
+      n.liga.length > 0 && h('ul', { class: 'nb-ligas' }, n.liga.map((x) => h('li', {}, h('a', { class: 'link grow min-w-0 wrap-anywhere', href: '#/notas/' + x.id }, x.titulo), botaoIcone('M6 6l12 12M18 6L6 18', `Tirar a ligação com ${x.titulo}`, (e) => ocupar(e.currentTarget, async () => { n.liga = await rpc('kb_note_link', { p_from: n.id, p_to: x.id, p_on: false }); pintarLigadas(); }))))),
+      n.citada.length > 0 && [h('h3', { class: 'suave mini mt-3' }, 'Notas que apontam para esta'), h('ul', { class: 'nb-ligas' }, n.citada.map((x) => h('li', {}, h('a', { class: 'link grow min-w-0 wrap-anywhere', href: '#/notas/' + x.id }, x.titulo))))],
+      !n.liga.length && !n.citada.length && h('p', { class: 'suave mt-1' }, 'Ligue esta nota a outras do mesmo assunto.'), h('button', { class: 'btn mt-3', type: 'button', onclick: () => ligar(n, pintarLigadas) }, 'Ligar a outra nota'));
+    pintarLigadas();
+    const sobre = [...new Set([caminhoDe(n.pasta), ...n.materias, ...n.etiquetas.map((e) => '#' + e)])].filter(Boolean).join(' · ');
+    desenhar(h('article', { class: 'cartao' }, h('h2', { class: 'text-2xl wrap-anywhere' }, n.titulo), sobre && h('p', { class: 'suave mini mt-1 wrap-anywhere' }, sobre), h('div', { class: 'mt-4' }, texto)),
+      h('div', { class: 'flex gap-2 flex-wrap' }, h('button', { class: 'btn verde', type: 'button', onclick: () => escrever(n) }, 'Editar'), temFerramenta('cartoes') && h('button', { class: 'btn', type: 'button', onclick: (e) => { const t = trancado('flashcard_from_note'); if (t) return avisarPlano(t); ocupar(e.currentTarget, async () => { await fila; await virarCartoes(n); }); } }, 'Virar cartões'), fixar,
+        botao('Apagar', async () => { if (!await confirmar('Apagar a nota?', `“${n.titulo}” some, com as ligações dela. Os cartões que você já criou continuam. Não dá para desfazer.`, 'Apagar', true)) return; await rpc('kb_note_delete', { p_id: n.id }); aviso('Nota apagada.'); ir(n.pasta ? 'notas/pasta/' + n.pasta : 'notas'); }, 'perigo')), ligadas);
+  }
+  function ligar(n, depois) {
+    const res = h('div', { class: 'grid' }), q = h('input', { type: 'search', maxlength: 80, placeholder: 'Buscar pelo nome ou pelo texto', 'aria-label': 'Buscar a nota', autocomplete: 'off' }), j = janela('Ligar a outra nota', h('div', { class: 'grid gap-3' }, q, res)); let v = 0, espera;
+    const buscar = async () => { const minha = ++v, r = await rpc(...(q.value.trim() ? ['kb_note_search', { p_q: q.value }] : ['kb_note_list', {}])); if (minha !== v) return; const l = r.notas.filter((x) => x.id !== n.id && !n.liga.some((y) => y.id === x.id)).slice(0, 20);
+      troca(res, l.length ? l.map((x) => linhaConfig(null, x.titulo, async () => { n.liga = await rpc('kb_note_link', { p_from: n.id, p_to: x.id }); j.fechar(); aviso('Notas ligadas.'); depois(); })) : h('p', { class: 'suave' }, q.value.trim() ? 'Nenhuma nota com essa busca.' : 'Você ainda não tem outra nota para ligar.')); };
+    q.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(() => buscar().catch((e) => aviso(e.message, true)), 300); }); buscar().catch((e) => aviso(e.message, true));
+  }
+  async function virarCartoes(n) {
+    const achados = cartoesDaNota(n.texto), cs = achados.slice(0, 100);
+    if (!cs.length) return void janela('Virar cartões', h('div', { class: 'grid gap-3' }, h('p', {}, 'Esta nota ainda não tem nada que vire cartão. Há dois jeitos:'), h('p', {}, h('strong', {}, 'Pergunta e resposta na mesma linha, '), 'separadas por dois-pontos duplos. O último botão da barra faz isso.'), h('p', { class: 'nb-exemplo' }, 'Quem assina tratados? :: O chefe de Estado'), h('p', {}, h('strong', {}, 'Um título com texto embaixo. '), 'O título vira a pergunta e o texto vira a resposta.')));
+    const bs = await rpc('flashcard_deck_list'), qual = h('select', {}, h('option', { value: '' }, 'Novo baralho'), bs.map((b) => h('option', { value: b.id }, b.nome))), nome = h('input', { type: 'text', maxlength: 60, value: n.titulo.slice(0, 60), autocomplete: 'off' }), cNome = campo('Nome do baralho', nome);
+    qual.addEventListener('change', () => { cNome.hidden = Boolean(qual.value); });
+    const enviar = h('button', { class: 'btn verde cheio', type: 'submit' }), contar = () => { const q = itens.filter((x) => x.sim.checked).length; enviar.textContent = q ? `Criar ${plural(q, 'cartão', 'cartões')}` : 'Escolha um cartão'; enviar.disabled = !q; };
+    const itens = cs.map((c, i) => { const sim = h('input', { type: 'checkbox', checked: true, onchange: () => { el2.classList.toggle('nb-fora', !sim.checked); contar(); } }), frente = h('textarea', { rows: 2, maxlength: 1000, value: c.frente, 'aria-label': `Pergunta do cartão ${i + 1}` }), verso = h('textarea', { rows: 3, maxlength: 1000, value: c.verso, 'aria-label': `Resposta do cartão ${i + 1}` });
+      const el2 = h('div', { class: 'nb-cartao' }, h('label', { class: 'flex items-center gap-3 min-h-11 font-semibold' }, sim, `Cartão ${i + 1}`), frente, verso, c.cortou && h('p', { class: 'suave mini' }, 'O texto passava de 1.000 letras e foi cortado aqui.')); return { el2, sim, frente, verso }; });
+    const f = h('form', { class: 'grid gap-4' }, h('p', { class: 'suave' }, 'Confira e mude o que quiser. A nota não muda.'), achados.length > 100 && h('p', { class: 'suave' }, `A nota tem ${achados.length} cartões. Vão os 100 primeiros.`), bs.length > 0 && campo('Onde guardar', qual), cNome, itens.map((x) => x.el2), enviar), j = janela('Virar cartões', f); contar();
+    f.addEventListener('submit', (e) => { e.preventDefault(); ocupar(enviar, async () => {
+      const r = await rpc('kb_note_to_flashcards', { p_note_id: n.id, p_cards: itens.filter((x) => x.sim.checked).map((x) => ({ frente: x.frente.value, verso: x.verso.value })), p_deck_id: qual.value || null, p_deck_name: qual.value ? null : nome.value });
+      j.fechar(); aviso(r.novos ? `${plural(r.novos, 'cartão criado', 'cartões criados')}.${r.iguais ? ` ${plural(r.iguais, 'já existia', 'já existiam')} no baralho.` : ''}` : 'Esses cartões já estavam no baralho.'); ir('cartoes/' + r.baralho); }); });
+  }
+
+  /* ---------- escrever ---------- */
+  function escrever(n, pasta) {
+    if (!n && plano) return desenhar(cartaoTrancado('Notas', 'Escreva resumos em pastas, ligue uma nota à outra e transforme a nota em cartões de revisão.', plano));
+    const chave = n?.id || 'nova', presa = notasPresas.get(chave); let atual = n, timer, indo = null, parado = false, sujo = Boolean(presa), enviado = null; const novoId = n ? null : presa?.novo || crypto.randomUUID();
+    topo(n ? 'Editar nota' : 'Nova nota', n ? (n.pasta ? 'notas/pasta/' + n.pasta : 'notas') : pasta && pastaDe(pasta) ? 'notas/pasta/' + pasta : 'notas');
+    const v = presa || { titulo: n?.titulo || '', texto: n?.texto || '', pasta: n ? n.pasta : pastaDe(pasta)?.id || '', materias: n?.materias || [], etiquetas: n?.etiquetas || [] };
+    const titulo = h('input', { type: 'text', maxlength: 120, value: v.titulo, placeholder: 'Título', 'aria-label': 'Título', autocomplete: 'off', class: 'nb-titulo' }), texto = h('textarea', { rows: 14, maxlength: 20000, value: v.texto, placeholder: 'Escreva aqui', 'aria-label': 'Texto da nota' }), onde = escolhaPasta(v.pasta);
+    const sugeridas = 'nt' + Math.random().toString(36).slice(2, 8), materias = h('input', { type: 'text', maxlength: 320, value: v.materias.join(', '), placeholder: 'Ex.: Direito Internacional', autocomplete: 'off', list: sugeridas }), etiquetas = h('input', { type: 'text', maxlength: 330, value: v.etiquetas.join(', '), placeholder: 'Ex.: revisar, prova', autocomplete: 'off' });
+    const estado = h('p', { class: 'suave mini', role: 'status' }, presa ? 'Ainda não salva' : n ? 'Salva' : 'Salva sozinha enquanto você escreve'), lista2 = (x) => x.value.split(',').map((y) => y.trim()).filter(Boolean);
+    const ler = () => ({ titulo: titulo.value, texto: texto.value, pasta: onde.value, materias: lista2(materias), etiquetas: lista2(etiquetas) });
+    // Uma gravação por vez. O que mudar durante uma vai na seguinte.
+    const salvar = () => { clearTimeout(timer); if (indo) return indo; if (parado || !sujo) return Promise.resolve(!sujo); const p = ler(); if (!atual) p.novo = novoId; if (!atual && !p.titulo.trim() && !p.texto.trim()) return Promise.resolve(true);
+      sujo = false; estado.textContent = 'Salvando…';
+      indo = (async () => { try {
+        const mandar = () => rpc('kb_note_save', { p_id: atual?.id || null, p, ...(atual ? { p_version: atual.versao } : {}) }); let r;
+        try { r = await mandar(); } catch (e) { // a gravação anterior pode ter chegado sem a resposta voltar: aí a versão nova é a nossa mesmo
+          const la = e.dica === 'CONFLITO' && enviado && await rpc('kb_note_get', { p_id: atual.id }); if (!la || la.texto !== enviado.texto.replace(/^\n+|\n+$/g, '')) throw e; atual.versao = la.versao; r = await mandar(); }
+        enviado = null;
+        const nasceu = !atual; atual = { ...atual, ...r, ...p, titulo: r.titulo, materias: r.materias, etiquetas: r.etiquetas, pasta: r.pasta, liga: atual?.liga || [], citada: atual?.citada || [] }; notasPresas.delete(chave); notasPresas.delete(atual.id);
+        if (nasceu && corpo.isConnected && partes()[1] === 'nova') history.replaceState(null, '', '#/notas/' + atual.id);
+        estado.textContent = sujo ? 'Salvando…' : 'Salva'; return true;
+      } catch (e) { sujo = true; enviado ||= p; notasPresas.set(atual?.id || chave, { ...ler(), novo: novoId }); estado.textContent = 'Não foi salva. ' + e.message; if (e.dica === 'CONFLITO') conflito(); return false; } finally { indo = null; } })();
+      return indo.then((ok) => (ok && sujo ? salvar() : ok)); };
+    const mudou = () => { sujo = true; clearTimeout(timer); timer = setTimeout(salvar, 1200); };
+    for (const x of [titulo, texto, materias, etiquetas]) x.addEventListener('input', mudou); onde.addEventListener('change', mudou);
+    const choque = h('div', {}), conflito = () => { parado = true; const meu = ler(); troca(choque, h('section', { class: 'cartao', role: 'alert' }, h('h2', {}, 'Esta nota mudou em outro aparelho'), h('p', { class: 'suave mt-1' }, 'Para não perder nada, escolha o que fazer com o que você escreveu aqui.'), h('div', { class: 'flex gap-2 flex-wrap mt-3' },
+      botao('Guardar como outra nota', async () => { const r = await rpc('kb_note_save', { p_id: null, p: { ...meu, ...ler(), titulo: ((titulo.value.trim() || atual.titulo) + ' (cópia)').slice(-120) } }); notasPresas.delete(atual.id); sujo = false; aviso('Guardada. As duas versões estão nas suas notas.'); ir('notas/' + r.id); }, 'verde'),
+      botao('Descartar e ver a outra', async () => { if (!await confirmar('Descartar o que você escreveu aqui?', 'Fica só a versão do outro aparelho.', 'Descartar', true)) return; notasPresas.delete(atual.id); sujo = false; parado = false; ver(await rpc('kb_note_get', { p_id: atual.id })); })))); choque.scrollIntoView({ block: 'nearest' }); };
+    const pronto = botao('Concluir', async () => { if (!await salvar()) return aviso('A nota ainda não foi salva. ' + estado.textContent.replace('Não foi salva. ', ''), true); if (!atual) return ir('notas'); soltar(); geral = await rpc('kb_folder_list'); ver(await rpc('kb_note_get', { p_id: atual.id })); }, 'verde');
+    desenhar(choque, h('section', { class: 'cartao grid gap-3' }, titulo, barraNota(texto), texto, h('div', { class: 'flex items-center justify-between gap-3' }, estado, pronto)),
+      h('section', { class: 'cartao grid gap-4' }, h('h2', {}, 'Organizar'), geral.pastas.length > 0 && campo('Pasta', onde), campo('Matérias', materias, 'Até 5, separadas por vírgula. As mesmas dos seus estudos.'), campo('Etiquetas', etiquetas, 'Até 10, separadas por vírgula.'), h('datalist', { id: sugeridas }, [...new Set([...geral.estudadas, ...geral.materias.map((m) => m.nome)])].map((m) => h('option', { value: m })))));
+    if (presa) { salvar(); } if (!n) (titulo.value ? texto : titulo).focus({ preventScroll: true });
+    const escondeu = () => { if (document.hidden) salvar(); }, fecha = (e) => { if (sujo && !parado && (texto.value.trim() || titulo.value.trim())) e.preventDefault(); };
+    document.addEventListener('visibilitychange', escondeu); window.addEventListener('beforeunload', fecha);
+    const soltar = () => { document.removeEventListener('visibilitychange', escondeu); window.removeEventListener('beforeunload', fecha); clearTimeout(timer); };
+    aoSair = () => { soltar(); if (parado) { if (sujo) notasPresas.set(atual.id, ler()); return; } salvar().then((ok) => { if (!ok) aviso('A última mudança da nota não foi salva. Abra a nota de novo para tentar.', true); }); };
+  }
+}
+// nos Estudos, o caminho para as Notas e os Cartões
+function ligarEstudos(el, nome, args) {
+  $('[data-estudos-mais]', el)?.remove(); if (!eu || nome !== 'meudia' || args[0] !== 'estudo') return;
+  const l = [temFerramenta('notas') && linhaConfig(null, 'Notas', 'notas'), temFerramenta('cartoes') && linhaConfig(null, 'Cartões de revisão', 'cartoes')].filter(Boolean);
+  if (l.length) el.append(h('section', { class: 'grupo-config mt-4', 'data-estudos-mais': '' }, h('h2', {}, 'Para estudar'), l));
+}
+
 /* ---------- baixar em planilha (CSV) ---------- */
 // Ponto e vírgula, vírgula nos números e marca de UTF-8: é o que o Excel em português abre direto.
 // Texto que começa como fórmula ganha um apóstrofo, para a planilha não executar nada.
@@ -7382,7 +7643,7 @@ function ligarCadeados() {
 const tocouCadeado = (e) => { const x = vigiaCadeados && e.target.closest?.('[data-trava]'); if (!x || (e.type === 'keydown' && (!x.dataset.travaPapel || !['Enter', ' '].includes(e.key)))) return; e.preventDefault(); e.stopImmediatePropagation(); avisarPlano(x.dataset.trava, x.dataset.nota); };
 document.addEventListener('click', tocouCadeado, true); document.addEventListener('keydown', tocouCadeado, true);
 
-const PAGINAS = { progresso: paginaProgresso, planejador: paginaPlanejador, prova: paginaProva, cartoes: paginaCartoes, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, titular: paginaTitular, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, confirmar: paginaConfirmar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
+const PAGINAS = { notas: paginaNotas, progresso: paginaProgresso, planejador: paginaPlanejador, prova: paginaProva, cartoes: paginaCartoes, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, titular: paginaTitular, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, confirmar: paginaConfirmar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
 PAGINAS.matriz = paginaMatriz;
 
 /* ---------- partida ---------- */
