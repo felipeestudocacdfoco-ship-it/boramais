@@ -33,6 +33,11 @@ O `_headers` lista o hash SHA-256 de cada script embutido na página. Se um
 desses scripts mudar, o hash correspondente precisa ser atualizado, ou o
 navegador bloqueia o script e o app não abre.
 
+## Imagens da página de entrada
+
+`public/entrada-app.webp` e `public/og.jpg` são feitas a partir da tela Hoje, com
+uma pessoa inventada. Se a tela mudar, rode `node scripts/imagens-entrada.js`.
+
 ## Segurança
 
 Este repositório é público. Nunca coloque aqui senhas, chaves secretas,
