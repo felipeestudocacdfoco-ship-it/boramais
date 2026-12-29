@@ -683,7 +683,10 @@ async function paginaConfig(el, parte) {
   aparecer.hidden = !m?.temRanking(); m?.acharRanking().then((tem) => { aparecer.hidden = !tem; });
   // Some quando o servidor ainda não tem o modo empresa.
   const empresa = linhaConfig('empresa', 'Solicitar modo empresarial', () => abrirEmpresa(empresa.dataset.destino)), titularDe = h('section', { class: 'grupo-config', hidden: true }, h('h2', {}, 'Empresa'), empresa);
-  estadoEmpresa().then((x) => { if (!x) return; titularDe.hidden = false; $('.nome', empresa).textContent = x.nome; empresa.valor(x.valor); if (x.destino) empresa.dataset.destino = x.destino; });
+  // Pedidos, convites e avisos: fora do seletor de espaços, para não misturar com as identidades.
+  const espacosLinha = linhaConfig('sino', 'Meus espaços', () => abrirEmpresa());
+  titularDe.append(espacosLinha);
+  estadoEmpresa().then((x) => { if (!x) return; espacosLinha.valor(x.novos ? (x.novos === 1 ? '1 novidade' : x.novos + ' novidades') : ''); titularDe.hidden = false; $('.nome', empresa).textContent = x.nome; empresa.valor(x.valor); if (x.destino) empresa.dataset.destino = x.destino; });
   const grupo = (titulo, ...linhas) => h('section', { class: 'grupo-config' }, h('h2', {}, titulo), linhas.filter(Boolean));
   telaConfig(el, 'Configurações e atividade', 'perfil', h('div', { class: 'config' },
     eu.mod !== undefined && grupo('Cuidar do Altiplano', linhaConfig('escudo', 'Painel', 'dono', { valor: eu.mod || '' })),
@@ -2312,7 +2315,7 @@ function sessaoAcabou() {
 /* ---------- modo empresa ---------- */
 // A empresa vive em /empresa/, com telas e dados próprios. Aqui ficam só a entrada, a troca de espaço e os avisos.
 let espacos = null; // { conta, dados: { empresa, vinculos }, avisos }
-const temEspacos = () => espacos?.conta === eu?.id && Boolean(espacos?.dados?.empresa || espacos?.dados?.vinculos?.length);
+const temEspacos = () => espacos?.conta === eu?.id && Boolean(espacos?.dados?.empresa || espacos?.dados?.vinculos?.some((x) => x.papel !== 'convite'));
 async function acharEspacos() {
   const conta = eu?.id;
   if (!conta || (espacos?.conta === conta && Date.now() - espacos.em < 300000)) return;
@@ -2321,7 +2324,7 @@ async function acharEspacos() {
   const guardado = espacos;
   const [a, b] = await Promise.all([rpc('empresa_contexto'), rpc('empresa_avisos', { p_limit: 1 })]).catch(() => []);
   if (espacos !== guardado || eu?.id !== conta) return;
-  espacos.dados = a || null; espacos.avisos = b?.novos || 0;
+  espacos.dados = a || null; espacos.avisos = b?.novos || 0; espacos.convites = a?.vinculos?.filter((x) => x.papel === 'convite').length || 0;
   if (JSON.stringify([espacos.dados, espacos.avisos]) !== antes) { desenharTopo(); pintarFaixa(); }
 }
 function abrirEmpresa(destino = '') {
@@ -2331,19 +2334,20 @@ function abrirEmpresa(destino = '') {
 // O que a linha de Configurações mostra: solicitar, continuar, acompanhar, abrir ou consultar.
 async function estadoEmpresa() {
   try {
-    const [c, p] = await Promise.all([rpc('empresa_contexto'), rpc('empresa_solicitacao_atual')]), e = c.empresa;
-    if (e) return { nome: ['suspended', 'closed'].includes(e.status) ? 'Consultar situação de ' + e.nome : 'Abrir ' + e.nome, valor: { approved: 'Falta ativar', paused: 'Pausada', suspended: 'Suspensa', closed: 'Encerrada' }[e.status] || '', destino: 'abrir/' + e.id };
-    if (p?.status === 'draft') return { nome: 'Continuar solicitação', valor: 'Rascunho', destino: 'pedido' };
-    if (['pending', 'changes_requested', 'rejected'].includes(p?.status)) return { nome: 'Acompanhar solicitação', valor: { pending: 'Em análise', changes_requested: 'Precisa de ajustes', rejected: 'Não aprovada' }[p.status], destino: 'acompanhar' };
-    return { nome: 'Solicitar modo empresarial', valor: '', destino: '' };
+    const [c, p, a] = await Promise.all([rpc('empresa_contexto'), rpc('empresa_solicitacao_atual'), rpc('empresa_avisos', { p_limit: 1 }).catch(() => null)]), e = c.empresa;
+    const novos = (a?.novos || 0) + c.vinculos.filter((x) => x.papel === 'convite').length;
+    if (e) return { novos, nome: ['suspended', 'closed'].includes(e.status) ? 'Consultar situação de ' + e.nome : 'Abrir ' + e.nome, valor: { approved: 'Falta ativar', paused: 'Pausada', suspended: 'Suspensa', closed: 'Encerrada' }[e.status] || '', destino: 'abrir/' + e.id };
+    if (p?.status === 'draft') return { novos, nome: 'Continuar solicitação', valor: 'Rascunho', destino: 'pedido' };
+    if (['pending', 'changes_requested', 'rejected'].includes(p?.status)) return { novos, nome: 'Acompanhar solicitação', valor: { pending: 'Em análise', changes_requested: 'Precisa de ajustes', rejected: 'Não aprovada' }[p.status], destino: 'acompanhar' };
+    return { novos, nome: 'Solicitar modo empresarial', valor: '', destino: '' };
   } catch { return null; }
 }
 function trocarEspaco() {
-  const papeis = { titular: 'Titular', equipe: 'Equipe', cliente: 'Cliente', convite: 'Convite para responder' };
+  const papeis = { titular: 'Titular', equipe: 'Equipe', cliente: 'Cliente' };
   const rosto = (x) => (x.logotipo ? h('img', { class: 'logo-empresa', src: x.logotipo, alt: '' }) : h('span', { class: 'letra-empresa', 'aria-hidden': 'true' }, x.nome.slice(0, 2).toUpperCase()));
   const j = janela('Trocar de espaço', h('div', {},
     h('button', { class: 'espaco', type: 'button', 'aria-current': 'true', onclick: () => { j.fechar(); ir('perfil'); } }, carinha(eu.username, 38), h('span', {}, h('strong', {}, 'Pessoal'), h('small', {}, '@' + eu.username + ' · ver perfil')), h('small', {}, 'Você está aqui')),
-    [espacos.dados.empresa, ...espacos.dados.vinculos].filter(Boolean).map((x) => h('button', { class: 'espaco', type: 'button', onclick: () => { j.fechar(); abrirEmpresa('abrir/' + x.id); } }, rosto(x), h('span', {}, h('strong', {}, x.nome), h('small', {}, papeis[x.papel] || '')), iconeConfig('seta', 18)))));
+    [espacos.dados.empresa, ...espacos.dados.vinculos].filter((x) => x && x.papel !== 'convite').map((x) => h('button', { class: 'espaco', type: 'button', onclick: () => { j.fechar(); abrirEmpresa('abrir/' + x.id); } }, rosto(x), h('span', {}, h('strong', {}, x.nome), h('small', {}, (papeis[x.papel] || '') + (x.status === 'suspended' ? ' · Suspensa' : ''))), iconeConfig('seta', 18)))));
 }
 
 /* ---------- navegação ---------- */
@@ -2418,9 +2422,9 @@ function pintarFaixa(f = $('.faixa')) {
   if (!f) return;
   const de = eu?.privadas || [], resto = de.length - 2;
   const novidade = cartaoEstagiario();
-  const daEmpresa = espacos?.conta === eu?.id && espacos?.avisos > 0;
+  const convidou = espacos?.conta === eu?.id && espacos?.convites > 0, daEmpresa = convidou || (espacos?.conta === eu?.id && espacos?.avisos > 0);
   f.hidden = !de.length && !novidade && !daEmpresa;
-  troca(f, novidade, daEmpresa && h('a', { class: 'cartao linha-msg', href: '/empresa/#avisos' }, iconeConfig('empresa', 22), h('span', { class: 'min-w-0 flex-1 truncate' }, h('strong', {}, espacos.avisos > 1 ? 'Avisos do modo empresa' : 'Aviso do modo empresa')), h('span', { class: 'bolha', 'aria-hidden': 'true' }, espacos.avisos)), de.length > 0 && h('a', { class: 'cartao linha-msg', href: '#/conversas' }, icone('conversas'), h('span', { class: 'min-w-0 flex-1 truncate' }, h('strong', {}, de.length > 1 ? 'Mensagens de ' : 'Mensagem de '), de.slice(0, 2).map((u) => '@' + u).join(resto > 0 ? ', ' : ' e '), resto > 0 && ` e mais ${resto}`), h('span', { class: 'bolha', 'aria-hidden': 'true' }, de.length)));
+  troca(f, novidade, daEmpresa && h('a', { class: 'cartao linha-msg', href: convidou ? '/empresa/' : '/empresa/#avisos' }, iconeConfig('empresa', 22), h('span', { class: 'min-w-0 flex-1 truncate' }, h('strong', {}, convidou ? 'Convite de empresa para responder' : espacos.avisos > 1 ? 'Avisos do modo empresa' : 'Aviso do modo empresa')), h('span', { class: 'bolha', 'aria-hidden': 'true' }, espacos.avisos)), de.length > 0 && h('a', { class: 'cartao linha-msg', href: '#/conversas' }, icone('conversas'), h('span', { class: 'min-w-0 flex-1 truncate' }, h('strong', {}, de.length > 1 ? 'Mensagens de ' : 'Mensagem de '), de.slice(0, 2).map((u) => '@' + u).join(resto > 0 ? ', ' : ' e '), resto > 0 && ` e mais ${resto}`), h('span', { class: 'bolha', 'aria-hidden': 'true' }, de.length)));
 }
 let limpar = null, vez = 0;
 async function navegar() {

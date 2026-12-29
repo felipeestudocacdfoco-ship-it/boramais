@@ -30,14 +30,14 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
 (()=>{
 const base='https://araabdfbjbwuzpwffgkl.supabase.co', key='sb_publishable_N2FTfnZt4Is5qhPYEX1Zfw_oRu9JqL3'
 const $=id=>document.getElementById(id), root=$('root'), modal=$('modal'), asker=$('asker'), today=()=>localDate(new Date())
-const ico={home:'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',date:'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M8 15h2 M14 15h2',people:'M16 21v-2a6 6 0 0 0-12 0v2 M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 4q6 3 0 7m1 3q4 2 3 7',chart:'M4 20V9m7 11V3m7 17v-6',more:'M3 5h18M3 12h18M3 19h18',moon:'M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z',chat:'M4 4h16v13H9l-5 4Z M8 9h8m-8 4h5',switch:'M3 8h17l-4-4M21 16H4l4 4',plus:'M12 4v16M4 12h16',arrow:'M5 12h14m-5-5 5 5-5 5',close:'M6 6l12 12M6 18 18 6',refresh:'M21 4v6h-6M3 20v-6h6m11-4a8 8 0 0 0-15-3m-1 7a8 8 0 0 0 15 3',back:'M20 12H4m6-6-6 6 6 6',check:'M4 12l5 5L20 6'}
+const ico={alert:'M12 4 2.5 20h19ZM12 10v4.5M12 17.4v.1',home:'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',date:'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M8 15h2 M14 15h2',people:'M16 21v-2a6 6 0 0 0-12 0v2 M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 4q6 3 0 7m1 3q4 2 3 7',chart:'M4 20V9m7 11V3m7 17v-6',more:'M3 5h18M3 12h18M3 19h18',moon:'M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z',chat:'M4 4h16v13H9l-5 4Z M8 9h8m-8 4h5',switch:'M3 8h17l-4-4M21 16H4l4 4',plus:'M12 4v16M4 12h16',arrow:'M5 12h14m-5-5 5 5-5 5',close:'M6 6l12 12M6 18 18 6',refresh:'M21 4v6h-6M3 20v-6h6m11-4a8 8 0 0 0-15-3m-1 7a8 8 0 0 0 15 3',back:'M20 12H4m6-6-6 6 6 6',check:'M4 12l5 5L20 6'}
 const icon=k=>ico[k]&&'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+ico[k]+'"/></svg>'
 const mark='<svg viewBox="0 0 36 32" width="33" height="30" fill="currentColor" aria-hidden="true"><path d="M0 28 15 3h7L7 28Zm12 0L25 7l11 21h-8l-4-8-5 8z"/></svg>'
 const art='<svg aria-hidden="true" class="art" viewBox="0 0 420 200" preserveAspectRatio="xMaxYMax slice"><circle cx="350" cy="83" r="40" fill="#d3ee92"/><path fill="#316a4f" d="M76 210 240 64l57 43 52-26 78 64v70z"/><path fill="#245941" d="M70 210 233 110l52 23 92-61 69 43v95z"/><path fill="#184731" d="M14 209 150 164l54 6 89-41 65 15 79-29v94Z"/><path fill="none" stroke="#72a18c" d="M164 213q150-33 116-47t36-27"/></svg>'
 function draw(node,markup){
  // Os nomes dos campos são restaurados depois da limpeza do formulário.
  const source=markup.replace(/(<(?:input|select|textarea)\b[^>]*?) name="([A-Za-z0-9_-]+)"/g,'$1 data-field="$2"')
- const fragment=DOMPurify.sanitize(source,{RETURN_DOM_FRAGMENT:true,ADD_ATTR:['aria-current','data-field','list'],FORBID_TAGS:['script','style','iframe','object','embed','base']})
+ const fragment=DOMPurify.sanitize(source,{RETURN_DOM_FRAGMENT:true,ADD_ATTR:['aria-current','data-field','list','target'],FORBID_TAGS:['script','style','iframe','object','embed','base']})
  fragment.querySelectorAll('[data-field]').forEach(el=>{el.setAttribute('name',el.dataset.field);el.removeAttribute('data-field')})
  node.replaceChildren(fragment)
 }
@@ -48,14 +48,30 @@ const stamp=s=>new Date(s).toLocaleString('pt-BR',{day:'2-digit',month:'short',h
 const dt=s=>new Date(+new Date(s)-new Date(s).getTimezoneOffset()*60000).toISOString().slice(0,16)
 const uid=()=>crypto.randomUUID()
 const plans={empresa:['Empresa',59000,'1 unidade','300 clientes','8 pessoas na equipe'],max:['Empresa Max',159000,'5 unidades','1.500 clientes','30 pessoas na equipe']}
+const has=m=>!!c?.modules?.includes(m)
 const modules=['Turmas','Chamada','Reservas','Orçamentos','Ordens de serviço','Entregas','Pedidos','Projetos','Inscrições']
+// Ferramentas extras por grupo, com a frase que o titular e a administração leem.
+const toolGroups=[
+ ['Agenda',[['Reservas','O cliente marca e troca horários sozinho'],['Turmas','Horários com mais de uma vaga e fila de espera'],['Chamada','Registro de quem veio e de quem faltou']]],
+ ['Vendas',[['Orçamentos','O cliente aprova ou recusa o valor pelo app'],['Pedidos','Acompanhe cada pedido do cliente por etapa'],['Inscrições','Controle inscrições em cursos e eventos']]],
+ ['Operação',[['Ordens de serviço','Acompanhe serviços em andamento'],['Entregas','Acompanhe o que falta entregar'],['Projetos','Acompanhe trabalhos maiores por cliente']]]]
+// Estas três moram na Agenda: o atalho abre a lista já filtrada.
+const agendaTools={Reservas:['Com reservas','Horários que já têm clientes'],Turmas:['Turmas','Horários com mais de uma vaga'],Chamada:['Sem chamada','Horários que faltam registrar']}
 const labels={draft:'Rascunho',pending:'Em análise',changes_requested:'Precisa de ajustes',approved:'Aprovado',rejected:'Não aprovado',withdrawn:'Retirado',expired:'Expirado'}
 const situations={approved:'Aprovada, falta ativar',active:'Ativa',paused:'Pausada',suspended:'Suspensa',closed:'Encerrada'}
+// Perfil da empresa: muda só a ordem dos atalhos e as sugestões. As chaves são as de perfil.js.
+const about={field:[['academia','Academia ou estúdio'],['escola','Escola ou curso'],['saude','Saúde'],['beleza','Beleza e estética'],['oficina','Oficina ou assistência'],['loja','Loja'],['eventos','Eventos'],['outro','Outro']],
+ size:[['so','Só eu'],['pequena','De 2 a 8 pessoas'],['media','De 9 a 30 pessoas'],['grande','Mais de 30 pessoas']],
+ start:[['agenda','Agenda'],['clientes','Clientes'],['tarefas','Tarefas'],['vendas','Vendas']]}
+const suits={academia:['Reservas','Turmas','Chamada'],escola:['Turmas','Chamada','Inscrições'],saude:['Reservas','Orçamentos'],beleza:['Reservas','Pedidos'],oficina:['Orçamentos','Ordens de serviço','Entregas'],loja:['Pedidos','Entregas','Orçamentos'],eventos:['Inscrições','Orçamentos','Projetos']}
+const badgeText={clientes10:['10 clientes','Clientes ativos na lista'],clientes50:['50 clientes','Clientes ativos na lista'],clientes100:['100 clientes','Clientes ativos na lista'],reservas100:['100 reservas','Reservas feitas desde o começo'],
+ semAtraso30:['30 dias sem tarefa atrasada','Conta com 5 tarefas concluídas no período'],chamada30:['30 dias com todas as chamadas','Conta com 5 turmas no período, com a chamada feita até um dia depois']}
+const newsKinds=[['agenda','Agenda: mudanças nos seus horários'],['tarefas','Tarefas: tarefa nova para você'],['equipe','Equipe: comunicados do titular'],['suporte','Suporte: mensagem nova'],['reservas','Reservas: horário que você reservou mudou ou foi cancelado']]
 const roles={titular:'Titular',equipe:'Equipe',cliente:'Cliente',convite:'Convite'}
 const days=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado']
 const initial={page:'spaces',id:'',unit:'',date:today(),span:'day',month:today().slice(0,7),filter:'',search:'',step:1,tab:'pending'}
 // c: visão da empresa para quem está olhando. emp: dados do titular (identidade e situação).
-let state={...initial},ctx=null,me=null,c=null,emp=null,pedido=null,avisos=null,reservas=[],fila=null,caso=null,trilha=null,downloads=[],busy=false,timer,restoreFocus
+let state={...initial},ctx=null,me=null,c=null,emp=null,pedido=null,avisos=null,reservas=[],fila=null,caso=null,trilha=null,well=null,downloads=[],busy=false,timer,restoreFocus
 // Formulário aberto: a mesma chave vale para tentar de novo, e "dirty" avisa antes de perder o texto.
 let dirty=false,formKey=null,formSave=null,formCaption='Salvar'
 let client,account
@@ -74,7 +90,8 @@ const note=t=>'<div class="notice">'+h(t)+'</div>'
 const hero=(label,t,body,a)=>'<section class="hero">'+art+'<span class="eyebrow">'+h(label)+'</span><h2>'+h(t)+'</h2><p>'+h(body)+'</p>'+a+'</section>'
 const stack=x=>'<div class="stack">'+x+'</div>', grid=(x,cls='grid')=>'<div class="'+cls+'">'+x+'</div>'
 const action=(s,a,id)=>b(s,a,id,'alt')
-const link=(t,a,id='',sub='')=>'<button class="listbtn" data-a="'+a+'" data-id="'+h(id)+'"><span>'+h(t)+(sub?'<small>'+h(sub)+'</small>':'')+'</span>'+icon('arrow')+'</button>'
+const link=(t,a,id='',sub='',cl='')=>'<button class="listbtn '+cl+'" data-a="'+a+'" data-id="'+h(id)+'"><span>'+h(t)+(sub?'<small>'+h(sub)+'</small>':'')+'</span>'+icon('arrow')+'</button>'
+const grupo=(t,items,cl='')=>items.filter(Boolean).length?'<div class="grupo '+cl+'">'+card(stack(items.filter(Boolean).join('')),t)+'</div>':''
 const avatar=v=>v?.logo?'<img class="avatar" alt="" src="'+h(v.logo)+'">':'<span class="avatar">'+h((v?.name||'A').replace('@','').slice(0,2).toUpperCase())+'</span>'
 const byId=(list,id)=>list?.find(x=>x.id===id)
 const pref=(k,v)=>{try{if(v!==undefined)localStorage.setItem('altiplano:ui:'+k,v);return localStorage.getItem('altiplano:ui:'+k)}catch{return null}}
@@ -100,7 +117,7 @@ function fieldError(name,message){
  const box=el.closest('fieldset,label')
  let n=box.querySelector('.field-error')
  if(!n){n=document.createElement('span');n.className='field-error';n.id='erro-'+name;n.setAttribute('role','alert');box.append(n)}
- n.textContent=message;el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby',n.id)
+ draw(n,icon('alert')+'<span>'+h(message)+'</span>');el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby',n.id)
  el.focus();el.scrollIntoView({block:'center'});return true
 }
 function error(e){
@@ -172,7 +189,7 @@ async function outdated(e){
 const store=(k,v)=>{try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,JSON.stringify(v))}catch{}}
 const stored=k=>{try{return JSON.parse(sessionStorage.getItem(k)||'null')}catch{return null}}
 function forget(){
- ctx=me=c=emp=pedido=avisos=fila=caso=trilha=null;reservas=[];downloads=[];dirty=false;formSave=null;formKey=null
+ ctx=me=c=emp=pedido=avisos=fila=caso=trilha=well=null;reservas=[];downloads=[];dirty=false;formSave=null;formKey=null
  if(modal.open)modal.close();modal.replaceChildren();asker.replaceChildren();root.replaceChildren()
 }
 function signoff(){
@@ -279,26 +296,35 @@ async function spaces(){
  remember();await loadSpaces()
  c=emp=fila=caso=trilha=null;downloads=[];settled();state={...initial};show('spaces')
 }
+// Painel de bem-estar: sem resposta ou desligado no servidor, nada aparece.
+async function wellness(x){
+ if(x.role!=='equipe'&&!(x.role==='titular'&&x.plan==='max'))return null
+ try{const w=await rpc('empresa_bem_estar_estado',{p_empresa:x.id});return w.disponivel&&x.role==='titular'?{...w,...await rpc('empresa_bem_estar_painel',{p_empresa:x.id})}:w}catch{return null}
+}
 async function reload(){
  const id=c.id
  const [x,e]=await Promise.all([api({op:'get',company:id}),owner()?rpc('empresa_atual'):null])
+ const w=await wellness(x)
  if(c?.id!==id)return
- c=x;emp=e
+ c=x;emp=e;well=w
 }
 async function loadCompany(id){
  const mine=ctx.empresa?.id===id
  const [x,e]=await Promise.all([api({op:'get',company:id}),mine?rpc('empresa_atual'):null])
+ const w=await wellness(x)
  fila=caso=trilha=null;if(id!==c?.id)downloads=[]
- c=x;emp=e
+ c=x;emp=e;well=w
 }
-async function openCompany(id,page){
+async function openCompany(id,page,extra){
  remember();await loadCompany(id)
  settled();let last=c.events?stored(memory(id)):null
  if(last?.role!==c.role)last=null
+ // "Mais" é só o caminho de saída: quem volta à empresa começa pelo Início
+ if(last?.page==='more')last.page='home'
  state={...initial,unit:c.units?.some(u=>u.id===last?.unit)?last.unit:'',span:last?.span||'day'}
- show(page||last?.page||'home',{filter:page?'':last?.filter||''})
+ show(page||last?.page||'home',{filter:page?'':last?.filter||'',...extra})
 }
-const overwrites=['schedule','noticeEdit','move','stage','scope']
+const overwrites=['person','schedule','noticeEdit','move','stage','scope']
 async function update(op,data={},dest=null,success='Alterações salvas'){
  const k=formKey||uid(),send=()=>api({op,company:c.id,version:c.version,key:k,...data})
  // Outra pessoa mexeu na empresa nesse meio tempo: o que só acrescenta é tentado de novo sozinho.
@@ -324,6 +350,27 @@ async function change(name,args,dest=null,success='Alterações salvas'){
 const formPopup=(t,fields,op,caption,extra={},dest=null)=>popup(t,fields,d=>update(op,{...d,...extra},dest),caption)
 const confirmAction=(t,body,action,caption)=>popup(t,note(body),action,caption)
 const navItem=(t,a,i,wide=false)=>'<button data-a="go" data-id="'+a+'" class="'+(state.page===a?'active ':'')+(wide?'wide':'')+'" '+(state.page===a?'aria-current="page"':'')+'>'+icon(i)+h(t)+'</button>'
+// No computador, "Mais" abre uma lista no próprio menu. No celular, é uma tela.
+const wide=matchMedia('(min-width:781px)')
+const moreItem=()=>navItem('Mais','more','more').replace('data-a="go"','data-a="more" id="moreButton"'+(wide.matches?' aria-haspopup="menu" aria-expanded="false"':''))
+wide.onchange=()=>{closeMore();const x=$('moreButton');if(x)wide.matches?(x.setAttribute('aria-haspopup','menu'),x.setAttribute('aria-expanded','false')):(x.removeAttribute('aria-haspopup'),x.removeAttribute('aria-expanded'))}
+function closeMore(focus){
+ const menu=$('moreMenu')
+ if(!menu||menu.hidden)return
+ if(focus)$('moreButton').focus()
+ menu.hidden=true;menu.replaceChildren();$('moreButton').setAttribute('aria-expanded','false')
+}
+function openMore(){
+ const menu=$('moreMenu')
+ if(!menu.hidden)return closeMore(true)
+ draw(menu,moreGroups())
+ // na lista, os grupos e atalhos são lidos como partes de um menu
+ menu.querySelectorAll('.card').forEach(x=>{const t=x.querySelector('h2');x.setAttribute('role','group');x.setAttribute('aria-label',t.textContent);t.setAttribute('role','presentation')})
+ menu.querySelectorAll('button').forEach(x=>{x.setAttribute('role','menuitem');x.tabIndex=-1})
+ menu.hidden=false;$('moreButton').setAttribute('aria-expanded','true')
+ moreItems()[0].focus()
+}
+const moreItems=()=>[...$('moreMenu').querySelectorAll('button')].filter(x=>x.offsetParent)
 function toPersonal(){
  remember()
  const last=stored('altiplano:pessoal'),hash=/^#\/[\w\-/]*$/.test(last||'')?last:'#/meudia'
@@ -331,27 +378,72 @@ function toPersonal(){
 }
 function switcher(){
  const line=(x,sub,a,id,here)=>'<button type="button" class="listbtn space-option" data-a="'+a+'" data-id="'+h(id)+'" '+(here?'aria-current="true"':'')+'>'+avatar(x)+'<span>'+h(x.name)+'<small>'+h(sub)+'</small></span>'+(here?tag('Você está aqui'):icon('arrow'))+'</button>'
- const all=[ctx.empresa,...ctx.vinculos].filter(Boolean)
- popup('Trocar de espaço',line({name:'Pessoal'},'@'+me.name+' · sua rotina, só sua','toPersonal','')+all.map(x=>line({name:x.nome,logo:x.logotipo},(roles[x.papel]||'')+(x.papel==='titular'?' · '+situations[x.status]:''),'open',x.id,c?.id===x.id)).join('')+line({name:'Meus espaços'},'Pedidos, convites e avisos','spaces','',!c&&state.page==='spaces'))
+ // Só identidades. Convites, pedidos e avisos ficam em Meus espaços.
+ const all=[ctx.empresa,...ctx.vinculos].filter(x=>x&&x.papel!=='convite')
+ popup('Trocar de espaço',line({name:'Pessoal'},'@'+me.name+' · sua rotina, só sua','toPersonal','')+all.map(x=>line({name:x.nome,logo:x.logotipo},(roles[x.papel]||'')+(x.papel==='titular'||x.status==='suspended'?' · '+situations[x.status]:''),'open',x.id,c?.id===x.id)).join(''))
 }
+// Telas da administração do Altiplano: não são de nenhuma empresa.
+const platform=['queue','review','adminCompany']
 function paint(reset=true){
+ if(state.page==='orders'&&c?.events&&!c.modules?.includes(state.id)){
+  // ferramenta desligada depois de aberta, ou endereço antigo no histórico
+  const tool=state.id
+  Object.assign(state,{page:'home',id:''});shown=JSON.stringify(['home','',c.id]);history.replaceState({page:'home',id:'',company:c.id,step:state.step},'')
+  setTimeout(()=>toast('A ferramenta '+tool+' está desligada nesta empresa'))
+ }
+ const wanted=Object.keys(agendaTools).find(m=>agendaTools[m][0]===state.filter)
+ if(state.page==='agenda'&&c?.events&&!isClient()&&wanted&&!has(wanted)){
+  state.filter='';setTimeout(()=>toast('A ferramenta '+wanted+' está desligada nesta empresa'))
+ }
  const live=!!c?.events
- const pages={spaces:spaceView,pedido:requestView,acompanhar:followView,news:newsView,queue:queueView,review:reviewView,adminCompany:adminCompanyView,home,agenda,clients,detail,tickets,thread,team:teamView,tasks:taskView,notices,orders,more,reports,config,identity,units:unitsView,plan:planView,help:helpView,helpThread,myAgenda,myTasks}
+ const pages={spaces:spaceView,pedido:requestView,acompanhar:followView,news:newsView,queue:queueView,review:reviewView,adminCompany:adminCompanyView,home,agenda,clients,detail,tickets,thread,team:teamView,tasks:taskView,notices,orders,more,reports,config,identity,units:unitsView,plan:planView,about:aboutView,badges:badgesView,well:wellView,help:helpView,helpThread,myAgenda,myTasks}
  let nav=''
- if(live&&isTeam())nav=navItem('Início','home','home')+navItem('Agenda','myAgenda','date')+navItem('Tarefas','myTasks','check')+navItem('Suporte','help','chat')
- else if(live)nav=navItem('Início','home','home')+navItem('Agenda','agenda','date')+(isClient()?navItem('Atendimento','tickets','chat'):navItem('Clientes','clients','people')+navItem('Atendimento','tickets','chat',true)+navItem('Relatórios','reports','chart',true))+navItem('Mais','more','more')
- const who=c?{name:c.name,logo:c.logo,sub:isTeam()?c.member:roles[c.role]}:{name:'@'+me.name,sub:'Meus espaços'}
+ if(live&&isTeam())nav=navItem('Início','home','home')+navItem('Agenda','myAgenda','date')+navItem('Tarefas','myTasks','check')+navItem('Suporte','help','chat')+navItem('Mais','more','more')
+ else if(live)nav=navItem('Início','home','home')+navItem('Agenda','agenda','date')+(isClient()?navItem('Atendimento','tickets','chat'):navItem('Clientes','clients','people')+navItem('Atendimento','tickets','chat')+navItem('Relatórios','reports','chart',true))+moreItem()
+ const who=c?{name:c.name,logo:c.logo,sub:isTeam()&&c.member||roles[c.role]}:{name:'@'+me.name,sub:platform.includes(state.page)?'Administração':'Meus espaços'}
  document.body.classList.toggle('na-empresa',!!c)
  document.title=(c?c.name+' · ':'')+'Empresa · Altiplano'
  formSave=null;dirty=false
- draw(root,'<header class="top"><div class="wrap"><div class="head">'+brand()+'<div class="tools"><button class="ghost" aria-label="Atualizar" data-a="refresh">'+icon('refresh')+'</button><button class="ghost" aria-label="Alternar tema" data-a="theme">'+icon('moon')+'</button><button class="identity" data-a="switcher" aria-haspopup="dialog" aria-label="'+h(who.name+', '+who.sub+'. Trocar de espaço')+'">'+avatar(who)+'<span>'+h(who.name)+'<small>'+h(who.sub)+' · Trocar</small></span>'+icon('switch')+'</button></div></div><nav aria-label="Navegação empresarial" class="nav">'+nav+'</nav></div></header><main tabindex="-1" class="wrap" id="main"><div id="pageError" class="error" role="alert"></div>'+(pages[state.page]||home)()+'</main>')
+ draw(root,'<header class="top"><div class="wrap"><div class="head">'+brand()+'<div class="tools"><button class="ghost" aria-label="Atualizar" data-a="refresh">'+icon('refresh')+'</button><button class="ghost" aria-label="Alternar tema" data-a="theme">'+icon('moon')+'</button><button class="identity" data-a="switcher" aria-haspopup="dialog" aria-label="'+h(who.name+', '+who.sub+'. Trocar de espaço')+'">'+avatar(who)+'<span>'+h(who.name)+'<small>'+h(who.sub)+' · Trocar</small></span>'+icon('switch')+'</button></div></div><nav aria-label="Navegação empresarial" class="nav">'+nav+'</nav><div id="moreMenu" class="more-menu" role="menu" aria-label="Mais" hidden></div></div></header><main tabindex="-1" class="wrap" id="main"><div id="pageError" class="error" role="alert"></div>'+(pages[state.page]||home)()+'</main>')
  const f=$('pageForm')
  if(f)pageForms[f.dataset.form](f)
  if(c)remember()
+ const q=older();if(q)pull(q)
  if(reset){window.scrollTo(0,0);$('main').focus({preventScroll:true})}
 }
 const pageForms={}
 const pageForm=(name,html)=>'<form id="pageForm" data-form="'+name+'" class="stack">'+html+'</form>'
+
+/* ---------- agenda antiga ---------- */
+// A empresa abre com os últimos dois meses e o futuro. O que é mais antigo é buscado quando a tela precisa.
+function older(){
+ if(!c?.older)return null
+ const range=(from,to)=>{
+  if(from>=localDate(new Date(c.since)))return null
+  const end=new Date(to+'T00:00');end.setDate(end.getDate()+1)
+  return {key:from+to,ask:{from:new Date(from+'T00:00').toISOString(),to:end.toISOString()}}
+ }
+ let q=null
+ if(['agenda','myAgenda'].includes(state.page))q=range(...period().slice(1))
+ else if(state.page==='reports'){const d=new Date(state.month+'-15T12:00');q=range(state.month+'-01',localDate(new Date(d.getFullYear(),d.getMonth()+1,0,12)))}
+ else if(state.page==='detail')q={key:state.id,ask:{client:state.id}}
+ return q&&!c.pulled?.has(q.key)?q:null
+}
+const loading=()=>c.pullFailed===older().key?empty('Não foi possível carregar os registros antigos.',action('Tentar de novo','refresh')):'<p class="space" role="status">Carregando registros antigos…</p>'
+async function pull(q){
+ const at=c
+ if(at.pulling===q.key||at.pullFailed===q.key)return
+ at.pulling=q.key
+ try{
+  const x=await api({op:'past',company:at.id,...q.ask}),got=new Map(x.events.map(e=>[e.id,e]))
+  at.events=[...at.events.filter(e=>!got.has(e.id)),...x.events];(at.pulled??=new Set()).add(q.key)
+ }catch{at.pullFailed=q.key}
+ at.pulling=''
+ if(c!==at)return
+ // um formulário aberto não pode ser perdido: a tela espera a janela fechar
+ if(modal.open)modal.addEventListener('close',()=>{if(c===at&&!modal.open)paint(false)},{once:true})
+ else paint(false)
+}
 
 /* ---------- meus espaços ---------- */
 // Encerrar, transferir e responder a convite de titular ficam no app pessoal.
@@ -366,16 +458,16 @@ function spaceView(){
  else if(p&&p.status!=='approved')top=hero(labels[p.status],p.dados.nome||'Seu pedido',p.protocolo?'Protocolo '+p.protocolo:benefits,b('Acompanhar solicitação','follow','','','arrow'))
  else top=hero('Modo empresarial','Leve sua empresa para o Altiplano',benefits+' Seu perfil pessoal continua separado.',b('Solicitar modo empresarial','request','','','arrow'))
  const booked=reservas.length?card(reservas.map(r=>row(r.title,[when(r.start),r.room,r.companyName,r.status].filter(Boolean).join(' · '),action('Abrir','open',r.company))).join(''),'Minhas reservas'):''
- return title('Meus espaços','A mesma conta para a sua rotina e o trabalho.',action('Voltar ao pessoal','toPersonal'))+grid(stack((me.convites.length?card(me.convites.map(t=>row(t.empresa,t.status==='confirmado'?'Você aceitou ser titular. Falta a aprovação do Altiplano.':'@'+t.titular+' convidou você para ser titular.',away('Ver convite','titular'))).join(''),'Convite para assumir uma empresa'):'')+top+(ctx.vinculos.length?card(ctx.vinculos.map(x=>row(x.nome,x.papel==='convite'?'Você recebeu um convite':roles[x.papel],action(x.papel==='convite'?'Ver convite':'Abrir','open',x.id))).join(''),'Onde eu participo'):'')+booked)
-  +stack(link('Avisos','news','',avisos.novos?(avisos.novos===1?'1 aviso novo':avisos.novos+' avisos novos'):'Nada novo')+(me.dono?link('Pedidos e empresas','queue','','Só você vê esta parte'):'')+(e?'':card('<p>Solicitar não gera cobrança. O piloto é gratuito.</p>'+Object.values(plans).map(x=>row(x[0],x.slice(2).join(' · '),'<strong>'+money(x[1])+'/mês</strong>')).join(''),'Planos'))),'cols')
+ return title('Meus espaços','A mesma conta para a sua rotina e o trabalho.',action('Voltar ao pessoal','toPersonal'))+grid(stack((me.convites.length?card(me.convites.map(t=>row(t.empresa,t.status==='confirmado'?'Você aceitou ser titular. Falta a aprovação do Altiplano.':'@'+t.titular+' convidou você para ser titular.',away('Ver convite','titular'))).join(''),'Convite para assumir uma empresa'):'')+top+(ctx.vinculos.length?card(ctx.vinculos.map(x=>row(x.nome,x.papel==='convite'?'Você recebeu um convite':roles[x.papel]+(['paused','suspended'].includes(x.status)?' · '+situations[x.status]:''),action(x.papel==='convite'?'Ver convite':'Abrir','open',x.id))).join(''),'Onde eu participo'):'')+booked)
+  +stack(link('Avisos','news','',avisos.novos?(avisos.novos===1?'1 aviso novo':avisos.novos+' avisos novos'):'Nada novo')+(me.dono?link('Pedidos e empresas','queue','','Só você vê esta parte'):'')+(e?'':card('<p>Solicitar não gera cobrança.'+(charging()?'':' O piloto é gratuito.')+'</p>'+Object.values(plans).map(x=>row(x[0],x.slice(2).join(' · '),'<strong>'+money(x[1])+'/mês</strong>')).join(''),'Planos'))),'cols')
 }
 async function openNews(){
  avisos=await rpc('empresa_avisos');c=emp=null;settled();show('news')
  if(avisos.novos)rpc('empresa_avisos_ler').then(()=>{if(avisos)avisos.novos=0}).catch(()=>{})
 }
 function newsView(){
- const to=a=>({solicitacao:action('Ver pedido','follow'),fila:me.dono?action('Ver pedidos','queue'):'',empresa:ctx.empresa?action('Abrir empresa','open',ctx.empresa.id):'',titularidade:away('Ver convite ou troca','titular')})[a.destino]||''
- return title('Avisos','Sobre seus pedidos e empresas.',action('Meus espaços','spaces'))+card(avisos.itens.map(a=>row(a.titulo,[a.texto,when(a.em)].filter(Boolean).join('\n'),(a.lido?'':tag('Novo'))+to(a))).join('')||empty('Você ainda não tem avisos.'))
+ const to=a=>({solicitacao:action('Ver pedido','follow'),fila:me.dono?action('Ver pedidos','queue'):'',empresa:ctx.empresa?action('Abrir empresa','open',ctx.empresa.id):'',titularidade:away('Ver convite ou troca','titular'),espaco:ctx.empresa?.id===a.empresa||ctx.vinculos.some(x=>x.id===a.empresa)?action('Abrir','openNotice',a.id):''})[a.destino]||''
+ return title('Avisos','Sobre seus pedidos, suas empresas e os horários de que você participa.',action('Escolher avisos','newsPrefs')+action('Meus espaços','spaces'))+card(avisos.itens.map(a=>row(a.titulo,[a.texto,when(a.em)].filter(Boolean).join('\n'),(a.lido?'':tag('Novo'))+to(a))).join('')||empty('Você ainda não tem avisos.'))
 }
 
 /* ---------- pedido em duas etapas ---------- */
@@ -408,7 +500,7 @@ function requestView(){
  if(n===2)return '<div class="narrow">'+head+card(pageForm('request',row('Responsável','@'+me.name+' será o titular da empresa.')
   +'<label>Contato profissional<input name="contato_analise" value="'+h(d.contato_analise)+'" required minlength="3" maxlength="110">'+hint('Telefone ou e-mail de trabalho. Só a administração do Altiplano vê.')+'</label>'
   +'<label>Canal público, se quiser<input name="contato_publico" value="'+h(d.contato_publico)+'" maxlength="110">'+hint('Aparece para seus clientes. Deixe vazio se não quiser mostrar.')+'</label>'
-  +'<fieldset><legend>Plano pretendido</legend>'+Object.entries(plans).map(([id,p])=>'<label class="choice"><input type="radio" name="plano_solicitado" value="'+id+'" '+(d.plano_solicitado===id?'checked':'')+' required><span><b>'+p[0]+' · '+money(p[1])+'/mês</b><small>'+p.slice(2).join(' · ')+'</small></span></label>').join('')+hint('Nada é cobrado agora. Dá para mudar depois.')+'</fieldset>'
+  +'<fieldset><legend>Plano pretendido</legend>'+Object.entries(plans).map(([id,p])=>'<label class="choice"><input type="radio" name="plano_solicitado" value="'+id+'" '+(d.plano_solicitado===id?'checked':'')+' required><span><b>'+p[0]+' · '+money(p[1])+'/mês</b><small>'+p.slice(2).join(' · ')+'</small></span></label>').join('')+hint('Solicitar não gera cobrança. Dá para mudar depois.')+'</fieldset>'
   +'<div class="row">'+btn('Revisar pedido')+action('Voltar','step1')+b('Salvar e sair','saveDraft','','ghost')+'</div>'))+'</div>'
  return '<div class="narrow">'+head+stack(card(row('Nome',d.nome)+row('Cidade ou região',d.cidade)+row('O que faz',d.descricao)+action('Editar','step1'),'Sua empresa')+card(row('Titular','@'+me.name)+row('Contato profissional',d.contato_analise+'\nSó a administração vê')+row('Canal público',d.contato_publico||'Não informado')+row('Plano',plans[d.plano_solicitado][0]+' · '+money(plans[d.plano_solicitado][1])+'/mês')+action('Editar','step2'),'Responsável')
   +pageForm('send',note('Ao enviar, seu pedido entra na fila e recebe um protocolo. Você acompanha tudo por aqui.')+'<div class="row">'+btn('Enviar para análise')+action('Salvar e sair','spaces')+'</div>'))+'</div>'
@@ -459,19 +551,19 @@ function queueView(){
  const all=state.tab==='empresas'
  const swap=state.tab==='trocas',list=fila.itens.map(v=>swap?row(v.empresa,'De @'+v.titular+' para @'+v.sucessor+' · aceito em '+when(v.confirmada_em)+'\nContato: '+v.contato_sucessor+(v.motivo?'\nMotivo: '+v.motivo:''),action('Aprovar','swapOk',v.id)+b('Recusar','swapNo',v.id,'bad')):all?row(v.nome,[v.titular?'@'+v.titular:'Sem titular',v.cidade,plans[v.plano]?.[0],v.pedido_ferramentas?'Pediu revisão das ferramentas':''].filter(Boolean).join(' · '),tag(situations[v.status],v.status!=='active')+action('Abrir','adminCompany',v.id))
   :row(v.dados.nome,'@'+v.usuario+' · '+v.dados.cidade+' · '+v.protocolo+' · '+when(v.enviada_em),action('Analisar','review',v.id))).join('')
- return title('Pedidos e empresas','Só a administração do Altiplano vê esta tela.',action('Meus espaços','spaces'))+'<div class="tabs">'+tabs.map(([v,l])=>'<button type="button" data-a="queueTab" data-id="'+v+'" class="'+(state.tab===v?'':'alt')+'" aria-pressed="'+(state.tab===v)+'">'+l+'</button>').join('')+'</div><div class="space"></div>'+card((list||empty(swap?'Nenhuma troca para aprovar.':all?'Nenhuma empresa ainda.':'Nenhum pedido aqui.'))+(fila.itens.length<fila.total?action('Mostrar mais','moreQueue'):''))
+ return title('Pedidos e empresas','Só a administração do Altiplano vê esta tela.',action('Voltar ao app','toPanel'))+'<div class="tabs">'+tabs.map(([v,l])=>'<button type="button" data-a="queueTab" data-id="'+v+'" class="'+(state.tab===v?'':'alt')+'" aria-pressed="'+(state.tab===v)+'">'+l+'</button>').join('')+'</div><div class="space"></div>'+card((list||empty(swap?'Nenhuma troca para aprovar.':all?'Nenhuma empresa ainda.':'Nenhum pedido aqui.'))+(fila.itens.length<fila.total?action('Mostrar mais','moreQueue'):''))
 }
-const toolChecks=list=>'<fieldset><legend>Ferramentas extras</legend>'+hint('Clientes, Agenda e Atendimento já vêm em todas.')+'<div class="checks">'+modules.map(m=>check(m,'modulos',list.includes(m),m)).join('')+'</div></fieldset>'
+const toolChecks=list=>'<fieldset><legend>Ferramentas extras</legend>'+hint('Clientes, Agenda e Atendimento já vêm em todas. Ferramentas desligadas não aparecem no menu. Sem Reservas, o cliente não marca sozinho. Sem Turmas, cada horário tem uma vaga.')+toolGroups.map(([t,tools])=>'<h3 class="eyebrow">'+h(t)+'</h3>'+tools.map(([m,text])=>'<label class="check"><input type="checkbox" name="modulos" value="'+h(m)+'" '+(list.includes(m)?'checked':'')+'><span>'+h(m)+hint(text)+'</span></label>').join('')).join('')+'</fieldset>'
 const planSelect=v=>select('Plano','plano',Object.entries(plans).map(([k,p])=>[k,p[0]+' · '+money(p[1])]),v)
 function reviewView(){
  const s=caso,d=s.dados,mine=s.usuario===me.name,open=s.status==='pending'
- return title(d.nome,s.protocolo+' · '+labels[s.status],action('Voltar à fila','queue'))+grid(stack(card(row('Quem pediu','@'+s.usuario)+row('Cidade ou região',d.cidade)+row('O que faz',d.descricao)+row('Contato profissional',d.contato_analise)+row('Canal público',d.contato_publico||'Não informado')+row('Plano pretendido',plans[d.plano_solicitado]?.[0]||'')+row('Enviado em',when(s.enviada_em))+(s.motivo?row('Motivo registrado',s.motivo):'')+(open&&!mine?action('Corrigir dados','adjust'):''),'Dados do pedido'))
-  +stack(mine?note('Este pedido é seu. Outra pessoa da administração precisa avaliar.'):!open?note('Este pedido não está em análise.'):card(pageForm('approve',field('Ramo','ramo','','text','required maxlength="60"','Exemplo: Academia')+'<label>Referência interna do titular<input name="pessoa" required minlength="3" maxlength="64" pattern="[a-zA-Z0-9_\\-]+" placeholder="Exemplo: maria-souza-01">'+hint('Um apelido seu para a pessoa que você conferiu. Impede duas empresas para a mesma pessoa. Não use CPF nem e-mail.')+'</label>'+planSelect(d.plano_solicitado)+toolChecks([])+btn('Aprovar empresa')),'Aprovar')+card('<div class="row">'+action('Pedir ajustes','decide','ajustes')+b('Recusar','decide','rejeitar','bad')+'</div>','Outras respostas')),'cols')
+ return title(d.nome,s.protocolo+' · '+labels[s.status],action('Voltar à fila','queue'))+grid(stack(card(row('Quem pediu','@'+s.usuario)+row('Cidade ou região',d.cidade)+row('O que faz',d.descricao)+row('Contato profissional',d.contato_analise)+row('Canal público',d.contato_publico||'Não informado')+row('Plano pedido',plans[d.plano_solicitado]?.[0]||'')+row('Enviado em',when(s.enviada_em))+(s.motivo?row('Motivo registrado',s.motivo):'')+(open&&!mine?action('Corrigir dados','adjust'):''),'Dados do pedido'))
+  +stack(mine?note('Este pedido é seu. Outra pessoa da administração precisa avaliar.'):!open?note('Este pedido não está em análise.'):card(pageForm('approve',field('Ramo','ramo','','text','required maxlength="60"','Exemplo: Academia')+'<label>Referência interna do titular<input name="pessoa" required minlength="3" maxlength="64" pattern="[a-zA-Z0-9_\\-]+" placeholder="Exemplo: maria-souza-01">'+hint('Um apelido seu para a pessoa que você conferiu. Impede duas empresas para a mesma pessoa. Não use CPF nem e-mail.')+'</label>'+planSelect(d.plano_solicitado)+hint('No pedido: '+(plans[d.plano_solicitado]?.[0]||'não informado')+'. Se você mudar, o titular vê o plano aprovado antes de ativar.')+toolChecks(['Turmas','Reservas'])+btn('Aprovar empresa')),'Aprovar')+card('<div class="row">'+action('Pedir ajustes','decide','ajustes')+b('Recusar','decide','rejeitar','bad')+'</div>','Outras respostas')),'cols')
 }
 pageForms.approve=f=>{
  const save=async()=>{
   const fd=new FormData(f)
-  if(await ask('Aprovar '+caso.dados.nome+'?','A pessoa passa a ser titular e recebe um aviso.',[['yes','Aprovar'],['no','Voltar','alt']])!=='yes')return
+  if(await ask('Aprovar '+caso.dados.nome+'?','A pessoa passa a ser titular e recebe um aviso. '+(fd.get('plano')===caso.dados.plano_solicitado?'Plano: '+plans[fd.get('plano')][0]+'.':'Plano aprovado: '+plans[fd.get('plano')][0]+'. No pedido: '+(plans[caso.dados.plano_solicitado]?.[0]||'não informado')+'.'),[['yes','Aprovar'],['no','Voltar','alt']])!=='yes')return
   await rpc('empresa_solicitacao_aprovar',{p_solicitacao_id:caso.id,p_pessoa:fd.get('pessoa'),p_ramo:fd.get('ramo'),p_plano:fd.get('plano'),p_modulos:fd.getAll('modulos')})
   dirty=false;await openQueue('pending');toast('Empresa aprovada')
  }
@@ -481,9 +573,10 @@ async function openAdminCompany(id){
  caso=byId(fila.itens,id)||caso;trilha=await rpc('empresa_admin_auditoria',{p_empresa_id:id});settled();show('adminCompany',{id})
 }
 const actions={solicitacao_criada:'Pedido começado',solicitacao_enviada:'Pedido enviado',solicitacao_aprovada:'Pedido aprovado',solicitacao_rejeitada:'Pedido recusado',solicitacao_ajustes_pedidos:'Ajustes pedidos',solicitacao_ajustada:'Dados corrigidos pela administração',solicitacao_retirada:'Pedido retirado',empresa_ativada:'Empresa ativada',empresa_atualizada:'Identidade alterada',empresa_pausada:'Empresa pausada',empresa_reativada:'Empresa reativada',empresa_encerrada:'Empresa encerrada',empresa_suspensa:'Empresa suspensa',empresa_reativada_plataforma:'Reativada pela administração',empresa_ferramentas_pedidas:'Revisão de ferramentas pedida',empresa_configurada:'Ferramentas alteradas',empresa_plano_mudou:'Plano alterado',unidade_criada:'Unidade criada',unidade_editada:'Unidade alterada',unidade_removida:'Unidade removida',titularidade_indicada:'Novo titular indicado',titularidade_confirmada:'Novo titular confirmou',titularidade_aprovada:'Titular trocado',titularidade_recusada:'Troca de titular recusada',titularidade_expirada:'Troca de titular expirou',titular_excluiu_conta:'Titular excluiu a conta',empresa_horarios_cancelados:'Horários futuros cancelados',empresa_dados_apagados:'Dados apagados pelo prazo'}
+const planChange=a=>{const x=plans[a.antes?.plano]?.[0],y=plans[a.depois?.plano]?.[0];return !y?'':x&&x!==y?' · Plano: de '+x+' para '+y:' · Plano: '+y}
 function adminCompanyView(){
  const e=caso,mine=e.titular===me.name,run=['approved','active','paused'].includes(e.status),reason=e.motivo_suspensao||e.motivo_encerramento||e.motivo_pausa
- return title(e.nome,situations[e.status]+' · '+e.protocolo,action('Voltar à lista','queue'))+grid(stack(card(row('Titular',e.titular?'@'+e.titular:'Conta excluída')+row('Cidade ou região',e.cidade)+row('Contato profissional',e.contato_analise||'Não informado')+row('Plano',plans[e.plano]?.[0]+(e.piloto?' · piloto gratuito':''))+row('Pessoas ligadas',String(e.integrantes))+(reason?row('Motivo',reason):''),'Empresa')+card(trilha.map(a=>row(actions[a.acao]||a.acao,(a.usuario?'@'+a.usuario:'Sistema')+' · '+when(a.em)+(a.depois?.motivo?' · '+a.depois.motivo:''))).join('')||empty('Sem registros.'),'Histórico'))
+ return title(e.nome,situations[e.status]+' · '+e.protocolo,action('Voltar à lista','queue'))+grid(stack(card(row('Titular',e.titular?'@'+e.titular:'Conta excluída')+row('Cidade ou região',e.cidade)+row('Contato profissional',e.contato_analise||'Não informado')+row('Plano',plans[e.plano]?.[0]+(e.piloto?' · piloto gratuito':''))+row('Pessoas ligadas',String(e.integrantes))+(reason?row('Motivo',reason):''),'Empresa')+card(trilha.map(a=>row(actions[a.acao]||a.acao,(a.usuario?'@'+a.usuario:'Sistema')+' · '+when(a.em)+(a.depois?.motivo?' · '+a.depois.motivo:'')+planChange(a))).join('')||empty('Sem registros.'),'Histórico'))
   +stack((run&&!mine?card((e.pedido_ferramentas?note('Pedido do titular: '+e.pedido_ferramentas.text):'')+pageForm('configure',field('Ramo','ramo',e.ramo,'text','required maxlength="60"')+toolChecks(e.modulos||[])+btn('Salvar ferramentas')),'Ramo e ferramentas'):'')+card(run?'<p>A suspensão bloqueia o uso por todos. Os dados ficam guardados.</p>'+b('Suspender empresa','suspend','','bad'):e.titular?'<p>'+(e.status==='closed'?'A empresa volta como aprovada, e o titular ativa de novo.':'A empresa volta à situação anterior.')+'</p>'+b('Reativar empresa','restore'):note('O titular excluiu a conta. Esta empresa não pode voltar.'),'Situação')+(e.status==='closed'||mine?'':card('<p>Use quando o titular sumiu ou perdeu a conta. Os horários futuros são cancelados, e todos perdem o acesso.</p>'+b('Encerrar empresa','adminClose','','bad'),'Encerrar'))),'cols')
 }
 const adminDone=async(e,msg)=>{caso={...caso,...e};const i=fila.itens.findIndex(x=>x.id===caso.id);if(i>=0)fila.itens[i]=caso;trilha=await rpc('empresa_admin_auditoria',{p_empresa_id:caso.id});settled();paint(false);toast(msg)}
@@ -491,11 +584,24 @@ pageForms.configure=f=>{
  const save=async()=>{const fd=new FormData(f);await adminDone(await rpc('empresa_admin_configurar',{p_empresa_id:caso.id,p_ramo:fd.get('ramo'),p_modulos:fd.getAll('modulos')}),'Ferramentas salvas')}
  openForm(save,'Salvar ferramentas');f.oninput=()=>{dirty=true};f.onsubmit=e=>{e.preventDefault();run(save)}
 }
-function prices(act){
- return grid(Object.entries(plans).map(([id,p])=>'<section class="card plan"><h2>'+p[0]+'</h2><span class="price">'+money(p[1])+'</span><p>por mês, por empresa</p><ul>'+p.slice(2).map(s=>'<li>'+s+'</li>').join('')+'<li>Agenda, Clientes e Atendimento</li></ul>'+(act?act(id):'')+'</section>').join(''))
+function prices(act,first){
+ return grid(Object.entries(plans).sort(([x],[y])=>(y===first)-(x===first)).map(([id,p])=>'<section class="card plan"><h2>'+p[0]+'</h2><span class="price">'+money(p[1])+'</span><p>por mês, por empresa</p><ul>'+p.slice(2).map(s=>'<li>'+s+'</li>').join('')+'<li>Agenda, Clientes e Atendimento</li></ul>'+(act?act(id):'')+'</section>').join(''))
 }
 
 /* ---------- início da empresa ---------- */
+// Primeiros passos: o próximo em destaque, os outros em uma lista que abre e fecha.
+const firstSteps=()=>[
+ {name:'Contar sobre a empresa',why:'Três perguntas rápidas colocam primeiro o que você mais usa. Nenhuma ferramenta some.',done:!!c.about,act:['go','about'],skip:!c.about},
+ {name:'Cadastrar primeiro cliente',why:'Com clientes na lista, você já pode atender e marcar horários.',done:c.clients.length>0,act:['customer']},
+ {name:'Criar horário',why:'O horário aparece na agenda da empresa.',done:c.events.length>0,act:['schedule']},
+ {name:'Convidar equipe',why:'Cada pessoa vê só a própria agenda. Se você trabalha por conta própria, marque aqui.',done:c.team.length>0||c.solo,act:['employee'],solo:!c.team.length},
+ {name:'Colocar logotipo',why:'Seus clientes reconhecem a empresa mais rápido.',done:!!emp?.logotipo,act:['go','identity']}]
+const soloButton=()=>c.solo?action('Tenho equipe','solo','0'):action('Trabalho por conta própria','solo','1')
+const stepList=list=>'<ul class="steplist">'+list.map(s=>'<li class="'+(s.done?'done':'')+'"><span class="mark">'+(s.done?icon('check'):'')+'</span><span>'+h(s.name)+'<small>'+(s.done?s.solo?'Você trabalha por conta própria':'Feito':'Falta fazer')+'</small></span><span class="row">'+(s.done?(s.solo?soloButton():''):action('Fazer agora',...s.act))+'</span></li>').join('')+'</ul>'
+function setupCard(list){
+ const next=list.find(s=>!s.done),rest=list.filter(s=>s!==next),done=list.filter(s=>s.done).length
+ return '<section class="card setup"><h2>Primeiros passos</h2><small>'+done+' de '+list.length+' feitos</small><h3>'+h(next.name)+'</h3><p>'+h(next.why)+'</p><div class="row">'+b(next.name,...next.act)+(next.solo?soloButton():'')+(next.skip?action('Pular','aboutSkip'):'')+'</div><details><summary>Ver os outros passos</summary>'+stepList(rest)+'</details></section>'
+}
 const unitName=x=>byId(c.units,x.unit)?.name||''
 const metric=(n,s,page)=>'<button class="metric" data-a="go" data-id="'+page+'"><b>'+h(n)+'</b><small>'+h(s)+'</small></button>'
 const kinds=()=>c.modules.filter(m=>modules.slice(3).includes(m))
@@ -503,9 +609,24 @@ const events=()=>c.events.filter(current).sort((a,b)=>a.start.localeCompare(b.st
 const openCases=()=>c.tickets.filter(t=>current(t)&&t.state!=='Resolvido').sort((x,y)=>(x.due||'z').localeCompare(y.due||'z')||x.updated.localeCompare(y.updated))
 const unread=()=>c.notices.filter(n=>current(n)&&!n.seen&&(!n.publishAt||n.publishAt<=now()))
 const openHelp=()=>(c.support||[]).filter(s=>s.state!=='Resolvido')
+// A gratuidade só é prometida com a cobrança desligada no servidor.
+const charging=()=>!!(emp?.cobranca??ctx?.cobranca)
+const trial=()=>{
+ if(!charging())return 'O piloto é gratuito: nada é cobrado nem renovado sozinho.'
+ // Texto pronto para quando a cobrança existir. A ativação fica com a tela de assinatura.
+ const price=money(plans[emp.plano][1])+' por mês'
+ return emp.teste_ate?'Teste grátis até '+new Date(emp.teste_ate).toLocaleDateString('pt-BR')+'. Depois, '+price+'. Só vira pago se você confirmar.':'O plano custa '+price+'. Para ativar, fale com o suporte.'
+}
 function stopped(){
- if(!owner())return title(c.name,'Indisponível',action('Meus espaços','spaces'))+card(note('Esta empresa não está em funcionamento agora.'))
- if(emp.status==='approved')return title(emp.nome,'Aprovada · Protocolo '+emp.protocolo)+stack(note('Escolha o plano para ativar. O piloto é gratuito: nada é cobrado nem renovado sozinho.')+prices(id=>b('Ativar piloto gratuito','activate',id,id===emp.plano?'':'alt')+(id===emp.plano?hint('Plano do seu pedido'):'')))
+ if(!owner()){
+  const off=c.status==='suspended'
+  return title(c.name,off?'Suspensa':'Indisponível',action('Meus espaços','spaces'))+card(stack(note(off?'A empresa está suspensa'+(isClient()?' e não recebe reservas.':'.')+' Seu perfil pessoal continua normal.':'Esta empresa não está em funcionamento agora.')+'<div class="row">'+action('Voltar ao pessoal','toPersonal')+'</div>'))
+ }
+ if(emp.status==='approved'){
+  const asked=plans[emp.plano_solicitado]?.[0],same=!asked||emp.plano===emp.plano_solicitado,chosen=plans[emp.plano][0]
+  return title(emp.nome,'Aprovada · Protocolo '+emp.protocolo)+stack('<div class="notice'+(same?'':' warm')+'"><strong>'+h((same?'Plano do seu pedido: ':'Plano aprovado: ')+chosen)+'</strong>'+h((same?'':'. No pedido: '+asked)+'. Confirme ou escolha o outro.')+'</div>'+note(trial())
+   +prices(id=>(charging()?'':b(id===emp.plano?'Confirmar e ativar':'Trocar e ativar','activate',id,id===emp.plano?'':'alt'))+(id===emp.plano?hint(same?'Plano do seu pedido':'Plano aprovado'):''),emp.plano))
+ }
  const closed=emp.status==='closed'
  return title(emp.nome,situations[emp.status])+stack(card(row('Motivo',(closed?emp.motivo_encerramento:emp.motivo_suspensao)||'Não informado')+(closed&&emp.encerrado_em?row('Encerrada em',when(emp.encerrado_em)):'')+note(closed?'Os dados estão guardados. Para voltar, fale com o suporte.':'Ninguém consegue usar a empresa enquanto ela estiver suspensa. Os dados estão guardados.')+'<div class="row space">'+support+'</div>'))
 }
@@ -514,25 +635,34 @@ function paused(){
  return '<div class="notice warm between"><span>'+h(owner()?'A empresa está pausada e não recebe reservas novas. Motivo: '+(emp?.motivo_pausa||'não informado'):'A empresa está pausada e não recebe reservas novas.')+'</span>'+(owner()?b('Reativar','unpause'):'')+'</div>'
 }
 function home(){
- if(c.role==='convite')return '<div class="narrow">'+title('Convite de '+c.name)+card(stack(note(c.invite)+'<p>A empresa não vê nada do seu lado pessoal. Aceite só se você a conhecer.</p><div class="row">'+b('Aceitar convite','invite','yes')+action('Recusar','invite','no')+'</div>'))+'</div>'
+ if(c.role==='convite')return '<div class="narrow">'+title('Convite de '+c.name)+card(stack(note(c.invite)+'<p>A empresa não vê nada do seu lado pessoal. Aceite só se você a conhecer.'+(c.invite==='Cliente'?' Quem conduz um horário vê o nome de quem reservou.':'')+'</p><p>Ao aceitar, valem estes documentos, que abrem em outra aba:</p><div class="row"><a class="legal" href="/#/termos" target="_blank" rel="noopener">Termos de Uso</a><a class="legal" href="/#/privacidade" target="_blank" rel="noopener">Política de Privacidade</a></div><div class="row">'+b('Aceitar convite','invite','yes')+action('Recusar','invite','no')+'</div>'))+'</div>'
  if(!c.events)return stopped()
  if(isTeam())return myHome()
  const cases=openCases(),next=events().filter(e=>!e.cancelled&&e.end>now()&&(!isClient()||e.bookings[0]&&!e.bookings[0].hidden))
  const t=cases[0],e=next[0],notice=unread()[0],help=owner()?openHelp().filter(s=>s.state!=='Aguardando equipe'):[]
  const focus=t&&(!e||t.due&&t.due<=e.start||!isClient()&&!t.assigned)
- const banner=focus?hero('Próximo atendimento',t.subject,t.due?'Retorno até '+when(t.due):t.state,b('Ver atendimento','thread',t.id,'','arrow')):e?hero('Próximo horário',e.title,when(e.start)+' · '+e.room+(isClient()?' · '+e.bookings[0].status:''),b('Ver horário','event',e.id,'','arrow')):hero('Agenda livre',isClient()?'Encontre um horário':'Organize o próximo dia',isClient()?'Veja os horários disponíveis da empresa.':'Adicione o primeiro horário para começar a receber reservas.',isClient()?b('Consultar agenda','go','agenda'):b('Adicionar compromisso','schedule'))
- const setup=owner()&&!c.clients.length?card('<div class="row">'+b('Cadastrar primeiro cliente','customer')+action('Criar horário','schedule')+action('Convidar equipe','employee')+(emp?.logotipo?'':action('Colocar logotipo','go','identity'))+'</div>','Primeiros passos'):''
- return title(isClient()?'Minha atividade':'Visão geral',[c.name,c.sector,state.unit?byId(c.units,state.unit)?.name:''].filter(Boolean).join(' · '),b('Novo atendimento','newCase','','','plus'))+unitBar()+stack(paused()+setup+banner+(help.length?card(help.slice(0,3).map(helpRow).join(''),'Equipe esperando resposta'):'')+grid(metric(next.length,isClient()?'Suas reservas':'Próximos horários','agenda')+metric(cases.length,'Atendimentos abertos','tickets')+metric(unread().length,'Avisos novos','notices'),'metrics')+grid(card(cases.slice(0,4).map(caseRow).join('')||empty('Nenhum atendimento aberto.',action('Ver histórico','go','tickets')),'Atendimento')+card((notice?row(notice.title,when(notice.at),action('Ler','go','notices')):'')+next.slice(0,4).map(eventRow).join('')||empty('Nenhum horário previsto.',action('Ver agenda','go','agenda')),'Para acompanhar'))+extraLinks())
+ const todo=owner()?firstSteps():[],pending=todo.some(s=>!s.done)
+ const banner=focus?hero('Próximo atendimento',t.subject,t.due?'Retorno até '+when(t.due):t.state,b('Ver atendimento','thread',t.id,'','arrow')):e?hero('Próximo horário',e.title,when(e.start)+' · '+e.room+(isClient()?' · '+e.bookings[0].status:''),b('Ver horário','event',e.id,'','arrow')):hero('Agenda livre',isClient()?'Encontre um horário':'Organize o próximo dia',isClient()?'Veja os horários disponíveis da empresa.':'Adicione o primeiro horário para começar a receber reservas.',isClient()?b('Consultar agenda','go','agenda'):b('Adicionar compromisso','schedule','',pending?'quiet':''))
+ return title(isClient()?'Minha atividade':'Visão geral',[c.name,c.sector,state.unit?byId(c.units,state.unit)?.name:''].filter(Boolean).join(' · '),b('Novo atendimento','newCase','',pending?'alt':'','plus'))+unitBar()+stack(paused()+(pending?setupCard(todo):'')+banner+(help.length?card(help.slice(0,3).map(helpRow).join(''),'Equipe esperando resposta'):'')+grid(metric(next.length,isClient()?'Suas reservas':'Próximos horários','agenda')+metric(cases.length,'Atendimentos abertos','tickets')+metric(unread().length,'Avisos novos','notices'),'metrics')+grid(card(cases.slice(0,4).map(caseRow).join('')||empty('Nenhum atendimento aberto.',action('Ver histórico','go','tickets')),'Atendimento')+card((notice?row(notice.title,when(notice.at),action('Ler','go','notices')):'')+next.slice(0,4).map(eventRow).join('')||empty('Nenhum horário previsto.',action('Ver agenda','go','agenda')),'Para acompanhar'))+extraLinks()+(todo.length&&!pending?'<details class="card setup"><summary>'+icon('check')+'Primeiros passos concluídos</summary>'+stepList(todo)+'</details>':''))
 }
 
-/* ---------- pessoa da equipe: só a própria agenda, as próprias tarefas e o suporte ---------- */
+/* ---------- pessoa da equipe: a própria agenda com a chamada, as próprias tarefas e o suporte ---------- */
 const mine=()=>[...c.events].sort((a,b)=>a.start.localeCompare(b.start))
-const myEvent=e=>row(e.title,[when(e.start),e.room,e.place].filter(Boolean).join(' · '),tag(e.cancelled?'Cancelado':e.used+' de '+e.capacity+' vagas',e.cancelled)+action('Detalhes','myEvent',e.id))
+// O servidor só manda os nomes enquanto a chamada vale. Ela abre 30 minutos antes do início.
+const rollOpen=e=>!!e.people?.length&&Date.now()>=Date.parse(e.start)-18e5
+const rollLeft=e=>rollOpen(e)&&e.people.some(q=>!q.mark)
+const myEvent=e=>row(e.title,[when(e.start),e.room,e.place].filter(Boolean).join(' · '),tag(e.cancelled?'Cancelado':e.used+' de '+e.capacity+' vagas',e.cancelled)+(rollLeft(e)?b('Fazer chamada','myEvent',e.id):action('Detalhes','myEvent',e.id)))
 const myTask=t=>row(t.title,[when(t.due),t.place,t.text,t.reason].filter(Boolean).join(' · '),tag(t.state,t.state!=='Concluída'&&t.due<now())+action('Atualizar','move',t.id))
 const helpRow=s=>row(s.subject,[owner()?byId(c.team,s.member)?.name:'',when(s.updated)].filter(Boolean).join(' · '),tag(s.state,s.state===(owner()?'Aguardando titular':'Aguardando equipe')||owner()&&s.state==='Novo')+action('Abrir','helpThread',s.id))
+const seen=()=>grid(card('<ul class="plain">'+[...(well?.disponivel?['Uma faixa mensal do grupo, se você escolher participar do bem-estar']:[]),'Seu nome e o contato que o titular anotou','Os horários e as tarefas que ela passa a você','A situação que você marca nas tarefas','A chamada que você faz','Quantas pessoas leram cada aviso','O que você escreve no suporte'].map(x=>'<li>'+x+'</li>').join('')+'</ul>','A empresa vê')+card('<ul class="plain">'+['Seus check-ins, treinos e corridas','Seus dados de saúde','Sua agenda e suas metas pessoais','Seus grupos e suas conversas'].map(x=>'<li>'+x+'</li>').join('')+'</ul>','A empresa nunca vê'))
+function welcome(){
+ return title('Boas-vindas, '+c.member.split(' ')[0],'Este é o seu espaço em '+c.name+'.')+stack('<p>Aqui ficam os seus horários, as suas tarefas, os avisos para a equipe e as conversas com o titular. Sua conta pessoal continua separada. Para trocar, toque no nome da empresa, no topo.</p>'+seen()+'<div class="row">'+b('Entendi, começar','welcome')+'</div>')
+}
 function myHome(){
- const next=mine().filter(e=>!e.cancelled&&e.end>now()),todo=c.tasks.filter(t=>t.state!=='Concluída').sort((a,b)=>a.due.localeCompare(b.due)),e=next[0]
- return title('Olá, '+c.member.split(' ')[0],c.name)+stack(paused()+(e?hero('Seu próximo horário',e.title,[when(e.start),e.room,e.place].filter(Boolean).join(' · '),b('Ver horário','myEvent',e.id,'','arrow')):hero('Agenda livre','Nenhum horário marcado','Quando o titular colocar você em um horário, ele aparece aqui.',b('Ver agenda','go','myAgenda')))+grid(card(todo.slice(0,4).map(myTask).join('')||empty('Nenhuma tarefa aberta.'),'Suas tarefas')+card(openHelp().slice(0,3).map(helpRow).join('')||empty('Precisa de algo? Fale com o titular.',b('Pedir ajuda','helpOpen')),'Suporte')))
+ if(c.welcome)return welcome()
+ const fresh=unread()
+ const next=mine().filter(e=>!e.cancelled&&e.end>now()),todo=c.tasks.filter(t=>t.state!=='Concluída').sort((a,b)=>a.due.localeCompare(b.due)),e=next[0],late=mine().filter(x=>x.end<=now()&&rollLeft(x))
+ return title('Olá, '+c.member.split(' ')[0],c.name)+stack(paused()+(fresh.length?card(fresh.slice(0,3).map(n=>row(n.title,when(n.publishAt||n.at),action('Ler','go','notices'))).join(''),'Avisos da empresa'):'')+(e?hero('Seu próximo horário',e.title,[when(e.start),e.room,e.place].filter(Boolean).join(' · '),b(rollLeft(e)?'Fazer chamada':'Ver horário','myEvent',e.id,'','arrow')):hero('Agenda livre','Nenhum horário marcado','Quando o titular colocar você em um horário, ele aparece aqui.',b('Ver agenda','go','myAgenda')))+(late.length?card(late.map(myEvent).join(''),'Chamada para terminar'):'')+grid(card(todo.slice(0,4).map(myTask).join('')||empty('Nenhuma tarefa aberta.'),'Suas tarefas')+card(openHelp().slice(0,3).map(helpRow).join('')||empty('Precisa de algo? Fale com o titular.',b('Pedir ajuda','helpOpen')),'Suporte')))
 }
 function period(){
  const d=new Date(state.date+'T12:00:00'),from=new Date(d),to=new Date(d)
@@ -545,11 +675,25 @@ const calendarBar=extra=>'<div class="tabs">'+[['day','Dia'],['week','Semana'],[
 const monthName=d=>d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})
 function myAgenda(){
  const [d,from,to]=period(),list=mine().filter(e=>within(e.start,from,to))
- return title('Sua agenda',monthName(d))+card(calendarBar('')+(list.map(myEvent).join('')||empty('Você não tem horários neste período.',state.span==='month'?'':action('Ver o mês','span','month'))))
+ return title('Sua agenda',monthName(d))+card(calendarBar('')+(older()?loading():list.map(myEvent).join('')||empty('Você não tem horários neste período.',state.span==='month'?'':action('Ver o mês','span','month'))))
 }
 function showMyEvent(id){
  const e=byId(c.events,id)
- popup(e.title,row([e.place,e.room].filter(Boolean).join(' · '),when(e.start)+' até '+when(e.end))+(e.previous?note('Remarcado de '+when(e.previous)+'.'):'')+note(e.cancelled?'Cancelado. '+(e.reason||''):e.used+' de '+e.capacity+' vagas ocupadas')+(e.info?'<p class="pre">'+h(e.info)+'</p>':'')+action('Perguntar ao titular','helpOpen',e.id))
+ popup(e.title,row([e.place,e.room].filter(Boolean).join(' · '),when(e.start)+' até '+when(e.end))+(e.previous?note('Remarcado de '+when(e.previous)+'.'):'')+note(e.cancelled?'Cancelado. '+(e.reason||''):e.used+' de '+e.capacity+' vagas ocupadas')+(e.info?'<p class="pre">'+h(e.info)+'</p>':'')+roll(e)+action('Perguntar ao titular','helpOpen',e.id))
+}
+// Um toque marca. Tocar de novo na mesma opção desmarca.
+function roll(e){
+ if(!e.people)return ''
+ if(!e.people.length)return note('Ninguém reservou ainda.')
+ const open=rollOpen(e),n=e.people.filter(q=>q.mark).length
+ return '<h3 class="space">'+(open?'Chamada · '+n+' de '+e.people.length:'Quem reservou · '+e.people.length)+'</h3>'+(open?'':hint('A chamada abre 30 minutos antes do início.'))
+  +'<div class="space">'+e.people.map(q=>row(q.name,({presente:'Presente',ausente:'Ausente'})[q.mark]||(open?'Sem marcação':''),open?[['presente','Presente'],['ausente','Ausente']].map(([v,l])=>'<button type="button" data-a="roll" data-id="'+h(e.id+'/'+q.id+'/'+v)+'" class="'+(q.mark===v?'':'alt')+'" aria-pressed="'+(q.mark===v)+'" aria-label="'+h(q.name+': '+l)+'">'+l+'</button>').join(''):'')).join('')+'</div>'
+}
+async function markRoll(key){
+ const [id,client,v]=key.split('/'),was=byId(byId(c.events,id).people,client).mark,top=modal.scrollTop
+ await update('presence',{id,client,mark:was===v?'':v},null,'Chamada salva')
+ const e=byId(c.events,id);if(!e?.people)return
+ showMyEvent(id);modal.scrollTop=top;modal.querySelector('[data-id="'+CSS.escape(id+'/'+client+'/'+v)+'"]')?.focus({preventScroll:true})
 }
 function myTasks(){
  const list=[...c.tasks].filter(t=>state.filter==='done'?t.state==='Concluída':t.state!=='Concluída').sort((a,b)=>a.due.localeCompare(b.due))
@@ -557,7 +701,7 @@ function myTasks(){
 }
 function helpView(){
  const list=(c.support||[]).filter(s=>state.filter==='done'?s.state==='Resolvido':s.state!=='Resolvido')
- return title('Suporte',owner()?'Conversas com a sua equipe. Cada pessoa vê só a própria.':'Conversa só entre você e o titular.',owner()&&!c.team.some(active)?'':b(owner()?'Nova conversa':'Pedir ajuda','helpOpen','','','plus'))+card('<div class="filters">'+select('Mostrar','filter',[['','Abertas'],['done','Resolvidas']],state.filter,'data-filter="filter"')+'</div>'+(list.map(helpRow).join('')||empty('Nenhuma conversa aqui.')))
+ return title('Suporte',owner()?'Conversas com a sua equipe. Cada pessoa vê só a própria.':'Conversa só entre você e o titular.',owner()&&!c.team.some(active)?'':(owner()?'':action('O que a empresa vê','whatSeen'))+b(owner()?'Nova conversa':'Pedir ajuda','helpOpen','','','plus'))+card('<div class="filters">'+select('Mostrar','filter',[['','Abertas'],['done','Resolvidas']],state.filter,'data-filter="filter"')+'</div>'+(list.map(helpRow).join('')||empty('Nenhuma conversa aqui.')))
 }
 function helpThread(){
  const s=byId(c.support,state.id),me=owner()?'empresa':'equipe',done=s.state==='Resolvido'
@@ -616,13 +760,83 @@ function unitForm(id){
   await change('empresa_unidade_salvar',{p_id:u?.id||null,p_dados:{nome_curto:d.nome_curto,endereco:d.endereco,salas:d.salas.split('\n').map(x=>x.trim()).filter(Boolean),horarios:hours},p_idempotency_key:formKey},'units',u?'Unidade salva':'Unidade criada')
  },u?'Salvar unidade':'Criar unidade')
 }
+const said=k=>about[k].find(x=>x[0]===c.about?.[k])?.[1]||''
+function aboutView(){
+ const ask=(label,k)=>select(label,k,[['','Prefiro não dizer'],...about[k]],c.about?.[k]||'','')
+ return title('Perfil da empresa','Muda a ordem dos atalhos. As ferramentas continuam as mesmas.',action('Voltar','go','config'))+'<div class="narrow">'+card(pageForm('about',ask('Qual é o ramo?','field')+ask('Quantas pessoas trabalham com você?','size')+ask('O que você quer organizar primeiro?','start')+btn('Salvar perfil')))+'</div>'
+}
+pageForms.about=f=>{
+ const save=()=>update('setup',Object.fromEntries(new FormData(f)),'home','Perfil salvo')
+ openForm(save,'Salvar perfil');f.oninput=()=>{dirty=true};f.onsubmit=e=>{e.preventDefault();run(save)}
+}
+const won=()=>(c.badges||[]).filter(x=>x.at).length
+function badgesView(){
+ return title('Conquistas','Só você vê. A equipe e os clientes não recebem nada sobre isso.',action('Voltar','go','more'))+card('<ul class="badges">'+(c.badges||[]).map(x=>{const [t,s]=badgeText[x.id],unit=/30$/.test(x.id)?' dias':''
+  return '<li class="'+(x.at?'done':'')+'"><span class="mark">'+(x.at?icon('check'):'')+'</span><div><h3>'+h(t)+'</h3><small>'+h(x.at?'Conquistada em '+new Date(x.at).toLocaleDateString('pt-BR'):s+' · '+x.value+' de '+x.goal+unit)+'</small>'+(x.at?'':'<div class="bar"><i style="width:'+100*x.value/x.goal+'%"></i></div>')+'</div></li>'}).join('')+'</ul>')
+}
+const wellRange=['0 a 25%','26 a 50%','51 a 75%','76 a 100%'],wellNone='Ainda não há dados suficientes'
+function wellView(){
+ if(!well?.disponivel)return title('Bem-estar da equipe','',action('Voltar','go','config'))+card(empty('Este painel não está disponível.'))
+ const line=(t,v)=>v===null?row(t,wellNone):row(t,wellRange[v]+' das semanas','<span class="faixa4" aria-hidden="true">'+[0,1,2,3].map(i=>'<i class="'+(i<=v?'on':'')+'"></i>').join('')+'</span>')
+ const months=(well.meses||[]).map(m=>{const none=m.treino===null&&m.estudo===null&&m.metas===null
+  return card(none?note(wellNone+'.'):line('Semanas com treino ou corrida',m.treino)+line('Semanas com estudo',m.estudo)+line('Semanas com as metas cumpridas',m.metas),new Date(m.mes+'T12:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'}))}).join('')
+ return title('Bem-estar da equipe','Faixas do grupo por mês, sem nomes e sem números de ninguém.',action('Voltar','go','config'))+grid(stack(months||card(note(wellNone+'.')))+card('<ul class="plain"><li>Participar é escolha de cada pessoa, e a escolha é privada.</li><li>Você não vê quem participa, nem quantas pessoas.</li><li>O resultado sai no começo do mês seguinte e não muda depois.</li><li>Só há resultado com gente suficiente no mês inteiro.</li><li>Não pergunte à equipe quem participa. Ninguém precisa explicar a escolha.</li></ul>','Como funciona'),'cols')
+}
+// A versão muda junto com este texto, e o servidor recusa a antiga.
+const wellText='2026-12-29'
+function wellAsk(){
+ const on=well.participa
+ popup('Bem-estar da equipe','<p>'+(on?'Você participa. ':'Você não participa. ')+'É opcional e não muda nada no seu trabalho.</p><ul class="plain"><li>O app olha se em cada semana você treinou ou correu, se estudou e se cumpriu as suas metas.</li><li>Isso vira uma faixa do grupo inteiro, uma vez por mês, só com 10 participantes ou mais.</li><li>A empresa não recebe o seu nome, os seus números, nem se você participa.</li><li>Você pode sair quando quiser, e a sua participação termina se você deixar a empresa.</li><li>As faixas de meses já fechados ficam por até 12 meses, sem ligação com você.</li></ul>'+(on?'':check('Concordo com o uso dos meus registros de treino, corrida, estudo e metas só para calcular essa faixa','aceite').replace('type="checkbox"','type="checkbox" required')),async()=>{
+  const out=await rpc('empresa_bem_estar_participar',{p_empresa:c.id,p_participa:!on,p_versao:on?null:wellText})
+  well=out;settled();paint(false);toast(on?'Você saiu':'Você participa')
+ },on?'Deixar de participar':'Participar')
+}
+const wellLink=()=>!well?.disponivel?'':owner()?link('Bem-estar da equipe','go','well','Faixas do mês, sem nomes'):link('Bem-estar da equipe','wellAsk','',well.participa?'Você participa':'Você não participa')
+async function newsPrefs(){
+ const off=(await rpc('empresa_avisos_preferencias')).desligados
+ popup('Escolher avisos',newsKinds.map(([k,t])=>check(t,'ligados',!off.includes(k),k)).join('')+hint('Vale para todas as empresas de que você participa. Sem o aviso de reservas, confira a agenda antes de sair de casa.')+note('Avisos sobre a sua conta e sobre a situação da empresa sempre chegam.'),async(_,fd)=>{
+  const on=fd.getAll('ligados')
+  await rpc('empresa_avisos_preferencias_salvar',{p_desligados:newsKinds.map(x=>x[0]).filter(k=>!on.includes(k))})
+  settled();toast('Avisos salvos')
+ },'Salvar avisos')
+}
+const newsLink=()=>link('Avisos que você recebe','newsPrefs','','Agenda, tarefas, equipe, suporte e reservas')
+// Simulação: nada é guardado nem cobrado, e o limite do plano continua o mesmo.
+const extraPrice=7900,seats={empresa:[8,30],max:[30,50]}
+function extraCost(n){
+ if(!Number.isInteger(n)||n<1)return note('Escreva quantas pessoas, com você.')
+ if(n>50)return note('Acima de 50 pessoas, o preço é combinado com o Altiplano.')
+ const price=k=>n>seats[k][1]?null:plans[k][1]+Math.max(0,n-seats[k][0])*extraPrice
+ const line=k=>{const p=price(k),x=Math.max(0,n-seats[k][0]);return row(plans[k][0],p===null?'Vai até '+seats[k][1]+' pessoas':x?x+(x===1?' pessoa extra':' pessoas extras'):'Sem pessoas extras',p===null?'':'<strong>'+money(p)+'/mês</strong>')}
+ return line('empresa')+line('max')+(n>20&&n<=30?'<div class="space"></div>'+note('Com '+n+' pessoas, o Empresa Max sai mais barato e inclui 5 unidades.'):'')
+}
+const extrasCard=()=>card('<div class="line"><p>'+money(extraPrice)+' por mês por pessoa acima do que o plano inclui.</p>'+tag('Em breve')+'</div>'+field('Quantas pessoas, com você?','people',1+c.team.filter(m=>m.active).length,'number','min="1" max="99" inputmode="numeric" data-extras')+'<div id="extras" role="status">'+extraCost(1+c.team.filter(m=>m.active).length)+'</div>'+hint('Entram na conta você, a equipe e os convites em aberto. Isto é só uma simulação: ainda não dá para contratar.'),'Pessoas extras')
 function planView(){
- return title('Plano',plans[c.plan][0]+(c.pilot?' · piloto gratuito':''),action('Voltar','go','config'))+stack(note('No piloto, trocar de plano não gera cobrança.')+prices(id=>c.plan===id?tag('Plano atual'):b('Mudar para '+plans[id][0],'changePlan',id)))
+ return title('Plano',plans[c.plan][0]+(c.pilot?' · piloto gratuito':''),action('Voltar','go','config'))+stack(note(charging()?'A mudança de plano passa pela assinatura. Fale com o suporte.':'No piloto, trocar de plano não gera cobrança.')+prices(id=>c.plan===id?tag('Plano atual'):charging()?'':b('Mudar para '+plans[id][0],'changePlan',id))+extrasCard())
 }
+const kindLink=m=>link(m,'kind',m,c.orders.filter(o=>current(o)&&o.kind===m&&o.stage!=='Concluído').length+' em aberto')
+const noticesLink=()=>link('Avisos','go','notices',unread().length+(unread().length===1?' novo':' novos'))
+const tasksLink=()=>link('Tarefas','go','tasks',c.tasks.filter(t=>current(t)&&t.state!=='Concluída').length+' em aberto')
+const toolLink=m=>link(m,'agendaTool',m,agendaTools[m][1])
+// Para o titular, vem antes o que a empresa quer organizar primeiro, e depois o que combina com o ramo.
 function extraLinks(){
- return '<div class="shortcuts">'+(isClient()?'':link('Tarefas','go','tasks',c.tasks.filter(t=>current(t)&&t.state!=='Concluída').length+' em aberto'))+kinds().map(m=>link(m,'kind',m,c.orders.filter(o=>current(o)&&o.kind===m&&o.stage!=='Concluído').length+' em aberto')).join('')+(c.modules.includes('Turmas')?link('Turmas','go','agenda','Horários e reservas'):'')+link('Avisos','go','notices',unread().length+(unread().length===1?' novo':' novos'))+'</div>'
+ const list=[...(isClient()?[]:[['Tarefas',tasksLink()]]),...kinds().map(m=>[m,kindLink(m)]),...(has('Turmas')?[['Turmas',isClient()?link('Turmas','go','agenda','Horários e reservas'):toolLink('Turmas')]]:[]),['Avisos',noticesLink()]]
+ const first=[...({agenda:['Turmas'],clientes:['Avisos'],tarefas:['Tarefas'],vendas:['Orçamentos','Pedidos','Inscrições']})[c.about?.start]||[],...suits[c.about?.field]||[]]
+ const rank=k=>first.includes(k)?first.indexOf(k):99
+ return '<div class="shortcuts">'+list.sort((x,y)=>rank(x[0])-rank(y[0])).map(x=>x[1]).join('')+'</div>'
 }
-function more(){return title('Mais',c.name)+grid(stack(link('Atendimento','go','tickets','Conversas com a empresa')+(isClient()?'':link('Equipe','go','team')+link('Suporte da equipe','go','help',openHelp().length+' em aberto')+link('Relatórios','go','reports'))+link('Configurações','go','config')+link('Trocar de espaço','switcher'))+extraLinks())}
+// O que já está no menu principal não se repete aqui.
+function moreGroups(){
+ const account=grupo('Conta',[link('Configurações','go','config'),link('Trocar de espaço','switcher')])
+ if(isClient())return grupo('Comunicados',[noticesLink()])+grupo('Seus registros',kinds().map(kindLink))+account
+ const tools=Object.fromEntries(toolGroups.map(([t,list])=>[t,list.map(x=>x[0]).filter(has)]))
+ return grupo('Agenda',tools.Agenda.map(toolLink))+grupo('Clientes',[noticesLink()])+grupo('Vendas',tools.Vendas.map(kindLink))+grupo('Operação',tools['Operação'].map(kindLink))
+  +grupo('Equipe',[link('Equipe','go','team'),tasksLink(),link('Avisar a equipe','teamNotice','','Comunicado que só a equipe vê'),link('Suporte da equipe','go','help',openHelp().length+' em aberto')])+grupo('Análise',[link('Relatórios','go','reports','Resultados do mês','no-menu'),c.badges?link('Conquistas','go','badges',won()+' de '+c.badges.length):''])+account
+}
+function more(){
+ if(isTeam())return title('Mais',c.name)+card(stack(noticesLink()+link('Meus espaços','spaces','','Convites, reservas e avisos da sua conta')+link('Trocar de espaço','switcher','','Pessoal e outras empresas')+newsLink()+wellLink()))
+ return title('Mais',c.name)+'<div class="grupos">'+moreGroups()+'</div>'
+}
 const normalize=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
 function lookup(label){return '<label>'+label+'<input id="lookup" type="search" placeholder="Pesquisar…" value="'+h(state.search)+'"></label>'}
 function filterField(label,opts){return select(label,'filter',[['','Todos'],...opts],state.filter,'data-filter="filter"')}
@@ -632,9 +846,9 @@ function clients(){
 function clientResults(){return c.clients.filter(x=>(!state.filter||state.filter===(!x.active?'Inativos':x.pending?'Convites':'Ativos'))&&normalize([x.name,x.contact,...c.tickets.filter(t=>t.client===x.id).map(t=>t.subject+' '+(t.protocol||'')),...c.events.filter(e=>e.bookings.some(b=>b.id===x.id)).map(e=>e.title)].join(' ')).includes(normalize(state.search))).map(x=>row(x.name,x.contact||'Sem contato',tag(!x.active?'Inativo':x.pending?'Convite':'Ativo',!active(x))+action('Ver ficha','detail',x.id))).join('')||empty('Nenhum cliente encontrado.',action('Adicionar cliente','customer'))}
 function detail(){
  const m=byId(c.clients,state.id)
- return title(m.name,m.contact||'Sem contato',action('Voltar à lista','backClients'))+stack((active(m)?'<div class="row">'+b('Novo atendimento','newCase',m.id)+(kinds().length?action('Novo registro','order',m.id):'')+'</div>':note(m.active?'Aguardando aceite do convite.':'Vínculo inativo.'))+grid(card(c.tickets.filter(t=>t.client===m.id).map(caseRow).join('')||empty('Nenhum atendimento para este cliente.'),'Histórico de atendimento')+card(c.events.filter(e=>e.bookings.some(x=>x.id===m.id)).sort((a,b)=>b.start.localeCompare(a.start)).map(e=>row(e.title,when(e.start)+' · '+(e.cancelled?'Cancelado':e.bookings.find(x=>x.id===m.id).mark||e.bookings.find(x=>x.id===m.id).status),action('Detalhes','event',e.id))).join('')||empty('Nenhuma reserva realizada.'),'Agenda do cliente'))+c.orders.filter(x=>x.client===m.id).map(orderRow).join('')+(owner()&&m.active?card(row('Encerrar vínculo','O histórico será mantido.',b('Desativar','remove',m.id,'bad'))):''))
+ return title(m.name,m.contact||'Sem contato',action('Voltar à lista','backClients'))+stack((active(m)?'<div class="row">'+b('Novo atendimento','newCase',m.id)+(kinds().length?action('Novo registro','order',m.id):'')+action('Editar cadastro','editClient',m.id)+'</div>':note(m.active?'Aguardando aceite do convite.':'Vínculo inativo.')+(m.active?'<div class="row">'+action('Editar cadastro','editClient',m.id)+'</div>':''))+grid(card(c.tickets.filter(t=>t.client===m.id).map(caseRow).join('')||empty('Nenhum atendimento para este cliente.'),'Histórico de atendimento')+card(older()?loading():c.events.filter(e=>e.bookings.some(x=>x.id===m.id)).sort((a,b)=>b.start.localeCompare(a.start)).map(e=>row(e.title,when(e.start)+' · '+(e.cancelled?'Cancelado':e.bookings.find(x=>x.id===m.id).mark||e.bookings.find(x=>x.id===m.id).status),action('Detalhes','event',e.id))).join('')||empty('Nenhuma reserva realizada.'),'Agenda do cliente'))+c.orders.filter(x=>x.client===m.id).map(orderRow).join('')+(owner()&&m.active?card(row('Encerrar vínculo','O histórico será mantido.',b('Desativar','remove',m.id,'bad'))):''))
 }
-function teamView(){return title('Equipe',(1+c.team.filter(m=>m.active).length)+' integrantes e convites, incluindo o titular.',owner()?b('Convidar pessoa','employee'):'')+card(row('Titular','Gestão da empresa')+c.team.map(m=>row(m.name,(m.scope?byId(c.units,m.scope)?.name:'Todas as unidades')+(m.contact?' · '+m.contact:''),tag(!m.active?'Inativo':m.pending?'Convidado':'Ativo')+(active(m)&&c.units.length>1?action('Mudar acesso','scope',m.id):'')+(m.active?b('Desativar','removeStaff',m.id,'bad'):''))).join(''))}
+function teamView(){return title('Equipe',(1+c.team.filter(m=>m.active).length)+' integrantes e convites, incluindo o titular.',owner()?b('Convidar pessoa','employee'):'')+card(row('Titular','Gestão da empresa')+c.team.map(m=>row(m.name,(m.scope?byId(c.units,m.scope)?.name:'Todas as unidades')+(m.contact?' · '+m.contact:''),tag(!m.active?'Inativo':m.pending?'Convidado':'Ativo')+(m.active?action('Editar cadastro','editStaff',m.id):'')+(active(m)&&c.units.length>1?action('Mudar acesso','scope',m.id):'')+(m.active?b('Desativar','removeStaff',m.id,'bad'):''))).join(''))}
 function caseRow(t){
  const due=t.due?' · '+(t.due<now()?'Atrasado desde ':'Retorno ')+when(t.due):''
  return row((t.protocol?'#'+t.protocol+' · ':'')+t.subject,(isClient()?when(t.updated):cust(t.client))+due,tag(t.state,!!t.due&&t.due<now())+action('Abrir','thread',t.id))
@@ -676,14 +890,14 @@ function eventRow(e){return row(e.title,when(e.start)+' · '+e.room+' · '+unitN
 function agenda(){
  const [d,from,to]=period()
  const due=isClient()?[]:openCases().filter(t=>t.due&&within(t.due,from,to))
- const list=events().filter(x=>within(x.start,from,to)&&(!state.filter||state.filter==='Minhas reservas'&&x.bookings.length||state.filter==='Disponíveis'&&used(x)<x.capacity&&!x.cancelled||state.filter==='Na fila'&&waiting(x)||state.filter==='Cancelados'&&x.cancelled||state.filter==='Sem responsável'&&!x.responsible&&!x.cancelled))
- return title('Agenda',monthName(d)+' · Horários locais',isClient()?'':b('Adicionar compromisso','schedule','','','plus'))+paused()+unitBar()+card(calendarBar(filterField('Mostrar',[...(isClient()?['Minhas reservas']:['Sem responsável']),'Disponíveis','Na fila','Cancelados']))+(list.map(eventRow).join('')||empty('Sem horários neste período.',isClient()?action('Ver o mês','span','month'):action('Criar horário','schedule'))))+(due.length?'<div class="space">'+card(due.map(caseRow).join(''),'Retornos prometidos')+'</div>':'')
+ const list=events().filter(x=>within(x.start,from,to)&&(!state.filter||state.filter==='Minhas reservas'&&x.bookings.length||state.filter==='Disponíveis'&&used(x)<x.capacity&&!x.cancelled||state.filter==='Na fila'&&waiting(x)||state.filter==='Cancelados'&&x.cancelled||state.filter==='Sem responsável'&&!x.responsible&&!x.cancelled||state.filter==='Com reservas'&&used(x)>0&&!x.cancelled||state.filter==='Turmas'&&x.capacity>1||state.filter==='Sem chamada'&&x.start<=now()&&!x.cancelled&&x.bookings.some(q=>q.status!=='fila'&&!q.mark)))
+ return title('Agenda',monthName(d)+' · Horários locais',isClient()?'':b('Adicionar compromisso','schedule','','','plus'))+paused()+unitBar()+card(calendarBar(filterField('Mostrar',[...(isClient()?['Minhas reservas']:['Sem responsável',...Object.keys(agendaTools).filter(has).map(m=>agendaTools[m][0])]),'Disponíveis','Na fila','Cancelados']))+(older()?loading():list.map(eventRow).join('')||empty('Sem horários neste período.',isClient()?action('Ver o mês','span','month'):action('Criar horário','schedule'))))+(due.length?'<div class="space">'+card(due.map(caseRow).join(''),'Retornos prometidos')+'</div>':'')
 }
 function schedule(id){
  const e=byId(c.events,id)
  const tomorrow=new Date(Date.now()+3600000)
  const start=e?dt(e.start):state.date>today()?state.date+'T09:00':dt(tomorrow)
- return popup(e?'Editar horário':'Adicionar compromisso',field('Atividade','title',e?.title,'text','required maxlength="100"')+select('Unidade','unit',c.units.map(v=>[v.id,v.name]),e?.unit||state.unit)+field('Local ou sala','room',e?.room,'text','required maxlength="90" list="rooms"')+'<datalist id="rooms">'+[...new Set(c.units.flatMap(u=>u.rooms||[]))].map(r=>'<option value="'+h(r)+'"></option>').join('')+'</datalist>'+select('Quem vai conduzir','responsible',[['','Definir depois'],...team()],e?.responsible||'','')+field('Início','start',start,'datetime-local')+grid(field('Minutos','duration',e?(Date.parse(e.end)-Date.parse(e.start))/60000:60,'number','min="5" max="1440" required')+field('Vagas','capacity',e?.capacity??1,'number','required min="1" max="1500"'))+(e?note('Alteração apenas deste horário. As reservas existentes acompanham a edição.'):field('Total de semanas, incluindo esta','weeks',1,'number','required min="1" max="12"'))+field('Prazo para aceitar uma vaga da fila, em minutos','hold',e?.hold||30,'number','required min="1" max="1440"')+area('Orientação visível a todos os clientes','info',e?.info,'maxlength="500"'),async d=>{
+ return popup(e?'Editar horário':'Adicionar compromisso',field('Atividade','title',e?.title,'text','required maxlength="100"')+hint('Os clientes veem este nome. Evite escrever o nome de uma pessoa.')+select('Unidade','unit',c.units.map(v=>[v.id,v.name]),e?.unit||state.unit)+field('Local ou sala','room',e?.room,'text','required maxlength="90" list="rooms"')+'<datalist id="rooms">'+[...new Set(c.units.flatMap(u=>u.rooms||[]))].map(r=>'<option value="'+h(r)+'"></option>').join('')+'</datalist>'+select('Quem vai conduzir','responsible',[['','Definir depois'],...team()],e?.responsible||'','')+field('Início','start',start,'datetime-local')+grid(field('Minutos','duration',e?(Date.parse(e.end)-Date.parse(e.start))/60000:60,'number','min="5" max="1440" required')+field('Vagas','capacity',e?.capacity??1,'number','required min="1" max="'+(has('Turmas')?1500:e?.capacity??1)+'"'))+(has('Turmas')?'':hint('A ferramenta Turmas está desligada: horários novos têm uma vaga.'))+(e?note('Alteração apenas deste horário. As reservas existentes acompanham a edição.'):field('Total de semanas, incluindo esta','weeks',1,'number','required min="1" max="12"'))+field('Prazo para aceitar uma vaga da fila, em minutos','hold',e?.hold||30,'number','required min="1" max="1440"')+area('Orientação visível a todos os clientes','info',e?.info,'maxlength="500"'),async d=>{
   state.date=d.start.slice(0,10);state.unit=d.unit
   await update('schedule',{...d,start:new Date(d.start).toISOString(),id:id||undefined},'agenda','Agenda atualizada')
  },e?'Salvar horário':'Criar horário')
@@ -696,13 +910,13 @@ function showEvent(id){
  const reserveText=used(e)<e.capacity?'Reservar vaga':'Entrar na fila'
  if(!e.cancelled){
   if(!isClient())buttons=(!past?(e.start>now()&&c.status==='active'?b('Adicionar reserva','book'):'')+action('Editar horário','schedule',id)+b('Cancelar horário','cancel',id,'bad'):'')
-  else if(!booking&&e.start>now()&&c.status==='active')buttons=b(reserveText,'reserve')
+  else if(!booking&&e.start>now()&&c.status==='active')buttons=has('Reservas')?b(reserveText,'reserve'):note('Esta empresa não recebe reservas pelo app. Fale com ela em Atendimento.')
  }
  if(isClient()&&booking)buttons+=action(booking.mark?'Pedir correção':'Perguntar sobre este horário','eventCase',id)
  const bookings=e.bookings.map(q=>{
   const live=!e.cancelled&&!past&&!q.mark
   let acts=live&&q.status==='reservado'?b('Confirmar presença','confirm',q.id):''
-  if(live)acts+=(c.status==='active'?action('Trocar horário','swap',q.id):'')+b(q.status==='fila'?'Sair da fila':'Desistir da vaga','release',q.id,'bad')
+  if(live)acts+=(c.status==='active'&&(!isClient()||has('Reservas'))?action('Trocar horário','swap',q.id):'')+b(q.status==='fila'?'Sair da fila':'Desistir da vaga','release',q.id,'bad')
   if(isClient())acts+=action(q.hidden?'Mostrar na minha agenda':'Ocultar da minha agenda','hide',q.id)
   if(!e.cancelled&&!isClient()&&c.modules.includes('Chamada')&&q.status!=='fila')acts+=action(q.mark?'Corrigir presença':'Registrar presença','presence',q.id)
   return row(isClient()?'Sua reserva':cust(q.id),q.status+(q.mark?' · '+q.mark:'')+(q.position?' · posição '+q.position:'')+(q.expires?' · confirme até '+when(q.expires):'')+(q.hidden?' · oculta':''),acts)
@@ -712,7 +926,7 @@ function showEvent(id){
 }
 function bookingAction(a,id){
  const e=byId(c.events,selectedEvent)
- const send=async(data={})=>{await update(a==='book'?'reserve':a,{id:e.id,client:id,...data},null,'Agenda atualizada');showEvent(e.id)}
+ const send=async(data={})=>{await update(a==='book'?'reserve':a,{id:e.id,client:id,seen:e.start,seenTo:data.to&&byId(c.events,data.to)?.start,...data},null,'Agenda atualizada');showEvent(e.id)}
  if(a==='book'){
   const choices=available().filter(([k])=>!e.bookings.some(q=>q.id===k))
   if(!choices.length)return popup('Adicionar reserva',empty('Cadastre um cliente ativo que ainda não tenha reserva.',action('Adicionar cliente','customer')))
@@ -726,18 +940,18 @@ function bookingAction(a,id){
   const q=byId(e.bookings,id)
   return popup(cust(id),select('Chamada','mark',[['presente','Presente'],['ausente','Ausente'],['','Sem marcação']],q.mark,'')+(q.log||[]).map(r=>row(r.by,when(r.at)+' · '+(r.after||'Sem marcação'))).join(''),send,'Salvar presença')
  }
- if(a==='cancel')return popup('Cancelar horário',area('Motivo para os clientes','reason','','required maxlength="220"')+check('Cancelar também os próximos desta série','future'),d=>send({reason:d.reason,future:!!d.future}),'Confirmar cancelamento')
+ if(a==='cancel')return popup('Cancelar horário',area('Motivo para os clientes','reason','','required maxlength="220"')+check('Cancelar também os próximos desta série','future')+note('Quem reservou e quem conduz recebem um aviso no app.'),d=>send({reason:d.reason,future:!!d.future}),'Confirmar cancelamento')
  if(a==='release')return confirmAction('Sair deste horário','A vaga será liberada. Se você quiser só esconder o horário, volte aos detalhes.',()=>send(),'Confirmar desistência')
  return send()
 }
 function taskView(){
  return title('Tarefas','Acompanhe o responsável e o prazo de cada entrega.',b('Nova tarefa','task'))+unitBar()+card(c.tasks.filter(current).sort((a,b)=>Number(a.state==='Concluída')-Number(b.state==='Concluída')||a.due.localeCompare(b.due)).map(t=>row(t.title,staffName(t.responsible)+' · '+when(t.due)+' · '+[t.text,t.reason,t.event?byId(c.events,t.event)?.title:''].filter(Boolean).join(' · '),tag(t.state,t.state!=='Concluída'&&t.due<now())+action('Atualizar','move',t.id))).join('')||empty('Não há tarefas nesta unidade.',action('Adicionar tarefa','task')))
 }
-function noticeForm(id){
+function noticeForm(id,to='clientes'){
  const n=byId(c.notices,id)
- const audience=select('Quem deve receber','audience',[['clientes','Todos os clientes'],['individual','Um cliente vinculado'],['evento','Clientes com vaga em um horário']])
+ const audience=select('Quem deve receber','audience',[['clientes','Todos os clientes'],['individual','Um cliente vinculado'],['evento','Clientes com vaga em um horário'],['equipe','Toda a equipe']],to,'')
  const titleField=field('Título','title',n?.title,'text','required maxlength="140"')
- popup(n?'Editar aviso':'Publicar aviso',(n?'':unitSelect()+audience+'<div id="target"></div>')+titleField+area('Comunicado','text',n?.text,'required maxlength="1800"')+(!n||n.publishAt>now()?field('Programar publicação, se desejar','publishAt',n?dt(n.publishAt):'','datetime-local',''):'')+note('O aviso aparece no app dos clientes. Para falar com a equipe, use o Suporte. A edição reinicia a contagem de leituras.'),d=>update(n?'noticeEdit':'notice',{...d,id,publishAt:d.publishAt?new Date(d.publishAt).toISOString():null}),n?'Salvar alterações':'Publicar aviso')
+ popup(n?'Editar aviso':'Publicar aviso',(n?'':unitSelect()+audience+'<div id="target"></div>')+titleField+area('Comunicado','text',n?.text,'required maxlength="1800"')+(!n||n.publishAt>now()?field('Programar publicação, se desejar','publishAt',n?dt(n.publishAt):'','datetime-local',''):'')+note((n?'':'Só quem você escolher vê o aviso. '+(c.units.length>1?'Quem trabalha em uma unidade só recebe os avisos dela. ':'')+'Para falar com uma pessoa da equipe, use o Suporte. ')+'A edição reinicia a contagem de leituras.'),d=>update(n?'noticeEdit':'notice',{...d,id,publishAt:d.publishAt?new Date(d.publishAt).toISOString():null}),n?'Salvar alterações':'Publicar aviso')
  if(!n)modal.querySelector('[name=audience]').onchange=ev=>{
   const v=ev.target.value
   draw($('target'),v==='individual'?select('Cliente','targetId',available()):v==='evento'?select('Horário','targetId',events().filter(e=>!e.cancelled).map(e=>[e.id,e.title+' · '+when(e.start)])):'')
@@ -746,9 +960,10 @@ function noticeForm(id){
 function noticeRow(n){
  const future=n.publishAt>now()
  const edit=owner()
- return card(stack('<p class="pre">'+h(n.text)+'</p>'+row(unitName(n),(future?'Programado · ':'')+when(n.publishAt||n.at)+(n.revised?' · revisado':'')+(isClient()?'':' · '+n.reads+' leituras'),future?'':n.seen?tag('Lido'):action('Marcar como lido','read',n.id))+(edit?'<div class="row">'+action('Editar aviso','editNotice',n.id)+b('Retirar aviso','retireNotice',n.id,'bad')+'</div>':'')),n.title)
+ return card(stack('<p class="pre">'+h(n.text)+'</p>'+row(unitName(n),(future?'Programado · ':'')+when(n.publishAt||n.at)+(n.revised?' · revisado':'')+(isClient()?'':(n.audience==='equipe'?' · Só a equipe':'')+' · '+n.reads+(n.reads===1?' leitura':' leituras')),future?'':n.seen?tag('Lido'):action('Marcar como lido','read',n.id))+(edit?'<div class="row">'+action('Editar aviso','editNotice',n.id)+b('Retirar aviso','retireNotice',n.id,'bad')+'</div>':'')),n.title)
 }
 function notices(){
+ if(isTeam())return title('Avisos','Comunicados do titular para a equipe.')+stack(c.notices.map(n=>card(stack('<p class="pre">'+h(n.text)+'</p>'+row(n.place||c.name,when(n.publishAt||n.at)+(n.revised?' · revisado':''),n.seen?tag('Lido'):action('Marcar como lido','read',n.id))),n.title)).join('')||empty('Ainda não há comunicados.',action('Atualizar','refresh')))
  const pending=isClient()?events().filter(e=>e.bookings[0]?.promoted&&!e.cancelled&&e.bookings[0].status==='reservado'&&e.end>now()).map(e=>row('Sua vaga foi liberada',e.title+' · '+when(e.start),action('Ver reserva','event',e.id))):openCases().filter(t=>t.assigned&&t.due).map(caseRow)
  return title('Avisos','Comunicados da empresa.',isClient()?'':b('Publicar aviso','notice'))+unitBar()+(pending.length?card(pending.join(''),'Precisa da sua atenção')+'<div class="space"></div>':'')+stack(c.notices.filter(current).map(noticeRow).join('')||empty('Ainda não há comunicados.',action('Atualizar','refresh')))
 }
@@ -761,7 +976,7 @@ function orders(){
 }
 function makeOrder(id,ticket=null){
  if(!available().length)return popup('Novo registro',empty('Adicione um cliente para começar.',b('Adicionar cliente','customer')))
- return popup('Novo registro',select('Tipo','kind',kinds(),state.id)+(ticket?note(cust(ticket.client)+' · '+ticket.subject):select('Cliente','client',available(),id)+unitSelect())+field('Título','title')+area('Detalhes','details','','maxlength="900"')+field('Valor em reais, se houver','amount','0,00','text','required inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?"'),async d=>{await update('order',{...d,...(ticket?{ticket:ticket.id,client:ticket.client,unit:ticket.unit}:{}),amount:Math.round(Number(d.amount.replace(',','.'))*100)});if(!ticket)go('orders',d.kind)},'Salvar registro')
+ return popup('Novo registro',note('Se o cliente usa o app, ele vê o título, os detalhes, o valor e a etapa. Para anotar algo só seu, use uma nota interna no atendimento.')+select('Tipo','kind',kinds(),state.id)+(ticket?note(cust(ticket.client)+' · '+ticket.subject):select('Cliente','client',available(),id)+unitSelect())+field('Título','title')+area('Detalhes','details','','maxlength="900"')+field('Valor em reais, se houver','amount','0,00','text','required inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?"'),async d=>{await update('order',{...d,...(ticket?{ticket:ticket.id,client:ticket.client,unit:ticket.unit}:{}),amount:Math.round(Number(d.amount.replace(',','.'))*100)});if(!ticket)go('orders',d.kind)},'Salvar registro')
 }
 function summary(unit=''){
  const match=(x,t)=>(!unit||x.unit===unit)&&localDate(new Date(t)).slice(0,7)===state.month
@@ -772,7 +987,8 @@ function reports(){
  const data=summary(state.unit),percent=(a,b)=>b?Math.round(100*a/b)+'%':'Sem base'
  const progress=(label,a,b)=>row(label,a+' de '+b,tag(percent(a,b)))+'<div class="bar"><i style="width:'+(b?100*a/b:0)+'%"></i></div>'
  const comparison=c.plan==='max'&&c.units.length>1?card(c.units.map(u=>{const d=summary(u.id);return progress(u.name,d[2][1],d[1][1])}).join(''),'Ocupação por unidade'):''
- return title('Relatórios',c.name+' · '+state.month,action('Baixar CSV','csv')+action('Imprimir ou salvar PDF','print'))+'<div class="filters">'+field('Mês','month',state.month,'month','required data-filter="month"')+(c.units.length>1?select('Unidade','unit',[['','Todas as unidades'],...c.units.map(u=>[u.id,u.name])],state.unit,'data-filter="unit"'):'')+'</div>'+grid(stack(card(progress('Reservas sobre vagas',data[2][1],data[1][1])+progress('Resolvidos sobre iniciados',data[6][1],data[5][1])+progress('Presenças sobre reservas',data[3][1],data[2][1])+'<p class="space">Horários pelo início, atendimentos pela abertura e tarefas pelo vencimento. A fila e os horários cancelados ficam fora das reservas.</p>','Resultados do mês')+comparison)+card('<table><thead><tr><th>Indicador</th><th>Total</th></tr></thead><tbody>'+data.map(([k,v])=>'<tr><td>'+k+'</td><td>'+v+'</td></tr>').join('')+'</tbody></table><div class="row space">'+action('Ver agenda','reportAgenda')+action('Ver fila','go','tickets')+'</div>',byId(c.units,state.unit)?.name||'Todas as unidades'))
+ const wait=older()
+ return title('Relatórios',c.name+' · '+state.month,wait?'':action('Baixar CSV','csv')+action('Imprimir ou salvar PDF','print'))+'<div class="filters">'+field('Mês','month',state.month,'month','required data-filter="month"')+(c.units.length>1?select('Unidade','unit',[['','Todas as unidades'],...c.units.map(u=>[u.id,u.name])],state.unit,'data-filter="unit"'):'')+'</div>'+(wait?card(loading()):grid(stack(card(progress('Reservas sobre vagas',data[2][1],data[1][1])+progress('Resolvidos sobre iniciados',data[6][1],data[5][1])+progress('Presenças sobre reservas',data[3][1],data[2][1])+'<p class="space">Horários pelo início, atendimentos pela abertura e tarefas pelo vencimento. A fila e os horários cancelados ficam fora das reservas.</p>','Resultados do mês')+comparison)+card('<table><thead><tr><th>Indicador</th><th>Total</th></tr></thead><tbody>'+data.map(([k,v])=>'<tr><td>'+k+'</td><td>'+v+'</td></tr>').join('')+'</tbody></table><div class="row space">'+action('Ver agenda','reportAgenda')+action('Ver fila','go','tickets')+'</div>',byId(c.units,state.unit)?.name||'Todas as unidades')))
 }
 function download(file){
  const csv=['Indicador;Total;Mês',...summary(state.unit).map(([k,v])=>[k,v,state.month].join(';'))].join('\r\n')
@@ -785,12 +1001,17 @@ function download(file){
 
 
 /* ---------- configurações ---------- */
+const toolRow=([name,text])=>'<div class="line tool"><div><h3>'+h(name)+'</h3><small>'+h(text)+'</small></div>'+tag(has(name)?'Ligada':'Desligada',!has(name))+'</div>'
 function config(){
- const general=card(row('Aparência','Claro ou escuro',action('Alternar tema','theme'))+link('Meus espaços','spaces')+'<div class="row space">'+support+'</div>','Geral')
- if(!owner())return title('Configurações',c.name)+grid(general+card((c.units||[]).map(u=>row(u.name,[u.address,hoursText(u.hours)].filter(Boolean).join('\n'))).join(''),'Onde fica'))
+ const look=card(row('Tema','Claro ou escuro',action('Alternar tema','theme')),'Aparência')+card(newsLink(),'Avisos')
+ const account=card(link('Meus espaços','spaces')+'<div class="row space">'+support+'</div>','Conta e ajuda')
+ if(!owner())return title('Configurações',c.name)+grid(stack(look+account)+card((c.units||[]).map(u=>row(u.name,[u.address,hoursText(u.hours)].filter(Boolean).join('\n'))).join(''),'Onde fica'))
  const state2=c.status==='paused'?row('Empresa pausada','Motivo: '+(emp.motivo_pausa||'não informado'),b('Reativar','unpause')):c.status==='active'?row('Pausar','Os clientes não fazem reservas novas. Nada é apagado.',action('Pausar empresa','pause')):''
- return title('Configurações',c.name)+grid(stack(card(stack(link('Identidade','go','identity','Nome, logotipo e canal público')+link('Unidades','go','units',c.units.length===1?c.units[0].name:c.units.length+' unidades')+link('Equipe','go','team',(1+c.team.filter(m=>m.active).length)+' com o titular')+link('Plano','go','plan',plans[c.plan][0]+(c.pilot?' · piloto gratuito':''))),'Empresa')+card(state2+'<div class="row space">'+away('Passar para outra pessoa','titular/transferir')+away('Encerrar empresa','titular/encerrar','bad')+'</div>','Funcionamento e titularidade'))
-  +stack(card(note(['Clientes','Agenda','Atendimento',...c.modules].join(' · '))+'<div class="space"></div>'+(c.changeRequest?note('Pedido em análise: '+c.changeRequest.text):action('Pedir outra ferramenta','tools')),'Ferramentas')+general))
+ const tips=(suits[c.about?.field]||[]).filter(m=>!has(m))
+ const tools=card('<p>Agenda, Clientes e Atendimento já vêm em todas as empresas. Ferramentas desligadas não aparecem no menu.</p>'+(tips.length?note('Para o seu ramo, costumam ajudar: '+tips.join(', ')+'.'):'')+toolGroups.map(([t,list])=>'<h3 class="eyebrow">'+h(t)+'</h3>'+list.map(toolRow).join('')).join('')+'<div class="space">'+(c.changeRequest?note('Pedido em análise: '+c.changeRequest.text):action('Pedir ferramenta','tools')+hint('A administração do Altiplano liga e desliga as ferramentas.'))+'</div>','Ferramentas')
+ return title('Configurações',c.name)+grid(stack(grupo('Empresa',[link('Identidade','go','identity','Nome, logotipo e canal público'),link('Perfil da empresa','go','about',said('field')||'Ramo, tamanho e por onde começar'),link('Unidades','go','units',c.units.length===1?c.units[0].name:c.units.length+' unidades'),link('Plano','go','plan',plans[c.plan][0]+(c.pilot?' · piloto gratuito':''))])
+   +grupo('Equipe',[link('Equipe e acesso','go','team',(1+c.team.filter(m=>m.active).length)+' com o titular'),wellLink()])+look+account)
+  +stack(tools+card(state2+'<div class="row space">'+away('Passar para outra pessoa','titular/transferir')+away('Encerrar empresa','titular/encerrar','bad')+'</div>','Funcionamento e titularidade')))
 }
 async function logo(file){
  if(file.size>5*1024*1024||!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error('Use PNG, JPG ou WebP de até 5 MB.')
@@ -811,9 +1032,9 @@ async function refresh(){
  paint(false);toast('Atualizado')
 }
 // Ações que saem da tela atual: antes delas, pergunta sobre o que não foi salvo.
-const exits=['go','close','refresh','spaces','switcher','open','request','follow','news','queue','queueTab','review','adminCompany','toPersonal','step1','step2','theme']
+const exits=['go','agendaTool','kind','close','refresh','spaces','switcher','open','request','follow','news','queue','queueTab','review','adminCompany','toPersonal','toPanel','step1','step2','theme']
 async function handle(a,id){
- if(dirty&&exits.includes(a)&&!(state.page==='pedido'&&['step1','step2'].includes(a)))return leave(()=>act(a,id))
+ if(dirty&&(exits.includes(a)||a==='more'&&(!wide.matches||isTeam()))&&!(state.page==='pedido'&&['step1','step2'].includes(a)))return leave(()=>act(a,id))
  return act(a,id)
 }
 async function act(a,id){
@@ -825,7 +1046,13 @@ async function act(a,id){
  case 'spaces':return spaces()
  case 'switcher':return switcher()
  case 'toPersonal':return toPersonal()
+ case 'toPanel':forget();return location.assign('/#/dono')
  case 'open':return openCompany(id)
+ // o aviso leva direto à parte que mudou
+ case 'openNotice':{
+  const a=byId(avisos.itens,id),team=ctx.vinculos.find(x=>x.id===a.empresa)?.papel==='equipe'
+  return openCompany(a.empresa,(a.tipo==='espaco_suporte'?{espaco_suporte:'help'}:team?{espaco_agenda:'myAgenda',espaco_tarefa:'myTasks',espaco_recado:'notices'}:{espaco_reserva:'agenda',espaco_mudou:'agenda'})[a.tipo]||'home',{span:'month'})
+ }
  case 'theme':pref('tema',document.documentElement.classList.contains('dark')?'light':'dark');applyTheme();return
  case 'request':return openRequest()
  case 'follow':return follow()
@@ -840,20 +1067,21 @@ async function act(a,id){
  case 'adminCompany':return openAdminCompany(id)
  case 'adjust':{const d=caso.dados;return popup('Corrigir dados',note('A correção fica registrada no histórico.')+field('Nome da empresa','nome',d.nome,'text','required maxlength="64"')+field('Cidade ou região','cidade',d.cidade,'text','required maxlength="70"')+area('O que faz','descricao',d.descricao)+field('Contato profissional','contato_analise',d.contato_analise,'text','required maxlength="110"')+field('Canal público','contato_publico',d.contato_publico,'text','maxlength="110"'),async v=>{caso={...caso,...await rpc('empresa_solicitacao_ajustar',{p_solicitacao_id:caso.id,p_dados:v,p_versao:caso.versao})};settled();paint(false);toast('Dados corrigidos')},'Salvar correção')}
  case 'decide':{const no=id==='rejeitar';return popup(no?'Recusar pedido':'Pedir ajustes',area(no?'Motivo':'O que precisa mudar?','motivo','','required minlength="3" maxlength="300"')+hint('A pessoa lê este texto.'),async d=>{await rpc(no?'empresa_solicitacao_rejeitar':'empresa_solicitacao_pedir_ajustes',{p_solicitacao_id:caso.id,p_motivo:d.motivo});await openQueue('pending');toast(no?'Pedido recusado':'Ajustes pedidos')},no?'Recusar pedido':'Enviar pedido de ajustes')}
- case 'suspend':return popup('Suspender '+caso.nome,note('Titular, equipe e clientes perdem o acesso até você reativar.')+area('Motivo','motivo','','required minlength="3" maxlength="300"')+hint('O titular lê este texto.'),async d=>adminDone(await rpc('empresa_admin_suspender',{p_empresa_id:caso.id,p_motivo:d.motivo}),'Empresa suspensa'),'Suspender empresa')
+ case 'suspend':return popup('Suspender '+caso.nome,note('Titular, equipe e clientes perdem o acesso até você reativar.')+area('Motivo','motivo','','required minlength="3" maxlength="300"')+hint('O titular verá este motivo. Equipe e clientes só veem que a empresa está suspensa.'),async d=>adminDone(await rpc('empresa_admin_suspender',{p_empresa_id:caso.id,p_motivo:d.motivo}),'Empresa suspensa'),'Suspender empresa')
  case 'restore':return confirmAction('Reativar '+caso.nome,'O titular recebe um aviso.',async()=>adminDone(await rpc('empresa_admin_reativar',{p_empresa_id:caso.id}),'Empresa reativada'),'Reativar empresa')
  case 'adminClose':return popup('Encerrar '+caso.nome,note('Titular, equipe e clientes perdem o acesso. Os dados ficam guardados.')+area('Motivo','motivo','','required minlength="3" maxlength="300"')+field('Para confirmar, escreva '+caso.nome,'confirmacao','','text','required autocomplete="off"'),async d=>adminDone(await rpc('empresa_admin_encerrar',{p_empresa_id:caso.id,p_motivo:d.motivo,p_confirmacao:d.confirmacao}),'Empresa encerrada'),'Encerrar empresa')
  case 'swapOk':{const t=byId(fila.itens,id);return popup('Aprovar troca de titular',note('@'+t.sucessor+' passa a ser titular de '+t.empresa+', com equipe, clientes e agenda. @'+t.titular+' perde o acesso na hora.')+field('Referência interna do novo titular','pessoa','','text','required minlength="3" maxlength="64"','Exemplo: maria-souza-01')+hint('Um apelido seu para a pessoa que você conferiu. Não use CPF nem e-mail.'),async d=>{await rpc('empresa_titularidade_aprovar',{p_id:id,p_pessoa:d.pessoa});await openQueue('trocas');toast('Titular trocado')},'Aprovar troca')}
  case 'swapNo':return popup('Recusar troca de titular',area('Motivo, se quiser','motivo','','maxlength="300"')+hint('O titular atual lê este texto.'),async d=>{await rpc('empresa_titularidade_recusar',{p_id:id,p_motivo:d.motivo});await openQueue('trocas');toast('Troca recusada')},'Recusar troca')
- case 'activate':return confirmAction('Ativar no plano '+plans[id][0],'O piloto é gratuito. O preço de referência é '+money(plans[id][1])+' por mês, e nada é cobrado agora.',()=>change('empresa_ativar',{p_plano:id,p_idempotency_key:formKey},'home','Empresa ativada'),'Ativar piloto gratuito')
+ case 'activate':return confirmAction('Ativar no plano '+plans[id][0],(id===emp.plano?'':'O plano aprovado foi '+plans[emp.plano][0]+'. A troca fica registrada. ')+'O piloto é gratuito. O preço de referência é '+money(plans[id][1])+' por mês, e nada é cobrado agora.',()=>change('empresa_ativar',{p_plano:id,p_idempotency_key:formKey},'home','Empresa ativada'),'Ativar piloto gratuito')
  case 'changePlan':return confirmAction('Mudar para '+plans[id][0],'O preço de referência passa a '+money(plans[id][1])+' por mês. No piloto, nada é cobrado.',()=>change('empresa_mudar_plano',{p_plano:id},'plan','Plano alterado'),'Mudar plano')
  case 'pause':return popup('Pausar empresa',note('Os clientes não conseguem fazer nem trocar reservas. As reservas existentes, os dados e a equipe continuam.')+area('Motivo','motivo','','required minlength="3" maxlength="300"'),d=>change('empresa_pausar',{p_motivo:d.motivo},null,'Empresa pausada'),'Pausar empresa')
  case 'unpause':return confirmAction('Reativar empresa','Os clientes voltam a fazer reservas.',()=>change('empresa_reativar',{},null,'Empresa reativada'),'Reativar empresa')
- case 'tools':return popup('Pedir outra ferramenta',area('O que você precisa fazer?','texto','','required minlength="5" maxlength="800"'),d=>change('empresa_pedir_ferramentas',{p_texto:d.texto},null,'Pedido enviado'),'Enviar pedido')
+ case 'tools':return popup('Pedir ferramenta',area('O que você precisa fazer?','texto','','required minlength="5" maxlength="800"'),d=>change('empresa_pedir_ferramentas',{p_texto:d.texto},null,'Pedido enviado'),'Enviar pedido')
  case 'unit':return unitForm(id)
  case 'unitRemove':return confirmAction('Remover '+byId(c.units,id).name,'O histórico da unidade é mantido.',()=>change('empresa_unidade_remover',{p_id:id},null,'Unidade removida'),'Remover unidade')
  case 'copyHours':{const f=modal.querySelector('form').elements;for(let i=2;i<6;i++)for(const k of 'abcd')f['h'+i+k].value=f['h1'+k].value;dirty=true;return}
  case 'myEvent':return showMyEvent(id)
+ case 'roll':return markRoll(id)
  case 'helpOpen':{const e=isTeam()&&byId(c.events,id);return formPopup(owner()?'Nova conversa':'Pedir ajuda',(owner()?select('Pessoa','member',c.team.filter(active).map(m=>[m.id,m.name])):note('Só o titular lê.'))+field('Assunto','subject',e?e.title+' · '+when(e.start):'','text','required maxlength="110"')+area('Mensagem','text','','required maxlength="2200"'),'supportOpen','Enviar',{},'help')}
  case 'helpThread':return go('helpThread',id)
  case 'helpReply':return formPopup('Responder',area('Mensagem','text','','required maxlength="2200"'),'supportReply','Enviar resposta',{id})
@@ -861,7 +1089,11 @@ async function act(a,id){
  case 'invite':return update('invite',{accept:id==='yes'},null,id==='yes'?'Convite aceito':'Convite recusado')
  case 'employee':case 'customer':{
   const employee=a==='employee'
-  return formPopup(employee?'Convidar para a equipe':'Adicionar cliente',field('Nome','name','','text','required maxlength="80"')+(employee?select('Onde trabalha','scope',[['','Todas as unidades'],...c.units.map(u=>[u.id,u.name])],state.unit,''):unitSelect())+field('Contato, se quiser','contact','','text','maxlength="120"')+field(employee?'@usuário no Altiplano':'@usuário para convite, se houver','handle','','text',(employee?'required ':'')+'maxlength="21" autocapitalize="none"')+note(employee?'Depois de aceitar, a pessoa vê só a própria agenda, as próprias tarefas e o suporte. Ela não vê clientes nem colegas.':'Com o @, o cliente precisa aceitar o convite em Meus espaços. Sem o @, o cadastro fica só com você.'),a,employee?'Convidar para a equipe':'Salvar cliente',{},employee?'team':'clients')
+  return formPopup(employee?'Convidar para a equipe':'Adicionar cliente',field('Nome','name','','text','required maxlength="80"')+(employee?select('Onde trabalha','scope',[['','Todas as unidades'],...c.units.map(u=>[u.id,u.name])],state.unit,''):unitSelect())+field('Contato, se quiser','contact','','text','maxlength="120"')+field(employee?'@usuário no Altiplano':'@usuário para convite, se houver','handle','','text',(employee?'required ':'')+'maxlength="21" autocapitalize="none"')+note(employee?'Depois de aceitar, a pessoa vê só a própria agenda, as próprias tarefas e o suporte. Com a ferramenta Chamada, vê também o nome e a presença de quem reservou os horários dela, sem contato.':'Com o @, o cliente precisa aceitar o convite em Meus espaços. Sem o @, o cadastro fica só com você.'),a,employee?'Convidar para a equipe':'Salvar cliente',{},employee?'team':'clients')
+ }
+ case 'editClient':case 'editStaff':{
+  const team=a==='editStaff',m=byId(team?c.team:c.clients,id)
+  return formPopup('Editar cadastro',field('Nome','name',m.name,'text','required maxlength="80"')+field('Contato, se quiser','contact',m.contact,'text','maxlength="120"')+note(team?'A pessoa vê este nome na área da empresa. O perfil pessoal dela não muda.':'Só você vê este cadastro. O perfil pessoal do cliente não muda.'),'person','Salvar cadastro',{id,team})
  }
  case 'scope':return formPopup('Mudar acesso',select('Onde trabalha','scope',[['','Todas as unidades'],...c.units.map(u=>[u.id,u.name])],byId(c.team,id).scope||'','')+note('Horários futuros em outras unidades ficam sem responsável, e as tarefas voltam para você.'),'scope','Salvar acesso',{id})
  case 'remove':case 'removeStaff':return confirmAction('Desativar vínculo',a==='remove'?'O cliente perde o acesso, e as reservas futuras são liberadas. O histórico é mantido.':'A pessoa perde o acesso agora. Os horários dela ficam sem responsável, e as tarefas voltam para você.',()=>update('remove',{id,team:a==='removeStaff'},a==='removeStaff'?'team':'clients'),'Desativar vínculo')
@@ -884,9 +1116,18 @@ async function act(a,id){
  case 'task':return popup('Nova tarefa',field('Título','title','','text','required maxlength="140"')+area('Detalhes','text','','maxlength="1800"')+unitSelect()+select('Responsável','responsible',team(),c.owner)+field('Prazo','due',dt(Date.now()+86400000),'datetime-local')+grid(field('Ocorrências','repeat',1,'number','min="1" max="30" required')+select('Intervalo','interval',[['week','Semanal'],['day','Diário']]))+select('Atividade vinculada','event',[['','Nenhuma'],...events().filter(e=>!e.cancelled).map(e=>[e.id,e.title+' · '+when(e.start)])],'',''),d=>update('task',{...d,due:new Date(d.due).toISOString()}),'Criar tarefa')
  case 'move':return formPopup('Atualizar tarefa',select('Situação','state',['A fazer','Em curso','Bloqueada','Concluída'],byId(c.tasks,id).state)+area('Observação','reason',byId(c.tasks,id).reason,'maxlength="400"'),'move','Salvar situação',{id})
  case 'notice':return noticeForm('')
+ case 'teamNotice':return noticeForm('','equipe')
+ case 'welcome':return update('welcome',{},null,'Tudo pronto')
+ case 'aboutSkip':return update('setup',{field:'',size:'',start:''},null,'Você pode responder depois, em Configurações')
+ case 'newsPrefs':return newsPrefs()
+ case 'wellAsk':return wellAsk()
+ case 'whatSeen':return popup('O que a empresa vê',seen())
  case 'editNotice':return noticeForm(id)
- case 'retireNotice':return confirmAction('Retirar aviso','O comunicado deixa de aparecer para os clientes.',()=>update('noticeEdit',{id,cancel:true}),'Retirar aviso')
+ case 'retireNotice':return confirmAction('Retirar aviso','O comunicado deixa de aparecer para '+(byId(c.notices,id).audience==='equipe'?'a equipe.':'os clientes.'),()=>update('noticeEdit',{id,cancel:true}),'Retirar aviso')
  case 'read':return update('read',{id})
+ case 'solo':return update('solo',{solo:id==='1'})
+ case 'more':return wide.matches&&!isTeam()?openMore():go('more')
+ case 'agendaTool':return go('agenda','',{filter:agendaTools[id][0],span:'month',date:today()})
  case 'kind':return go('orders',id)
  case 'order':return makeOrder(id)
  case 'linkedOrder':return makeOrder('',byId(c.tickets,id))
@@ -902,12 +1143,23 @@ async function act(a,id){
 
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-a]')
+ if(el?.dataset.a!=='more'&&!(e.target.closest('#moreMenu')&&!el))closeMore(!!el?.closest('#moreMenu'))
  if(!el)return
  e.preventDefault()
  run(()=>handle(el.dataset.a,el.dataset.id||''))
 })
+document.addEventListener('keydown',e=>{
+ const menu=$('moreMenu')
+ if(!menu||menu.hidden||modal.open)return
+ if(e.key==='Escape'){e.preventDefault();return closeMore(true)}
+ if(e.key==='Tab')return closeMore(true)
+ const list=moreItems(),i=list.indexOf(document.activeElement),to={ArrowDown:i+1,ArrowUp:i<0?-1:i-1,Home:0,End:-1}[e.key]
+ if(to===undefined)return
+ e.preventDefault();list.at(to%list.length).focus()
+})
 document.addEventListener('input',e=>{
  if(e.target.getAttribute('aria-invalid')){e.target.removeAttribute('aria-invalid');e.target.closest('fieldset,label')?.querySelector('.field-error')?.remove()}
+ if('extras' in e.target.dataset)draw($('extras'),extraCost(Number(e.target.value)))
  if(e.target.id==='lookup'){state.search=e.target.value;draw($('results'),state.page==='clients'?clientResults():state.page==='units'?unitResults():caseResults())}
  else if(modal.open&&formSave&&modal.contains(e.target))dirty=true
 })
