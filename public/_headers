@@ -1,7 +1,7 @@
 /*
-  content-security-policy: default-src 'none'; script-src https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.global.js https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js 'sha256-IzwyiEJ4g+/X72oFZWkoQL713MdUI84rzLdA9DuB9ww=' 'sha256-l5xRe/zw5jf/be+UAPMhPjnheSz7lMmsmJ/hL62D8RI=' 'sha256-7DwtqjwsNchRpr2I4ivDq02+Q+gTzNycx0ysfNqx9a0=' 'sha256-/k6/JmbsM/kZqeOqvws30em2D1bO3yXa2ve0YScp/Do='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src blob:; connect-src 'self' https://araabdfbjbwuzpwffgkl.supabase.co https://play.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; frame-src 'self'; worker-src 'self'; trusted-types bmb-avisos; require-trusted-types-for 'script'; upgrade-insecure-requests
+  content-security-policy: default-src 'none'; script-src https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.global.js https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js 'sha256-IzwyiEJ4g+/X72oFZWkoQL713MdUI84rzLdA9DuB9ww=' 'sha256-o949r8PCxuABAxkatN+4ooZ0V03UtmvVsQ4JhgQ8ht8=' 'sha256-sRyKQMpfa7IzotrBFjgSpl2MUuGtWyR+iCpKAvL2v9A=' 'sha256-pUsF2dUpayOPZi2fr760RGavgMqsFEzn5L//F+fUroU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src blob:; connect-src 'self' https://araabdfbjbwuzpwffgkl.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; frame-src 'self'; worker-src 'self'; trusted-types bmb-avisos; require-trusted-types-for 'script'; upgrade-insecure-requests
   cross-origin-opener-policy: same-origin
-  permissions-policy: camera=(self), geolocation=(self), microphone=(), payment=(self), usb=()
+  permissions-policy: camera=(self), geolocation=(self), microphone=(), payment=(), usb=()
   referrer-policy: strict-origin-when-cross-origin
   x-content-type-options: nosniff
   x-frame-options: SAMEORIGIN
