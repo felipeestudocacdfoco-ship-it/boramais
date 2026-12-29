@@ -455,6 +455,7 @@ dialog :is(.cartao,.folha){border-color:var(--line);box-shadow:none}
 .no-topo:has(+ .bm-abas){--abaixo:60px;margin-bottom:0}
 .no-topo + .bm-abas{border-color:transparent;margin-bottom:8px}
 /* telas sem título no alto, e o carregamento delas */
+.no-topo .abas{background:rgb(4 24 17/.35)}
 .sob-topo,.bm-esq{--acima:calc(var(--alt-topo) + 16px);position:relative}
 .sob-topo::before,.bm-esq::before{bottom:auto;height:calc(var(--acima) + 84px)}
 .bm-esq>.esqueleto:first-child{height:28px;margin-bottom:44px;background:rgb(255 255 255/.2)}
@@ -1086,7 +1087,7 @@ const semMovimento = () => preferencia('movimento') === 'nao' || menosMovimento.
 
 // Visitante e quem economiza dados veem as linhas. A foto fica bem escura, para o texto branco continuar legível em cima dela.
 const temConta = () => { if (eu) return true; try { return !!localStorage.getItem('bmb.sessao'); } catch { return false; } };
-const topoDe = (id, mini) => (id === TRACOS ? ['url(topo.svg)', '840px 560px'] : id === SEM_FOTO ? ['none', 'auto'] : [`linear-gradient(rgb(10 48 35/${PAISAGENS.claro.some(([x]) => x === id) ? '.74),rgb(10 48 35/.82' : '.56),rgb(10 48 35/.74'})),url(${fotoDe(id, mini)})`, mini ? 'cover' : '100vw auto']);
+const topoDe = (id, mini) => (id === TRACOS ? ['url(topo.svg)', '840px 560px'] : id === SEM_FOTO ? ['none', 'auto'] : [`linear-gradient(rgb(10 48 35/${PAISAGENS.claro.some(([x]) => x === id) ? '.74),rgb(10 48 35/.82' : '.66),rgb(10 48 35/.78'})),url(${fotoDe(id, mini)})`, mini ? 'cover' : '100vw auto']);
 function pintarTopo(el, id, mini) { const [img, tam] = topoDe(id, mini); el.style.setProperty('--topo-img', img); el.style.setProperty('--topo-tam', tam); return el; }
 function usarPaisagem() {
   const id = paisagemDe(temaAtual()), foto = ![TRACOS, SEM_FOTO].includes(id);
