@@ -34,6 +34,28 @@ desses scripts mudar, o hash correspondente precisa ser atualizado, ou o
 navegador bloqueia o script e o app não abre. Rode `node scripts/atualizar-csp.mjs`
 para atualizar.
 
+## Testes
+
+O GitHub roda estes testes em cada pull request e na `main` (aba **Actions**).
+Para rodar no computador, com Node 22:
+
+```
+npm ci --prefix test
+cd test && npx playwright install chromium && cd ..
+npm test --prefix test
+```
+
+- `test/codigo.mjs`: erro de escrita no JavaScript e hash errado no `_headers`.
+- `test/avisos.mjs`: texto e destino das notificações do `sw.js`.
+- `test/segredos.mjs`: chaves secretas nos arquivos, dentro de `.zip` e no
+  histórico. Também recusa banco (`.sql`) e relatórios, que ficam no repositório
+  privado.
+- `test/telas.mjs`: abre as telas principais em 360 e em 1280 pixels. O banco é de
+  mentira: as respostas vêm de `public/previa.json`, com pessoas inventadas.
+
+O `package.json` fica dentro de `test/` de propósito. Na raiz, o Netlify
+instalaria os pacotes a cada publicação.
+
 ## Imagens da página de entrada
 
 `public/entrada-app.webp` e `public/og.jpg` são feitas a partir da tela Hoje, com
