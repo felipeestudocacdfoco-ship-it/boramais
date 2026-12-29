@@ -991,7 +991,7 @@ async function answerInvite(yes){
 // Criar e entrar em startup fazem parte do Plus. Quem decide é o servidor: aqui só se avisa antes. Com a trava desligada, nada aparece.
 function needPlus(what){
  if(ctx?.startup_liberada!==false)return false
- popup(what+' faz parte do Plus',note(what+' faz parte do plano Plus. Conheça os planos.')+'<div class="row"><a class="btn" href="/#/planos">Ver planos</a>'+action('Agora não','close')+'</div>')
+ popup('Plano Plus',note(what+' faz parte do plano Plus. Conheça os planos.')+'<div class="row"><a class="btn" href="/#/planos">Ver planos</a>'+action('Agora não','close')+'</div>')
  return true
 }
 async function loadLinks(){links=isStartup()&&founder()&&c.events?await rpc('empresa_convites_listar'):[]}
