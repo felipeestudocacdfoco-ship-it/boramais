@@ -735,9 +735,44 @@ dialog.previa{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;
 .pg-tempo{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden;margin-bottom:12px}.pg-tempo i{display:block;height:100%;background:var(--green)}
 .pg-filtro{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
 .pg-filtro select{min-height:44px;flex:1;min-width:130px}
+/* ---------- tela Hoje: Pomodoro e matriz ---------- */
+#avisos .oferta button{flex:none;white-space:nowrap}
+.casa-lado{display:flex;align-items:center;gap:2px;margin:-10px -10px -10px 0}
+.pomo-linha{display:flex;align-items:center;gap:8px;margin-bottom:-10px;padding-top:6px;border-top:1px solid var(--line)}
+.pomo-linha svg{color:var(--green-text)}
+.pomo-linha span{flex:1;min-width:0}
+.pomo-linha .btn{margin-right:-16px}
+.pomo-casa{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}
+.pomo-casa>:is(.pomo-tempo,.barra,.pomo-pe){grid-column:1/-1}
+.pomo-casa>.icone{grid-area:1/2;margin:-10px -10px 0 0}
+.pomo-tempo{font-size:clamp(2.75rem,15vw,3.5rem);font-weight:600;line-height:1.15;letter-spacing:-.04em}
+.pomo-pe{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mz-mapa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mz-mapa button{display:grid;align-content:start;gap:2px;min-height:104px;padding:12px;border:0;border-radius:var(--raio-g);background:var(--surface-2);color:var(--text);text-align:left;line-height:1.3}
+.mz-mapa button[aria-pressed=true]{background:none;box-shadow:inset 0 0 0 2px var(--green)}
+.mz-mapa .suave{font-size:var(--t-etiqueta)}
+.mz-topo{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.mz-cor{flex:none;display:block;width:10px;height:10px;border-radius:3px;background:var(--muted)}
+.mz-cor[data-a=agora]{background:var(--danger)}.mz-cor[data-a=planejar]{background:var(--green)}.mz-cor[data-a=rapido]{background:var(--amber)}
+.mz-area .bm-tag.forte{display:none}
+.mz-area .bm-sectopo>.icone:last-child:not(:first-child){justify-content:center}
+.mz-area .bm-tar>.icone{margin:0 -10px 0 -4px}
+.mz-area.sobre{box-shadow:inset 0 0 0 2px var(--green)}
+.mz-area [draggable=true]{cursor:grab}
+[data-k=ver-matriz]{gap:4px}
+.bm-link[data-k=ver-matriz]{display:inline-flex;align-items:center}
+.bm-barra>[data-k=ver-matriz]{margin-right:auto}
+.bm-anotar:has(>[data-k=ver-matriz]){grid-template-columns:1fr auto}
+.bm-anotar:has(>[data-k=ver-matriz])>:first-child{grid-column:1/-1}
+.bm-grade.mz-grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+@media(min-width:760px){
+  .pomo-linha span{flex:none}.pomo-linha .btn{margin:0}
+  .pomo-casa{grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:12px 20px}
+  .pomo-casa>.pomo-tempo{grid-area:1/2}.pomo-casa>.pomo-pe{grid-area:1/3;margin:0}.pomo-casa>.icone{grid-area:1/4;margin:0 -10px 0 -12px}.pomo-casa>.barra{grid-row:2}
+}
 /* cadeado: só existe com as travas dos planos ligadas */
 [data-trava]:not(.bm-graf)::before{content:"";order:1;display:inline-block;flex:none;width:14px;height:14px;margin-right:4px;vertical-align:-2px;background:currentColor;--c:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4'%3E%3Cpath d='M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E");-webkit-mask:var(--c) center/contain no-repeat;mask:var(--c) center/contain no-repeat}
-[data-trava]::after{content:attr(data-trava);order:2;display:inline-block;margin-left:4px;padding:3px 7px;border:1px solid currentColor;border-radius:999px;font-size:.6875rem;font-weight:600;line-height:1}
+[data-trava]::after{content:attr(data-trava);order:2;display:inline-block;margin-left:4px;padding:3px 7px;border:1px solid currentColor;border-radius:999px;font-size:var(--t-etiqueta);font-weight:600;line-height:1}
 .bm-graf[data-trava]{position:relative;min-height:88px;cursor:pointer}
 .bm-graf[data-trava]>*{visibility:hidden}
 .bm-graf[data-trava]::after{content:"Gráfico de evolução no " attr(data-trava);position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:12px;border-style:dashed;border-radius:14px;font-size:.875rem;background:none}
@@ -1054,7 +1089,7 @@ const PLANOS = [
 // As que dependem do banco entram sozinhas, quando ele responde que já tem as funções (campo ferramentas).
 // Quem fica em cada plano: matriz confirmada pelo Felipe em 29/12/2026 (docs/MATRIZ-PLANOS-ATUALIZADA.md, no altiplano-servidor)
 const PRONTAS = new Set([]);
-const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'] };
+const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades'] };
 const lerProntas = (r) => { for (const [nome, codigos] of Object.entries(DO_BANCO)) if (r?.ferramentas) for (const c of codigos) PRONTAS[nome.split('+').every((n) => r.ferramentas[n] === true) ? 'add' : 'delete'](c); };
 // [recurso, Free, Plus, Max, código]. 1 = incluído, 0 = não incluído, texto = quantidade. Com código fora de PRONTAS, o 1 vira "Em breve".
 const TABELA_PLANOS = [
@@ -1082,6 +1117,7 @@ const seloPlano = () => h('a', { class: 'selo-plano', href: '#/planos', 'data-pl
 const reais = (centavos) => (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const dataLonga = (iso) => new Date(iso).toLocaleDateString('pt-BR');
 const CICLOS = { monthly: ['mensal', 'por mês', 'todo mês'], annual: ['anual', 'por ano', 'todo ano'] };
+let planoVindo = null; // a leitura da abertura: Minha Casa espera por ela, para as ferramentas do plano já virem na primeira pintura
 async function lerAssinatura() {
   const dono = eu?.id; if (!dono) return null;
   const r = await rpc('subscription_status'); if (eu?.id !== dono) return null;
@@ -3026,6 +3062,7 @@ function adiantar(tela) {
   if (window.PREVIA) return;
   const d = new Date(), p_now = new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
   const pedidos = { tour_state: {}, ...{ meudia: { my_day: { p_now }, home_state: {}, my_points: {} }, tarefas: { tasks_state: {}, my_points: {} }, conversas: { list_conversations: {} } }[tela] };
+  pedidos.subscription_status = {};
   for (const [nome, args] of Object.entries(pedidos)) adiantados.set(nome, { args, em: Date.now(), dono: sessao.user.id, r: sb.rpc(nome, args).then((r) => r, () => ({ error: {}, status: 0 })) });
 }
 function pedir(nome, args) {
@@ -3130,7 +3167,7 @@ async function carregarEu() {
   try { novo = await rpc('get_me'); acertar(novo.agora); } catch (e) { if (e.dica === 'SUSPENSA') aviso(e.message, true); }
   if (sessao?.user?.id !== dono) return; // a conta mudou no caminho: quem entrou carrega a própria
   eu = novo; desenharTopo(); lerTour();
-  if (eu) { pintarRecado(eu.recado); lerAssinatura().catch(() => {}); recuperarCompras().catch(() => {}); }
+  if (eu) { pintarRecado(eu.recado); planoVindo = lerAssinatura().catch(() => {}); recuperarCompras().catch(() => {}); }
 }
 const limparAparelho = () => { try { for (const k of Object.keys(localStorage)) if (k.startsWith('bmb.mod.')) localStorage.removeItem(k); } catch { /* sem armazenamento */ } };
 async function sair(calado) {
@@ -3271,7 +3308,7 @@ function desenharTopo() {
   if (eu && Object.keys(vizinhasDaTela()).length) document.body.dataset.arrasta = ''; else delete document.body.dataset.arrasta;
   desenharBarra(tela);
   const rota = partes().join('/'), noTopo = menu().some(([id]) => id === tela) && !rota.startsWith('mural/noticias'), mais = Boolean(eu && !noTopo && noMais(rota)) || Boolean(eu && noMais(rota) && noMais(rota) !== tela);
-  const item = ([id, nome, , n]) => h('a', { href: '#/' + id, 'aria-current': (tela === id && !mais) || (id === 'conversas' && ['conversa', 'convite', 'estagiario'].includes(tela)) || (id === 'perfil' && ['config', 'dono', 'loja'].includes(tela)) ? 'page' : null },
+  const item = ([id, nome, , n]) => h('a', { href: '#/' + id, 'aria-current': (tela === id && !mais) || (id === 'tarefas' && tela === 'matriz') || (id === 'conversas' && ['conversa', 'convite', 'estagiario'].includes(tela)) || (id === 'perfil' && ['config', 'dono', 'loja'].includes(tela)) ? 'page' : null },
     h('span', null, nome), n > 0 && h('span', { class: 'bolha', 'aria-label': n + ' com novidade' }, n));
   troca(topo, h('div', { class: 'topo-linha' },
     h('a', { class: 'marca', href: '#/' + inicio(), 'aria-label': 'Altiplano. Ir para o início' }, logo()),
@@ -3842,6 +3879,7 @@ function escreverCheckin() {
 let rascunhoCaptura = { de: null, texto: '', ajuste: {} }; // ajuste: o que a pessoa corrigiu na prévia
 
 function desenharCasa(el, d, k, est) {
+  if (el.dataset.tela === 'matriz') return desenharMatriz(el, k); // a matriz usa as mesmas linhas de tarefa: abre pelo mesmo caminho
   const { dia, casa } = d, arr = arrumacao(d, est), curto = cel();
   const guardarCasa = async (p) => { d.casa = await rpc('home_save', { p }); desenharCasa(el, d, k, est); };
   const link = (texto, rota) => h('a', { class: 'bm-link inline-flex items-center min-h-11', href: '#/' + rota }, texto);
@@ -3856,7 +3894,7 @@ function desenharCasa(el, d, k, est) {
   };
   const fechada = (id) => arr.recolhidas.includes(id);
   const secao = (id, acao, ...corpo) => h('section', { class: 'cartao bm-sec', 'aria-labelledby': 'casa-' + id, 'data-secao': id }, h('div', { class: 'bm-sectopo' }, h('h2', { id: 'casa-' + id }, CASA.secoes[id]),
-    fechada(id) || id === 'progresso' ? botaoIcone(fechada(id) ? BAIXO : CIMA, `${fechada(id) ? 'Abrir' : 'Recolher'} ${CASA.secoes[id]}`, () => dobrar(id), { 'data-k': 'rec-' + id, 'aria-expanded': String(!fechada(id)) }) : acao), !fechada(id) && corpo);
+    h('div', { class: 'casa-lado' }, !fechada(id) && acao, botaoIcone(fechada(id) ? BAIXO : CIMA, `${fechada(id) ? 'Abrir' : 'Recolher'} ${CASA.secoes[id]}`, () => dobrar(id), { 'data-k': 'rec-' + id, 'aria-expanded': String(!fechada(id)) }))), !fechada(id) && corpo);
 
   /* foco do dia: uma ação só */
   const feitos = dia.done_today + dia.habits.filter((x) => x.marked_today).length, total = feitos + dia.tasks.length + dia.habits.filter((x) => !x.marked_today).length;
@@ -3864,11 +3902,16 @@ function desenharCasa(el, d, k, est) {
   const topo = h('section', { class: 'cartao bm-sec', 'aria-label': 'O que fazer agora' }), avulsos = CASA.topo.map((f) => f(d, k)).filter(Boolean);
   let mostrada = null;
   function pintarTopo() {
-    const lista = acoesDoDia(d), a = lista[0], sinal = JSON.stringify([a?.k, a?.motivo, lista.length]);
+    const temHoje = temFerramenta('hoje'), semPomodoro = trancado('home_pomodoro'), semPasso = trancado('next_step');
+    // Pomodoro em andamento: o cartão da ação principal vira o cronômetro
+    if (dia.live?.pomo && temHoje && !semPomodoro) { if (mostrada !== 'pomodoro') { mostrada = 'pomodoro'; cartaoPomodoro(topo, dia, k, est); } return; }
+    const lista = acoesDoDia(d).filter((x) => !(semPasso && x.k.startsWith('rotina:'))), a = lista[0], passo = passoDaVez(casa, lista), sinal = JSON.stringify([a?.k, a?.motivo, lista.length, passo?.chave, passo?.quantas]);
     if (sinal === mostrada) return;
     const foco = topo.contains(document.activeElement) ? document.activeElement.dataset.k : null; mostrada = sinal;
-    topo.hidden = !a && avulsos.length > 0;
-    if (a) {
+    topo.hidden = !a && !passo && avulsos.length > 0;
+    if (passo) {
+      pintarPasso(topo, passo, k, { repintar: pintarTopo, dispensar: async (chave) => { if (casa) return guardarCasa({ skip: [...casa.skip, chave] }); sugestao.fora.add(chave); pintarTopo(); } });
+    } else if (a) {
       troca(topo, h('div', {}, h('p', { class: 'suave mini' }, a.motivo, a.hora && ` · ${a.hora}`), h('h2', { class: 'wrap-anywhere mt-1 casa-agora' }, a.titulo)),
         h('div', { class: 'flex items-center gap-2' }, a.rota ? h('a', { class: 'btn verde', href: '#/' + a.rota, 'data-k': 'agir' }, a.abrir) : h('button', { class: 'btn verde', type: 'button', 'data-k': 'agir', onclick: () => k.abrir(a.item) }, a.abrir),
           !a.fixo && casa && h('button', { class: 'btn leve calmo', type: 'button', 'data-k': 'dispensar', onclick: (e) => ocupar(e.currentTarget, () => guardarCasa({ skip: [...casa.skip, a.k] })) }, 'Dispensar')));
@@ -3878,8 +3921,10 @@ function desenharCasa(el, d, k, est) {
         h('div', { class: 'flex flex-wrap gap-x-4 -my-2' }, discreto('Criar tarefa', 'n-tarefa', (e) => ocupar(e.currentTarget, novaTarefa)), discreto('Achar um grupo', 'n-grupo', () => ir('grupos')), discreto('Tenho um código', 'n-codigo', () => k.codigo())));
     } else {
       const prox = dia.next && dia.next.date !== dia.today && dia.next;
-      troca(topo, h('div', {}, h('h2', {}, 'Nada urgente agora'), h('p', { class: 'suave mt-1' }, prox ? `Próximo compromisso: ${prox.title}, ${k.quando(prox.date)}${prox.start_time ? ` às ${prox.start_time}` : ''}.` : total ? 'O que era para hoje está em dia ou foi dispensado.' : 'Seu dia está livre.')), !dia.agenda.length && h('a', { class: 'btn w-full sm:w-fit', href: '#/agenda' }, 'Abrir agenda'));
+      troca(topo, h('div', {}, h('h2', {}, 'Nada urgente agora'), h('p', { class: 'suave mt-1' }, prox ? `Próximo compromisso: ${prox.title}, ${k.quando(prox.date)}${prox.start_time ? ` às ${prox.start_time}` : ''}.` : total ? 'O que era para hoje está em dia ou foi dispensado.' : 'Seu dia está livre.')), !dia.agenda.length && h('a', { class: 'btn w-full sm:w-fit', href: '#/agenda' }, 'Abrir agenda'),
+        temHoje && semPasso && !semPomodoro && h('div', { class: '-my-2' }, discreto('Sugestão de próximo passo', 'passo', () => avisarPlano(semPasso))));
     }
+    if (temHoje && !dia.live && !novo && passo?.tipo !== 'estudo') topo.append(linhaPomodoro(k, a?.item?.category === 'estudo' ? a.titulo : ''));
     if (foco) topo.querySelector(`[data-k="${foco}"]`)?.focus({ preventScroll: true });
   }
   clearInterval(est.pulso);
@@ -3951,6 +3996,7 @@ function desenharCasa(el, d, k, est) {
   function captura() {
     if (rascunhoCaptura.de !== eu.id) rascunhoCaptura = { de: eu.id, texto: '', ajuste: {} };
     const r = rascunhoCaptura, previa = h('div', { class: 'grid gap-2' }), pe = h('div', { class: 'mini suave' }, casa?.notes_total > 0 && h('button', { class: 'texto-btn min-h-11', type: 'button', 'data-k': 'notas', onclick: (e) => ocupar(e.currentTarget, todasNotas) }, `Notas e ideias (${casa.notes_total})`));
+    const preso = trancado('quick_inbox') || trancado('natural_language'); if (preso) return capturaSimples(dia, k, preso, pe);
     const texto = h('input', { type: 'text', maxlength: 300, value: r.texto, 'data-k': 'captura', autocomplete: 'off', enterkeyhint: 'done', placeholder: 'Tarefa, compromisso ou ideia', 'aria-label': 'O que você quer registrar?' });
     const limpar = () => { Object.assign(r, { texto: '', ajuste: {} }); texto.value = ''; };
     const guardou = async (msg) => { limpar(); aviso(msg); await k.recarregar(); };
@@ -4033,7 +4079,7 @@ function desenharCasa(el, d, k, est) {
     if (!foco.length && !resto.length && !dia.habits.length) return null;
     const linhas = [...foco.map((t, i) => { const l = t.done_today ? feita(t) : k.tarefas([t]).firstElementChild; l.append(h('span', { class: 'bm-tag', 'aria-label': `Prioridade ${i + 1}` }, `${i + 1}ª`)); return l; }), ...(livres ? [...k.tarefas(resto.slice(0, livres)).children] : [])], sobra = resto.length - livres;
     return secao('prioridades', link('Ver todas', 'tarefas/hoje'), linhas.length > 0 && h('ul', { class: 'bm-tars' }, linhas),
-      h('div', { class: 'flex flex-wrap items-center justify-between gap-x-4 -my-2 empty:hidden' }, casa && (foco.length || dia.tasks.length) > 0 && discreto('Mudar prioridades', 'reorganizar', escolherPrioridades), sobra > 0 && h('a', { class: 'mini suave inline-flex items-center min-h-11', href: '#/tarefas/hoje' }, `Mais ${plural(sobra, 'tarefa', 'tarefas')} para hoje`)),
+      h('div', { class: 'flex flex-wrap items-center justify-between gap-x-4 -my-2 empty:hidden' }, casa && (foco.length || dia.tasks.length) > 0 && discreto('Mudar prioridades', 'reorganizar', escolherPrioridades), temFerramenta('hoje') && !trancado('task_eisenhower') && h('a', { class: 'mini font-medium text-(--muted) inline-flex items-center min-h-11 no-underline hover:underline', href: '#/matriz', 'data-k': 'ver-matriz' }, 'Urgente e importante'), sobra > 0 && h('a', { class: 'mini suave inline-flex items-center min-h-11', href: '#/tarefas/hoje' }, `Mais ${plural(sobra, 'tarefa', 'tarefas')} para hoje`)),
       dia.habits.length > 0 && h('details', { 'data-k': 'habitos', open: !linhas.length }, h('summary', { class: 'mini font-semibold min-h-11 flex! items-center gap-1 cursor-pointer' }, falta ? plural(falta, 'hábito pendente', 'hábitos pendentes') : 'Hábitos de hoje feitos', seta(BAIXO)),
         h('ul', { class: 'bm-tars' }, [...dia.habits].sort((a, b) => a.marked_today - b.marked_today).map((x) => h('li', { class: 'bm-tar' + (x.marked_today ? ' feita' : '') }, k.habito(x), h('a', { class: 'corpo', href: '#/grupos/' + x.group_id }, h('strong', {}, x.title), h('span', { class: 'suave mini' }, `${x.group_name} · ${k.sequencia(x.streak)}`)))))));
   }
@@ -4206,7 +4252,9 @@ function porDica(pagina, nome, args) {
 
 // Nulo: o servidor ainda não tem as funções de Minha Casa. A tela funciona sem escolher prioridades, organizar nem guardar notas.
 async function estadoCasa() {
+  const passo = partes()[0] !== 'matriz' && lerSugestao();
   let r; try { r = await pedir('home_state', {}); } catch { throw new Error(semRede(0)); }
+  await planoVindo; await Promise.race([passo, new Promise((ok) => setTimeout(ok, 700))]); // a sugestão não segura a tela
   if (!r.error) return r.data;
   if (r.error.code === 'PGRST202') return null;
   throw new Error(semRede(r.status));
@@ -4733,7 +4781,7 @@ const minhaAssinatura = () => (eu && assinatura?.dono === eu.id ? assinatura : n
 const temFerramenta = (nome) => minhaAssinatura()?.ferramentas?.[nome] === true;
 // 'Plus' ou 'Max' quando o recurso falta à pessoa; vazio quando ela pode usar, e sempre vazio com as travas desligadas
 const trancado = (recurso) => ({ plus: 'Plus', max: 'Max' })[minhaAssinatura()?.bloqueados?.[recurso]] || '';
-const avisarPlano = (plano) => explicarPlano(`Este recurso faz parte do ${plano}.`);
+const avisarPlano = (plano, nota) => explicarPlano(`Este recurso faz parte do ${plano}.${nota ? ' ' + nota : ''}`);
 const cartaoTrancado = (titulo, texto, plano) => h('section', { class: 'cartao' }, h('h2', {}, titulo), h('p', { class: 'suave mt-1' }, texto), h('p', { class: 'mt-3 font-semibold' }, `Faz parte do ${plano}.`), h('a', { class: 'btn mt-3', href: '#/planos' }, 'Ver planos'));
 
 const MEDIDAS = { estudo: 'Estudo', treino: 'Treinos', corrida: 'Corrida', tarefa: 'Tarefas', checkin: 'Check-ins' };
@@ -4998,11 +5046,227 @@ async function baixarPlanilha(qual, nome) {
 PARTES_CONFIG.baixar = ['Baixar em planilha', (el) => { const p = trancado('export_csv'); troca(el, p ? cartaoTrancado('Baixar em planilha', 'Seus registros em arquivos que abrem no Excel e no Google Planilhas.', p) : [h('p', { class: 'suave' }, 'Cada arquivo abre no Excel e no Google Planilhas. Traz só o que é seu.'),
   h('div', { class: 'config' }, [['estudo', 'Sessões de estudo'], ['treino', 'Treinos'], ['corrida', 'Corridas'], ['agenda', 'Compromissos'], ['tarefas', 'Tarefas']].map(([k, n]) => linhaConfig(null, n, () => baixarPlanilha(k, n))))]); }];
 
+/* ---------- tela Hoje: próximo passo, Pomodoro e matriz de urgente e importante ---------- */
+// Só aparecem quando o banco responde que tem as funções (ferramentas.hoje). Nada aqui guarda dado novo: o Pomodoro é a mesma sessão da tela
+// Estudos, e a matriz muda só a prioridade e a data da tarefa.
+Object.assign(DESENHOS, { pomodoro: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.500 1.500M9.500 2.500h5', mover: 'M8 20V5M4.500 8.500L8 5l3.500 3.500M16 4v15M12.500 15.500L16 19l3.500-3.500', ampliar: 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7' });
+Object.assign(NOMES_TELA, { progresso: 'Progresso', planejador: 'Planejar a semana', prova: 'Modo prova', cartoes: 'Cartões', matriz: 'Urgente e importante' });
+DENTRO_DE.matriz = 2;
+
+/* próximo passo: a sugestão do servidor para quando não há nada por perto. Vem junto com o dia, para o cartão não mudar depois de pintado */
+let sugestao = { de: null, l: [], i: 0, fora: new Set() };
+async function lerSugestao() {
+  if (sugestao.de !== eu.id) sugestao = { de: eu.id, l: [], i: 0, fora: new Set() };
+  const minha = sugestao; await planoVindo;
+  if (!temFerramenta('hoje') || trancado('next_step')) { minha.l = []; return; }
+  const d = new Date(); let r; try { r = await pedir('next_step', { p_now: new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16) }); } catch { return; }
+  if (r.error) { if (r.error.hint === 'PLANO') lerAssinatura().catch(() => {}); return; } // o plano mudou: relê, sem janela na cara de quem não pediu nada
+  Object.assign(minha, { l: r.data || [], i: 0 });
+}
+const PASSO = {
+  estudo: (x) => [x.materia ? `Estudar ${x.materia}` : 'Estudar', 'Começar'], treino: () => ['Treinar', 'Abrir Academia', 'meudia/treino'], corrida: () => ['Correr', 'Abrir Corrida', 'meudia/corrida'],
+  cartoes: (x) => [`Revisar ${plural(x.quantos, 'cartão', 'cartões')}`, 'Revisar', 'cartoes'], tarefa: (x) => [x.titulo, 'Abrir tarefa'],
+};
+// só entra quando não há nada para hoje, ou quando tudo o que há tem hora e falta mais de 2 horas
+function passoDaVez(casa, lista, agora = new Date()) {
+  const m = agora.getHours() * 60 + agora.getMinutes();
+  if (!temFerramenta('hoje') || trancado('next_step') || sugestao.de !== eu.id || lista.some((x) => !x.item || !x.hora || x.item.overdue || emMinutos(x.hora) - m <= 120)) return null;
+  const l = sugestao.l.filter((x) => PASSO[x.tipo] && !casa?.skip?.includes(x.chave) && !sugestao.fora.has(x.chave));
+  return l.length ? { ...l[sugestao.i % l.length], quantas: l.length } : null;
+}
+function pintarPasso(topo, x, k, { dispensar, repintar }) {
+  const [titulo, acao, rota] = PASSO[x.tipo](x), agir = { class: 'btn verde', 'data-k': 'agir' };
+  troca(topo, h('div', {}, h('p', { class: 'suave mini' }, 'Sugestão'), h('h2', { class: 'wrap-anywhere mt-1 casa-agora' }, titulo), h('p', { class: 'suave mini mt-1' }, x.motivo)),
+    h('div', { class: 'flex items-center gap-2' }, rota ? h('a', { ...agir, href: '#/' + rota }, acao)
+      : h('button', { ...agir, type: 'button', onclick: (e) => ocupar(e.currentTarget, () => (x.tipo === 'tarefa' ? k.abrir({ origin: 'tarefa', id: x.id, date: null }) : comecarPomodoro(k, x))) }, acao),
+      h('button', { class: 'btn leve calmo', type: 'button', 'data-k': 'dispensar', onclick: (e) => ocupar(e.currentTarget, () => dispensar(x.chave)) }, 'Agora não'),
+      x.quantas > 1 && h('button', { class: 'icone ml-auto', type: 'button', 'data-k': 'outra', 'aria-label': 'Ver outra sugestão', title: 'Ver outra sugestão', onclick: () => { sugestao.i += 1; repintar(); } }, icone('girar', 20))));
+}
+
+/* Pomodoro na Minha Casa: outra tela para a mesma sessão. Som, aviso, vibração e widget continuam no módulo */
+const RITMO = { p25: ['25/5', 25, 5], p50: ['50/10', 50, 10], p90: ['90/20', 90, 20] };
+// o que a pessoa escolheu por último na tela Estudos fica no aparelho: o mesmo lugar, para as duas telas lembrarem a mesma coisa
+const doModulo = (nome, v) => { const c = `bmb.mod.${eu.id}.${nome}`; try { if (v === undefined) return JSON.parse(localStorage.getItem(c)); localStorage.setItem(c, JSON.stringify(v)); } catch { /* sem armazenamento */ } return null; };
+const ritmoDeSempre = () => { const r = doModulo('ritmo'); return Object.hasOwn(RITMO, r) ? r : 'p25'; };
+const relogioCurto = (s) => { const x = Math.max(0, Math.ceil(s)), dois = (n) => String(n).padStart(2, '0'); return `${x >= 3600 ? `${Math.floor(x / 3600)}:` : ''}${dois(Math.floor(x / 60) % 60)}:${dois(x % 60)}`; };
+// o cronômetro do módulo relê a sessão depois de cada toque daqui, e devolve os botões dele. O toque simulado libera o som do fim do bloco
+async function acertarSessao() {
+  const el = h('div', {}); await window.BMBModulos.abrir(el, 'meudia', { ...paraModulos(), id: 'agora' });
+  document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+  return el;
+}
+const linhaPomodoro = (k, tarefa) => h('div', { class: 'pomo-linha' }, icone('pomodoro', 20), h('span', {}, trancado('home_pomodoro') ? 'Pomodoro' : `Pomodoro de ${RITMO[ritmoDeSempre()][1]} min`),
+  h('button', { class: 'btn leve', type: 'button', 'data-k': 'pomodoro', 'data-nota': 'O Pomodoro 25/5 continua grátis em Estudos.', onclick: (e) => ocupar(e.currentTarget, () => comecarPomodoro(k, { tarefa })) }, 'Começar'));
+// materia já vem escrita no campo; tarefa é só uma opção a mais entre as matérias de há pouco
+async function comecarPomodoro(k, { materia, tarefa } = {}) {
+  const r = await rpc('activity_state', { p_kind: 'estudo' }), antes = r.titles || [], ajustes = doModulo('pomoajustes') || {};
+  if (r.live) { aviso('Você já tem uma sessão de estudo em andamento.'); return k.recarregar(); }
+  let modo = ritmoDeSempre(), blocos = 0;
+  const nome = h('input', { type: 'text', maxlength: 80, autocomplete: 'off', enterkeyhint: 'done', value: materia || antes[0] || '', placeholder: 'Ex.: Direito Constitucional', 'data-k': 'pomo-materia' });
+  const quantos = h('select', { 'data-k': 'pomo-blocos', onchange: (e) => { blocos = Number(e.target.value); } }, [[0, 'Sem limite'], ...Array.from({ length: 12 }, (_, i) => [i + 1, plural(i + 1, 'bloco', 'blocos')])].map(([v, t]) => h('option', { value: v }, t)));
+  const explica = h('p', { class: 'suave mini', role: 'status' }), ritmos = h('div', { class: 'bm-fichas', role: 'group', 'aria-label': 'Ritmo' }, Object.entries(RITMO).map(([id, [t]]) => h('button', { type: 'button', 'data-ritmo': id, onclick: () => escolher(id) }, t)));
+  const recentes = [...new Set([tarefa?.slice(0, 80), ...antes])].filter((t) => t && t !== nome.value).slice(0, 4);
+  function escolher(id) {
+    modo = id; blocos = ajustes[id]?.blocos || 0; quantos.value = blocos; explica.textContent = `${RITMO[id][1]} minutos de foco e ${RITMO[id][2]} de intervalo.`;
+    for (const b of ritmos.children) b.setAttribute('aria-pressed', String(b.dataset.ritmo === id));
+  }
+  escolher(modo);
+  const iniciar = botao('Começar', async () => {
+    const titulo = nome.value.trim(); if (!titulo) { nome.focus(); throw new Error('Escreva o que você vai estudar.'); }
+    await rpc('live_start', { p_kind: 'estudo', p_title: titulo, p_group: null, p_data: { mode: modo, goal: blocos } });
+    doModulo('ritmo', modo); doModulo('pomoajustes', { ...ajustes, [modo]: { som: true, vibra: true, ...ajustes[modo], blocos } });
+    j.fechar(); acertarSessao().catch(() => {}); await k.recarregar(); window.scrollTo({ top: 0, behavior: semMovimento() ? 'auto' : 'smooth' });
+  }, 'verde cheio');
+  const j = janela('Pomodoro', h('form', { class: 'grid gap-4', onsubmit: (e) => { e.preventDefault(); iniciar.click(); } }, campo('O que você vai estudar?', nome),
+    recentes.length > 0 && h('div', { class: 'bm-fichas -mt-2', role: 'group', 'aria-label': 'Estudados há pouco' }, recentes.map((t) => h('button', { type: 'button', onclick: () => { nome.value = t; } }, h('span', { class: 'truncate max-w-52' }, t)))),
+    h('div', { class: 'grid gap-2' }, h('span', { class: 'font-semibold' }, 'Ritmo'), ritmos, explica), campo('Blocos', quantos), iniciar), { classe: 'gaveta' });
+}
+const FASE = { foco: 'Foco em andamento', parado: 'Foco pausado', descanso: 'Intervalo em andamento', descansoparado: 'Intervalo pausado', volta: 'Intervalo terminado', fim: 'Sessão concluída' };
+function cartaoPomodoro(topo, dia, k, est) {
+  const passou = () => (Date.now() - dia.lidoEm) / 1000;
+  const ler = () => { const p = dia.live.pomo, focando = p.phase === 'foco' && !dia.live.paused, falta = Math.max(0, p.left - (focando || (p.phase === 'descanso' && !p.rest_paused) ? passou() : 0));
+    return { p, falta, f: p.phase === 'fim' ? 'fim' : p.phase === 'foco' ? (focando ? 'foco' : 'parado') : p.rest_paused ? 'descansoparado' : falta > 0 ? 'descanso' : 'volta', feito: dia.live.seconds + (focando ? Math.min(passou(), p.left) : 0) }; };
+  const fase = h('p', { class: 'suave mini', role: 'status' }), tempo = h('p', { class: 'pomo-tempo num', role: 'timer' }), fio = h('i'), pe = h('div', { class: 'pomo-pe' });
+  let mostra = '', curta = null, buscando = false, proxima = 0;
+  const receber = (l) => { if (!l) { aviso('Esta sessão já terminou em outro aparelho.'); return k.recarregar(); } dia.live = l; dia.lidoEm = Date.now(); if (!l.pomo) return k.recarregar(); mostra = ''; andar(); };
+  const mandar = (funcao, args) => async () => { await receber(await rpc(funcao, args)); acertarSessao().catch(() => {}); };
+  // terminar e descartar são os do módulo: mesma janela, mesmos pontos e mesmas tarefas que se concluem sozinhas
+  const noModulo = (qual) => async () => { const b = (await acertarSessao()).querySelector(`[data-k=${qual}]`); if (b) b.click(); else await k.recarregar(); };
+  function pintar(e) {
+    const { p } = e, b = (texto, chave, fn, classe = '') => { const x = botao(texto, fn, classe); x.dataset.k = 'pomo-' + chave; return x; };
+    // com menos de 1 minuto não há o que guardar no histórico
+    const fim = (classe) => (curta ? b('Descartar', 'fim', noModulo('descartar')) : b('Terminar', 'fim', noModulo('terminar'), classe)), segue = (texto, classe) => b(texto, 'segue', mandar('live_pause', { p_on: false }), classe);
+    const tinha = topo.contains(document.activeElement) ? document.activeElement.dataset.k : null;
+    fase.textContent = `${FASE[e.f]} · ${e.f === 'fim' ? plural(p.n, 'bloco', 'blocos') : `bloco ${p.n}${p.goal ? ` de ${Math.max(p.n, p.goal)}` : ''}`}`;
+    troca(pe, { foco: () => [b('Pausar', 'pausa', mandar('live_pause', { p_on: true })), fim('verde')], parado: () => [segue('Continuar', 'verde'), fim()],
+      descanso: () => [segue('Pular intervalo'), fim()], descansoparado: () => [b('Continuar intervalo', 'pausa', mandar('live_pomo', { p_do: 'continuar' }), 'verde'), fim()],
+      volta: () => [segue(`Começar bloco ${p.n + 1}`, 'verde'), fim()], fim: () => [fim('verde'), p.n < 12 && segue('Mais um bloco')] }[e.f]());
+    if (tinha) (pe.querySelector(`[data-k="${tinha}"]`) || pe.firstElementChild)?.focus({ preventScroll: true });
+  }
+  function andar() {
+    const e = ler(), nova = e.feito < 60, sinal = e.f + e.p.n;
+    if (sinal !== mostra || nova !== curta) { mostra = sinal; curta = nova; pintar(e); }
+    tempo.textContent = e.f === 'fim' ? duracaoCurta(e.feito) : relogioCurto(e.falta);
+    fio.style.width = `${e.f === 'fim' || e.f === 'volta' ? 100 : Math.round((1 - e.falta / (e.p.phase === 'foco' ? e.p.focus : e.p.rest)) * 100)}%`;
+    if (e.f !== 'foco' || e.falta > 0 || buscando || Date.now() < proxima) return;
+    buscando = true; proxima = Date.now() + 5000; // o servidor é quem passa do foco para o intervalo
+    rpc('live_get').then(receber, () => { fase.textContent = 'Foco terminado. Sem internet: o tempo já está guardado.'; }).finally(() => { buscando = false; });
+  }
+  troca(topo, h('div', { class: 'pomo-casa' }, h('div', { class: 'min-w-0' }, fase, h('h2', { class: 'wrap-anywhere mt-1 casa-agora' }, dia.live.title || 'Estudo')), tempo,
+    h('div', { class: 'barra', 'aria-hidden': 'true' }, fio), pe, h('a', { class: 'icone', href: '#/meudia/agora', 'data-k': 'pomo-abrir', 'aria-label': 'Abrir o cronômetro na tela inteira', title: 'Abrir na tela inteira' }, icone('ampliar', 20))));
+  andar();
+  clearInterval(est.segundo); est.segundo = setInterval(() => { if (!fase.isConnected) clearInterval(est.segundo); else if (!document.hidden) andar(); }, 1000);
+}
+
+/* campo de anotar no plano que não tem a frase com data: vira tarefa para hoje. Quem quer outra data escolhe na janela da tarefa, como sempre */
+function capturaSimples(dia, k, plano, pe) {
+  if (rascunhoCaptura.de !== eu.id) rascunhoCaptura = { de: eu.id, texto: '', ajuste: {} };
+  const r = rascunhoCaptura, texto = h('input', { type: 'text', maxlength: 120, value: r.texto, 'data-k': 'captura', autocomplete: 'off', enterkeyhint: 'done', placeholder: 'Nova tarefa para hoje', 'aria-label': 'Nova tarefa para hoje' });
+  const mais = h('button', { class: 'texto-btn mini min-h-11', type: 'button', 'data-k': 'mais', onclick: (e) => ocupar(e.currentTarget, async () => { if (await k.tarefa({ title: r.texto.trim(), due: dia.today })) { r.texto = ''; await k.recarregar(); } }) }, 'Escolher data e detalhes');
+  const saiba = h('p', { class: 'suave mini' }, `No ${plano}, este campo entende data e horário e guarda notas e ideias. `, h('button', { class: 'texto-btn underline', type: 'button', 'data-k': 'saiba', onclick: () => avisarPlano(plano) }, 'Saiba mais')), embaixo = h('div', { class: 'grid' }, mais, saiba);
+  const pintar = () => { const s = r.texto.trim() && entenderTexto(r.texto, dia.today); embaixo.hidden = !s; pe.hidden = Boolean(s) || !pe.firstChild; saiba.hidden = !(s && (s.hora || (s.dia && s.dia !== dia.today) || /^\s*(ideia|nota|anota[rç])/i.test(r.texto))); };
+  texto.addEventListener('input', () => { r.texto = texto.value; pintar(); }); pintar();
+  const salvar = async () => { const titulo = r.texto.trim().slice(0, 120); if (!titulo) { aviso('Escreva a tarefa primeiro.', true); texto.focus(); return; } await rpc('task_save', { p_task: { title: titulo, due: dia.today } }); r.texto = ''; aviso('Tarefa criada para hoje.'); await k.recarregar(); };
+  return h('section', { class: 'cartao bm-captura', 'aria-label': 'Nova tarefa para hoje', 'data-secao': 'captura' }, h('form', { onsubmit: (e) => { e.preventDefault(); ocupar(texto, salvar); } }, texto, h('button', { class: 'btn verde soma', type: 'submit', 'aria-label': 'Adicionar', 'data-k': 'adicionar' }, seta('M12 5v14M5 12h14'))), embaixo, pe);
+}
+
+/* matriz: importante é a prioridade alta; urgente é o que vence até amanhã ou já passou. Quem separa é o servidor (task_matrix) */
+const MATRIZ = { agora: ['Fazer agora', 'Urgente e importante'], planejar: ['Planejar', 'Importante, sem pressa'], rapido: ['Resolver rápido', 'Urgente, menos importante'], depois: ['Deixar para depois', 'Sem pressa, menos importante'] };
+const areaUrgente = (a) => a === 'agora' || a === 'rapido', areaImportante = (a) => a === 'agora' || a === 'planejar';
+let matrizAberta = { de: null, area: '', mostra: {} };
+// um aviso destes por vez: 8 segundos para desfazer, e o tempo não corre com o ponteiro ou o foco nele
+let avisoDeVolta = null;
+function avisoVolta(texto, desfazer) {
+  avisoDeVolta?.remove();
+  const d = avisoDeVolta = aviso('', false, 6e5); let timer = 0;
+  const contar = () => { clearTimeout(timer); timer = setTimeout(() => d.remove(), 8000); };
+  d.classList.add('oferta');
+  d.append(h('span', {}, texto), h('button', { type: 'button', 'data-k': 'desfazer', onclick: (e) => { clearTimeout(timer); ocupar(e.currentTarget, async () => { try { await desfazer(); } finally { d.remove(); } }); } }, 'Desfazer'));
+  for (const e of ['focusin', 'pointerenter']) d.addEventListener(e, () => clearTimeout(timer));
+  for (const e of ['focusout', 'pointerleave']) d.addEventListener(e, contar);
+  contar();
+}
+async function paginaMatriz(el) {
+  if (!minhaAssinatura()) await lerAssinatura().catch(() => {});
+  const plano = trancado('task_eisenhower'), corpo = h('div', { class: 'grid gap-3' });
+  if (!temFerramenta('hoje') || !window.BMBModulos || plano) {
+    telaConfig(el, 'Urgente e importante', 'tarefas', corpo);
+    return troca(corpo, plano ? cartaoTrancado('Suas tarefas em quatro partes', 'O que fazer agora, o que planejar, o que resolver rápido e o que pode esperar. Você move uma tarefa de lugar com dois toques.', plano) : h('p', { class: 'cartao suave' }, 'Ainda não está disponível.'));
+  }
+  el.dataset.tela = 'matriz';
+  return window.BMBModulos.abrir(el, 'meudia', { ...paraModulos(), id: '' });
+}
+async function desenharMatriz(el, k) {
+  const cabeca = topoConfig('Urgente e importante', 'tarefas'); let r;
+  try { r = await rpc('task_matrix'); } catch (e) { return void k.trocar(el, cabeca, h('div', { class: 'cartao text-center', role: 'alert' }, h('p', { class: 'mb-4' }, e.message), botao('Tentar de novo', () => k.recarregar()))); }
+  if (matrizAberta.de !== eu.id) matrizAberta = { de: eu.id, area: '', mostra: {} };
+  const est = matrizAberta, { hoje } = r, nomes = Object.keys(MATRIZ); let l = r.tarefas;
+  const da = (a) => l.filter((t) => t.area === a), repete = (t) => Boolean(t.repeat_freq) && t.repeat_freq !== 'none';
+  const guardar = (t) => { if (!el.isConnected) return void redesenhar(); l = l.map((x) => (x.id === t.id ? { ...x, ...t } : x)); pintar(); };
+  async function mover(t, a, due) {
+    const antes = { p_id: t.id, p_priority: t.priority, p_due: t.due || null };
+    guardar(await rpc('task_matrix_set', { p_id: t.id, p_priority: areaImportante(a) ? 'alta' : t.priority === 'alta' ? 'media' : t.priority, p_due: due !== undefined ? due : areaUrgente(a) && !areaUrgente(t.area) ? hoje : t.due || null }));
+    avisoVolta(`Movida para “${MATRIZ[a][0]}”.`, async () => guardar(await rpc('task_matrix_set', antes)));
+  }
+  // o que muda na tarefa em cada lugar, dito antes de mover
+  const muda = (t, a) => { const x = [areaImportante(a) !== areaImportante(t.area) && (areaImportante(a) ? 'prioridade alta' : 'prioridade média'), areaUrgente(a) !== areaUrgente(t.area) && (areaUrgente(a) ? 'para hoje' : 'com outra data')].filter(Boolean).join(', '); return x[0].toUpperCase() + x.slice(1); };
+  function escolherLugar(t, ja) {
+    const corpo = h('div', { class: 'grid gap-3' }), titulo = h('p', { class: 'font-semibold wrap-anywhere' }, t.title), j = janela('Mover tarefa', corpo, { classe: 'gaveta' });
+    const levar = (a, due) => async () => { await mover(t, a, due); j.fechar(); };
+    const lugar = (a) => { const outra = areaUrgente(a) !== areaUrgente(t.area), preso = outra && repete(t), b = h('button', { class: 'linha-config', type: 'button', 'data-lugar': a, disabled: preso, onclick: () => (outra && !areaUrgente(a) ? datas(a) : ocupar(b, levar(a))) }, h('i', { class: 'mz-cor', 'data-a': a }), h('span', { class: 'nome grid' }, h('strong', {}, MATRIZ[a][0]), h('span', { class: 'suave mini' }, preso ? 'Ela se repete, e a data muda sozinha' : muda(t, a)))); return b; };
+    function datas(a) {
+      const dia = h('input', { type: 'date', min: somaDia(hoje, 2), required: true }), f = h('form', { class: 'flex items-end gap-2', onsubmit: (e) => { e.preventDefault(); ocupar(f.lastElementChild, levar(a, dia.value)); } }, h('div', { class: 'flex-1 min-w-0' }, campo('Outra data', dia)), h('button', { class: 'btn', type: 'submit' }, 'Mover'));
+      const ficha = (texto, due) => { const b = h('button', { type: 'button', onclick: () => ocupar(b, levar(a, due)) }, texto); return b; };
+      troca(corpo, titulo, h('p', { class: 'suave' }, 'Para quando fica?'), h('div', { class: 'bm-fichas' }, ficha('Em 3 dias', somaDia(hoje, 3)), ficha('Em 1 semana', somaDia(hoje, 7)), ficha('Em 1 mês', somaDia(hoje, 30)), !t.start_time && t.reminder_minutes == null && ficha('Sem data', null)), f);
+      corpo.querySelector('.bm-fichas button').focus();
+    }
+    if (ja) datas(ja); else troca(corpo, titulo, h('div', { class: 'escolhas' }, nomes.filter((a) => a !== t.area).map(lugar)));
+  }
+  // no computador dá para arrastar; soltar em um lugar que pede outra data abre a escolha da data
+  function soltar(id, a) {
+    const t = l.find((x) => x.id === id); if (!t || t.area === a) return;
+    const outra = areaUrgente(a) !== areaUrgente(t.area);
+    if (outra && repete(t)) return void aviso('Essa tarefa se repete, e a data muda sozinha. Para mudar a repetição, abra a tarefa.', true);
+    if (outra && !areaUrgente(a)) return void escolherLugar(t, a);
+    mover(t, a).catch((e) => aviso(e.message, true));
+  }
+  const nova = async (a) => { if (await k.tarefa({ ...(areaImportante(a) && { priority: 'alta' }), ...(areaUrgente(a) && { due: hoje }) })) await k.recarregar(); };
+  function pintar() {
+    const curto = cel(); if (!est.area) est.area = nomes.find((a) => da(a).length) || 'agora';
+    const linha = (t) => {
+      const li = k.tarefas([t]).firstElementChild; if (!t.can_edit) return li;
+      li.append(h('button', { class: 'icone', type: 'button', 'aria-label': `Mover: ${t.title}`, title: 'Mover', 'data-k': 'mv-' + t.id, onclick: () => escolherLugar(t) }, icone('mover', 20)));
+      if (!curto) { li.draggable = true; li.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', t.id); e.dataTransfer.effectAllowed = 'move'; }); }
+      return li;
+    };
+    const area = (a) => {
+      const t = da(a), cabe = est.mostra[a] || (curto ? 20 : 8);
+      const s = h('section', { class: 'cartao bm-sec mz-area', 'data-area': a, 'aria-labelledby': 'mz-' + a }, h('div', { class: 'bm-sectopo' }, h('div', { class: 'min-w-0' }, h('h2', { id: 'mz-' + a, class: 'flex items-center gap-2' }, h('i', { class: 'mz-cor', 'data-a': a }), MATRIZ[a][0], h('span', { class: 'suave mini num font-medium' }, t.length)), !curto && h('p', { class: 'suave mini' }, MATRIZ[a][1])),
+        h('button', { class: 'icone', type: 'button', 'aria-label': `Nova tarefa em ${MATRIZ[a][0]}`, title: 'Nova tarefa aqui', 'data-k': 'nova-' + a, onclick: (e) => ocupar(e.currentTarget, () => nova(a)) }, seta('M12 5v14M5 12h14'))),
+      t.length ? h('ul', { class: 'bm-tars' }, t.slice(0, cabe).map(linha)) : h('p', { class: 'suave' }, l.length ? 'Nenhuma tarefa aqui.' : 'Suas tarefas aparecem aqui, cada uma na sua parte.'),
+      t.length > cabe && h('button', { class: 'btn', type: 'button', 'data-k': 'mais-' + a, onclick: () => { est.mostra[a] = cabe + 20; pintar(); } }, `Mostrar mais ${Math.min(20, t.length - cabe)}`));
+      if (!curto) for (const [e, f] of [['dragover', (x) => { x.preventDefault(); s.classList.add('sobre'); }], ['dragleave', (x) => { if (!s.contains(x.relatedTarget)) s.classList.remove('sobre'); }], ['drop', (x) => { x.preventDefault(); s.classList.remove('sobre'); soltar(x.dataTransfer.getData('text/plain'), a); }]]) s.addEventListener(e, f);
+      return s;
+    };
+    const regra = h('p', { class: 'suave mini' }, 'Importante é a prioridade alta. Urgente é o que vence até amanhã ou já passou.');
+    k.trocar(el, cabeca, curto ? [h('section', { class: 'cartao grid gap-3', 'aria-label': 'As quatro partes' }, h('div', { class: 'mz-mapa' }, nomes.map((a) => h('button', { type: 'button', 'data-k': 'area-' + a, 'aria-pressed': String(a === est.area), onclick: () => { est.area = a; pintar(); } }, h('span', { class: 'mz-topo' }, h('i', { class: 'mz-cor', 'data-a': a }), h('b', { class: 'num' }, da(a).length)), h('strong', {}, MATRIZ[a][0]), h('span', { class: 'suave' }, MATRIZ[a][1])))), regra), area(est.area)]
+      : [h('div', { class: 'bm-grade mz-grade' }, nomes.map(area)), regra], l.length >= 500 && h('p', { class: 'suave mini' }, 'Aparecem as primeiras 500 tarefas.'));
+  }
+  pintar();
+}
+// a entrada da matriz na tela Tarefas, que é desenhada pelo módulo a cada mudança: no celular, na linha de "Mais detalhes"; no computador, ao lado de Lista, Quadro e Calendário
+function entradaDaMatriz() {
+  if (partes()[0] !== 'tarefas' || !temFerramenta('hoje')) return;
+  for (const x of document.querySelectorAll(cel() ? '#conteudo .bm-anotar>[data-k=detalhes]' : '#conteudo .bm-barra>.bm-seg')) if (x.nextElementSibling?.dataset.k !== 'ver-matriz') x.after(h('a', { class: 'bm-link', href: '#/matriz', 'data-k': 'ver-matriz' }, 'Urgente e importante'));
+}
+{ let pedido = 0; new MutationObserver(() => { pedido ||= requestAnimationFrame(() => { pedido = 0; entradaDaMatriz(); }); }).observe($('#conteudo'), { childList: true, subtree: true }); }
+
 /* ---------- cadeados ---------- */
 // Marca nas telas o que o plano da pessoa não tem. Com as travas desligadas não há nada em "bloqueados", e nada disto roda.
 // É só aviso: quem impede de verdade é o servidor. [recurso, seletor, texto do botão (opcional), endereço (opcional)]
 const CADEADOS = [
   ['task_board', '[data-k=ver-quadro]'], ['task_board', '.bm button', /^Quadro$/], ['task_subtasks', 'dialog button', /^\+ Adicionar subtarefa$/], ['projects', '.bm button', /^Novo projeto$/], ['group_challenges', '.bm [data-k=cd]'],
+  ['home_pomodoro', '.bm [data-k=pomodoro]'], ['task_eisenhower', '[data-k=ver-matriz]'], ['next_step', '.bm [data-k=passo]'], ['next_step', '.bm [data-k=proximo] .btn', null, /^#\/meudia\/rotina/],
   ['run_gps', '.bm-comeco [data-k=iniciar]', /^Iniciar corrida/], ['run_goals', '.bm [data-k=metas]', null, /^#\/meudia\/corrida/],
   ['run_evolution', '.bm .bm-graf', null, /^#\/meudia\/corrida/], ['workout_evolution', '.bm .bm-graf', null, /^#\/meudia\/treino/],
 ];
@@ -5025,10 +5289,11 @@ function ligarCadeados() {
   if (!precisa && vigiaCadeados) { vigiaCadeados.disconnect(); vigiaCadeados = null; }
   porCadeados();
 }
-const tocouCadeado = (e) => { const x = vigiaCadeados && e.target.closest?.('[data-trava]'); if (!x || (e.type === 'keydown' && (!x.dataset.travaPapel || !['Enter', ' '].includes(e.key)))) return; e.preventDefault(); e.stopImmediatePropagation(); avisarPlano(x.dataset.trava); };
+const tocouCadeado = (e) => { const x = vigiaCadeados && e.target.closest?.('[data-trava]'); if (!x || (e.type === 'keydown' && (!x.dataset.travaPapel || !['Enter', ' '].includes(e.key)))) return; e.preventDefault(); e.stopImmediatePropagation(); avisarPlano(x.dataset.trava, x.dataset.nota); };
 document.addEventListener('click', tocouCadeado, true); document.addEventListener('keydown', tocouCadeado, true);
 
 const PAGINAS = { progresso: paginaProgresso, planejador: paginaPlanejador, prova: paginaProva, cartoes: paginaCartoes, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
+PAGINAS.matriz = paginaMatriz;
 
 /* ---------- partida ---------- */
 let CONFIG = {};
