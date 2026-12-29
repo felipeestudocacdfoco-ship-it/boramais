@@ -3310,7 +3310,7 @@ async function donoDenuncias(el) {
   const desenhar = (x) => {
     titulo.textContent = x.total ? plural(x.total, 'denúncia para decidir', 'denúncias para decidir') : 'Nada para decidir';
     if (eu && eu.mod !== x.total) { eu.mod = x.total; desenharTopo(); }
-    troca(fila, x.atrasadas > 0 && h('p', { class: 'erro' }, x.atrasadas === 1 ? '1 passou do prazo.' : `${x.atrasadas} passaram do prazo.`), x.total > 0 && h('p', { class: 'suave mini' }, 'As urgentes vêm primeiro. O prazo é de 24 horas, ou 72 para perfil e foto de perfil.'), x.itens.map((i) => itemMod(i, async () => desenhar(await rpc('mod_queue')))), x.total > x.itens.length && h('p', { class: 'suave mini text-center' }, `Mostrando ${x.itens.length} de ${x.total}. As próximas aparecem quando você decidir estas.`));
+    troca(fila, x.atrasadas > 0 && h('p', { class: 'erro' }, x.atrasadas === 1 ? '1 passou do prazo.' : `${x.atrasadas} passaram do prazo.`), x.total > 0 && h('p', { class: 'suave mini' }, 'As urgentes vêm primeiro. O prazo é de 24 horas, ou 72 para perfil, foto de perfil e grupo.'), x.itens.map((i) => itemMod(i, async () => desenhar(await rpc('mod_queue')))), x.total > x.itens.length && h('p', { class: 'suave mini text-center' }, `Mostrando ${x.itens.length} de ${x.total}. As próximas aparecem quando você decidir estas.`));
   };
   const d = await rpc('mod_queue');
   acertar(d.agora); pintarChave(d.aberto); desenhar(d);
