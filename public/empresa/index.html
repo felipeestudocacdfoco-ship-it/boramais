@@ -30,7 +30,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
 (()=>{
 const base='https://araabdfbjbwuzpwffgkl.supabase.co', key='sb_publishable_N2FTfnZt4Is5qhPYEX1Zfw_oRu9JqL3'
 const $=id=>document.getElementById(id), root=$('root'), modal=$('modal'), asker=$('asker'), today=()=>localDate(new Date())
-const ico={alert:'M12 4 2.5 20h19ZM12 10v4.5M12 17.4v.1',home:'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',date:'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M8 15h2 M14 15h2',people:'M16 21v-2a6 6 0 0 0-12 0v2 M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 4q6 3 0 7m1 3q4 2 3 7',chart:'M4 20V9m7 11V3m7 17v-6',more:'M3 5h18M3 12h18M3 19h18',moon:'M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z',chat:'M4 4h16v13H9l-5 4Z M8 9h8m-8 4h5',switch:'M3 8h17l-4-4M21 16H4l4 4',plus:'M12 4v16M4 12h16',arrow:'M5 12h14m-5-5 5 5-5 5',close:'M6 6l12 12M6 18 18 6',refresh:'M21 4v6h-6M3 20v-6h6m11-4a8 8 0 0 0-15-3m-1 7a8 8 0 0 0 15 3',back:'M20 12H4m6-6-6 6 6 6',check:'M4 12l5 5L20 6'}
+const ico={alert:'M12 4 2.5 20h19ZM12 10v4.5M12 17.4v.1',home:'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',date:'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M8 15h2 M14 15h2',people:'M16 21v-2a6 6 0 0 0-12 0v2 M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 4q6 3 0 7m1 3q4 2 3 7',chart:'M4 20V9m7 11V3m7 17v-6',more:'M3 5h18M3 12h18M3 19h18',moon:'M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z',chat:'M4 4h16v13H9l-5 4Z M8 9h8m-8 4h5',switch:'M3 8h17l-4-4M21 16H4l4 4',plus:'M12 4v16M4 12h16',arrow:'M5 12h14m-5-5 5 5-5 5',close:'M6 6l12 12M6 18 18 6',refresh:'M21 4v6h-6M3 20v-6h6m11-4a8 8 0 0 0-15-3m-1 7a8 8 0 0 0 15 3',back:'M20 12H4m6-6-6 6 6 6',star:'M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.8Z',check:'M4 12l5 5L20 6'}
 const icon=k=>ico[k]&&'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+ico[k]+'"/></svg>'
 function draw(node,markup){
  // Os nomes dos campos são restaurados depois da limpeza do formulário.
@@ -854,7 +854,7 @@ async function newsPrefs(){
  },'Salvar avisos')
 }
 // Só existe quando o app pessoal tem a tela. É um endereço comum: nada diz à empresa que alguém abriu.
-const breatheLink=()=>me.breathe?'<a class="btn listbtn" href="/#/respirar"><span>Pausa para respirar<small>Abre no seu espaço pessoal. A empresa não fica sabendo.</small></span>'+icon('arrow')+'</a>':''
+const breatheLink=()=>me.breathe?'<a class="btn listbtn" href="/#/respirar"><span>Pausa para respirar<small>Abre no seu espaço pessoal. A '+word(c)+' não fica sabendo.</small></span>'+icon('arrow')+'</a>':''
 const newsLink=()=>link('Avisos que você recebe','newsPrefs','','Agenda, tarefas, equipe, suporte e reservas')
 // Simulação: nada é guardado nem cobrado, e o limite do plano continua o mesmo.
 const extraPrice=7900,seats={empresa:[8,30],max:[30,50]}
@@ -1384,6 +1384,48 @@ const dropButton=(kind,x)=>canDrop(x)?b('Apagar','drop',kind+':'+x.id,'bad'):''
 const bar=(n,label)=>'<div class="bar" role="progressbar" aria-label="'+h(label)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+n+'"><i style="width:'+n+'%"></i></div>'
 const roadmap=()=>{const l=c.startup.milestones;return l.length?Math.round(l.reduce((n,x)=>n+x.progress,0)/l.length):0}
 const byDue=(x,y)=>(x.due||'9').localeCompare(y.due||'9')
+// Área de trabalho do Início. Escrever, escolher o tipo e continuar: abre o formulário de sempre já com o texto. Não há IA aqui.
+const captures={task:['Tarefa','O que precisa ser feito, por quem e até quando.'],teamNotice:['Recado','Um aviso para toda a equipe ler.'],schedule:['Reunião','Um horário na agenda da startup.'],decision:['Decisão','O que foi combinado, e por quê.']}
+let capture={kind:'task',text:''},contacts={of:'',list:[]}
+const hello=()=>{const n=new Date().getHours();return n<5?'Boa noite':n<12?'Bom dia':n<18?'Boa tarde':'Boa noite'}
+// Recentes e favoritos são de quem usa este aparelho: guardam só o número do registro, nunca o texto, e ninguém da equipe vê.
+const marks={task:['Tarefa','move',()=>c.tasks],milestone:['Marco','milestone',()=>c.startup.milestones],decision:['Decisão','decision',()=>c.startup.decisions]}
+const markKey=k=>k+':'+c.id+':'+c.me
+const marked=k=>{try{return JSON.parse(pref(markKey(k))||'[]').filter(x=>typeof x==='string')}catch{return []}}
+const markOf=ref=>{const [kind,id]=ref.split(':'),m=marks[kind],x=m&&byId(m[2](),id);return x&&{ref,x,kind,name:m[0],open:m[1]}}
+const visited=(a,id)=>{const kind=Object.keys(marks).find(k=>marks[k][1]===a);if(kind&&id&&c?.startup)pref(markKey('recentes'),JSON.stringify([kind+':'+id,...marked('recentes').filter(r=>r!==kind+':'+id)].slice(0,12)))}
+const star=m=>{const on=marked('favoritos').includes(m.ref);return '<button type="button" class="ghost estrela" data-a="fav" data-id="'+h(m.ref)+'" aria-pressed="'+on+'" aria-label="Favorito: '+h(m.x.title)+'">'+icon('star')+'</button>'}
+const markRow=m=>'<div class="marca">'+link(m.x.title,m.open,m.x.id,m.name+(m.kind==='task'?' · '+m.x.state:m.kind==='milestone'?' · '+m.x.progress+'%':' · '+day(m.x.date)))+star(m)+'</div>'
+// As dicas diárias são do espaço pessoal. Aqui entram só as que a pessoa ligou, sem o texto. O Versículo fica fora: é escolha religiosa, e esta tela pode ser vista por colegas.
+async function loadContacts(){
+ if(contacts.of===account||!isStartup()||!owner())return
+ contacts={of:account,list:[]};const l=await rpc('daily_contacts_list').catch(()=>null)
+ contacts.list=(Array.isArray(l)?l:[]).filter(x=>x.ligado&&x.pode&&!x.opcional&&/^[a-z_-]+$/.test(x.slug))
+ const place=$('dicas');if(place&&contacts.list.length)draw(place,contactList())
+}
+const contactList=()=>grupo('Contatos diários',contacts.list.map(x=>'<a class="btn listbtn" href="/#/contato/'+h(x.slug)+'"><span>'+h(x.nome)+'<small>'+(x.novo?'Mensagem nova':'Abre no seu espaço pessoal')+'</small></span>'+icon('arrow')+'</a>'))
+function captureBox(){
+ const k=captures[capture.kind]
+ return '<section class="card captura" aria-labelledby="capturaT"><h2 id="capturaT">'+h(hello()+', @'+me.name+'. O que você quer trabalhar hoje?')+'</h2><form id="capture"><div class="tipos" role="group" aria-label="Tipo de registro">'+Object.entries(captures).map(([id,x])=>'<button type="button" class="alt" data-a="capKind" data-id="'+id+'" aria-pressed="'+(id===capture.kind)+'">'+h(x[0])+'</button>').join('')+'</div><div class="row"><input id="captureText" aria-label="Escreva em uma frase" aria-describedby="captureHint" maxlength="100" autocomplete="off" enterkeyhint="go" placeholder="Escreva em uma frase" value="'+h(capture.text)+'"><button type="submit">Continuar</button></div><small class="hint" id="captureHint">'+h(k[1])+'</small></form></section>'
+}
+function startCapture(){
+ const text=($('captureText')?.value||'').trim()
+ if(!text){$('captureText')?.focus();return toast('Escreva em uma frase o que você quer registrar.')}
+ capture.text='';return Promise.resolve(act(capture.kind,'')).then(()=>{
+  const f=modal.open&&modal.querySelector('[name=title]');if(!f)return
+  f.value=text;f.dispatchEvent(new Event('input',{bubbles:true}));const input=$('captureText');if(input)input.value=''
+  const next=[...modal.querySelectorAll('input,textarea,select')].find(x=>x!==f&&x.type!=='hidden'&&x.required&&!x.value);(next||f).focus()
+ })
+}
+function sideBlocks(mates){
+ const fav=marked('favoritos').map(markOf).filter(Boolean),rec=marked('recentes').map(markOf).filter(Boolean).slice(0,5)
+ return {left:grupo('Atalhos',[link('Quadro de tarefas','go','tasks'),link('Projetos e marcos','go','milestones'),link('Decisões','go','decisions'),link('Equipe','go','team')])
+   +'<div id="favoritos" tabindex="-1">'+grupo('Favoritos',fav.length?fav.map(markRow):[empty('Toque na estrela de um item recente para deixar ele aqui.')])+'</div>',
+  recent:rec.length?'<div id="recentes">'+grupo('Recentes',rec.map(markRow))+'</div>':'',
+  right:card([[c.owner,c.founder,'Fundador'],...mates.map(m=>[m.user,m.name,m.area||'Co-fundador'])].slice(0,6).map(([id,name,role])=>row(name||who(id),role+(id===c.me?' · você':''))).join('')+action('Ver equipe','go','team'),'Co-fundadores')
+   +'<div id="dicas">'+(contacts.of===account&&contacts.list.length?contactList():'')+'</div>'
+   +grupo('Para você',[breatheLink(),'<a class="btn listbtn" href="/#/estagiario"><span>Estagiário<small>Abre no seu espaço pessoal</small></span>'+icon('arrow')+'</a>'])}
+}
 function startupHome(){
  const s=c.startup,mates=c.team.filter(active),mineTasks=c.tasks.filter(t=>t.responsible===c.me&&t.state!=='Concluída').sort((x,y)=>x.due.localeCompare(y.due)),said=myCheckin()
  const week=s.checkins.filter(x=>x.week===c.week),next=s.milestones.filter(x=>x.progress<100).sort(byDue)[0]
@@ -1391,12 +1433,12 @@ function startupHome(){
   {name:'Criar o primeiro marco',why:'Um marco é algo que vocês querem alcançar, como lançar a primeira versão.',done:s.milestones.length>0,act:['milestone']},
   {name:'Criar a primeira tarefa',why:'Divida o próximo passo e diga quem faz.',done:c.tasks.length>0,act:['task']},
   {name:'Completar o perfil',why:'Missão e visão ajudam a equipe a decidir junto.',done:!!s.mission,act:['go','profile']}]
- const pending=todo.some(x=>!x.done)
+ const pending=todo.some(x=>!x.done),side=sideBlocks(mates);loadContacts()
  const banner=!said?hero('Check-in da semana','Como está a startup esta semana?',week.length?week.length+(week.length===1?' pessoa já escreveu.':' pessoas já escreveram.'):'Uma frase de cada um já conta a história da semana.',b('Escrever','checkin','','','arrow')):next?hero('Próximo marco',next.title,next.phase+(next.due?' · até '+day(next.due):'')+' · '+next.progress+'%',b('Ver marcos','go','milestones','','arrow')):hero('Tudo em dia','Qual é o próximo passo?','Crie um marco para a equipe olhar para o mesmo lugar.',b('Criar marco','milestone'))
- return title(c.name,['Startup',s.stage,s.slogan].filter(Boolean).join(' · '),b('Nova tarefa','task','',pending?'alt':'','plus'),grid(metric(mineTasks.length,'Suas tarefas','tasks')+metric(s.milestones.length?s.milestones.filter(x=>x.progress===100).length+' de '+s.milestones.length:'0',s.milestones.length?'Marcos concluídos':'Marcos','milestones')+metric(1+mates.length,'Na equipe','team'),'metrics'))+stack(paused()+(pending?setupCard(todo):'')+banner
+ return title(c.name,['Startup',s.stage,s.slogan].filter(Boolean).join(' · '),b('Nova tarefa','task','',pending?'alt':'','plus'),grid(metric(mineTasks.length,'Suas tarefas','tasks')+metric(s.milestones.length?s.milestones.filter(x=>x.progress===100).length+' de '+s.milestones.length:'0',s.milestones.length?'Marcos concluídos':'Marcos','milestones')+metric(1+mates.length,'Na equipe','team'),'metrics'))+'<div class="area"><div class="area-meio">'+stack(paused()+captureBox()+(pending?setupCard(todo):'')+banner
   +grid(card(mineTasks.slice(0,4).map(t=>row(t.title,when(t.due),tag(stateName(t.state),t.due<now())+action('Atualizar','move',t.id))).join('')||empty('Nenhuma tarefa sua em aberto.',action('Ver o quadro','go','tasks')),'Suas tarefas')
   +card(week.slice(0,5).map(x=>row(x.text,who(x.by))).join('')+(said?action('Mudar o meu','checkin'):'')||empty('Ninguém escreveu nesta semana ainda.',action('Escrever','checkin')),'Como está a semana'))
-  +(s.wins.length?card(s.wins.slice(0,3).map(x=>row(x.title,day(x.date)+' · '+who(x.by))).join('')+action('Ver conquistas','go','wins'),'Últimas conquistas'):''))
+  +(s.wins.length?card(s.wins.slice(0,3).map(x=>row(x.title,day(x.date)+' · '+who(x.by))).join('')+action('Ver conquistas','go','wins'),'Últimas conquistas'):'')+side.recent)+'</div><aside class="area-esq" aria-label="Atalhos e favoritos">'+side.left+'</aside><aside class="area-dir" aria-label="Equipe e recursos">'+side.right+'</aside></div>'
 }
 function milestones(){
  const l=c.startup.milestones
@@ -1486,7 +1528,10 @@ async function handle(a,id){
  return act(a,id)
 }
 async function act(a,id){
+ visited(a,id)
  switch(a){
+ case 'capKind':{capture={kind:captures[id]?id:'task',text:$('captureText')?.value||''};paint(false);return root.querySelector('[data-a=capKind][aria-pressed=true]')?.focus()}
+ case 'fav':{const l=marked('favoritos');pref(markKey('favoritos'),JSON.stringify(l.includes(id)?l.filter(x=>x!==id):[id,...l].slice(0,12)));paint(false);return ([...root.querySelectorAll('.estrela')].find(x=>x.dataset.id===id)||$('favoritos'))?.focus()}
  case 'go':return id==='site'?openSite():go(id)
  case 'close':return settled()
  case 'restart':return start()
@@ -1641,7 +1686,9 @@ document.addEventListener('keydown',e=>{
  if(to===undefined)return
  e.preventDefault();list.at(to%list.length).focus()
 })
+document.addEventListener('submit',e=>{if(e.target.id==='capture'){e.preventDefault();run(startCapture)}})
 document.addEventListener('input',e=>{
+ if(e.target.id==='captureText')capture.text=e.target.value
  if(e.target.getAttribute('aria-invalid')){e.target.removeAttribute('aria-invalid');e.target.closest('fieldset,label')?.querySelector('.field-error')?.remove()}
  if('extras' in e.target.dataset)draw($('extras'),extraCost(Number(e.target.value)))
  if(e.target.id==='lookup'){state.search=e.target.value;draw($('results'),state.page==='clients'?clientResults():state.page==='units'?unitResults():caseResults())}

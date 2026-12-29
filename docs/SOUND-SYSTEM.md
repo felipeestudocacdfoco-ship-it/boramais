@@ -30,6 +30,17 @@ Todos os sons novos: ataque de 4 ms, saturação `tanh(3x)`, filtro que fecha at
 | `erro` | Não salvou por falha da internet ou do servidor | 220/440 para 165/330/659 | 380 ms | 0,56 |
 | `lembrete`, `mensagem`, `descanso_treino` | Avisos que já existiam | melodias de antes | igual | igual em 80% |
 
+## Som de fundo da respiração
+
+`Som.ambiente(nome)` devolve `{ parar() }`, ou `null` com os sons desligados ou o app fora da tela. É chiado filtrado que se repete, feito na hora, sem arquivo. Entra em 1,5 s, segue o volume da pessoa e para ao pausar, encerrar ou sair da tela.
+
+| Nome | Como é feito | Plano |
+|---|---|---|
+| `chuva` | Chiado branco entre 700 e 6.500 Hz | Plus |
+| `suave` | Chiado marrom até 900 Hz | Plus |
+| `mar` | Chiado marrom até 1.500 Hz, que vai e vem a cada 11 s | Max |
+| `vento` | Chiado branco em volta de 520 Hz, que sobe e desce a cada 14 s | Max |
+
 ## O que não tem som
 
 - Navegar, abrir links, menu e janelas; passar o dedo entre páginas.

@@ -23,7 +23,11 @@ async function chegou(n) {
   const abas = await self.clients.matchAll({ type: 'window' });
   if (abas.some((a) => a.visibilityState === 'visible') && !/iPhone|iPad|Macintosh.*Version\//.test(self.navigator.userAgent)) return;
   const e = await caches.open('bmb-avisos').then((c) => c.match('/escolhas')).then((r) => r?.json()).catch(() => null) || {};
-  await self.registration.showNotification(n > 1 ? `${n} conversas com mensagem nova` : 'Mensagem nova no Altiplano', { tag: 'mensagens', renotify: true, icon: 'icon-192.png', silent: calado(e), data: { caminho: 'conversas' } });
+  // frequência: dentro do prazo escolhido, o aviso só troca o número do que já está lá, sem tocar
+  const guardado = await caches.open('bmb-avisos').catch(() => null), antes = Number(await (await guardado?.match('/mensagem'))?.text().catch(() => 0)) || 0;
+  const cedo = e.freq > 0 && Date.now() - antes < e.freq * 6e4;
+  if (!cedo) try { await guardado?.put('/mensagem', new Response(String(Date.now()))); } catch { /* sem guardar, o próximo toca normal */ }
+  await self.registration.showNotification(n > 1 ? `${n} conversas com mensagem nova` : 'Mensagem nova no Altiplano', { tag: 'mensagens', renotify: !cedo, icon: 'icon-192.png', silent: cedo || calado(e), data: { caminho: 'conversas' } });
 }
 // Fim do foco ou do intervalo do Pomodoro com o app fora da tela. O horário silencioso não vale: foi a pessoa que ligou o Pomodoro.
 async function pomodoro({ p, b, r, m, s }) {
