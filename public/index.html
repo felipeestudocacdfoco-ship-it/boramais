@@ -613,6 +613,8 @@ dialog.previa{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;
 .pg-mapa i.fora{background:none}
 .pg-mapa [data-n="1"]{background:color-mix(in srgb,var(--green) 35%,transparent)}.pg-mapa [data-n="2"]{background:color-mix(in srgb,var(--green) 55%,transparent)}.pg-mapa [data-n="3"]{background:color-mix(in srgb,var(--green) 78%,transparent)}.pg-mapa [data-n="4"]{background:var(--green)}
 .btn.pg-nota{flex-direction:column;gap:2px;min-height:60px}
+.pg-relogio{font-size:clamp(3rem,18vw,5rem);font-weight:700;line-height:1.1;margin:12px 0}
+.pg-tempo{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden;margin-bottom:12px}.pg-tempo i{display:block;height:100%;background:var(--green)}
 .pg-filtro{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
 .pg-filtro select{min-height:44px;flex:1;min-width:130px}
 /* cadeado: só existe com as travas dos planos ligadas */
@@ -921,8 +923,8 @@ const PLANOS = [
 // lembretes, flashcards, volume, filtros, relatorio, estatisticas, csv, periodizacao, etiquetas, dependencias, coletivas, salvar, relatorios, planejador, metas, prova, pdf, temas, max, anuncios, suporte, ia
 // As que dependem do banco entram sozinhas, quando ele responde que já tem as funções (campo ferramentas).
 const PRONTAS = new Set([]);
-const DO_BANCO = { progresso: ['relatorio', 'csv', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'] };
-const lerProntas = (r) => { for (const [nome, codigos] of Object.entries(DO_BANCO)) if (r?.ferramentas) for (const c of codigos) PRONTAS[r.ferramentas[nome] === true ? 'add' : 'delete'](c); };
+const DO_BANCO = { progresso: ['relatorio', 'csv', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'] };
+const lerProntas = (r) => { for (const [nome, codigos] of Object.entries(DO_BANCO)) if (r?.ferramentas) for (const c of codigos) PRONTAS[nome.split('+').every((n) => r.ferramentas[n] === true) ? 'add' : 'delete'](c); };
 // [recurso, Free, Plus, Max, código]. 1 = incluído, 0 = não incluído, texto = quantidade. Com código fora de PRONTAS, o 1 vira "Em breve".
 const TABELA_PLANOS = [
   ['Rotina', [['Minha Casa', 1, 1, 1], ['Agenda com 1 lembrete', 1, 1, 1], ['Agenda que se repete', 0, 1, 1], ['Vários lembretes por compromisso', 0, 1, 1, 'lembretes'], ['Planejador de rotina', 0, 0, 1, 'planejador']]],
@@ -4405,18 +4407,33 @@ async function paginaProgresso(el, parte) {
   telaConfig(el, 'Meu progresso', inicio(), corpo);
   if (!minhaAssinatura()) await lerAssinatura().catch(() => {});
   if (!temFerramenta('progresso')) return troca(corpo, h('p', { class: 'cartao suave' }, 'Ainda não está disponível.'));
-  const estat = parte === 'estatisticas';
-  troca(corpo, h('div', { class: 'abas', role: 'group', 'aria-label': 'Partes do progresso' }, [['Semana', 'progresso', !estat], ['Estatísticas', 'progresso/estatisticas', estat]].map(([n, r, on]) => h('button', { type: 'button', 'aria-pressed': String(on), onclick: () => { if (!on) ir(r); } }, n))), lugar);
+  const estat = parte === 'estatisticas', periodo2 = parte === 'periodo' && temFerramenta('analise');
+  troca(corpo, h('div', { class: 'abas' + (temFerramenta('analise') ? ' tres' : ''), role: 'group', 'aria-label': 'Partes do progresso' }, [['Semana', 'progresso', !estat && !periodo2], temFerramenta('analise') && ['Mês e ano', 'progresso/periodo', periodo2], ['Estatísticas', 'progresso/estatisticas', estat]].filter(Boolean).map(([n, r, on]) => h('button', { type: 'button', 'aria-pressed': String(on), onclick: () => { if (!on) ir(r); } }, n))), lugar,
+    temFerramenta('analise') && h('section', { class: 'grupo-config' }, h('h2', {}, 'Ferramentas'), linhaConfig('agenda', 'Planejar a semana', 'planejador'), linhaConfig('texto', 'Modo prova', 'prova')));
   const mostrar = async (fn) => { const minha = ++vez; lugar.setAttribute('aria-busy', 'true'); try { const x = await fn(); if (minha === vez) troca(lugar, x); } catch (e) { if (minha === vez) troca(lugar, h('p', { class: 'cartao suave' }, e.message)); } finally { if (minha === vez) lugar.removeAttribute('aria-busy'); } };
+  if (periodo2) { const p = trancado('report_monthly') || trancado('report_annual'); if (p) return troca(lugar, cartaoTrancado('Relatório do mês e do ano', 'Quanto você fez, em quantos dias, a maior sequência e a comparação com o período anterior.', p)); return mostrar(() => mesOuAno('mes', null)); }
   if (!estat) { if (trancado('report')) return troca(lugar, cartaoTrancado('Relatório da semana', 'O resumo de estudo, treino, corrida e tarefas, comparado com a semana anterior.', trancado('report'))); return mostrar(() => semana(null)); }
   if (trancado('stats_advanced')) return troca(lugar, cartaoTrancado('Estatísticas', 'Gráficos por semana, mês e ano, tendência, horários em que você mais estuda, volume por músculo, recordes e ritmo das corridas.', trancado('stats_advanced')));
   let k = lembrar('pg.k') || 'estudo', periodo = 'mes';
   const caixa = h('div', { class: 'grid gap-3' }), escolher = (lista, atual, rotulo, fn) => h('label', { class: 'campo' }, h('span', {}, rotulo), h('select', { onchange: (e) => fn(e.target.value) }, Object.entries(lista).map(([v, n]) => h('option', { value: v, selected: v === atual }, n))));
   if (!MEDIDAS[k]) k = 'estudo';
-  const recarregar = async () => { guardar('pg.k', k); const minha = ++vez; caixa.setAttribute('aria-busy', 'true'); try { const s = await rpc('progress_stats', { p_kind: k, p_period: periodo }); if (minha === vez) troca(caixa, estatisticas(s, k, periodo)); } catch (e) { if (minha === vez) troca(caixa, h('p', { class: 'cartao suave' }, e.message)); } finally { if (minha === vez) caixa.removeAttribute('aria-busy'); } };
+  const recarregar = async () => { guardar('pg.k', k); const minha = ++vez; caixa.setAttribute('aria-busy', 'true'); try { const s = await rpc('progress_stats', { p_kind: k, p_period: periodo }); if (minha === vez) troca(caixa, estatisticas(s, k, periodo), temFerramenta('analise') && k === 'treino' && proximaCarga(), temFerramenta('analise') && k === 'corrida' && planoCorrida()); } catch (e) { if (minha === vez) troca(caixa, h('p', { class: 'cartao suave' }, e.message)); } finally { if (minha === vez) caixa.removeAttribute('aria-busy'); } };
   troca(lugar, h('div', { class: 'grid grid-cols-2 gap-3' }, escolher(MEDIDAS, k, 'O que ver', (v) => { k = v; recarregar(); }), escolher({ semana: 'Esta semana', mes: 'Este mês', ano: 'Este ano' }, periodo, 'Período', (v) => { periodo = v; recarregar(); })), caixa);
   await recarregar();
 
+  async function mesOuAno(tipo, qual) {
+    const s = await rpc('progress_period', { p_period: tipo, ...(qual ? { p_ref: qual } : {}) }), t = s.totais, ano = tipo === 'ano', outro = (q, d) => mostrar(() => mesOuAno(q, d));
+    const nome = ano ? s.de.slice(0, 4) : diaDe(s.de).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }), quando = s.em_andamento ? `de ${diaCurto(s.antes_de)} a ${diaCurto(s.antes_ate)}` : ano ? 'no ano anterior' : 'no mês anterior';
+    const SEMANA = ['', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'], rotulo = (d) => (ano ? diaDe(d).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '') : `Semana de ${diaCurto(d)}`), com = Object.keys(MEDIDAS).filter((k) => t[k]);
+    return [h('div', { class: 'flex gap-2', role: 'group', 'aria-label': 'Período' }, [['mes', 'Mês'], ['ano', 'Ano']].map(([q, n]) => h('button', { class: 'btn' + (q === tipo ? ' verde' : ''), type: 'button', 'aria-pressed': String(q === tipo), onclick: () => outro(q, null) }, n))),
+      h('div', { class: 'flex items-center justify-between gap-2' }, h('button', { class: 'btn', type: 'button', 'aria-label': 'Período anterior', onclick: () => outro(tipo, somarDias(s.de, -1)) }, 'Anterior'), h('p', { class: 'text-center font-semibold first-letter:uppercase' }, nome), h('button', { class: 'btn', type: 'button', disabled: s.em_andamento || s.fim >= new Date().toLocaleDateString('sv'), 'aria-label': 'Próximo período', onclick: () => outro(tipo, somarDias(s.fim, 1)) }, 'Próximo')),
+      h('section', { class: 'cartao' }, h('h2', {}, s.dias_ativos ? `Registro em ${s.dias_ativos} de ${plural(s.dias, 'dia', 'dias')}` : 'Nada registrado neste período'),
+        s.dias_ativos > 0 && h('p', { class: 'mt-1' }, `Maior sequência: ${plural(s.sequencia, 'dia seguido', 'dias seguidos')}.${s.melhor_dia ? ` Você aparece mais ${s.melhor_dia > 5 ? 'no' : 'na'} ${SEMANA[s.melhor_dia]}.` : ''}`)),
+      h('section', { class: 'cartao' }, h('ul', { class: 'pg-totais' }, com.map((k) => h('li', {}, h('span', { class: 'suave' }, MEDIDAS[k]), h('strong', { class: 'num' }, medida(k, t[k].agora)), h('span', { class: 'suave mini' }, comparado(k, t[k].agora, t[k].antes, quando)))))),
+      !s.saude && h('p', { class: 'suave mini' }, 'Treino e corrida ficam de fora até você autorizar em Configurações.'),
+      s.materias.length > 0 && blocoConfig('Tempo por matéria', barras(s.materias, duracao)),
+      com.filter((k) => t[k].agora).map((k) => blocoConfig(`${MEDIDAS[k]} por ${ano ? 'mês' : 'semana'}`, graficoColunas(s.series[k].map((i) => ({ v: i.v, nome: rotulo(i.d) })), (v) => medida(k, v), MEDIDAS[k])))];
+  }
   async function semana(qual) {
     const s = await rpc('progress_report', qual ? { p_week: qual } : {}), t = s.totais, outra = (d) => mostrar(() => semana(d)), partesT = [];
     if (t.estudo.agora) partesT.push(`estudou ${medida('estudo', t.estudo.agora)}`); if (t.treino?.agora) partesT.push(`fez ${medida('treino', t.treino.agora)}`);
@@ -4447,6 +4464,82 @@ function estatisticas(s, k, periodo) {
     ritmos.length > 0 && blocoConfig('Ritmo das últimas corridas', h('p', { class: 'suave mini mt-1' }, 'Quanto menor o tempo por km, mais rápido.'), h('ul', { class: 'pg-lista num' }, ritmos.reverse().slice(0, 12).map((c) => h('li', {}, h('span', {}, diaCurto(c.d)), h('span', { class: 'suave' }, `${(c.m / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} km`), h('span', {}, ritmoKm(c.ritmo)))))),
     s.volume?.length > 0 && blocoConfig('Volume por músculo', h('p', { class: 'suave mini mt-1' }, 'Repetições vezes carga, sem o aquecimento.'), barras(s.volume, (v) => `${v.toLocaleString('pt-BR')} kg`)),
     k === 'treino' && s.recordes?.length > 0 && blocoConfig('Recordes de carga', h('ul', { class: 'pg-lista num' }, s.recordes.map((r) => h('li', {}, h('span', {}, r.nome), h('strong', {}, `${r.kg.toLocaleString('pt-BR')} kg × ${r.reps}`), h('span', { class: 'suave' }, diaDe(r.d).toLocaleDateString('pt-BR'))))))];
+}
+
+/* ---------- próxima carga, plano de corrida, planejador e modo prova ---------- */
+// Regras simples e à vista, sem IA. A conta é do servidor; nada disto guarda dado novo.
+function proximaCarga() {
+  const lugar = h('div', {}), n = (v) => v.toLocaleString('pt-BR'), DIZ = { subir: (e) => `Fez ${e.reps} ou mais em todas as séries. Suba para ${n(e.proxima)} ${e.un}.`, repetir: (e) => `Repita ${n(e.proxima)} ${e.un} e tente chegar a ${e.alvo} repetições.`, aliviar: (e) => `Três treinos sem avançar. Alivie para ${n(e.proxima)} ${e.un} e volte a subir.` };
+  if (trancado('progression')) return null;
+  rpc('workout_progression').then((l) => { if (l.length) troca(lugar, blocoConfig('Próximo treino', h('p', { class: 'suave mini mt-1' }, 'Regra simples: chegou ao alvo de repetições da ficha, sobe. É uma ideia, não uma ordem. Com dor, pare e procure um profissional.'),
+    h('ul', { class: 'pg-lista' }, l.map((e) => h('li', {}, h('div', {}, h('strong', {}, e.nome), h('p', { class: 'suave' }, DIZ[e.acao](e))), h('span', { class: 'suave num shrink-0' }, `${n(e.carga)} ${e.un} × ${e.reps}`)))))); }, () => {});
+  return lugar;
+}
+const relogio = (s) => { const x = Math.max(0, Math.round(s)), hs = Math.floor(x / 3600), m = Math.floor((x % 3600) / 60); return (hs ? `${hs}:${String(m).padStart(2, '0')}` : m) + ':' + String(x % 60).padStart(2, '0'); };
+function planoCorrida() {
+  if (trancado('run_planning')) return null;
+  const dist = h('select', {}, [[1000, '1 km'], [3000, '3 km'], [5000, '5 km'], [10000, '10 km'], [15000, '15 km'], [21097, 'Meia maratona'], [42195, 'Maratona']].map(([v, n]) => h('option', { value: v, selected: v === 5000 }, n))), min = h('input', { type: 'number', inputmode: 'numeric', min: 1, max: 600, placeholder: 'Ex.: 30' }), saida = h('div', { 'aria-live': 'polite' });
+  const f = h('form', { class: 'grid gap-4 mt-3' }, h('div', { class: 'grid grid-cols-2 gap-3' }, campo('Distância', dist), campo('Meta em minutos', min)), h('button', { class: 'btn verde cheio', type: 'submit' }, 'Calcular'));
+  const faixa = (r) => `${ritmoKm(r[0]).replace(' por km', '')} a ${ritmoKm(r[1])}`;
+  f.addEventListener('submit', (e) => { e.preventDefault(); ocupar(f.lastElementChild, async () => {
+    const meta = min.value ? Math.round(Number(min.value) * 60) : null, r = await rpc('run_plan', { p_meters: Number(dist.value), p_seconds: meta }), km = (m) => `${(m / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km`;
+    if (!r.estimativa) return troca(saida, h('p', { class: 'mt-4' }, r.corridas ? 'Suas corridas recentes são curtas demais para prever essa distância. Escolha uma menor ou corra um pouco mais longe.' : 'Registre uma corrida de 1 km ou mais. A conta usa os últimos 60 dias.'));
+    troca(saida, h('p', { class: 'mt-4' }, 'Hoje você faria em cerca de ', h('strong', { class: 'num' }, relogio(r.estimativa)), '.'),
+      meta && h('p', { class: 'mt-1' }, r.semanas === 0 ? 'Sua meta já está ao alcance.' : r.intermediaria ? `A meta está longe. Mire antes em ${relogio(r.intermediaria)}.` : `Melhorando 1% por semana, chega em cerca de ${plural(r.semanas, 'semana', 'semanas')}.`),
+      r.proxima_semana && h('p', { class: 'mt-1' }, `Você corre ${km(r.metros_semana)} por semana. Na próxima, vá até ${km(r.proxima_semana)}.`),
+      r.ritmos && h('ul', { class: 'pg-lista num mt-3' }, [['Leve, na maioria das corridas', r.ritmos.leve], ['Moderado, uma vez por semana', r.ritmos.moderado], ['Forte, em trechos curtos', r.ritmos.forte]].map(([n, v]) => h('li', {}, h('span', {}, n), h('span', {}, faixa(v))))),
+      h('p', { class: 'suave mini mt-3' }, 'Estimativa pela sua melhor corrida dos últimos 60 dias. Não substitui um profissional.'));
+  }); });
+  return blocoConfig('Plano de corrida', h('p', { class: 'suave mt-1' }, 'Veja quanto você faria hoje, o caminho até a meta e em que ritmo treinar.'), f, saida);
+}
+
+async function paginaPlanejador(el) {
+  const corpo = h('div', { class: 'grid gap-3' }), NOME = { estudo: 'Estudo', treino: 'Treino', corrida: 'Corrida' }; telaConfig(el, 'Planejar a semana', 'progresso', corpo);
+  if (!minhaAssinatura()) await lerAssinatura().catch(() => {});
+  if (!temFerramenta('analise')) return troca(corpo, h('p', { class: 'cartao suave' }, 'Ainda não está disponível.'));
+  const p = trancado('planner'); if (p) return troca(corpo, cartaoTrancado('Planejar a semana', 'O app olha os horários em que você costuma estudar e treinar e sugere os próximos 7 dias.', p));
+  const r = await rpc('routine_plan'), l = r.sugestoes, titulo = (x) => (x.materia ? `Estudar ${x.materia}` : NOME[x.tipo]);
+  const linha = (x) => { const acao = botao('Pôr na agenda', async () => { await rpc('event_save', { p_event: { title: titulo(x), kind: x.tipo, category: x.tipo === 'estudo' ? 'estudo' : 'treino', day: x.dia, start_time: x.inicio, end_time: x.fim } }); troca(lado, h('span', { class: 'suave', role: 'status' }, 'Na agenda')); }), lado = h('span', { class: 'shrink-0' }, acao);
+    return h('li', { class: 'cartao flex items-center justify-between gap-3 flex-wrap' }, h('div', { class: 'min-w-0' }, h('p', { class: 'suave num' }, `${diaDe(x.dia).toLocaleDateString('pt-BR', { weekday: 'long' })}, ${diaCurto(x.dia)}`), h('p', { class: 'font-semibold wrap-anywhere' }, titulo(x)), h('p', { class: 'num' }, `${x.inicio} a ${x.fim}`), h('p', { class: 'suave mini' }, `Você fez isso nesse horário em ${x.semanas} das últimas 8 semanas.`)), lado); };
+  troca(corpo, h('section', { class: 'cartao' }, h('h2', {}, l.length ? 'Seus melhores horários' : 'Ainda não dá para sugerir'), h('p', { class: 'suave mt-1' }, l.length ? 'Sugestões para os próximos 7 dias, pelo que você já cronometrou. Nada entra na agenda sem o seu toque.' : r.ocupados ? 'Seus horários de costume já estão ocupados na agenda.' : 'Use o cronômetro no mesmo dia e horário por duas semanas. As sugestões aparecem aqui.')),
+    l.length > 0 && h('ul', { class: 'grid gap-3' }, l.map(linha)), l.length > 0 && r.ocupados > 0 && h('p', { class: 'suave mini' }, `${plural(r.ocupados, 'horário ficou', 'horários ficaram')} de fora porque você já tem compromisso.`),
+    !r.saude && h('p', { class: 'suave mini' }, 'Treino e corrida ficam de fora até você autorizar em Configurações.'));
+}
+
+// A prova em andamento fica só no aparelho, para continuar se o app fechar. No fim, só o tempo vira registro de estudo, se a pessoa quiser.
+async function paginaProva(el) {
+  const corpo = h('div', { class: 'grid gap-3' }), chave = `bmb.prova.${eu.id}`; let relogioProva = 0; telaConfig(el, 'Modo prova', 'progresso', corpo);
+  const guardada = () => { try { const x = JSON.parse(localStorage.getItem(chave)); return x && x.inicio > 0 && x.fim > x.inicio ? x : null; } catch { return null; } }, guardarProva = (x) => { try { x ? localStorage.setItem(chave, JSON.stringify(x)) : localStorage.removeItem(chave); } catch { /* sem armazenamento */ } };
+  if (!minhaAssinatura()) await lerAssinatura().catch(() => {});
+  if (!temFerramenta('analise')) return troca(corpo, h('p', { class: 'cartao suave' }, 'Ainda não está disponível.'));
+  const parar = () => { clearInterval(relogioProva); relogioProva = 0; }, p = trancado('exam_mode');
+  let x = guardada(); if (x) (x.parou ? resultado : correndo)(); else inicioProva();
+  return parar;
+
+  function inicioProva() {
+    if (p) return troca(corpo, cartaoTrancado('Modo prova', 'Um simulado com tempo contado. Mostra em que questão você deveria estar e o seu acerto no fim.', p));
+    const n = h('input', { type: 'text', maxlength: 70, placeholder: 'Ex.: Simulado de Direito', autocomplete: 'off' }), m = h('input', { type: 'number', inputmode: 'numeric', min: 5, max: 600, required: true, placeholder: 'Ex.: 120' }), q = h('input', { type: 'number', inputmode: 'numeric', min: 1, max: 500, placeholder: 'Ex.: 40' });
+    const f = h('form', { class: 'cartao grid gap-4' }, h('p', { class: 'suave' }, 'Um simulado com tempo contado, como no dia da prova. Sem pausa.'), campo('Nome (opcional)', n), h('div', { class: 'grid grid-cols-2 gap-3' }, campo('Minutos', m), campo('Questões (opcional)', q)), h('button', { class: 'btn verde cheio', type: 'submit' }, 'Começar'));
+    f.addEventListener('submit', (e) => { e.preventDefault(); const agora = Date.now(); x = { nome: n.value.trim(), inicio: agora, fim: agora + Number(m.value) * 60000, questoes: Number(q.value) || 0 }; guardarProva(x); correndo(); });
+    troca(corpo, f);
+  }
+  function correndo() {
+    const tempo = h('p', { class: 'pg-relogio num', role: 'timer' }), onde = h('p', { class: 'suave num' }), fala = h('p', { class: 'sr-only', 'aria-live': 'polite' }), barra = h('i', {}); let avisou = Date.now() >= x.fim - 600000;
+    const passo = () => { const t = Date.now(), resta = (x.fim - t) / 1000; if (resta <= 0) return terminar(true); tempo.textContent = relogio(Math.ceil(resta)); const feito = (t - x.inicio) / (x.fim - x.inicio); barra.style.width = `${Math.min(100, feito * 100)}%`;
+      if (x.questoes) onde.textContent = `No ritmo, você está na questão ${Math.min(x.questoes, Math.floor(feito * x.questoes) + 1)} de ${x.questoes}.`; if (!avisou && resta <= 600) { avisou = true; fala.textContent = 'Faltam 10 minutos.'; } };
+    const terminar = (acabou) => { parar(); x.parou = Math.min(Date.now(), x.fim); x.acabou = acabou; guardarProva(x); resultado(); };
+    troca(corpo, h('section', { class: 'cartao text-center' }, h('h2', { class: 'wrap-anywhere' }, x.nome || 'Prova'), tempo, h('div', { class: 'pg-tempo', 'aria-hidden': 'true' }, barra), onde, fala, x.questoes > 0 && h('p', { class: 'suave mini mt-1 num' }, `${relogio((x.fim - x.inicio) / 1000 / x.questoes)} por questão`)),
+      h('button', { class: 'btn cheio', type: 'button', onclick: async () => { if (await confirmar('Terminar a prova?', 'O tempo para agora.', 'Terminar') && !x.parou) terminar(false); } }, 'Terminar'));
+    parar(); relogioProva = setInterval(passo, 500); passo();
+  }
+  function resultado() {
+    const seg = Math.round((x.parou - x.inicio) / 1000), minutos = Math.min(720, Math.max(1, Math.floor(seg / 60))), certas = x.questoes > 0 && h('input', { type: 'number', inputmode: 'numeric', min: 0, max: x.questoes, placeholder: `De 0 a ${x.questoes}` }), nota = h('p', { class: 'mt-2', 'aria-live': 'polite' });
+    certas && certas.addEventListener('input', () => { const c = Number(certas.value); nota.textContent = certas.value !== '' && c >= 0 && c <= x.questoes ? `${Math.round((c / x.questoes) * 100)}% de acerto.` : ''; });
+    const dia = new Date(x.inicio).toLocaleDateString('sv', { timeZone: 'America/Sao_Paulo' }), hora = new Date(x.inicio).toLocaleTimeString('sv', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }), sair = () => { guardarProva(null); x = null; inicioProva(); };
+    troca(corpo, h('section', { class: 'cartao' }, h('h2', {}, x.acabou ? 'O tempo acabou' : 'Prova terminada'), h('p', { class: 'mt-1 num' }, `Você usou ${relogio(seg)}${x.questoes ? `, ${relogio(seg / x.questoes)} por questão` : ''}.`), certas && h('div', { class: 'mt-4' }, campo('Quantas você acertou?', certas), nota), certas && h('p', { class: 'suave mini mt-2' }, 'O acerto não fica guardado. O tempo só entra nos seus estudos se você salvar.')),
+      h('div', { class: 'grid gap-2' }, botao('Salvar o tempo nos estudos', async () => { await rpc('activity_add', { p: { kind: 'estudo', title: `Prova: ${x.nome || 'simulado'}`, day: dia, time: hora, minutes: minutos } }); aviso('Tempo salvo nos seus estudos.'); sair(); }, 'verde cheio'),
+        temFerramenta('cartoes') && h('a', { class: 'btn cheio', href: '#/cartoes/erros' }, 'Anotar os erros'), h('button', { class: 'btn cheio', type: 'button', onclick: async () => { if (await confirmar('Descartar a prova?', 'O tempo não entra nos seus estudos.', 'Descartar', true)) sair(); } }, 'Descartar')));
+  }
 }
 
 /* ---------- cartões de revisão e caderno de erros ---------- */
@@ -4503,6 +4596,7 @@ async function paginaCartoes(el, parte, id) {
     const l = await rpc('flashcard_error_list'), porMateria = Map.groupBy ? Map.groupBy(l, (e) => e.materia || 'Sem matéria') : l.reduce((m, e) => { const x = e.materia || 'Sem matéria'; return m.set(x, [...(m.get(x) || []), e]); }, new Map()), preso = trancado('error_book');
     desenhar(preso ? cartaoTrancado('Caderno de erros', 'Guarde as questões que você errou e volte nelas antes da prova.' + (l.length ? ' O que você já anotou continua aqui.' : ''), preso)
       : h('section', { class: 'cartao' }, h('h2', {}, l.length ? plural(l.length, 'erro anotado', 'erros anotados') : 'Erre uma vez só'), h('p', { class: 'suave mt-1' }, 'Guarde as questões que você errou e volte nelas antes da prova.'), h('button', { class: 'btn verde mt-4', type: 'button', onclick: () => anotarErro(null, erros) }, 'Anotar um erro')),
+    !preso && temFerramenta('analise') && !trancado('exam_mode') && porMateria.size > 1 && blocoConfig('Onde você mais erra', barras([...porMateria].map(([nome, es]) => ({ nome, v: es.length })).sort((a, b) => b.v - a.v), (v) => plural(v, 'erro', 'erros'))),
     [...porMateria].map(([m, es]) => h('section', { class: 'grid gap-3' }, h('h2', { class: 'mt-2' }, m), es.map((e) => h('div', { class: 'cartao' }, h('p', { class: 'font-semibold whitespace-pre-wrap wrap-anywhere' }, e.questao), e.errada && h('p', { class: 'mt-2 whitespace-pre-wrap wrap-anywhere' }, h('span', { class: 'suave' }, 'Respondi: '), e.errada), e.certa && h('p', { class: 'mt-1 whitespace-pre-wrap wrap-anywhere' }, h('span', { class: 'suave' }, 'Certo: '), e.certa),
       h('div', { class: 'flex items-center justify-between gap-2 mt-3' }, h('span', { class: 'suave mini num' }, diaDe(e.dia).toLocaleDateString('pt-BR')), botao('Apagar', async () => { if (!await confirmar('Apagar este erro?', 'Ele some do seu caderno.', 'Apagar', true)) return; await rpc('flashcard_error_delete', { p_id: e.id }); await erros(); }, 'perigo')))))));
   }
@@ -4556,7 +4650,7 @@ function ligarCadeados() {
 const tocouCadeado = (e) => { const x = vigiaCadeados && e.target.closest?.('[data-trava]'); if (!x || (e.type === 'keydown' && (!x.dataset.travaPapel || !['Enter', ' '].includes(e.key)))) return; e.preventDefault(); e.stopImmediatePropagation(); avisarPlano(x.dataset.trava); };
 document.addEventListener('click', tocouCadeado, true); document.addEventListener('keydown', tocouCadeado, true);
 
-const PAGINAS = { progresso: paginaProgresso, cartoes: paginaCartoes, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
+const PAGINAS = { progresso: paginaProgresso, planejador: paginaPlanejador, prova: paginaProva, cartoes: paginaCartoes, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
 
 /* ---------- partida ---------- */
 let CONFIG = {};
