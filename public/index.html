@@ -176,6 +176,8 @@ body{visibility:hidden;animation:mostra 0s 3s forwards}
   [aria-invalid=true]{border-color:var(--danger)!important;box-shadow:0 0 0 1px var(--danger)}
   .marcar{display:flex;gap:12px;align-items:flex-start;padding:8px 0;cursor:pointer}
   .marcar input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--green)}
+  .codigo-email{font-size:1.5rem;letter-spacing:.2em;text-align:center}
+  .aviso-spam{padding:12px 14px;border:1px solid var(--amber);border-radius:14px}
   .mel{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 
   .selo,.bm-tag{display:inline-flex;align-items:center;flex:none;padding:4px 8px;border-radius:var(--raio-pilula);background:var(--surface-2);font-size:var(--t-etiqueta);font-weight:600;line-height:1.3;white-space:nowrap}
@@ -1824,7 +1826,7 @@ const noAppDaPlay = () => { if (document.referrer.startsWith(PACOTE_PLAY)) guard
 const linkAjuda = (rota, nome) => h('a', { class: 'inline-flex items-center min-h-11 min-w-11 mr-5 underline underline-offset-4', href: rota.startsWith('/') ? rota : '#/' + rota, 'data-legal': Object.hasOwn(LEGAL, rota) ? rota : null }, nome);
 const DUVIDAS = () => [
   ['O que é o Altiplano?', 'Um lugar para organizar a rotina e não desistir dela. Tem um lado só seu, com agenda, tarefas, estudos, treinos e corridas. E tem um lado social, com mural, grupos e mensagens. É gratuito e só para maiores de 18 anos.'],
-  ['Como crio minha conta?', 'Escolha um @, seu estado, e-mail e senha. Depois toque no link que chega no seu e-mail. Se não chegar, olhe o spam.', !eu && ['criar', 'Criar conta']],
+  ['Como crio minha conta?', 'Escolha um @, seu estado, e-mail e senha. Depois digite o código que chega no seu e-mail. Ele pode cair no spam.', !eu && ['criar', 'Criar conta']],
   ['Esqueci minha senha.', 'Peça um link por e-mail e crie outra.', eu ? ['nova-senha', 'Trocar a senha'] : ['recuperar', 'Recuperar a senha']],
   ['O que é a Minha Casa?', 'É a primeira tela de quem entrou. Mostra o seu dia: compromissos, tarefas, check-in e progresso.', ['meudia', 'Minha Casa']],
   ['Qual a diferença entre compromisso e tarefa?', 'Compromisso tem dia marcado, como “dentista às 15h”. Tarefa é algo para terminar, como “comprar caderno”.', ['agenda', 'Agenda'], ['tarefas', 'Tarefas']],
@@ -3919,7 +3921,7 @@ let limpar = null, vez = 0, soltarTrilha = null;
 async function navegar() {
   if (/^#(access_token|error)=/.test(location.hash)) return;
   if (/^#\/?tasks(\/|$)/.test(location.hash)) history.replaceState(null, '', location.hash.replace('tasks', 'tarefas')); // endereço antigo, de quem salvou
-  if (eu && ['', 'entrar', 'criar'].includes(partes()[0])) history.replaceState(null, '', '#/' + inicio());
+  if (eu && ['', 'entrar', 'criar', 'confirmar'].includes(partes()[0])) history.replaceState(null, '', '#/' + inicio());
   const [tela = 'mural', ...resto] = partes(), minha = ++vez, el = $('#conteudo');
   const ponto = trajeto.volta; trajeto.volta = null; nomearAba();
   for (const d of document.querySelectorAll('dialog[open][data-pagina]')) if (d.dataset.pagina !== tela) d.close();
@@ -3928,7 +3930,7 @@ async function navegar() {
   if (ponto > 0 && minha === vez) voltarAoPonto(ponto, minha);
   async function abrir(nome, args) {
     limpar?.(); limpar = null; soltarTrilha?.(); soltarTrilha = null; soltarDica(); if (tour) tour.festa = false;
-    const publico = ['mural', 'planos', 'ajuda', 'entrar', 'criar', 'recuperar'].includes(nome);
+    const publico = ['mural', 'planos', 'ajuda', 'entrar', 'criar', 'confirmar', 'recuperar'].includes(nome);
     if (!publico && !eu && manutencao) { desenharTopo(); return void troca(el, h('div', { class: 'cartao text-center' }, h('p', { class: 'mb-4' }, manutencao), botao('Tentar de novo', async () => { await carregarEu(); await navegar(); }))); }
     if (!publico && !eu) { if (nome !== 'nova-senha') { guardar('volta', location.hash.slice(2)); } nome = 'entrar'; args = []; }
     if (nome === 'empresa' && eu) { location.replace('/empresa/'); return; }
@@ -6642,11 +6644,13 @@ const quadro = (titulo, sub, ...f) => h('div', { class: 'max-w-md mx-auto' }, h(
 const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 const voltaPara = () => location.origin + location.pathname;
 // lembra neste aparelho quem pediu o e-mail: na volta do link, essa conta entra direto (ver iniciar)
-const esperarEmail = (v) => { try { v ? localStorage.setItem('bmb.espera', v.toLowerCase()) : localStorage.removeItem('bmb.espera'); } catch { /* sem armazenamento */ } };
+let emailEsperado = '';
+const esperarEmail = (v) => { emailEsperado = v ? v.toLowerCase() : ''; try { v ? localStorage.setItem('bmb.espera', v.toLowerCase()) : localStorage.removeItem('bmb.espera'); } catch { /* sem armazenamento */ } };
 function erroLogin(e) {
   const c = e.code || '';
+  if (c === 'otp_expired') return 'Código errado ou vencido. Confira os números ou peça outro.';
   if (c === 'invalid_credentials') return 'E-mail ou senha incorretos.';
-  if (c === 'email_not_confirmed') return 'Confirme seu e-mail antes de entrar. Procure a mensagem do Altiplano na caixa de entrada e no spam.';
+  if (c === 'email_not_confirmed') return 'Falta confirmar seu e-mail com o código que mandamos. Ele pode estar no spam.';
   if (c.startsWith('over_') || e.status === 429) return 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.';
   if (c === 'weak_password') return 'Essa senha é fraca. Use pelo menos 8 caracteres, com letras e números.';
   if (c === 'same_password') return 'A senha nova precisa ser diferente da atual.';
@@ -6666,7 +6670,7 @@ function antiRobo() {
   const inicio = Date.now(), mel = h('input', { type: 'text', name: 'site', tabindex: '-1', autocomplete: 'off' });
   return { el: h('div', { class: 'mel', 'aria-hidden': 'true' }, h('label', {}, 'Deixe em branco', mel)), ok: () => { if (mel.value) throw new Error(GENERICO); if (Date.now() - inicio < 3000) throw new Error('Calma, confira os dados e toque de novo.'); } };
 }
-function depoisDeEntrar() { pedirNota(); const v = lembrar('volta'); guardar('volta'); ir(v && !/^(entrar|criar|recuperar)/.test(v) ? v : inicio()); }
+function depoisDeEntrar() { pedirNota(); const v = lembrar('volta'); guardar('volta'); ir(v && !/^(entrar|criar|confirmar|recuperar)/.test(v) ? v : inicio()); }
 
 function paginaEntrar(el) {
   const email = h('input', { type: 'email', autocomplete: 'email', required: true, inputmode: 'email' }), senha = h('input', { type: 'password', autocomplete: 'current-password', required: true });
@@ -6675,13 +6679,13 @@ function paginaEntrar(el) {
   f.addEventListener('submit', (e) => { e.preventDefault(); erro.textContent = ''; troca(extra); ocupar(b, async () => {
     try { travado(); if (!emailOk(email.value.trim()) || !senha.value) throw new Error('Preencha e-mail e senha.'); robo.ok(); } catch (x) { erro.textContent = x.message; return; }
     const { data, error } = await sb.auth.signInWithPassword({ email: email.value.trim(), password: senha.value });
-    if (error) { errou(); erro.textContent = erroLogin(error); if (error.code === 'email_not_confirmed') troca(extra, reenviar(email.value.trim())); return; }
+    if (error) { errou(); erro.textContent = erroLogin(error); if (error.code === 'email_not_confirmed') troca(extra, botao('Digitar o código', () => { esperarEmail(email.value.trim()); ir('confirmar'); }, 'cheio')); return; }
     anotar(0); esperarEmail(); sessao = data.session; await carregarEu();
     if (eu) depoisDeEntrar(); else erro.textContent = manutencao || GENERICO;
   }); });
   troca(el, quadro('Entrar', null, f));
 }
-const reenviar = (email) => botao('Reenviar e-mail de confirmação', async (b) => { const { error } = await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: voltaPara() } }); if (error) throw new Error(erroLogin(error)); esperarEmail(email); aviso('Se o endereço estiver certo, o e-mail chega em instantes.'); b.disabled = true; setTimeout(() => { b.disabled = false; }, 60000); }, 'cheio');
+const reenviar = (email) => botao('Mandar outro código', async (b) => { const { error } = await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: voltaPara() } }); if (error) throw new Error(erroLogin(error)); esperarEmail(email); aviso('Mandamos outro código. Use só o mais novo e olhe também o spam.'); b.disabled = true; setTimeout(() => { b.disabled = false; }, 60000); }, 'cheio');
 
 function paginaCriar(el) {
   const user = h('input', { type: 'text', autocomplete: 'username', maxlength: 20, required: true, autocapitalize: 'none', spellcheck: 'false' }), uf = h('select', { required: true }, h('option', { value: '' }, 'Escolha'), Object.entries(UFS).map(([s, n]) => h('option', { value: s }, n)));
@@ -6709,10 +6713,33 @@ function paginaCriar(el) {
     if (error) { errou(); erro.textContent = error.code === 'user_already_exists' ? 'Não deu para criar a conta com esse e-mail. Se você já tem conta, entre ou recupere a senha.' : ['email_address_not_authorized', 'unexpected_failure'].includes(error.code) ? 'Não deu para criar a conta agora. Tente outro @ ou volte em alguns minutos.' : erroLogin(error); return; }
     if (data.session) { sessao = data.session; await carregarEu(); depoisDeEntrar(); return; }
     esperarEmail(email.value.trim());
-    troca(el, quadro('Confirme seu e-mail', null, h('p', {}, 'Mandamos um link para ', h('strong', {}, email.value.trim()), '. Toque nele para ativar a conta.'), h('p', { class: 'suave mt-3 mb-5' }, 'Não chegou? Olhe o spam. Se você já tinha conta com esse e-mail, entre ou recupere a senha.'), h('div', { class: 'grid gap-2' }, reenviar(email.value.trim()), h('a', { class: 'btn', href: '#/entrar' }, 'Já confirmei, entrar'))));
-    window.scrollTo(0, 0);
+    ir('confirmar');
   }); });
   troca(el, quadro('Criar conta', 'Grátis. Só para maiores de 18 anos.', f));
+}
+// O endereço fica guardado no aparelho: quem sai para ler o código no Gmail volta para esta mesma tela.
+function paginaConfirmar(el) {
+  let email = ''; try { email = localStorage.getItem('bmb.espera') || ''; } catch { /* sem armazenamento */ }
+  email ||= emailEsperado;
+  if (!email) { ir('entrar'); return; }
+  const codigo = h('input', { type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 14, required: true, class: 'codigo-email' }), c = campo('Código do e-mail', codigo), b = h('button', { class: 'btn verde cheio', type: 'submit' }, 'Entrar');
+  codigo.addEventListener('input', () => { codigo.value = codigo.value.replace(/\D/g, '').slice(0, 10); });
+  const f = h('form', { class: 'grid gap-4', novalidate: true },
+    h('p', {}, 'Mandamos um código para ', h('strong', { class: 'wrap-anywhere' }, email), '. Digite aqui para entrar.'),
+    h('p', { class: 'aviso-spam' }, h('strong', {}, 'O e-mail pode cair no spam.'), ' Se não estiver na caixa de entrada, abra a pasta Spam do Gmail.'),
+    c, b, reenviar(email),
+    h('p', { class: 'text-center suave' }, 'Já tinha conta com esse e-mail? ', h('a', { href: '#/entrar' }, 'Entrar')),
+    h('p', { class: 'text-center suave' }, 'E-mail errado? ', h('a', { href: '#/criar' }, 'Criar de novo')));
+  f.addEventListener('submit', (e) => { e.preventDefault(); ocupar(b, async () => {
+    if (!c.erro(codigo.value.length >= 6 ? '' : 'Digite todos os números do código.')) { codigo.focus(); return; }
+    try { travado(); } catch (x) { c.erro(x.message); return; }
+    const { data, error } = await sb.auth.verifyOtp({ email, token: codigo.value, type: 'email' });
+    if (error) { if (error.code === 'otp_expired') errou(); c.erro(erroLogin(error)); return; }
+    anotar(0); esperarEmail(); sessao = data.session; await carregarEu();
+    if (!eu) { c.erro(manutencao || GENERICO); return; }
+    aviso(`E-mail confirmado. Bem-vindo ao Altiplano, @${eu.username}!`); depoisDeEntrar();
+  }); });
+  troca(el, quadro('Confirme seu e-mail', null, f));
 }
 function paginaRecuperar(el) {
   const email = h('input', { type: 'email', autocomplete: 'email', required: true, inputmode: 'email', value: sessao?.user.email || '' }), c = campo('E-mail da conta', email), robo = antiRobo(), b = h('button', { class: 'btn verde cheio', type: 'submit' }, 'Enviar link'), f = h('form', { class: 'grid gap-4', novalidate: true }, c, robo.el, b);
@@ -7266,7 +7293,7 @@ function ligarCadeados() {
 const tocouCadeado = (e) => { const x = vigiaCadeados && e.target.closest?.('[data-trava]'); if (!x || (e.type === 'keydown' && (!x.dataset.travaPapel || !['Enter', ' '].includes(e.key)))) return; e.preventDefault(); e.stopImmediatePropagation(); avisarPlano(x.dataset.trava, x.dataset.nota); };
 document.addEventListener('click', tocouCadeado, true); document.addEventListener('keydown', tocouCadeado, true);
 
-const PAGINAS = { progresso: paginaProgresso, planejador: paginaPlanejador, prova: paginaProva, cartoes: paginaCartoes, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
+const PAGINAS = { progresso: paginaProgresso, planejador: paginaPlanejador, prova: paginaProva, cartoes: paginaCartoes, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, confirmar: paginaConfirmar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
 PAGINAS.matriz = paginaMatriz;
 
 /* ---------- partida ---------- */
