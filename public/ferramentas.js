@@ -2,7 +2,7 @@
 // e recebe uma função por tela. Mesmas regras de lá: tudo vira elemento, nunca HTML, e quem manda no plano é o servidor.
 window.BMBFerramentas = (app) => {
   'use strict';
-  const { h, troca, botao, campo, janela, confirmar, aviso, rpc, ir, partes, topoConfig, linhaConfig, blocoConfig, plural, trancado, avisarPlano, cartaoTrancado, temFerramenta, lerAssinatura, minhaAssinatura, inicio, eu, agora, acertar, ocupar, tempoRelogio, duracao, barras, graficoColunas, csv, barraNota, textoNota, diaCurto, carinha, abrirPessoa, telaDoGrupo } = app;
+  const { h, troca, botao, campo, janela, confirmar, aviso, rpc, ir, partes, topoConfig, linhaConfig, blocoConfig, plural, trancado, avisarPlano, cartaoTrancado, temFerramenta, lerAssinatura, minhaAssinatura, inicio, eu, agora, acertar, ocupar, tempoRelogio, duracao, barras, graficoColunas, csv, barraNota, textoNota, diaCurto, carinha, abrirPessoa, telaDoGrupo, MEDIDAS, medida, diaDe, somarDias } = app;
   const telas = {}, porcento = (a, b) => (b > 0 ? Math.round((a / b) * 100) : 0);
   const linha = (valor, max, extra) => h('input', { type: 'text', maxlength: max, value: valor || '', autocomplete: 'off', ...extra }), area = (valor, max, linhas, extra) => h('textarea', { rows: linhas, maxlength: max, value: valor || '', ...extra });
   const numero = (valor, min, max, extra) => h('input', { type: 'number', inputmode: 'numeric', min, max, value: valor ?? '', ...extra });
@@ -241,6 +241,30 @@ window.BMBFerramentas = (app) => {
       temFerramenta('simulados') && cartao('Questões de simulado', 'Abra um simulado e escolha “Trazer de uma planilha”.', h('a', { class: 'btn', href: '#/simulados' }, 'Ver simulados')),
       window.BMBModulos && cartao('Agenda', 'Traga compromissos de outra agenda com um arquivo .ics. O Google Agenda gera esse arquivo em Configurações, Importar e exportar.', h('a', { class: 'btn', href: '#/agenda' }, 'Abrir a agenda')),
       cartao('Seus registros', 'Estudos, treinos, corridas e check-ins em planilha.', h('a', { class: 'btn', href: '#/config/baixar' }, 'Baixar em planilha')));
+    return null;
+  };
+
+  /* ---------- resumo do dia e planejado x feito ---------- */
+  const TIPOS_PLANO = { tarefa: ['Tarefas', 'tarefa'], compromisso: ['Compromissos', 'compromisso'], habito: ['Hábitos', 'hábito'], treino: ['Treinos', 'treino'] }, SITUACAO = { feito: 'feito', marcado: 'pendente', em_andamento: 'em andamento', nao_feito: 'não feito', cancelado: 'cancelado', adiado: 'adiado' };
+  const barraMeta = (x) => h('li', { class: 'block!' }, h('div', { class: 'flex justify-between gap-3' }, h('span', {}, MEDIDAS[x.tipo]), h('span', { class: 'num' }, `${medida(x.tipo, x.feito)} de ${medida(x.tipo, x.meta)}`)), (() => { const i = h('i', {}); i.style.width = Math.min(100, porcento(x.feito, x.meta)) + '%'; return h('div', { class: 'pg-tempo', 'aria-hidden': 'true' }, i); })());
+  const imprimirMax = () => { const t = trancado('report_advanced'); t ? avisarPlano(t) : imprimir(); };
+  telas.resumo = async (el, parte, ref) => {
+    const semana = parte === 'semana', corpo = await abrir(el, semana ? 'Planejado e feito' : 'Resumo do dia', 'progresso', 'resumo'); if (!corpo) return null; const p = trancado('report');
+    if (p) { troca(corpo, cartaoTrancado(semana ? 'Planejado e feito' : 'Resumo do dia', semana ? 'Quanto do que você marcou na semana virou feito, e o que mais ficou para trás.' : 'Tudo o que aconteceu no seu dia em uma tela: estudos, treino, tarefas, compromissos e hábitos.', p)); return null; }
+    const data = /^\d{4}-\d{2}-\d{2}$/.test(ref || '') ? ref : null, passar = (d) => `#/resumo/${semana ? 'semana' : 'dia'}/${d}`, nav = (nome, antes, depois, tipo) => h('div', { class: 'flex items-center justify-between gap-2 no-papel' }, h('a', { class: 'btn', href: passar(antes), 'aria-label': tipo + ' anterior' }, 'Anterior'), h('p', { class: 'text-center font-semibold first-letter:uppercase' }, nome), depois ? h('a', { class: 'btn', href: passar(depois), 'aria-label': 'Próximo ' + tipo.toLowerCase() }, 'Próximo') : h('span', { class: 'w-20' }));
+    const rodape = h('div', { class: 'flex gap-2 flex-wrap no-papel' }, h('a', { class: 'btn', href: semana ? '#/resumo/dia' : '#/resumo/semana' }, semana ? 'Ver um dia' : 'Ver a semana'), h('button', { class: 'btn', type: 'button', onclick: imprimirMax }, 'Imprimir ou salvar em PDF')), semSaude = h('p', { class: 'suave mini' }, 'Treino e corrida ficam de fora até você autorizar em Configurações.');
+    if (!semana) {
+      const r = await rpc('report_day', { p_day: data }), f = r.feito, tem = Object.keys(MEDIDAS).filter((k) => f[k]), itens = r.itens.filter((x) => x.situacao !== 'cancelado'), feitos = itens.filter((x) => x.situacao === 'feito').length;
+      troca(corpo, nav(r.hoje ? 'Hoje' : diaDe(r.dia).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }), somarDias(r.dia, -1), !r.hoje && somarDias(r.dia, 1), 'Dia'),
+        h('section', { class: 'cartao' }, h('h2', {}, itens.length ? `${feitos} de ${itens.length} do que estava marcado` : tem.length ? 'O que você fez' : 'Nada registrado neste dia'), r.hoje && itens.length > feitos && h('p', { class: 'suave mt-1' }, 'O dia ainda não acabou.'), tem.length > 0 && h('ul', { class: 'pg-totais mt-3' }, tem.map((k) => h('li', {}, h('span', { class: 'suave' }, MEDIDAS[k]), h('strong', { class: 'num' }, medida(k, f[k])))))),
+        r.metas.length > 0 && blocoConfig('Metas do dia', lista(r.metas.map(barraMeta))), r.materias.length > 0 && blocoConfig('Tempo por matéria', barras(r.materias, duracao)),
+        Object.entries(TIPOS_PLANO).map(([k, [nome]]) => { const l = r.itens.filter((x) => x.tipo === k); return l.length > 0 && blocoConfig(nome, lista(l.map((x) => h('li', {}, h('span', { class: 'wrap-anywhere min-w-0' }, x.hora && h('span', { class: 'num suave' }, x.hora + ' '), x.titulo), h('span', { class: x.situacao === 'feito' ? 'font-semibold' : 'suave' }, SITUACAO[x.situacao] || x.situacao))))); }), !r.saude && semSaude, rodape); return null;
+    }
+    const r = await rpc('report_planned', { p_week: data }), pl = r.tipos.reduce((a, x) => a + x.planejado, 0), fe = r.tipos.reduce((a, x) => a + x.feito, 0), ab = r.tipos.reduce((a, x) => a + x.aberto, 0);
+    troca(corpo, nav(r.em_andamento ? 'Esta semana' : `${diaCurto(r.semana)} a ${diaCurto(r.fim)}`, somarDias(r.semana, -7), !r.em_andamento && somarDias(r.semana, 7), 'Semana'),
+      h('section', { class: 'cartao' }, pl ? [h('p', { class: 'pg-relogio num' }, porcento(fe, pl) + '%'), h('p', { class: 'num' }, `${fe} de ${plural(pl, 'item marcado virou feito', 'itens marcados viraram feitos')}.`), ab > 0 && h('p', { class: 'suave' }, `${plural(ab, 'ainda dá tempo', 'ainda dão tempo')}.`)] : h('p', {}, 'Nada estava marcado nesta semana. Tarefas, compromissos e hábitos aparecem aqui.')),
+      pl > 0 && blocoConfig('Por tipo', lista(r.tipos.map((x) => h('li', {}, h('span', {}, TIPOS_PLANO[x.tipo]?.[0] || x.tipo), h('span', { class: 'num' }, `${x.feito} de ${x.planejado}`))))), pl > 0 && blocoConfig('Feito em cada dia', graficoColunas(r.dias.map((d) => ({ v: d.feito, nome: `${diaDe(d.d).toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}, de ${d.planejado}` })), (v) => plural(v, 'feito', 'feitos'), 'Itens feitos em cada dia da semana')),
+      r.metas.length > 0 && blocoConfig('Metas da semana', lista(r.metas.map(barraMeta))), r.faltou.length > 0 && blocoConfig('O que mais ficou para trás', lista(r.faltou.map((x) => h('li', {}, h('span', { class: 'wrap-anywhere' }, x.titulo, h('span', { class: 'suave mini block' }, TIPOS_PLANO[x.tipo]?.[1])), h('span', { class: 'num suave' }, plural(x.vezes, 'vez', 'vezes'))))), h('p', { class: 'suave mini mt-2' }, 'Se algo fica sempre para trás, talvez valha diminuir ou mudar de dia.')), !r.saude && semSaude, rodape);
     return null;
   };
 

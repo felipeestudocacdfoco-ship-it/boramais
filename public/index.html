@@ -7183,7 +7183,7 @@ async function paginaProgresso(el, parte) {
   if (!temFerramenta('progresso')) return troca(corpo, h('p', { class: 'cartao suave' }, 'Ainda não está disponível.'));
   const estat = parte === 'estatisticas', periodo2 = parte === 'periodo' && temFerramenta('analise');
   troca(corpo, h('div', { class: 'abas' + (temFerramenta('analise') ? ' tres' : ''), role: 'group', 'aria-label': 'Partes do progresso' }, [['Semana', 'progresso', !estat && !periodo2], temFerramenta('analise') && ['Mês e ano', 'progresso/periodo', periodo2], ['Estatísticas', 'progresso/estatisticas', estat]].filter(Boolean).map(([n, r, on]) => h('button', { type: 'button', 'aria-pressed': String(on), onclick: () => { if (!on) ir(r); } }, n))), lugar,
-    temFerramenta('analise') && h('section', { class: 'grupo-config' }, h('h2', {}, 'Ferramentas'), linhaConfig('atividade', 'Planejar a semana', 'planejador'), linhaConfig('texto', 'Modo prova', 'prova')));
+    temFerramenta('analise') && h('section', { class: 'grupo-config' }, h('h2', {}, 'Ferramentas'), temFerramenta('resumo') && [linhaConfig('atividade', 'Resumo do dia', 'resumo/dia'), linhaConfig('atividade', 'Planejado e feito na semana', 'resumo/semana')], linhaConfig('atividade', 'Planejar a semana', 'planejador'), linhaConfig('texto', 'Modo prova', 'prova')));
   const mostrar = async (fn) => { const minha = ++vez; lugar.setAttribute('aria-busy', 'true'); try { const x = await fn(); if (minha === vez) troca(lugar, x); } catch (e) { if (minha === vez) troca(lugar, h('p', { class: 'cartao suave' }, e.message)); } finally { if (minha === vez) lugar.removeAttribute('aria-busy'); } };
   if (periodo2) { const p = trancado('report_monthly') || trancado('report_annual'); if (p) return troca(lugar, cartaoTrancado('Relatório do mês e do ano', 'Quanto você fez, em quantos dias, a maior sequência e a comparação com o período anterior.', p)); return mostrar(() => mesOuAno('mes', null)); }
   if (!estat) { if (trancado('report')) return troca(lugar, cartaoTrancado('Relatório da semana', 'O resumo de estudo, treino, corrida e tarefas, comparado com a semana anterior.', trancado('report'))); return mostrar(() => semana(null)); }
@@ -7598,13 +7598,13 @@ async function paginaNotas(el, parte, id) {
 }
 /* ---------- ferramentas.js: só baixa quando a pessoa abre uma tela dela ---------- */
 Object.assign(DESENHOS, { salas: 'M4 21V4h11v17M15 7h5v14M2 21h20M11.500 12.500v.01', simulados: 'M9 4h6v3H9zM9 5.500H6V20h12V5.500h-3M9 12l1.500 1.500L13.500 10.500M9 17h6' });
-Object.assign(NOMES_TELA, { simulados: 'Simulados', redacao: 'Redação', salas: 'Salas de estudo', arquivos: 'Trazer e levar' }); DENTRO_DE.arquivos = DENTRO_DE.salas = DENTRO_DE.simulados = DENTRO_DE.redacao = 3;
+Object.assign(NOMES_TELA, { simulados: 'Simulados', redacao: 'Redação', salas: 'Salas de estudo', arquivos: 'Trazer e levar', resumo: 'Resumo' }); DENTRO_DE.resumo = DENTRO_DE.arquivos = DENTRO_DE.salas = DENTRO_DE.simulados = DENTRO_DE.redacao = 3;
 let ferramentas = null, tentouFerr = 0;
 const telaFerramenta = (nome) => async (el, ...args) => {
   if (!ferramentas || ferramentas.de !== eu.id) {
     const css = $('link[href="ferramentas.css"]') || h('link', { rel: 'stylesheet', href: 'ferramentas.css' }), pronto = css.sheet ? null : new Promise((ok, nao) => { css.addEventListener('load', ok); css.addEventListener('error', nao); }); if (!css.isConnected) document.head.append(css);
     try { await Promise.all([window.BMBFerramentas || import('./ferramentas.js' + (tentouFerr ? '?' + tentouFerr : '')), pronto]); } catch { tentouFerr++; css.remove(); throw new Error('Não deu para abrir. Confira sua internet e tente de novo.'); }
-    ferramentas = { de: eu.id, telas: window.BMBFerramentas({ h, troca, botao, campo, janela, confirmar, aviso, rpc, ir, partes, topoConfig, linhaConfig, blocoConfig, plural, trancado, avisarPlano, cartaoTrancado, temFerramenta, lerAssinatura, minhaAssinatura, inicio, eu, agora, acertar, ocupar, tempoRelogio, duracao, barras, graficoColunas, csv, barraNota, textoNota, diaCurto, carinha, abrirPessoa, telaDoGrupo }) };
+    ferramentas = { de: eu.id, telas: window.BMBFerramentas({ h, troca, botao, campo, janela, confirmar, aviso, rpc, ir, partes, topoConfig, linhaConfig, blocoConfig, plural, trancado, avisarPlano, cartaoTrancado, temFerramenta, lerAssinatura, minhaAssinatura, inicio, eu, agora, acertar, ocupar, tempoRelogio, duracao, barras, graficoColunas, csv, barraNota, textoNota, diaCurto, carinha, abrirPessoa, telaDoGrupo, MEDIDAS, medida, diaDe, somarDias }) };
   }
   return ferramentas.telas[nome](el, ...args);
 };
@@ -7901,7 +7901,7 @@ document.addEventListener('click', tocouCadeado, true); document.addEventListene
 
 const PAGINAS = { notas: paginaNotas, progresso: paginaProgresso, planejador: paginaPlanejador, prova: paginaProva, cartoes: paginaCartoes, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, titular: paginaTitular, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, confirmar: paginaConfirmar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
 PAGINAS.matriz = paginaMatriz;
-for (const nome of ['simulados', 'redacao', 'salas', 'arquivos']) PAGINAS[nome] = telaFerramenta(nome);
+for (const nome of ['simulados', 'redacao', 'salas', 'arquivos', 'resumo']) PAGINAS[nome] = telaFerramenta(nome);
 
 /* ---------- partida ---------- */
 let CONFIG = {};
