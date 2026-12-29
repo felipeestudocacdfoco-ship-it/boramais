@@ -1270,6 +1270,7 @@ const LEGAL = {
 /* ---------- configurações (engrenagem do Perfil) ---------- */
 // Só entra item que funciona. Endereços: #/config e #/config/<parte>.
 const DESENHOS_CONFIG = {
+  quiz: 'M6 3.500h9l4 4v13H6zM9 12l2 2 4-4M9 17.500h6',
   ajuda: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.500h.01',
   foto: 'M4 7h3.5l1.5-2.5h6L16.5 7H20v12H4zM12 16a3.3 3.3 0 1 0 0-6.6 3.3 3.3 0 0 0 0 6.6z',
   perfil: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20.500a7.500 7.500 0 0 1 15 0', senha: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', atividade: 'M3 12h4l3-8 4 16 3-8h4', sino: 'M6 9a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4',
@@ -1300,7 +1301,7 @@ async function paginaConfig(el, parte) {
   telaConfig(el, 'Configurações e atividade', 'perfil', h('div', { class: 'config' },
     eu.mod !== undefined && grupo('Cuidar do Altiplano', linhaConfig('escudo', 'Painel', 'dono', { valor: eu.mod || '' })),
     grupo('Sua conta', linhaConfig('perfil', 'Editar perfil', editarPerfil), linhaConfig('foto', 'Foto de perfil', () => trocarFoto()), linhaConfig('senha', 'E-mail e senha', 'config/conta'), linhaConfig('plano', 'Planos e assinatura', 'planos', { valor: nomeCurto(planoDaConta()) })),
-    m && grupo('Como você usa o Altiplano', linhaConfig('atividade', 'Sua atividade', 'config/atividade'), temFerramenta('progresso') && linhaConfig('atividade', 'Meu progresso', 'progresso'), temFerramenta('progresso') && linhaConfig('texto', 'Baixar em planilha', 'config/baixar'), linhaConfig('sino', 'Notificações', 'config/notificacoes')),
+    m && grupo('Como você usa o Altiplano', meuTour()?.quiz && linhaConfig('quiz', meuTour().respondeu ? 'Refazer quiz' : 'Responder o quiz', 'config/quiz'), linhaConfig('atividade', 'Sua atividade', 'config/atividade'), temFerramenta('progresso') && linhaConfig('atividade', 'Meu progresso', 'progresso'), temFerramenta('progresso') && linhaConfig('texto', 'Baixar em planilha', 'config/baixar'), linhaConfig('sino', 'Notificações', 'config/notificacoes')),
     grupo('Quem pode ver seu conteúdo', linhaConfig('olho', 'Quem vê o quê', 'config/quem-ve'), m && linhaConfig('grupos', 'Compartilhar com grupos', 'config/grupos'), m && aparecer),
     grupo('Como outras pessoas podem interagir com você', bloqueados, linhaConfig('convite', 'Convidar amigos', convidarAmigos)),
     grupo('Seu app', linhaConfig('tema', 'Tema', 'config/tema', { valor: temaClaro() ? 'Claro' : 'Escuro' }), linhaConfig('paisagem', 'Paisagem e efeitos', 'config/paisagem'), linhaConfig('som', 'Sons', 'config/som', { valor: Som.ligado() ? Som.volume() + '%' : 'Desligado' }), m && linhaConfig('widgets', 'Widgets do celular', 'config/widgets'), linhaConfig('aparelho', 'Permissões do aparelho', 'config/permissoes')),
@@ -1349,6 +1350,7 @@ function parteSons(el) {
   return () => atual?.cancelar();
 }
 const PARTES_CONFIG = {
+  quiz: ['Quiz', async (el) => { if ((await lerTour())?.quiz) await paginaComecar(el, true); else ir('config'); }],
   notificacoes: ['Notificações', (el) => (window.BMBModulos ? window.BMBModulos.notificacoes(el) : ir('config'))],
   conta: ['E-mail e senha', (el) => troca(el,
     blocoConfig('E-mail da conta', h('p', { class: 'mt-1 wrap-anywhere' }, sessao.user.email || 'Não informado'), h('p', { class: 'suave mini mt-1' }, 'Só você vê o seu e-mail.')),
@@ -1888,17 +1890,21 @@ function botaoTema() {
 /* ---------- barra de baixo e passar o dedo para mudar de página (celular) ---------- */
 const ABAS_BARRA = [['meudia', 'Minha Casa', 'casa'], ['conversas', 'Mensagens', 'conversas'], ['tarefas', 'Tarefas', 'tarefas']];
 // o que não cabe na barra nem no menu do topo, em grupos. No computador, some daqui o que já está no menu
-const ITENS_MAIS = () => [
+const ITENS_MAIS = (todos) => [
   ['Rotina', [cel() && ['agenda', 'Agenda', 'agenda'], ['meudia/estudo', 'Estudos', 'estudos'], ['meudia/treino', 'Academia', 'academia'], ['meudia/corrida', 'Corrida', 'corrida'], ['meudia/rotina', 'Rotina', 'agenda'], temFerramenta('cartoes') && ['cartoes', 'Cartões', 'cartoes'], temFerramenta('progresso') && ['progresso', 'Progresso', 'progresso']]],
   ['Comunidade', [['grupos', 'Grupos', 'pessoas'], cel() && ['mural', 'Mural', 'mural'], ['tarefas/ranking', 'Ranking', 'ranking'], temNoticias() && ['mural/noticias', 'Notícias', 'noticias']]],
   ['Você', [cel() && ['perfil', 'Perfil e configurações', 'perfil'], ['ajuda', 'Ajuda', 'ajuda']]],
-].map(([grupo, itens]) => [grupo, itens.filter(Boolean)]).filter(([, itens]) => itens.length);
+].map(([grupo, itens]) => [grupo, itens.filter((i) => i && (todos || !escondidos().includes(i[0])))]).filter(([, itens]) => itens.length);
+// o que a pessoa disse no quiz que não faz. A tela continua existindo: só sai daqui, até ela tocar em Mostrar ou começar a usar
+const escondidos = () => (meuTour()?.escondidos || []).map((id) => PASSOS[id].rota);
 // o endereço está em um dos lugares do Mais? Vale o mais específico: Notícias não é Mural
-const noMais = (rota) => ITENS_MAIS().flatMap(([, itens]) => itens).filter(([r]) => rota === r || rota.startsWith(r + '/')).sort((a, b) => b[0].length - a[0].length)[0]?.[0];
+const noMais = (rota) => ITENS_MAIS(true).flatMap(([, itens]) => itens).filter(([r]) => rota === r || rota.startsWith(r + '/')).sort((a, b) => b[0].length - a[0].length)[0]?.[0];
 function abrirMais() {
-  const aqui = noMais(partes().join('/'));
+  const aqui = noMais(partes().join('/')), fora = ITENS_MAIS(true).flatMap(([, itens]) => itens).filter(([rota]) => escondidos().includes(rota)).map(([, nome]) => nome);
   const j = janela('Mais', h('nav', { 'aria-label': 'Mais lugares' }, ITENS_MAIS().map(([grupo, itens]) => h('section', { class: 'grupo-mais' }, h('h3', {}, grupo), h('ul', {}, itens.map(([rota, nome, desenho]) =>
-    h('li', { class: itens.length < 2 || itens.some(([, n]) => n.length > 16) ? 'inteiro' : null }, h('a', { href: '#/' + rota, 'aria-current': rota === aqui ? 'page' : null, onclick: () => j.fechar() }, icone(desenho), h('span', {}, nome)))))))), { classe: 'mais gaveta' });
+    h('li', { class: itens.length < 2 || itens.some(([, n]) => n.length > 16) ? 'inteiro' : null }, h('a', { href: '#/' + rota, 'aria-current': rota === aqui ? 'page' : null, onclick: () => j.fechar() }, icone(desenho), h('span', {}, nome))))))),
+    fora.length > 0 && h('div', { class: 'flex items-center gap-3 mt-4', 'data-escondidos': '' }, h('p', { class: 'grow min-w-0' }, h('strong', { class: 'block' }, 'Escondidos pelo quiz'), h('span', { class: 'suave mini' }, emLista(fora))),
+      botao('Mostrar', async () => { await guardarTour({ mostrar: true }); j.fechar(); abrirMais(); }))), { classe: 'mais gaveta' });
 }
 // 3 é o Mais: os lugares que se acham por ele
 const DENTRO_DE = { meudia: 0, conversas: 1, conversa: 1, estagiario: 1, convite: 1, tarefas: 2, agenda: 3, mural: 3, grupos: 3, perfil: 3, config: 3, loja: 3, ajuda: 3, dono: 3 };
@@ -4538,7 +4544,7 @@ function desenharCasa(el, d, k, est) {
     faixaMensagens(), lugarPlano('teste'), topo, avulsos, curto || !direita.length || !esquerda.length ? blocos.map(([, x]) => x) : h('div', { class: 'bm-grade' }, coluna(esquerda), coluna(direita)), lugarPlano('free'));
   pintarAvisosPlano();
 }
-/* ---------- primeiros passos: escolha, 3 passos e dicas ---------- */
+/* ---------- primeiros passos: quiz, 3 passos e dicas ---------- */
 // O estado mora na conta (tour_state e tour_save), então vale em qualquer aparelho. Sem essas funções no servidor, nada disto aparece.
 const PASSOS = {
   agenda: { nome: 'Agenda', sobre: 'Compromissos e horários', rota: 'agenda', d: 'M4 6h16v14H4zM4 10.500h16M8 3v5M16 3v5', passo: 'Marcar seu primeiro compromisso', titulo: 'Seu primeiro compromisso', acao: 'Toque em Novo, dê um nome e escolha o horário.' },
@@ -4546,6 +4552,10 @@ const PASSOS = {
   treino: { nome: 'Treino', sobre: 'Fichas, séries e cargas', rota: 'meudia/treino', d: 'M7 6v12M3.500 9v6M17 6v12M20.500 9v6M7 12h10', passo: 'Montar sua semana de treino', titulo: 'Seu primeiro treino', acao: 'Toque em Montar minha semana e diga quantos dias você treina.' },
   corrida: { nome: 'Corrida', sobre: 'Distância e ritmo', rota: 'meudia/corrida', d: 'M12 21s7-6.200 7-11.500a7 7 0 1 0-14 0C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z', passo: 'Registrar uma corrida', titulo: 'Sua primeira corrida', acao: 'Escolha a distância e toque em Iniciar. Se já correu, use Registrar à mão.' },
   tarefa: { rota: 'tarefas/hoje', passo: 'Criar uma tarefa para hoje' },
+  startup: { rota: 'grupos', usa: 'grupo', passo: 'Criar um grupo com seus amigos' },
+  grupo: { rota: 'grupos', passo: 'Entrar em um grupo ou criar um' },
+  foco: { rota: 'meudia/estudo', usa: 'estudo', passo: 'Fazer 25 minutos de estudo com o Pomodoro' },
+  uma: { rota: 'tarefas/hoje', usa: 'tarefa', passo: 'Escrever só a tarefa mais importante de hoje' },
   checkin: { passo: 'Fazer o primeiro check-in', extra: 'Uma frase, pública por 24 horas' },
 };
 const DICAS = {
@@ -4568,7 +4578,7 @@ function lerTour(denovo) {
   if (lendoTour?.dono === dono && !denovo) return lendoTour.pedido;
   const pedido = (async () => {
     let r; try { r = await pedir('tour_state', {}); } catch { return meuTour(); }
-    if (eu?.id === dono && lendoTour?.pedido === pedido) { if (!r.error) tour = { dono, festa: meuTour()?.festa, ...r.data }; else if (r.error.code === 'PGRST202') tour = { dono }; }
+    if (eu?.id === dono && lendoTour?.pedido === pedido) { if (!r.error) tour = { dono, festa: meuTour()?.festa, ...(r.data.quiz && r.data) }; else if (r.error.code === 'PGRST202') tour = { dono }; }
     return meuTour();
   })();
   lendoTour = { dono, pedido };
@@ -4580,44 +4590,115 @@ async function guardarTour(p) {
   if (eu?.id === dono) tour = { dono, festa: meuTour()?.festa, ...d };
 }
 function tourMudou() {
-  const t = meuTour(); if (!t?.passos && !t?.escolher) return;
+  const t = meuTour(); if (!t?.passos && !t?.escolher && !t?.escondidos?.length) return;
   clearTimeout(tourEspera); tourEspera = setTimeout(() => lerTour(true).then(() => { pintarDica?.(); pintarPassos?.(); }), 250);
 }
 const desenhoTour = (d, t = 26) => svg('0 0 24 24', [{ d }], { width: t, height: t, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' });
 
 // quem fechou o cartão pelo teclado continua a leitura do título
 const focarTitulo = (el) => { const t = el.querySelector('h1'); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); } };
-async function paginaComecar(el) {
-  const marcadas = [], erro = h('p', { class: 'erro mini', role: 'alert' });
-  const op = ['agenda', 'estudo', 'treino', 'corrida'].map((id) => {
-    const marca = h('span', { class: 'text-[var(--green-text)]', hidden: true }, desenhoTour('M5 12.5l4.5 4.5L19 7.5', 22));
-    const b = h('button', { class: 'cartao grid gap-2 content-start justify-items-start text-left border-0 aria-pressed:shadow-[inset_0_0_0_2px_var(--green)]', type: 'button', 'aria-pressed': 'false', onclick: () => {
-      const i = marcadas.indexOf(id); if (i < 0) marcadas.push(id); else marcadas.splice(i, 1);
-      b.setAttribute('aria-pressed', String(i < 0)); marca.hidden = i >= 0; erro.textContent = '';
-    } }, h('span', { class: 'flex justify-between w-full min-h-7' }, desenhoTour(PASSOS[id].d), marca), h('strong', {}, PASSOS[id].nome), h('span', { class: 'suave mini' }, PASSOS[id].sobre));
-    return b;
-  });
-  troca(el, h('div', { class: 'bm grid gap-5 max-w-xl mx-auto' },
-    h('div', {}, h('h1', { id: 'comecar' }, 'O que você quer organizar primeiro?'), h('p', { class: 'suave mt-2' }, 'Marque uma ou mais. Dá para mudar depois.')),
-    h('div', { class: 'grid grid-cols-2 gap-3', role: 'group', 'aria-labelledby': 'comecar' }, op), erro,
-    h('div', { class: 'grid gap-2' }, botao('Continuar', async () => {
-      if (!marcadas.length) { erro.textContent = 'Marque pelo menos uma, ou toque em Pular por agora.'; return; }
-      await guardarTour({ escolhas: marcadas }); ir(PASSOS[marcadas[0]].rota);
-    }, 'verde cheio'), botao('Pular por agora', async () => {
-      // sem internet, pula do mesmo jeito; a pergunta volta na próxima vez
-      try { await guardarTour({ escolhas: [] }); } catch { if (meuTour()) tour.escolher = false; }
-      await navegar();
-    }, 'cheio border-transparent!'))));
+// O quiz: 4 perguntas, e toda resposta muda alguma coisa. Nada é guardado antes do fim ou do "Pular por agora".
+const emLista = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} e ${l.at(-1)}` : l.join(''));
+const DESENHO_QUIZ = {
+  estudo: PASSOS.estudo.d, treino: PASSOS.treino.d, agenda: PASSOS.agenda.d, corrida: PASSOS.corrida.d,
+  gente: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2.500.8 3.500 2.800 3.500 5.500',
+  escola: 'M2.500 9L12 4.500 21.500 9 12 13.500zM6.500 11v5c3 2.500 8 2.500 11 0v-5M21.500 9v6', concurso: DESENHOS_CONFIG.quiz, livre: 'M12 3a6 6 0 0 1 3.500 11v3h-7v-3A6 6 0 0 1 12 3zM9.500 20.500h5',
+  nao: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM6 18L18 6', ambos: 'M5 12h14M12 5v14', foco: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', motivacao: 'M12 3c1 4 5 5.500 5 10.500a5 5 0 0 1-10 0c0-2 1-3.500 2-4.500 0 2 1 3 2 3 1.500-2 0-5 1-9z',
+};
+const QUIZ = [
+  ['escolhas', 'O que você quer organizar primeiro?', [['estudo', 'Estudos'], ['treino', 'Treino'], ['agenda', 'Rotina e trabalho'], ['startup', 'Criar algo com amigos', 'gente']]],
+  ['estudo', 'Você estuda para quê?', [['escola', 'Escola ou faculdade'], ['concurso', 'Concurso'], ['livre', 'Por conta própria'], ['nao', 'Não estudo']]],
+  ['treino', 'Você treina?', [['academia', 'Academia', 'treino'], ['corrida', 'Corrida'], ['ambos', 'Os dois'], ['nao', 'Não treino']]],
+  ['trava', 'O que mais atrapalha você?', [['foco', 'Falta de foco'], ['rotina', 'Falta de rotina', 'agenda'], ['companhia', 'Falta de companhia', 'gente'], ['motivacao', 'Falta de motivação']]],
+];
+// metas por semana que o quiz sugere: [tipo, quanto, frase, unidade, quanto vale a unidade no servidor]
+const METAS_QUIZ = (q) => [
+  { escola: 5, concurso: 10, livre: 2 }[q.estudo] && ['estudo', { escola: 5, concurso: 10, livre: 2 }[q.estudo], 'Estudar', 'horas por semana', 3600],
+  { academia: 3, ambos: 2 }[q.treino] && ['treino', { academia: 3, ambos: 2 }[q.treino], 'Treinar', 'vezes por semana', 1],
+  ['corrida', 'ambos'].includes(q.treino) && ['corrida', 5, 'Correr', 'km por semana', 1000],
+].filter(Boolean);
+async function paginaComecar(el, refazer) {
+  const antes = meuTour(), r = { escolhas: [], ...(refazer && { ...antes.quiz, escolhas: antes.escolhas.map((x) => (x === 'corrida' ? 'treino' : x)) }) };
+  let n = 0;
+  const respostas = () => { const { escolhas, ...quiz } = r; return { escolhas, quiz }; };
+  const quadro = (...corpo) => troca(el, h('div', { class: 'bm grid gap-5 max-w-xl mx-auto' }, corpo));
+  const foco = () => { window.scrollTo(0, 0); const t = el.querySelector('#comecar'); t.tabIndex = -1; t.focus({ preventScroll: true }); };
+  const titulo = (texto) => h(refazer ? 'h2' : 'h1', { id: 'comecar', class: refazer ? 'text-2xl' : null }, texto);
+  function pergunta() {
+    const [chave, texto, todas] = QUIZ[n], varias = !n, erro = h('p', { class: 'erro mini', role: 'alert' });
+    // quem escolheu Estudos ou Treino não precisa dizer que não estuda ou não treina
+    const op = todas.filter(([id]) => id !== 'nao' || !r.escolhas.includes(chave));
+    if (!varias && !op.some(([id]) => id === r[chave])) delete r[chave];
+    const barra = h('i'); barra.style.width = `${25 * (n + 1)}%`;
+    const cartoes = op.map(([id, nome, desenho]) => h('label', { class: 'cartao relative grid gap-3 content-start min-h-28 cursor-pointer has-checked:shadow-[inset_0_0_0_2px_var(--green)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[var(--green-text)]' },
+      h('input', { class: 'so-leitor peer', type: varias ? 'checkbox' : 'radio', name: 'quiz-' + chave, value: id, checked: varias ? r.escolhas.includes(id) : r[chave] === id, onchange: (e) => {
+        if (varias) r.escolhas = e.target.checked ? [...r.escolhas, id] : r.escolhas.filter((x) => x !== id); else r[chave] = id;
+        erro.textContent = '';
+      } }),
+      h('span', { class: 'flex justify-between min-h-7 [&>:last-child]:invisible peer-checked:[&>:last-child]:visible' }, desenhoTour(DESENHO_QUIZ[desenho || id]), h('span', { class: 'text-[var(--green-text)]' }, desenhoTour('M5 12.5l4.5 4.5L19 7.5', 22))), h('strong', {}, nome)));
+    quadro(h('div', { class: 'grid gap-2' }, h('p', { class: 'suave mini', id: 'passo-quiz' }, `Pergunta ${n + 1} de ${QUIZ.length}`), h('div', { class: 'barra', 'aria-hidden': 'true' }, barra)),
+      h('fieldset', { class: 'grid gap-5 border-0 p-0 m-0 min-w-0', 'aria-labelledby': 'comecar', 'aria-describedby': 'passo-quiz' }, h('div', {}, titulo(texto), h('p', { class: 'suave mt-2' }, varias ? 'Marque uma ou mais.' : 'Escolha uma.')), h('div', { class: 'grid grid-cols-2 gap-3' }, cartoes)), erro,
+      h('div', { class: 'grid gap-2' }, botao('Continuar', () => {
+        if (varias ? !r.escolhas.length : !r[chave]) { erro.textContent = `${varias ? 'Marque pelo menos uma' : 'Escolha uma'}, ou toque em ${refazer ? 'Cancelar' : 'Pular por agora'}.`; return; }
+        if (++n < QUIZ.length) { pergunta(); foco(); } else return final();
+      }, 'verde cheio'),
+      h('div', { class: 'flex flex-wrap justify-center gap-2' }, n > 0 && botao('Voltar', () => { n--; pergunta(); foco(); }, 'grow border-transparent!'),
+        refazer ? botao('Cancelar', () => ir('config'), 'grow border-transparent!') : botao('Pular por agora', async () => {
+          delete r[QUIZ[n][0]]; if (!n) r.escolhas = [];
+          // sem internet, pula do mesmo jeito; o quiz volta na próxima vez
+          try { await guardarTour(respostas()); } catch { if (meuTour()) tour.escolher = false; }
+          await navegar();
+        }, 'grow border-transparent!'))));
+  }
+  async function final() {
+    const casa = refazer ? await estadoCasa() : null, dono = meuTour(); if (!el.isConnected) return;
+    const { escolhas, quiz } = respostas(), t = { ...dono, escolhas, quiz }, ordem = CASA.padrao(null, t).muda;
+    const fora = [quiz.estudo === 'nao' && 'estudo', quiz.treino === 'nao' && 'treino', quiz.treino === 'nao' && 'corrida'].filter((x) => x && !t.usou[x] && !t.metas.includes(x)).map((x) => ({ estudo: 'Estudos', treino: 'Academia', corrida: 'Corrida' })[x]);
+    const linha = (x) => x && h('li', { class: 'flex gap-3' }, h('span', { class: 'shrink-0 text-[var(--green-text)]' }, desenhoTour('M5 12.5l4.5 4.5L19 7.5', 20)), h('span', {}, x));
+    const novaOrdem = h('input', { type: 'checkbox', class: 'shrink-0', checked: true });
+    const metas = METAS_QUIZ(quiz).filter(([tipo]) => !t.metas.includes(tipo) && (tipo === 'estudo' || t.meta_saude)).map(([tipo, valor, verbo, unidade, vezes]) => ({ tipo, vezes, unidade, sim: h('input', { type: 'checkbox', class: 'shrink-0', checked: true, 'aria-label': `${verbo}: usar esta meta` }), verbo,
+      campo: h('input', { type: 'text', inputmode: 'decimal', maxlength: 5, value: String(valor), class: 'w-16! text-center', 'aria-label': `${verbo}: ${unidade}` }) }));
+    const erro = h('p', { class: 'erro mini', role: 'alert' });
+    const comecar = botao('Começar', async () => {
+      erro.textContent = '';
+      const quer = metas.filter((m) => m.sim.checked).map((m) => [m, Math.round(Number(m.campo.value.trim().replace(',', '.')) * m.vezes)]), ruim = quer.find(([, v]) => !(v > 0));
+      if (ruim) { erro.textContent = 'Use um número maior que zero, ou desmarque a meta.'; ruim[0].campo.focus(); return; }
+      // as respostas vão por último: se algo falhar antes, tocar em Começar de novo repete sem estragar nada
+      for (const [m, v] of quer) await rpc('goal_set', { p_kind: m.tipo, p_day: null, p_week: v, p_month: null });
+      if (casa?.layout && novaOrdem.checked) await rpc('home_save', { p: { layout: null } });
+      await guardarTour(respostas());
+      if (partes()[0] === 'meudia' || !partes()[0]) await navegar(); else ir('meudia');
+    }, 'verde cheio');
+    // o campo segura o foco até o toque terminar; senão a barra de baixo volta no meio e engole o toque
+    comecar.addEventListener('mousedown', (e) => e.preventDefault());
+    quadro(h('div', {}, titulo('Pronto! Sua Minha Casa vai ficar assim'), h('p', { class: 'suave mt-2' }, 'Para mudar depois: Configurações, Refazer quiz.')),
+      h('section', { class: 'cartao grid gap-3' }, h('h3', {}, 'O que muda'), h('ul', { class: 'grid gap-3 list-none p-0 m-0' }, ordem.map(linha),
+        (!dono.respondeu || dono.passos) && linha(`Primeiros passos: ${emLista(passosDe(t).filter((x) => x !== 'checkin').map((x) => PASSOS[x].passo.replace(/^./, (c) => c.toLowerCase())))}.`),
+        fora.length > 0 && linha(`${emLista(fora)} ${fora.length > 1 ? 'saem' : 'sai'} do menu Mais. Para trazer de volta, abra o Mais e toque em Mostrar.`)),
+        casa?.layout && h('label', { class: 'flex items-center gap-3 min-h-11 cursor-pointer' }, novaOrdem, h('span', {}, 'Trocar a ordem que você organizou em Minha Casa por esta'))),
+      metas.length > 0 && h('section', { class: 'cartao grid gap-2' }, h('h3', {}, metas.length > 1 ? 'Metas sugeridas' : 'Meta sugerida'), metas.map((m) => h('div', { class: 'flex items-center gap-2 min-h-11' }, h('label', { class: 'flex items-center gap-3 min-h-11 cursor-pointer' }, m.sim, m.verbo), m.campo, h('span', {}, m.unidade))),
+        h('p', { class: 'suave mini' }, 'Mude o número ou desmarque se não quiser meta agora.')), erro,
+      h('div', { class: 'grid gap-2' }, comecar, botao('Voltar', () => { pergunta(); foco(); }, 'cheio border-transparent!')));
+    n = QUIZ.length - 1; foco();
+  }
+  pergunta();
 }
 
-// Os 3 passos: dois da escolha e o check-in. Cada um se marca sozinho quando o registro existe de verdade.
-const passosDe = (t) => { const e = t.escolhas; return [...(e.length > 1 ? e.slice(0, 2) : e.length ? [e[0], 'tarefa'] : ['tarefa', 'agenda']), 'checkin']; };
+// Os 3 passos: dois saem das respostas e o último é o check-in. Cada um se marca sozinho quando o registro existe de verdade.
+const escolhidas = (t) => t.escolhas.map((x) => (x === 'treino' && t.quiz?.treino === 'corrida' ? 'corrida' : x));
+function passosDe(t) {
+  const e = escolhidas(t), q = t.quiz || {}, l = e.length > 1 ? e.slice(0, 2) : e.length ? [e[0], 'tarefa'] : ['tarefa', 'agenda'];
+  const estuda = e.includes('estudo') || (q.estudo && q.estudo !== 'nao');
+  const x = { rotina: 'agenda', companhia: e.includes('startup') ? 'startup' : 'grupo', foco: estuda ? 'foco' : 'uma' }[q.trava];
+  if (x && !l.includes(x)) { const i = l.indexOf({ foco: 'estudo', uma: 'tarefa' }[x]); l[i < 0 ? 1 : i] = x; }
+  return [...l, 'checkin'];
+}
 CASA.topo.push((d, k) => {
   const el = h('section', { class: 'cartao bm-sec', 'aria-labelledby': 'passos', 'data-secao': 'passos' });
   const some = () => { const foco = el.contains(document.activeElement); el.remove(); pintarPassos = null; if (foco) focarTitulo($('#conteudo')); };
   function pintar() {
     const t = meuTour(); if (!t?.passos && !t?.festa) return false;
-    const l = passosDe(t), feito = (q) => t.usou[q] || (q === 'checkin' && eu.hoje.length > 0), n = l.filter(feito).length;
+    const l = passosDe(t), feito = (q) => t.usou[PASSOS[q].usa || q] || (q === 'checkin' && eu.hoje.length > 0), n = l.filter(feito).length;
     if (n === l.length && t.passos) { t.festa = true; t.passos = false; guardarTour({ feito: true }).catch(() => {}); }
     const barra = h('i'); barra.style.width = `${Math.round(100 * n / l.length)}%`;
     troca(el, h('div', { class: 'bm-sectopo' }, h('h2', { id: 'passos' }, t.festa ? 'Pronto, você já sabe o básico' : '3 passos para começar'), h('span', { class: 'num suave', role: 'status' }, `${n} de ${l.length}`)),
@@ -4638,10 +4719,16 @@ CASA.topo.push((d, k) => {
   pintarPassos = () => { if (!el.isConnected || !pintar()) some(); };
   return el;
 });
-// O que a pessoa escolheu primeiro sobe na tela, até ela organizar do jeito dela. Nada é escondido.
-CASA.padrao = () => {
-  const e = meuTour()?.escolhas; if (!e?.length) return null;
-  return { ordem: ['captura', 'checkin', ...(e[0] === 'agenda' ? ['linha', 'prioridades'] : ['progresso', 'prioridades', 'linha'])] };
+// As respostas mudam a ordem da tela, até a pessoa organizar do jeito dela. `muda` conta isso em palavras, no fim do quiz.
+CASA.padrao = (_, t = meuTour()) => {
+  const p = t?.escolhas?.[0], trava = t?.quiz?.trava; if (!p && !trava) return null;
+  const amigos = t.escolhas.includes('startup') || trava === 'companhia', muda = [];
+  let ordem = ['estudo', 'treino', 'corrida'].includes(p) ? ['progresso', 'prioridades', 'linha'] : p ? ['linha', 'prioridades', 'progresso'] : ['prioridades', 'linha', 'progresso'];
+  if (amigos) ordem = p === 'startup' ? ['grupos', ...ordem] : [...ordem, 'grupos'];
+  if (trava === 'motivacao') { ordem = ['checkin', 'progresso', 'captura', ...ordem.filter((x) => x !== 'progresso')]; muda.push('O check-in e o seu progresso ficam no alto da tela, abertos.'); } else ordem = ['captura', 'checkin', ...ordem];
+  if (['estudo', 'treino', 'corrida'].includes(p)) { if (trava !== 'motivacao') muda.push('Seu progresso sobe, acima das tarefas.'); } else if (p === 'agenda') muda.push('A linha do tempo sobe, acima das tarefas.');
+  if (amigos) muda.push('Seus grupos aparecem na tela, assim que você tiver um.');
+  return { ordem, muda, ...(amigos && { ocultas: [] }), ...(trava === 'motivacao' && { recolhidas: [] }) };
 };
 
 // Um cartão por tela, logo abaixo do título: a primeira ação de quem acabou de escolher, ou uma dica. Fechou, não volta.
@@ -4658,7 +4745,7 @@ function porDica(pagina, nome, args) {
   const olho = new MutationObserver(lugar); olho.observe(pagina, { childList: true, subtree: true });
   function pintar() {
     const t = meuTour(); if (!t?.dicas) return;
-    const escolheu = t.escolhas.includes(id), quer = t.dicas.includes(id) ? '' : escolheu ? (t.passos && !t.usou[id] ? 'acao' : '') : 'dica';
+    const escolheu = escolhidas(t).includes(id), quer = t.dicas.includes(id) ? '' : escolheu ? (t.passos && !t.usou[id] ? 'acao' : '') : 'dica';
     if (quer === qual) return;
     card?.remove(); card = null; qual = quer; if (!quer) return;
     const x = h('button', { class: 'icone shrink-0', type: 'button', 'aria-label': 'Fechar dica', onclick: () => { t.dicas.push(id); pintar(); focarTitulo(pagina); guardarTour({ dica: id }).catch(() => {}); } }, desenhoTour('M6 6l12 12M18 6L6 18', 20));
