@@ -31,9 +31,9 @@ const RESPOSTAS = {
   await salvar(tela, 540, 1169, 'image/webp', 0.82, 'entrada-app.webp');
   const o = await (await b.newContext({ viewport: { width: 1200, height: 630 } })).newPage();
   await o.goto(URL_ + 'manifest.json');
-  await o.setContent(`<base href="${URL_}"><style>@font-face{font-family:B;src:url(bodoni-moda.woff2);font-weight:400 900}@font-face{font-family:I;src:url(inter.woff2);font-weight:100 900}*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;overflow:hidden;position:relative;background:#f0ebdd;color:#17251f;font-family:I}</style>
-    <div style="padding:84px 0 0 80px;width:690px"><div style="font:500 44px B">Altiplano</div><h1 style="font:500 82px/1.05 B;margin-top:56px">Sua rotina em um lugar só</h1><p style="font-size:33px;line-height:1.4;margin-top:28px">Agenda, estudos, treino e corrida.<br>Grátis.</p></div>
-    <div style="position:absolute;right:90px;top:62px;width:330px;height:640px;border:9px solid #17251f;border-radius:46px;overflow:hidden;box-shadow:0 20px 50px rgb(23 37 31/.3);background:url(${tela}) top/cover"></div>`);
+  await o.setContent(`<base href="${URL_}"><style>@font-face{font-family:I;src:url(inter.woff2);font-weight:100 900}*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;overflow:hidden;position:relative;background:url(topo.svg),linear-gradient(#0f4a36,#0a3527);color:#fff;font-family:I;letter-spacing:-.02em}</style>
+    <div style="padding:84px 0 0 80px;width:690px"><div style="font:600 40px I;letter-spacing:-.035em">Altiplano</div><h1 style="font:600 78px/1.05 I;letter-spacing:-.04em;margin-top:60px">Sua rotina em um lugar só</h1><p style="font-size:33px;line-height:1.4;margin-top:28px;opacity:.85">Agenda, estudos, treino e corrida.<br>Grátis.</p></div>
+    <div style="position:absolute;right:90px;top:62px;width:330px;height:640px;border:9px solid #17251f;border-radius:46px;overflow:hidden;box-shadow:0 20px 50px rgb(4 20 14/.5);background:url(${tela}) top/cover"></div>`);
   await o.waitForTimeout(800);
   await salvar('data:image/png;base64,' + (await o.screenshot()).toString('base64'), 1200, 630, 'image/jpeg', 0.84, 'og.jpg');
   await b.close(); srv.close();
