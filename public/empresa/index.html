@@ -288,8 +288,8 @@ async function goBack(s){
  shown=JSON.stringify([page,state.id,c?.id]);paint()
 }
 async function loadSpaces(){
- const [a,b2,d,f,t,l]=await Promise.all([rpc('empresa_contexto'),rpc('empresa_solicitacao_atual'),rpc('empresa_avisos'),rpc('get_me'),rpc('empresa_titularidade_atual'),api({op:'list'}).catch(()=>null)])
- ctx=a;pedido=b2;avisos=d;me={dono:f?.cargo==='owner',user:account,name:a.pessoal?.usuario||'',convites:t.recebidas}
+ const [a,b2,d,f,t,l,x]=await Promise.all([rpc('empresa_contexto'),rpc('empresa_solicitacao_atual'),rpc('empresa_avisos'),rpc('get_me'),rpc('empresa_titularidade_atual'),api({op:'list'}).catch(()=>null),rpc('empresa_atalhos').catch(()=>null)])
+ ctx=a;pedido=b2;avisos=d;me={dono:f?.cargo==='owner',user:account,name:a.pessoal?.usuario||'',convites:t.recebidas,breathe:x?.respirar===true}
  reservas=(l?.spaces||[]).flatMap(s=>(s.reservations||[]).map(r=>({...r,company:s.id,companyName:s.name}))).sort((x,y)=>x.start.localeCompare(y.start))
 }
 async function spaces(){
@@ -366,11 +366,11 @@ function openMore(){
  draw(menu,moreGroups())
  // na lista, os grupos e atalhos são lidos como partes de um menu
  menu.querySelectorAll('.card').forEach(x=>{const t=x.querySelector('h2');x.setAttribute('role','group');x.setAttribute('aria-label',t.textContent);t.setAttribute('role','presentation')})
- menu.querySelectorAll('button').forEach(x=>{x.setAttribute('role','menuitem');x.tabIndex=-1})
+ menu.querySelectorAll('button,a').forEach(x=>{x.setAttribute('role','menuitem');x.tabIndex=-1})
  menu.hidden=false;$('moreButton').setAttribute('aria-expanded','true')
  moreItems()[0].focus()
 }
-const moreItems=()=>[...$('moreMenu').querySelectorAll('button')].filter(x=>x.offsetParent)
+const moreItems=()=>[...$('moreMenu').querySelectorAll('button,a')].filter(x=>x.offsetParent)
 function toPersonal(){
  remember()
  const last=stored('altiplano:pessoal'),hash=/^#\/[\w\-/]*$/.test(last||'')?last:'#/meudia'
@@ -800,6 +800,8 @@ async function newsPrefs(){
   settled();toast('Avisos salvos')
  },'Salvar avisos')
 }
+// Só existe quando o app pessoal tem a tela. É um endereço comum: nada diz à empresa que alguém abriu.
+const breatheLink=()=>me.breathe?'<a class="btn listbtn" href="/#/respirar"><span>Pausa para respirar<small>Abre no seu espaço pessoal. A empresa não fica sabendo.</small></span>'+icon('arrow')+'</a>':''
 const newsLink=()=>link('Avisos que você recebe','newsPrefs','','Agenda, tarefas, equipe, suporte e reservas')
 // Simulação: nada é guardado nem cobrado, e o limite do plano continua o mesmo.
 const extraPrice=7900,seats={empresa:[8,30],max:[30,50]}
@@ -827,14 +829,14 @@ function extraLinks(){
 }
 // O que já está no menu principal não se repete aqui.
 function moreGroups(){
- const account=grupo('Conta',[link('Configurações','go','config'),link('Trocar de espaço','switcher')])
+ const account=grupo('Conta',[link('Configurações','go','config'),link('Trocar de espaço','switcher'),isClient()?'':breatheLink()])
  if(isClient())return grupo('Comunicados',[noticesLink()])+grupo('Seus registros',kinds().map(kindLink))+account
  const tools=Object.fromEntries(toolGroups.map(([t,list])=>[t,list.map(x=>x[0]).filter(has)]))
  return grupo('Agenda',tools.Agenda.map(toolLink))+grupo('Clientes',[noticesLink()])+grupo('Vendas',tools.Vendas.map(kindLink))+grupo('Operação',tools['Operação'].map(kindLink))
   +grupo('Equipe',[link('Equipe','go','team'),tasksLink(),link('Avisar a equipe','teamNotice','','Comunicado que só a equipe vê'),link('Suporte da equipe','go','help',openHelp().length+' em aberto')])+grupo('Análise',[link('Relatórios','go','reports','Resultados do mês','no-menu'),c.badges?link('Conquistas','go','badges',won()+' de '+c.badges.length):''])+account
 }
 function more(){
- if(isTeam())return title('Mais',c.name)+card(stack(noticesLink()+link('Meus espaços','spaces','','Convites, reservas e avisos da sua conta')+link('Trocar de espaço','switcher','','Pessoal e outras empresas')+newsLink()+wellLink()))
+ if(isTeam())return title('Mais',c.name)+card(stack(noticesLink()+link('Meus espaços','spaces','','Convites, reservas e avisos da sua conta')+link('Trocar de espaço','switcher','','Pessoal e outras empresas')+newsLink()+wellLink()+breatheLink()))
  return title('Mais',c.name)+'<div class="grupos">'+moreGroups()+'</div>'
 }
 const normalize=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
