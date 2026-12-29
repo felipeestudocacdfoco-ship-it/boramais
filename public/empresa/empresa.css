@@ -242,7 +242,8 @@ fieldset legend{margin-bottom:var(--esp-2);padding:0}
 .hours input{margin:0;padding:var(--esp-2) 6px}
 
 /* ---------- abas: um controle só ---------- */
-.tabs{flex-wrap:nowrap;gap:2px;width:fit-content;max-width:100%;padding:2px;border:1px solid var(--line);border-radius:var(--raio-g);overflow-x:auto}
+/* Quando as abas não cabem em uma linha (seis filas no celular), elas quebram em outra: nenhuma fica escondida. */
+.tabs{flex-wrap:wrap;gap:2px;width:fit-content;max-width:100%;padding:2px;border:1px solid var(--line);border-radius:var(--raio-g)}
 .tabs button{flex:none;padding:0 var(--esp-4);border:0;border-radius:var(--raio-m);background:var(--surface-2);color:var(--text);box-shadow:inset 0 0 0 1px var(--contorno)}
 .tabs button.alt{background:none;color:var(--muted);box-shadow:none}
 .tabs button.alt:hover{background:var(--surface-2)}

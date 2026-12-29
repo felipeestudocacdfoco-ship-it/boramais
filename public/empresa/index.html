@@ -404,8 +404,6 @@ function paint(reset=true){
  document.title=(c?c.name+' · ':'')+'Empresa · Altiplano'
  formSave=null;dirty=false
  draw(root,'<header class="top"><div class="wrap"><div class="head">'+brand()+'<div class="tools"><button class="ghost" aria-label="Atualizar" data-a="refresh">'+icon('refresh')+'</button><button class="ghost" aria-label="Alternar tema" data-a="theme">'+icon('moon')+'</button><button class="identity" data-a="switcher" aria-haspopup="dialog">'+avatar(who)+'<span>'+h(who.name)+'<small>'+h(who.sub)+' · Trocar<span class="sr"> de espaço</span></small></span>'+icon('switch')+'</button></div></div><nav aria-label="Navegação empresarial" class="nav">'+nav+'</nav><div id="moreMenu" class="more-menu" role="menu" aria-label="Mais" hidden></div></div></header><main tabindex="-1" class="wrap" id="main"><div id="pageError" class="error" role="alert"></div>'+(pages[state.page]||home)()+'</main>')
- // A aba escolhida fica à vista quando a fileira de abas rola (celular).
- for(const t of root.querySelectorAll('.tabs')){const a=t.querySelector('[aria-pressed="true"]');if(a)t.scrollLeft+=a.getBoundingClientRect().left-t.getBoundingClientRect().left-(t.clientWidth-a.offsetWidth)/2}
  const f=$('pageForm')
  if(f)pageForms[f.dataset.form](f)
  if(c)remember()
