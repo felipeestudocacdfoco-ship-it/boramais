@@ -282,7 +282,57 @@ dialog .comentar{position:sticky;bottom:0}
 #recado p{flex:1;min-width:0}
 #recado[hidden]{display:none}
 @media(min-width:760px){.painel{grid-template-columns:180px minmax(0,1fr);gap:32px}.painel-menu{flex-direction:column;overflow:visible;margin:0;padding:0}}
-.plano .preco{font-size:1.75rem;font-weight:600;margin-top:4px}
+.planos{max-width:1040px;margin:0 auto}
+.planos-topo{display:grid;gap:12px;padding:20px 0 12px;max-width:38rem}
+.planos-topo h2{font-size:clamp(1.75rem,1.3rem + 2.2vw,2.5rem);line-height:1.15}
+.planos-topo p{font-size:1.0625rem}
+.planos-cartoes{display:grid;gap:12px}
+.plano{display:flex;flex-direction:column;gap:8px}
+/* Pedido do Felipe em 29/12/2026: letra mais firme nos planos. Títulos em Inter; a Bodoni fica na marca */
+.planos :is(h1,h2,h3),.janela-plano h2,.tabela-planos .assunto th{font-family:inherit;font-weight:650;letter-spacing:-.015em;text-wrap:balance}
+.janela-plano h2{font-size:1.25rem;line-height:1.3}
+.planos .planos-topo h2{font-weight:700;letter-spacing:-.028em}
+.plano h3{font-size:1.25rem}
+.planos .preco,.comprar-aqui .num{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.plano .acao{margin-top:auto;padding-top:10px}
+.cartao.plano.atual{border:2px solid var(--green-text);outline-offset:3px}
+.plano-fundador{display:grid;gap:10px;justify-items:start;border-color:var(--gold)!important}
+.plano-fundador h2{color:var(--gold)}
+.faixa-plano{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:10px}
+.faixa-plano>.btn,.faixa-plano .comprar-aqui{grid-column:1/-1;justify-self:start}
+.faixa-plano .comprar-aqui{justify-self:stretch}
+.comprar-aqui{display:grid;gap:8px}
+.comprar-aqui:empty{display:none}
+.comprar-aqui>p:not(:first-child):has(strong){margin-top:8px}
+.opcao-compra{justify-content:space-between;flex-wrap:wrap;gap:0 12px;width:100%;padding-block:8px}
+.opcao-compra .num{font-weight:400}
+.faixa-plano .icone{grid-area:1/2;margin:-10px -10px 0 0}
+.tabela-planos,.tabela-planos tbody{display:grid;gap:12px}
+.tabela-planos thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tabela-planos tbody{gap:0;background:var(--surface);border:1px solid var(--borda);border-radius:20px;padding:6px 14px}
+.tabela-planos tr{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,52px);align-items:center;min-height:48px;padding:8px 0;border-top:1px solid var(--line)}
+.tabela-planos .assunto{border:0}
+.tabela-planos th{font-weight:400;text-align:left;padding-right:8px}
+.tabela-planos .assunto th{font-size:1.0625rem}
+.tabela-planos .nomes{grid-column:2/5;display:grid;grid-template-columns:repeat(3,1fr);font-size:.8125rem;font-weight:600;text-align:center}
+.tabela-planos td:not(.nomes){display:grid;place-items:center;text-align:center;font-size:.875rem;font-weight:600;line-height:1.2}
+.tabela-planos .tem{color:var(--green-text)}
+.tabela-planos .breve,.tabela-planos .falta{color:var(--muted);font-weight:400;font-size:.8125rem}
+@media(min-width:760px){
+.planos-cartoes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tabela-planos{display:table;width:100%;border-collapse:collapse;background:var(--surface);border-radius:20px;overflow:hidden}
+.tabela-planos thead{position:static;display:table-header-group;clip-path:none}
+.tabela-planos tbody{display:table-row-group;background:none}
+.tabela-planos tr{display:table-row}
+.tabela-planos th,.tabela-planos td:not(.nomes){display:table-cell;padding:12px 18px;border-top:1px solid var(--line)}
+.tabela-planos thead th{border:0;font-weight:600;font-size:1.0625rem}
+.tabela-planos :is(td,thead th:not(:first-child)){width:17%;text-align:center}
+.tabela-planos td svg{display:inline-block;vertical-align:middle}
+.tabela-planos .meu{background:var(--surface-2)}
+.tabela-planos .assunto th{padding-top:22px}
+.tabela-planos .nomes{display:none}
+}
+.plano .preco{font-size:1.75rem;font-weight:600}
 .plano .preco span{font-size:.9375rem;font-weight:400}
 .marca:has(+.selo-plano){margin-right:2px}
 .selo-plano{display:flex;align-items:center;min-height:44px;margin-right:auto;padding:0 4px;color:var(--text);font-size:.6875rem;font-weight:600;letter-spacing:.08em;line-height:1;text-transform:uppercase;text-decoration:none;white-space:nowrap}
@@ -837,15 +887,38 @@ const PARTES_CONFIG = {
   excluir: ['Excluir Minha Conta', (el) => troca(el, h('section', { class: 'cartao' }, h('p', { class: 'mb-4' }, `Apaga na hora seu login, perfil, check-ins, mensagens${window.BMBModulos ? ', fotos, tarefas, agenda e registros. O que você compartilhou com um grupo fica nele, sem o seu nome' : ' e fotos'}. Não dá para desfazer.`), h('button', { class: 'btn perigo', type: 'button', onclick: excluirConta }, 'Excluir Minha Conta')))],
 };
 
-/* ---------- planos: Grátis, Plus e Max ---------- */
+/* ---------- planos: Free, Plus e Max ---------- */
 // O que está à venda e a assinatura vêm do servidor (subscription_plans e subscription_status); a compra é só pelo Google Play.
 // Com a venda desligada, ou sem resposta, a tela mostra "Em breve" e nada é cobrado.
-// Só o limite de grupos muda entre os planos: o resto do que já existe continua grátis (Felipe, 28/12/2026).
+// Textos aprovados por Felipe em 28/12/2026. Regra: ferramenta que ainda não existe aparece só como "Em breve".
 const PLANOS = [
-  { id: 'gratis', nome: 'Altiplano Grátis', mensal: 0, anual: 0, frase: 'Tudo o que você já usa hoje.', itens: ['Minha Casa, tarefas, agenda, treino e corrida', 'Até 3 grupos'] },
-  { id: 'plus', nome: 'Altiplano Plus', mensal: 1990, anual: 19900, frase: 'Para quem participa de mais grupos.', itens: ['Tudo do Grátis', 'Até 15 grupos'] },
-  { id: 'max', nome: 'Altiplano Max', mensal: 9790, anual: 97900, frase: 'Ainda em preparação.', itens: ['Tudo do Plus', 'Até 50 grupos'] },
+  { id: 'gratis', nome: 'Altiplano Free', mensal: 0, anual: 0, frase: 'Para começar e usar todo dia.', texto: 'Agenda simples, estudos com Pomodoro 25/5, academia básica, corrida manual, tarefas, mural e ranking. O essencial para manter a rotina no ar.' },
+  { id: 'plus', nome: 'Altiplano Plus', mensal: 1990, anual: 19900, frase: 'Para quem usa todo dia e quer ir além.', antes: 'Tudo do Free',
+    itens: ['agenda com recorrência', 'Pomodoro completo', ['flashcards', 'flashcards'], 'academia com evolução', ['recordes', 'recordes'], 'corrida com GPS', 'tarefas com subtarefas e projetos', '5 grupos', ['relatorio', 'relatório semanal'], ['csv', 'exportar CSV']] },
+  { id: 'max', nome: 'Altiplano Max', mensal: 9790, anual: 97900, frase: 'Para quem quer análise, planejamento e exclusividade.', antes: 'Tudo do Plus',
+    itens: [['estatisticas', 'estatísticas avançadas'], ['volume', 'volume por músculo'], 'grupos sem limite no plano', ['planejador', 'planejador de rotina'], ['relatorios', 'relatório mensal e anual'], ['metas', 'metas avançadas'], ['prova', 'modo prova'], ['periodizacao', 'periodização'], ['ia', 'IA']] },
 ];
+// Ferramentas da tabela que já ficaram prontas. Quem publicar uma delas põe o código aqui, e cartões, tabela e avisos mudam juntos:
+// lembretes, flashcards, volume, filtros, relatorio, estatisticas, csv, periodizacao, etiquetas, dependencias, coletivas, salvar, relatorios, planejador, metas, prova, pdf, temas, max, anuncios, suporte, ia, recordes, foco, checkins, prioridades, startup, campo, pomocasa, passo
+// O widget do Android fica fora até existir a versão do app que o tem. A data em uma frase já existe no app, por isso não tem código.
+// Quem fica em cada plano: matriz confirmada pelo Felipe em 29/12/2026 (docs/MATRIZ-PLANOS-ATUALIZADA.md, no altiplano-servidor)
+const PRONTAS = new Set([]);
+// [recurso, Free, Plus, Max, código]. 1 = incluído, 0 = não incluído, texto = quantidade. Com código fora de PRONTAS, o 1 vira "Em breve".
+const TABELA_PLANOS = [
+  ['Rotina', [['Minha Casa', 1, 1, 1], ['Agenda com 1 lembrete', 1, 1, 1], ['Agenda que se repete', 0, 1, 1], ['Vários lembretes por compromisso', 0, 1, 1, 'lembretes'], ['Escrever a data em uma frase', 0, 1, 1], ['Tarefa, compromisso, nota e ideia em um campo só', 0, 1, 1, 'campo'], ['Pomodoro na Minha Casa', 0, 1, 1, 'pomocasa'], ['Próximo passo sugerido', 0, 0, 1, 'passo'], ['Planejador de rotina', 0, 0, 1, 'planejador']]],
+  ['Estudos', [['Cronômetro livre e Pomodoro 25/5', 1, 1, 1], ['Pomodoro 50/10, 90/20 e blocos', 0, 1, 1], ['Flashcards', 0, 1, 1, 'flashcards'], ['Análise do estudo', 0, 1, 1, 'foco'], ['Modo prova e caderno de erros avançado', 0, 0, 1, 'prova']]],
+  ['Academia e corrida', [['Fichas da Academia', '1', '14', '14'], ['Exercícios por ficha', '6', '20', '20'], ['Evolução da carga', 0, 1, 1], ['Recordes', 0, 1, 1, 'recordes'], ['Volume por músculo', 0, 0, 1, 'volume'], ['Periodização de treino', 0, 0, 1, 'periodizacao'], ['Corrida registrada à mão', 1, 1, 1], ['Corrida com GPS, histórico e ritmo', 0, 1, 1]]],
+  ['Tarefas', [['Tarefas básicas', 1, 1, 1], ['Subtarefas, projetos e quadro', 0, 1, 1], ['Etiquetas', 0, 1, 1, 'etiquetas'], ['Matriz urgente e importante', 0, 1, 1, 'prioridades'], ['Dependências, marcos, linha do tempo e estimativas', 0, 0, 1, 'dependencias']]],
+  ['Comunidade', [['Mural, check-in, chat e notícias', 1, 1, 1], ['Ranking e chama', 1, 1, 1], ['Grupos, no limite do plano', 'Até 2', 'Até 5', 'Sem limite'], ['Filtros de check-in', 0, 1, 1, 'filtros'], ['Gráfico dos check-ins', 0, 1, 1, 'checkins'], ['Salvar notícias', 0, 1, 1, 'salvar'], ['Criar e entrar em startup', 0, 1, 1, 'startup'], ['Metas coletivas avançadas', 0, 0, 1, 'coletivas']]],
+  ['Relatórios e dados', [['Relatório da semana', 0, 1, 1, 'relatorio'], ['Estatísticas avançadas', 0, 0, 1, 'estatisticas'], ['Relatório mensal e anual', 0, 0, 1, 'relatorios'], ['Metas avançadas', 0, 0, 1, 'metas'], ['Exportar CSV', 0, 1, 1, 'csv'], ['Exportar PDF e backup completo', 0, 0, 1, 'pdf']]],
+  ['Extras', [['Temas extras', 0, 1, 1, 'temas'], ['Temas e selo exclusivos do Max', 0, 0, 1, 'max'], ['Sem anúncios, quando houver anúncios', 0, 1, 1, 'anuncios'], ['Suporte prioritário e acesso antecipado', 0, 0, 1, 'suporte'], ['IA', 0, 0, 1, 'ia']]],
+];
+const emLista = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l.at(-1) : l.join(''));
+function textoDoPlano(p) {
+  if (p.texto) return p.texto;
+  const falta = (x) => Array.isArray(x) && !PRONTAS.has(x[0]), nome = (x) => (Array.isArray(x) ? x[1] : x), breve = p.itens.filter(falta).map(nome);
+  return `${p.antes} + ${emLista(p.itens.filter((x) => !falta(x)).map(nome))}.${breve.length ? ` Em breve: ${emLista(breve)}.` : ''}`;
+}
 const PLANO_DO_SERVIDOR = { free: 'gratis', plus: 'plus', max: 'max' };
 let assinatura = null; // última resposta de subscription_status, da conta aberta
 const planoDaConta = () => PLANOS.find((p) => eu && assinatura?.dono === eu.id && p.id === PLANO_DO_SERVIDOR[assinatura.plano]) || PLANOS[0];
@@ -859,14 +932,100 @@ const CICLOS = { monthly: ['mensal', 'por mês', 'todo mês'], annual: ['anual',
 async function lerAssinatura() {
   const dono = eu?.id; if (!dono) return null;
   const r = await rpc('subscription_status'); if (eu?.id !== dono) return null;
-  assinatura = { ...r, dono }; desenharTopo(); return assinatura;
+  assinatura = { ...r, dono }; desenharTopo(); pintarAvisosPlano(); return assinatura;
 }
-// O servidor recusou por causa do plano: explica e oferece a tela Planos, em vez de só um aviso de erro.
+// O servidor recusou por causa do plano, ou a pessoa tocou em um cadeado: explica e oferece a tela Planos, em vez de só um aviso de erro.
+// Só o servidor decide o que cada plano libera. Aqui é só o texto.
 let recusaPlano = '';
+const aVenda = (ofertas, id) => ofertas?.cobranca_ligada === true && ofertas.planos?.some((x) => PLANO_DO_SERVIDOR[x.plano] === id && x.a_venda);
 function explicarPlano(texto) {
   recusaPlano = texto; setTimeout(() => { recusaPlano = ''; }, 1500);
-  const j = janela('Limite do seu plano', h('div', {}, h('p', { class: 'suave mb-5' }, texto), h('div', { class: 'flex gap-2 justify-end flex-wrap' },
-    h('button', { class: 'btn', type: 'button', onclick: () => j.fechar() }, 'Agora não'), h('button', { class: 'btn verde', type: 'button', onclick: () => { j.fechar(); ir('planos'); } }, 'Ver planos'))));
+  if ($('dialog.recusa-plano[open]')) return; // duas recusas seguidas: uma janela só
+  const plano = /faz parte do (Plus|Max)/.exec(texto)?.[1], venda = h('span', { role: 'status' }), ids = plano ? [plano.toLowerCase()] : meuEstado()?.plano === 'plus' ? ['max'] : meuEstado()?.plano === 'max' ? [] : ['plus', 'max'];
+  const j = janela(plano ? `Recurso do ${plano}` : 'Limite do seu plano', h('div', {}, h('p', { class: 'suave mb-4' }, texto, ' ', venda), comprarAqui(ids, { fim: () => j.fechar() }), h('div', { class: 'flex gap-2 justify-end flex-wrap mt-4' },
+    h('button', { class: 'btn', type: 'button', onclick: () => j.fechar() }, 'Agora não'), h('button', { class: 'btn', type: 'button', autofocus: true, onclick: () => { j.fechar(); ir('planos'); } }, 'Ver planos'))), { classe: 'janela-plano recusa-plano' });
+  if (plano) lerOfertas().then((o) => { venda.textContent = aVenda(o.venda, plano.toLowerCase()) ? 'Assine para desbloquear.' : `A assinatura do ${plano} ainda não abriu.`; }, () => {});
+}
+
+/* ---------- comprar dentro da mensagem ---------- */
+// Pedido do Felipe em 29/12/2026: preço e botão de assinar no próprio aviso, sem passar antes pela tela Planos.
+// A compra é a mesma da tela Planos: assinar() mostra preço e renovação, e só então abre o Google Play.
+let ofertas = null; // guardada por 1 minuto, para um aviso redesenhado não perguntar de novo
+function lerOfertas() {
+  if (ofertas?.dono !== eu?.id || Date.now() - ofertas.em > 6e4) {
+    const p = Promise.all([rpc('subscription_plans'), playLoja()]).then(async ([venda, loja]) => ({ venda, loja, precos: await playPrecos(loja, venda?.cobranca_ligada ? venda.planos.flatMap((x) => (x.a_venda ? Object.values(x.produtos || {}) : [])) : []) }));
+    ofertas = { dono: eu?.id, em: Date.now(), p }; p.catch(() => { ofertas = null; });
+  }
+  return ofertas.p;
+}
+function comprarAqui(ids, { fim, soVenda } = {}) {
+  const el = h('div', { class: 'comprar-aqui' }, !soVenda && ids.length > 0 && h('p', { class: 'suave mini' }, 'Buscando os preços…'));
+  const pintar = (o) => {
+    const a = meuEstado()?.assinatura;
+    const linhas = PLANOS.filter((p) => ids.includes(p.id)).map((p) => {
+      const v = o?.venda?.planos?.find((x) => PLANO_DO_SERVIDOR[x.plano] === p.id), vende = aVenda(o?.venda, p.id), nome = nomeCurto(p); if (soVenda && !vende) return null;
+      const cheio = { ...p, produtos: v?.produtos || {} }, topo = (...f) => h('p', { class: 'flex flex-wrap items-baseline justify-between gap-x-3' }, h('strong', {}, nome), f), texto = `${reais(v?.mensal ?? p.mensal)} por mês`;
+      if (!vende) return [topo(h('span', { class: 'num suave' }, texto)), h('button', { class: 'btn cheio', type: 'button', disabled: true }, nome + ': em breve')];
+      if (!o.loja) return [topo(h('span', { class: 'num suave' }, `${texto} ou ${reais(v.anual)} por ano`)), h('p', { class: 'suave' }, 'A assinatura é feita no app para Android.')];
+      if (a && a.status !== 'active') return [topo(), h('p', { class: 'suave' }, 'Regularize a assinatura atual na Google Play antes de mudar.')];
+      const botoes = ['monthly', 'annual'].filter((c) => o.precos[cheio.produtos[c]]).map((c) => { const preco = o.precos[cheio.produtos[c]], b = botao('', async () => { if (await assinar(cheio, c, preco)) { ofertas = null; fim?.(); } }, 'opcao-compra' + (c === 'monthly' ? ' verde' : ''));
+        b.append(h('span', {}, `Assinar ${nome} ${CICLOS[c][0]}`), h('span', { class: 'num' }, `${preco.texto} ${CICLOS[c][1]}`)); return b; });
+      return botoes.length ? [botoes, h('p', { class: 'suave mini' }, 'O pagamento é pelo Google Play. A assinatura renova sozinha, e você cancela na Google Play.')] : [topo(), h('p', { class: 'suave' }, 'Preço indisponível agora.')];
+    });
+    troca(el, linhas);
+  };
+  if (ids.length) lerOfertas().then(pintar, () => pintar(null));
+  return el;
+}
+
+/* ---------- avisos do plano: teste do Max, Free e selo no perfil ---------- */
+// Tudo sai de subscription_status. Com as travas desligadas nada disto aparece: todos usam tudo, e um "teste" não teria sentido.
+const meuEstado = () => (eu && assinatura?.dono === eu.id ? assinatura : null);
+const diasDeTeste = (s = meuEstado()) => (s?.travas_ligadas && s.origem === 'teste' && s.teste?.dias > 0 ? s.teste.dias : 0);
+const testeAcabou = (s = meuEstado()) => Boolean(s?.travas_ligadas && s.origem === 'gratis' && s.teste?.dias === 0);
+const recursosDoTeste = () => [PRONTAS.has('estatisticas') && 'estatísticas', PRONTAS.has('planejador') && 'planejador', PRONTAS.has('flashcards') && 'flashcards', 'corrida com GPS', 'Pomodoro completo', 'grupos sem limite no plano'].filter(Boolean).slice(0, 4);
+const naMinhaCasa = () => { const [a, b] = partes(); return a === 'meudia' && !b; };
+function faixaPlano(chave, ate, vende, ...texto) {
+  return h('section', { class: 'cartao faixa-plano', 'aria-label': 'Aviso sobre o seu plano' }, h('p', {}, texto), vende && comprarAqui(['plus', 'max'], { soVenda: true }),
+    h('a', { class: 'btn', href: '#/planos', onclick: () => { voltaPlanos = inicio(); } }, 'Ver planos'),
+    h('button', { class: 'icone', type: 'button', 'aria-label': 'Fechar o aviso', onclick: () => { preferir(chave, ate); pintarAvisosPlano(); focarTitulo($('#conteudo')); } }, svg('0 0 24 24', [{ d: 'M6 6l12 12M18 6L6 18' }], { width: 22, height: 22, stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round' })));
+}
+const AVISOS_PLANO = {
+  teste(s) { // faltam 3, 2 e 1 dias; quem fecha só vê de novo no dia seguinte
+    const n = diasDeTeste(s), chave = `mod.${eu.id}.teste`; if (!n || n > 3 || preferencia(chave) === String(n)) return null;
+    return faixaPlano(chave, n, s.cobranca_ligada, h('strong', {}, `Seu teste do Max termina em ${plural(n, 'dia', 'dias')}.`), ' ', s.cobranca_ligada ? `Assine para continuar com ${recursosDoTeste()[0]}.` : 'Depois, sua conta volta para o Free. Nada será cobrado.');
+  },
+  free(s) { // quem fecha fica 7 dias sem ver
+    const chave = `mod.${eu.id}.free`; if (!s.travas_ligadas || !s.cobranca_ligada || s.plano !== 'free' || Number(preferencia(chave)) > Date.now()) return null;
+    return faixaPlano(chave, Date.now() + 7 * 864e5, true, h('strong', {}, 'Você está no Free.'), ' Conheça o Plus e o Max.');
+  },
+  perfil(s) {
+    if (!s.travas_ligadas && !s.fundador_max) return null;
+    const n = diasDeTeste(s), max = s.fundador_max && eu.fundador, chip = (t) => h('span', { class: 'selo ' + (max || s.plano !== 'free' ? 'fundador' : 'seu-plano') }, t);
+    $('#conteudo .selo.fundador[title]')?.toggleAttribute('hidden', Boolean(max)); // o número já vai no selo de baixo
+    return h('div', { class: 'flex flex-wrap items-center justify-between gap-x-4' }, max ? chip(`Fundador nº ${eu.fundador} · Max vitalício`) : n ? h('span', {}, `Teste do Max termina em ${plural(n, 'dia', 'dias')}`) : testeAcabou(s) ? h('span', {}, 'Você está no Free') : chip(nomeCurto(planoDaConta())),
+      !max && h('a', { class: 'inline-flex items-center min-h-11 underline underline-offset-4', href: '#/planos', onclick: () => { voltaPlanos = 'perfil'; } }, 'Ver planos'));
+  },
+};
+const lugarPlano = (qual) => h('div', { 'data-plano-aviso': qual, hidden: true });
+function pintarAvisosPlano() {
+  const s = meuEstado();
+  for (const el of document.querySelectorAll('[data-plano-aviso]')) { const x = s && AVISOS_PLANO[el.dataset.planoAviso](s); el.hidden = !x; troca(el, x); }
+  // só com a Minha Casa já desenhada: a escolha dos primeiros passos vem antes
+  if (s && naMinhaCasa() && $('#conteudo [data-plano-aviso=teste]') && !document.querySelector('dialog[open]')) janelasDoTeste(s);
+}
+// Uma vez por aparelho cada uma. A chave fica fora de "mod.": sair da conta não faz a janela voltar.
+function janelasDoTeste(s) {
+  const n = diasDeTeste(s), oi = 'teste.oi.' + eu.id, fim = 'teste.fim.' + eu.id;
+  if (n > 3 && !preferencia(oi)) {
+    preferir(oi, 1);
+    const j = janela(`Você tem ${plural(n, 'dia', 'dias')} de Max grátis`, h('div', {}, h('p', {}, `Aproveite tudo: ${emLista(recursosDoTeste())}. Sem cartão.`), h('p', { class: 'suave mt-2 mb-5' }, 'Depois, sua conta volta para o Free. Você decide se quer continuar.'),
+      h('button', { class: 'btn verde cheio', type: 'button', autofocus: true, onclick: () => { j.fechar(); ir('meudia'); } }, 'Começar')), { classe: 'janela-plano' });
+  } else if (testeAcabou(s) && !preferencia(fim)) {
+    preferir(fim, 1);
+    const j = janela('Seu teste do Max acabou', h('div', {}, h('p', {}, `Você voltou para o Free. Quer continuar com ${emLista(recursosDoTeste())}?`), h('p', { class: 'suave mt-2 mb-5' }, 'O que você registrou continua guardado.'),
+      comprarAqui(['plus', 'max'], { fim: () => j.fechar() }), h('button', { class: 'btn cheio mt-4', type: 'button', autofocus: true, onclick: () => j.fechar() }, 'Continuar no Free')), { classe: 'janela-plano' });
+  }
 }
 
 /* ---------- compras pelo Google Play ---------- */
@@ -941,9 +1100,11 @@ async function assinar(p, ciclo, preco) {
   }
   const cancelar = 'Você cancela quando quiser na Google Play, sem multa, e usa até o fim do período pago. Nos primeiros 7 dias, pode desistir e receber o dinheiro de volta: escreva para ' + CONTATO + '.';
   if (!await confirmar(a ? `Mudar para o ${nomeCurto(p)} ${CICLOS[ciclo][0]}?` : `Assinar o ${nomeCurto(p)} ${CICLOS[ciclo][0]}`,
-    h('span', {}, a ? `Você paga ${preco.texto} agora. O tempo que ainda não usou da assinatura atual é somado ao novo período. Depois, ${preco.texto} ${sempre}, até você cancelar.` : `${preco.texto} ${por}. A assinatura renova sozinha ${sempre}, até você cancelar.`, h('br'), h('br'), cancelar, h('br'), h('br'), 'O pagamento é feito pelo Google Play.'), 'Continuar para o Google Play')) return;
-  if (await comprar(codigo, extra)) { await lerAssinatura(); aviso(a ? 'Plano atualizado.' : `Boas-vindas ao ${nomeCurto(p)}.`); }
-  await navegar();
+    h('span', {}, a ? `Você paga ${preco.texto} agora. O tempo que ainda não usou da assinatura atual é somado ao novo período. Depois, ${preco.texto} ${sempre}, até você cancelar.` : `${preco.texto} ${por}. A assinatura renova sozinha ${sempre}, até você cancelar.`, h('br'), h('br'), cancelar, h('br'), h('br'), 'O pagamento é feito pelo Google Play.'), 'Continuar para o Google Play', false, 'janela-plano')) return false;
+  const entregue = await comprar(codigo, extra);
+  if (entregue) { await lerAssinatura(); aviso(a ? 'Plano atualizado.' : `Boas-vindas ao ${nomeCurto(p)}.`); }
+  if (entregue || partes()[0] === 'planos') await navegar(); // desistiu dentro de um aviso: a tela fica como estava
+  return entregue;
 }
 const linkAssinaturas = (codigo) => 'https://play.google.com/store/account/subscriptions?package=br.com.boramaisbrasil.altiplano' + (codigo ? '&sku=' + encodeURIComponent(codigo) : '');
 function cartaoAssinatura(s) {
@@ -957,41 +1118,72 @@ function cartaoAssinatura(s) {
     h('a', { class: 'btn mt-4', href: linkAssinaturas(a.produto), target: '_blank', rel: 'noopener noreferrer' }, 'Gerenciar assinatura'),
     h('p', { class: 'suave mini mt-2' }, 'Abre a Google Play, onde você cancela, volta a renovar e troca a forma de pagamento.'));
 }
+function tabelaPlanos(meu) {
+  const nomes = PLANOS.map(nomeCurto), papel = (tag, role, props, ...f) => h(tag, { role, ...props }, ...f);
+  const celula = (v, codigo, i) => {
+    const breve = v && codigo && !PRONTAS.has(codigo), c = { class: (PLANOS[i].id === meu ? 'meu ' : '') + (breve ? 'breve' : v ? 'tem' : 'falta') };
+    if (breve) return papel('td', 'cell', c, 'Em breve');
+    if (typeof v === 'string') return papel('td', 'cell', c, v);
+    return papel('td', 'cell', c, v ? [icone('feito', 20), h('span', { class: 'so-leitor' }, 'Incluído')] : [h('span', { 'aria-hidden': 'true' }, '—'), h('span', { class: 'so-leitor' }, 'Não incluído')]);
+  };
+  // no celular o CSS transforma cada assunto em um cartão; os papéis mantêm a tabela para o leitor de tela
+  return papel('table', 'table', { class: 'tabela-planos', 'aria-labelledby': 'comparar' },
+    papel('thead', 'rowgroup', {}, papel('tr', 'row', {}, papel('th', 'columnheader', { scope: 'col' }, 'O que você ganha'), nomes.map((n, i) => papel('th', 'columnheader', { scope: 'col', class: PLANOS[i].id === meu ? 'meu' : null }, n)))),
+    TABELA_PLANOS.map(([assunto, linhas]) => papel('tbody', 'rowgroup', {},
+      papel('tr', 'row', { class: 'assunto' }, papel('th', 'rowheader', { scope: 'rowgroup', colspan: 4 }, assunto), h('td', { class: 'nomes', 'aria-hidden': 'true' }, nomes.map((n) => h('span', {}, n)))),
+      linhas.map(([nome, f, p, m, codigo]) => papel('tr', 'row', {}, papel('th', 'rowheader', { scope: 'row' }, nome), [f, p, m].map((v, i) => celula(v, codigo, i)))))));
+}
 async function paginaPlanos(el) {
   const volta = voltaPlanos; voltaPlanos = null;
   let ciclo = 'monthly', venda = null, vivo = true, loja = null, precos = {};
-  const corpo = h('div', { class: 'grid gap-3' });
-  telaConfig(el, 'Planos', eu ? volta || 'config' : 'mural', corpo);
+  const corpo = h('div', { class: 'grid gap-4' });
+  troca(el, h('div', { class: 'planos' }, topoConfig('Planos', eu ? volta || 'config' : 'mural'), corpo));
+  const criar = (classe) => h('a', { class: 'btn verde ' + classe, href: '#/criar', onclick: () => guardar('volta', 'planos') }, 'Criar conta');
   const desenhar = () => {
     if (!vivo) return;
-    const s = eu && assinatura?.dono === eu.id ? assinatura : null, a = s?.assinatura, ligada = venda?.cobranca_ligada === true, meu = planoDaConta(), fundador = s?.fundador_max === true;
+    const s = meuEstado(), a = s?.assinatura, ligada = venda?.cobranca_ligada === true, meu = planoDaConta(), fundador = s?.fundador_max === true;
+    const travas = venda?.travas_ligadas === true || s?.travas_ligadas === true, vagas = venda?.fundador?.vagas, dias = diasDeTeste(s), acabou = testeAcabou(s);
+    // enquanto houver vaga de Fundador, conta nova já ganha o Max: o teste só é oferecido depois
+    const oferece = travas && venda?.teste_ligado === true && vagas === 0 && !eu;
     const planos = PLANOS.map((p) => { const v = venda?.planos?.find((x) => PLANO_DO_SERVIDOR[x.plano] === p.id); return { ...p, mensal: v?.mensal ?? p.mensal, anual: v?.anual ?? p.anual, aVenda: v?.a_venda === true, produtos: v?.produtos || {} }; });
     const opcao = (c, nome) => h('button', { class: 'btn' + (ciclo === c ? ' verde' : ''), type: 'button', 'aria-pressed': String(ciclo === c), onclick: () => { ciclo = c; desenhar(); $(`[aria-pressed="true"]`, corpo)?.focus(); } }, nome);
     troca(corpo,
-      !ligada && h('section', { class: 'cartao' }, h('h2', {}, 'Hoje é tudo grátis'), h('p', { class: 'suave mt-1' }, 'O Altiplano está grátis para todos, sem os limites abaixo. Os preços e o que entra em cada plano podem mudar até a abertura.')),
-      fundador && h('section', { class: 'cartao' }, h('h2', {}, 'Você é Fundador'), h('p', { class: 'suave mt-1' }, 'O Max é seu para sempre. Você não precisa pagar nenhum plano.' + (a && !a.cancelada_no_fim ? ' Cancele abaixo a assinatura que você já tinha, para não ser cobrado de novo.' : ''))),
+      h('section', { class: 'planos-topo' }, h('h2', {}, 'Sua rotina no controle. Escolha o plano que acompanha o seu ritmo.'),
+        h('p', {}, `Comece grátis. ${oferece ? 'Teste o Max por 7 dias. ' : ''}Depois, escolha o que faz sentido para você.`),
+        h('div', { class: 'flex flex-wrap items-center gap-x-5 gap-y-2' }, eu ? h('button', { class: 'btn verde', type: 'button', onclick: () => { const c = $('[data-meu]', corpo); c?.scrollIntoView({ block: 'center', behavior: semMovimento() ? 'auto' : 'smooth' }); c?.focus({ preventScroll: true }); } }, 'Ver meu plano')
+          : [criar(''), h('a', { class: 'inline-flex items-center min-h-11 underline underline-offset-4', href: '#/entrar', onclick: () => guardar('volta', 'planos') }, 'Já tenho conta')])),
+      !travas && h('section', { class: 'cartao' }, h('h2', {}, 'Hoje é tudo grátis'), h('p', { class: 'suave mt-1' }, 'Hoje todos usam tudo de graça. Os limites abaixo ainda não valem. Os preços e o que entra em cada plano podem mudar até a abertura.')),
       a && cartaoAssinatura(s),
       s?.origem === 'empresa' && h('section', { class: 'cartao' }, h('h2', {}, 'Plus pela sua empresa'), h('p', { class: 'suave mt-1' }, 'Sua empresa inclui o Plus enquanto você faz parte da equipe. Ela não vê o que você faz na aba Pessoal.')),
-      ligada && s?.grupos?.limite && h('p', { class: 'suave' }, `Você participa de ${plural(s.grupos.usados, 'grupo', 'grupos')}. O limite do seu plano é ${s.grupos.limite}.${s.grupos.usados > s.grupos.limite ? ' Você mantém todos, mas não entra em novos.' : ''}`),
+      dias > 0 && h('section', { class: 'cartao' }, h('h2', {}, `Seu teste do Max termina em ${plural(dias, 'dia', 'dias')}`), h('p', { class: 'suave mt-1' }, 'Sem cartão. Depois, sua conta volta para o Free. Você decide se quer continuar.')),
+      acabou && h('section', { class: 'cartao' }, h('h2', {}, 'Seu teste do Max acabou'), h('p', { class: 'suave mt-1' }, 'Você voltou para o Free. O que você registrou continua guardado.')),
+      travas && s?.grupos?.limite && h('p', { class: 'suave' }, `Você participa de ${plural(s.grupos.usados, 'grupo', 'grupos')}. O limite do seu plano é ${s.grupos.limite}.${s.grupos.usados > s.grupos.limite ? ' Você mantém todos, mas não entra em novos.' : ''}`),
       h('div', { class: 'flex gap-2 flex-wrap', role: 'group', 'aria-label': 'Forma de cobrança' }, opcao('monthly', 'Mensal'), opcao('annual', 'Anual, 2 meses grátis')),
-      planos.map((p) => { const este = a && a.plano === p.id && a.ciclo === ciclo, venda1 = ligada && p.aVenda;
+      h('div', { class: 'planos-cartoes' }, planos.map((p) => { const este = a && a.plano === p.id && a.ciclo === ciclo, venda1 = ligada && p.aVenda, atual = eu && p.id === meu.id;
         // no app vale o preço da Play Store; fora dele, o preço em reais do servidor, só para informar
         const doGoogle = venda1 && loja, m = doGoogle ? precos[p.produtos.monthly] : { valor: p.mensal / 100, moeda: 'BRL', texto: reais(p.mensal) }, y = doGoogle ? precos[p.produtos.annual] : { valor: p.anual / 100, moeda: 'BRL', texto: reais(p.anual) };
         const preco = ciclo === 'annual' ? y : m, menor = a && a.plano === p.id && a.ciclo === 'annual' && ciclo === 'monthly', presa = a && a.status !== 'active';
-        const nota = (t) => h('p', { class: 'mt-4 suave' }, t);
-        return h('section', { class: 'cartao plano', 'aria-label': p.nome },
-          h('div', { class: 'flex items-center justify-between gap-3' }, h('h2', {}, p.nome), eu && p.id === meu.id && h('span', { class: 'selo seu-plano' }, 'Seu plano')),
-          preco ? h('p', { class: 'preco num' }, preco.texto, p.mensal > 0 && h('span', { class: 'suave' }, ' ' + CICLOS[ciclo][1])) : h('p', { class: 'suave' }, 'Preço indisponível agora.'),
-          p.mensal > 0 && ciclo === 'annual' && m && y && m.moeda === y.moeda && m.valor * 12 > y.valor && h('p', { class: 'suave' }, `Equivale a ${dinheiro(Math.floor(y.valor / 12 * 100) / 100, y.moeda)} por mês. Economize ${dinheiro(m.valor * 12 - y.valor, y.moeda)} no ano.`),
-          h('p', { class: 'suave mb-3' }, p.frase), h('ul', { class: 'pl-5 list-disc grid gap-1' }, p.itens.map((x) => h('li', {}, x))),
-          p.mensal > 0 && !este && !fundador && (!venda1 ? h('p', { class: 'mt-4 font-semibold' }, 'Em breve')
-            : !loja ? nota(SO_NO_APP)
-              : !eu ? h('a', { class: 'btn verde cheio mt-4', href: '#/entrar', onclick: () => guardar('volta', 'planos') }, 'Entrar para assinar')
+        const nota = (t) => h('p', { class: 'suave' }, t), pago = p.mensal > 0;
+        // o Plus não se oferece a quem já tem o Max pago ou da casa; durante o teste, sim
+        const oferta = !pago ? !eu && criar('cheio') : fundador ? null : este ? null : !eu ? criar('cheio')
+          : p.id === 'plus' && meu.id === 'max' && !dias ? null
+            : !venda1 ? (atual && !dias ? null : h('button', { class: 'btn cheio', type: 'button', disabled: true }, 'Em breve'))
+              : !loja ? nota('A assinatura é feita no app para Android.')
                 : menor ? nota('Para mudar do anual para o mensal, cancele a renovação na Google Play e assine o mensal quando o período acabar.')
                   : presa ? nota('Regularize a assinatura atual na Google Play antes de mudar.')
-                    : preco && botao(a ? `Mudar para o ${nomeCurto(p)} ${CICLOS[ciclo][0]}` : `Assinar ${nomeCurto(p)} ${CICLOS[ciclo][0]}`, () => assinar(p, ciclo, preco), 'verde cheio mt-4'))); }),
+                    : preco && botao(a ? `Mudar para o ${nomeCurto(p)} ${CICLOS[ciclo][0]}` : `Assinar ${nomeCurto(p)} ${CICLOS[ciclo][0]}`, () => assinar(p, ciclo, preco), 'verde cheio');
+        return h('section', { class: 'cartao plano' + (atual ? ' atual' : ''), 'aria-label': p.nome, 'data-meu': atual, tabindex: atual ? -1 : null },
+          h('div', { class: 'flex items-center justify-between gap-3' }, h('h3', {}, nomeCurto(p)), atual ? h('span', { class: 'selo seu-plano' }, fundador ? 'Max vitalício' : dias ? 'Em teste' : 'Seu plano') : pago && !venda1 && !eu && h('span', { class: 'selo suave' }, 'Em breve')),
+          !pago ? h('p', { class: 'preco num' }, 'R$ 0') : preco ? h('p', { class: 'preco num' }, preco.texto, h('span', { class: 'suave' }, ' ' + CICLOS[ciclo][1])) : h('p', { class: 'suave' }, 'Preço indisponível agora.'),
+          pago && ciclo === 'annual' && m && y && m.moeda === y.moeda && m.valor * 12 > y.valor && h('p', { class: 'suave mini' }, `Equivale a ${dinheiro(Math.floor(y.valor / 12 * 100) / 100, y.moeda)} por mês. Economize ${dinheiro(m.valor * 12 - y.valor, y.moeda)} no ano.`),
+          h('p', { class: 'font-semibold' }, p.frase), h('p', { class: 'suave' }, textoDoPlano(p)), oferta && h('div', { class: 'acao' }, oferta)); })),
+      venda?.fundador?.ligado === true && (fundador ? h('section', { class: 'cartao plano-fundador' }, h('h2', {}, `Você é Fundador nº ${eu.fundador}`), h('p', {}, 'Max vitalício. Você não precisa pagar nenhum plano.' + (a && !a.cancelada_no_fim ? ' Cancele acima a assinatura que você já tinha, para não ser cobrado de novo.' : '')), h('a', { class: 'btn', href: '#/perfil' }, 'Ver meu selo'))
+        : h('section', { class: 'cartao plano-fundador' }, h('h2', {}, 'Fundador: Max vitalício, para sempre.'), h('p', {}, 'As 100 primeiras contas ganham o Max completo, sem pagar mensalidade. Não expira.'),
+          typeof vagas !== 'number' ? botao('Ver se ainda há vaga', buscar) : vagas > 0 ? [h('p', { class: 'font-semibold num' }, vagas === 1 ? 'Resta 1 vaga.' : `Restam ${vagas} vagas.`), !eu && criar('')] : h('p', { class: 'suave' }, 'As 100 vagas já foram preenchidas.'))),
+      oferece && h('section', { class: 'cartao' }, h('h2', {}, '7 dias de Max grátis. Sem cartão.'), h('p', { class: 'suave mt-1' }, 'Todo mundo começa com o Max liberado por 7 dias. Depois, cai para o Free. Você decide se quer continuar.')),
+      h('section', { class: 'grid gap-3' }, h('h2', { id: 'comparar' }, 'Compare os planos'), tabelaPlanos(eu ? meu.id : null)),
       !ligada && blocoConfig('Quando abrir', h('ul', { class: 'suave mt-1 pl-5 list-disc grid gap-1' },
-        h('li', {}, 'Ninguém será cobrado sem assinar. Quem não assinar continua no Grátis.'), h('li', {}, 'Vamos avisar aqui no site antes, com as regras completas nos Termos de Uso.'))));
+        h('li', {}, 'Ninguém será cobrado sem assinar. Quem não assinar continua no Free.'), h('li', {}, 'Vamos avisar aqui no site antes, com as regras completas nos Termos de Uso.'))));
   };
   const buscar = async () => {
     const r = await Promise.allSettled([rpc('subscription_plans'), eu ? lerAssinatura() : null, playLoja()]);
@@ -2623,11 +2815,11 @@ function janela(titulo, corpo, opcoes = {}) {
   return { el: d, fechar };
 }
 // pergunta sim/não; devolve true ou false
-const confirmar = (titulo, texto, sim, perigo) => new Promise((ok) => {
+const confirmar = (titulo, texto, sim, perigo, classe) => new Promise((ok) => {
   let r = false;
   const j = janela(titulo, h('div', {}, h('p', { class: 'suave mb-5' }, texto), h('div', { class: 'flex gap-2 justify-end flex-wrap' },
     h('button', { class: 'btn', type: 'button', onclick: () => j.fechar() }, 'Cancelar'),
-    h('button', { class: 'btn ' + (perigo ? 'perigo' : 'verde'), type: 'button', onclick: () => { r = true; j.fechar(); } }, sim))), { aoFechar: () => ok(r) });
+    h('button', { class: 'btn ' + (perigo ? 'perigo' : 'verde'), type: 'button', onclick: () => { r = true; j.fechar(); } }, sim))), { classe, aoFechar: () => ok(r) });
 });
 async function ocupar(btn, fn) {
   if (btn.getAttribute('aria-busy') === 'true') return;
@@ -2811,7 +3003,7 @@ async function navegar() {
     if (!publico && !eu) { if (nome !== 'nova-senha') { guardar('volta', location.hash.slice(2)); } nome = 'entrar'; args = []; }
     const modulo = modulos().find(([id]) => id === nome);
     const trazida = adotarVizinha(nome, args);
-    if (trazida) { troca(el, trazida.el); window.scrollTo(0, 0); desenharTopo(); atualizarAvisos(); limpar = trazida.encerrar; porDica(trazida.el, nome, args); return; }
+    if (trazida) { troca(el, trazida.el); window.scrollTo(0, 0); desenharTopo(); atualizarAvisos(); limpar = trazida.encerrar; porDica(trazida.el, nome, args); pintarAvisosPlano(); return; }
     const pagina = h('div', {});
     troca(el, pagina);
     window.scrollTo(0, 0);
@@ -3516,7 +3708,8 @@ function desenharCasa(el, d, k, est) {
   pintarTopo();
   const hora = new Date().getHours(), ola = hora < 5 || hora >= 18 ? 'Boa noite' : hora < 12 ? 'Bom dia' : 'Boa tarde';
   k.trocar(el, h('div', { class: 'bm-cab' }, h('div', {}, h('h1', {}, 'Hoje'), h('p', { class: 'suave' }, `${k.data(dia.today)} · ${ola}, ${eu.username}`)), casa && botaoIcone('M4 7h10M18 7h2M4 17h2M10 17h10M14 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M6 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0', 'Organizar esta tela', organizar, { 'data-k': 'organizar' })),
-    faixaMensagens(), topo, avulsos, curto || !direita.length || !esquerda.length ? blocos.map(([, x]) => x) : h('div', { class: 'bm-grade' }, coluna(esquerda), coluna(direita)));
+    faixaMensagens(), lugarPlano('teste'), topo, avulsos, curto || !direita.length || !esquerda.length ? blocos.map(([, x]) => x) : h('div', { class: 'bm-grade' }, coluna(esquerda), coluna(direita)), lugarPlano('free'));
+  pintarAvisosPlano();
 }
 /* ---------- primeiros passos: escolha, 3 passos e dicas ---------- */
 // O estado mora na conta (tour_state e tour_save), então vale em qualquer aparelho. Sem essas funções no servidor, nada disto aparece.
@@ -4014,6 +4207,7 @@ async function paginaPerfil(el) {
   troca(el, h('div', { class: 'max-w-xl mx-auto grid gap-4' },
     meuCartao = h('section', { class: 'cartao' }, h('div', { class: 'flex items-start gap-4' }, h('button', { class: 'trocar-foto', type: 'button', 'aria-label': temFoto('p:' + eu.username) ? 'Trocar a foto de perfil' : 'Colocar foto de perfil', onclick: () => trocarFoto(null, null, navegar) }, carinha(eu.username, 72), h('span', { class: 'selo-camera' }, icone('camera', 16))), h('div', { class: 'min-w-0 flex-1' }, h('h1', {}, '@' + eu.username), h('p', { class: 'suave mt-1' }, UFS[eu.uf]), h('div', { class: 'flex flex-wrap items-center gap-2 mt-1' }, fundador(eu.fundador), patente(eu.patente))),
         temConfig && h('a', { class: 'icone -mt-2 -mr-2', href: '#/config', 'aria-label': 'Configurações' }, icone('config'))),
+      h('div', { class: 'mt-3' }, lugarPlano('perfil')),
       eu.em_analise && h('p', { class: 'erro mt-3' }, 'Sua conta está em análise por denúncias. Enquanto isso, seus check-ins não aparecem.'),
       h('p', { class: 'mt-4' + (eu.bio ? '' : ' suave') }, eu.bio || 'Conte em uma frase quem você é e o que está buscando.'),
       h('button', { class: 'btn cheio mt-4', type: 'button', onclick: editarPerfil }, eu.bio ? 'Editar perfil' : 'Escrever minha bio'),
