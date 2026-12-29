@@ -809,7 +809,7 @@ const PARTES_CONFIG = {
 
   'quem-ve': ['Quem vê o quê', (el) => troca(el,
     blocoConfig('Qualquer pessoa', h('p', { class: 'suave mt-1' }, 'Seu @, estado, check-ins no Mural, patente, selo de Fundador, sequência e Bora!.')),
-    blocoConfig('Quem tem conta no Altiplano', h('p', { class: 'suave mt-1' }, 'A sua bio e os seus totais, no seu perfil, com a capa, a moldura, o tema, o pet e os selos que você escolher mostrar. O que você publica no Chat geral, por 24 horas, com o seu @, o seu estado e o total de votos. Quem votou, ninguém vê.' + (window.BMBModulos?.temRanking() ? ' No ranking da semana, o seu @, o seu estado, a sua posição e os seus pontos, nunca o que você fez.' : ''))),
+    blocoConfig('Quem tem conta no Altiplano', h('p', { class: 'suave mt-1' }, 'A sua bio e os seus totais, no seu perfil', enfeitesVisiveis(), '. O que você publica no Chat geral, por 24 horas, com o seu @, o seu estado e o total de votos. Quem votou, ninguém vê.' + (window.BMBModulos?.temRanking() ? ' No ranking da semana, o seu @, o seu estado, a sua posição e os seus pontos, nunca o que você fez.' : ''))),
     blocoConfig('Só quem está na conversa', h('p', { class: 'suave mt-1' }, 'Mensagens e fotos. Elas somem em 24 horas.')),
     window.BMBModulos && blocoConfig('O grupo', h('p', { class: 'suave mt-1' }, 'O que você compartilhar com ele, os hábitos que marcar nele e o seu total nos desafios em que entrar.')),
     window.BMBModulos && blocoConfig('Só você', h('p', { class: 'suave mt-1' }, 'Tarefas, agenda, corridas, estudos e treinos que você não compartilhar. O trajeto da corrida fica só no aparelho.')),
@@ -2857,6 +2857,12 @@ function enfeitar(cartao, e) {
   // o pet fica na capa; sem capa, vai para a linha dos selos, para não apertar o nome
   if (tem(PETS, e.pet)) { const p = PETS[e.pet](); p.setAttribute('class', capa ? 'pet' : 'pet mini'); p.setAttribute('role', 'img'); p.removeAttribute('aria-hidden'); p.setAttribute('aria-label', 'Pet: ' + e.pet.slice(4)); (capa || linha || cartao).append(p); }
   return cartao;
+}
+// em "Quem vê o quê": só fala dos enfeites quando a personalização já existe no banco
+function enfeitesVisiveis() {
+  const t = h('span', {});
+  rpc('profile_customization_get').then(() => troca(t, ', com a capa, a moldura, o tema, o pet e os selos que você escolher mostrar')).catch(() => {});
+  return t;
 }
 const TIPOS_LOJA = [['banner', 'Capas', 'capa'], ['frame', 'Molduras', 'moldura'], ['pet', 'Pets', 'pet'], ['theme', 'Temas', 'tema'], ['badge', 'Selos', 'selos']];
 function amostraItem(i) {
