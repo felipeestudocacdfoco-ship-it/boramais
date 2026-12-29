@@ -37,6 +37,12 @@ problema de volta.
 O deploy `6b307e76602e242975efb5c2` (27/12/2026) é a última versão enviada à mão.
 Não o apague.
 
+## Se a publicação aparecer como "Skipped"
+
+O site continua na versão anterior. Abra a publicação em **Deploys** e leia o motivo.
+Confira também o saldo em **Usage & billing > Credit balance**: cada publicação gasta
+15 créditos. Depois de resolver, use **Trigger deploy > Deploy project**.
+
 ## Quem tem acesso
 
 O dono do projeto administra o GitHub, o Netlify e o Supabase.
