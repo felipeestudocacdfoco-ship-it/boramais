@@ -20,7 +20,7 @@ Todos os sons novos: ataque de 4 ms, saturação `tanh(3x)`, filtro que fecha at
 
 | Nome | Quando toca | Notas (Hz) | Duração | Força |
 |---|---|---|---|---|
-| `toque` | Botão principal (`button.btn.verde`) | 587, golpe em 330 | 50 ms | 0,36 |
+| `toque` | Botão principal (`button.btn.verde`), menos o + da captura em Minha Casa, que só aparece com o campo vazio | 587, golpe em 330 | 50 ms | 0,36 |
 | `salvar` | Salvou tarefa, compromisso, ficha, projeto, meta, grupo ou bio; marcou um item da tarefa | 440 | 160 ms | 0,52 |
 | `feito` | Check-in, tarefa, projeto, hábito, treino, corrida e estudo concluídos ou registrados | 294, 440, 587 | 490 ms | 0,60 |
 | `conquista` | Check-in que sobe de patente | 294, 440, 587 e acorde com 740 | 980 ms | 0,88 |
