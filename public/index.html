@@ -1117,8 +1117,16 @@ function desenharBarra(tela) {
 }
 // com o teclado aberto, a barra ficaria por cima do que a pessoa escreve
 const deEscrever = (e) => e?.matches?.('textarea, select, input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=color])');
-document.addEventListener('focusin', (e) => document.documentElement.classList.toggle('digitando', Boolean(deEscrever(e.target))));
-document.addEventListener('focusout', () => setTimeout(() => { if (!deEscrever(document.activeElement)) document.documentElement.classList.remove('digitando'); }, 60));
+// Durante um toque o menu espera o clique acabar: se voltasse antes, apareceria debaixo do dedo e o toque em "Salvar" se perderia.
+let tocando = false, fimToque;
+const pararDeDigitar = () => { if (!tocando && !deEscrever(document.activeElement)) document.documentElement.classList.remove('digitando'); };
+const acabarToque = (ms) => { clearTimeout(fimToque); fimToque = setTimeout(() => { tocando = false; pararDeDigitar(); }, ms); };
+document.addEventListener('focusin', (e) => { if (deEscrever(e.target)) document.documentElement.classList.add('digitando'); else pararDeDigitar(); });
+document.addEventListener('focusout', () => setTimeout(pararDeDigitar, 60));
+document.addEventListener('pointerdown', () => { tocando = true; clearTimeout(fimToque); }, true);
+for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, () => acabarToque(350), true); // no celular o clique vem depois de soltar
+document.addEventListener('click', () => acabarToque(60), true);
+window.addEventListener('blur', () => acabarToque(0));
 
 // As páginas ficam lado a lado na ordem da barra: Minha Casa, Mensagens, Tarefas. O que mora dentro de uma delas volta para ela com o dedo
 // para a direita. A tela vizinha é aberta de verdade enquanto o dedo anda; se a
