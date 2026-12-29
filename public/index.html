@@ -936,6 +936,12 @@ select.ed-estado[data-s=dominado]{border-color:var(--green);color:var(--green-te
 .dp-dias li{overflow-wrap:anywhere}.dp-dias li+li{padding-top:14px;border-top:1px solid var(--line)}
 .dp-ok{display:inline-flex;align-items:center;gap:4px;color:var(--green-text);font-weight:400;font-size:var(--t-etiqueta)}
 .dp-passos{display:grid;gap:8px;margin-top:12px;padding-left:1.25rem;list-style:decimal}
+/* ---------- pausa ativa e noite ---------- */
+.pz-passo{min-height:19rem}
+.pz-ar{display:grid;place-items:center;height:150px;margin-top:12px}
+.pz-ar span{width:120px;height:120px;border-radius:50%;background:var(--green);opacity:.35;transform:scale(.45);animation:pz-ar 10s ease-in-out infinite}
+@keyframes pz-ar{0%{transform:scale(.45)}40%{transform:scale(1)}100%{transform:scale(.45)}}
+@media(prefers-reduced-motion:reduce){.pz-ar{display:none}}
 /* ---------- tela Hoje: Pomodoro e matriz ---------- */
 #avisos .oferta button{flex:none;white-space:nowrap}
 .casa-lado{display:flex;align-items:center;gap:2px;margin:-10px -10px -10px 0}
@@ -1646,11 +1652,11 @@ const PLANOS = [
 // O widget do Android fica fora até existir a versão do app que o tem. A data em uma frase já existe no app, por isso não tem código.
 // Quem fica em cada plano: matriz confirmada pelo Felipe em 29/12/2026 (docs/MATRIZ-PLANOS-ATUALIZADA.md, no altiplano-servidor)
 const PRONTAS = new Set([]);
-const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], edital: ['edital', 'cicloauto'], montanha: ['temporadas'], dupla: ['dupla'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades', 'campo', 'pomocasa', 'passo'] };
+const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], edital: ['edital', 'cicloauto'], montanha: ['temporadas'], dupla: ['dupla'], pausa: ['pausa'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades', 'campo', 'pomocasa', 'passo'] };
 const lerProntas = (r) => { for (const [nome, codigos] of Object.entries(DO_BANCO)) if (r?.ferramentas) for (const c of codigos) PRONTAS[nome.split('+').every((n) => r.ferramentas[n] === true) ? 'add' : 'delete'](c); };
 // [recurso, Free, Plus, Max, código]. 1 = incluído, 0 = não incluído, texto = quantidade. Com código fora de PRONTAS, o 1 vira "Em breve".
 const TABELA_PLANOS = [
-  ['Rotina', [['Minha Casa', 1, 1, 1], ['Agenda com 1 lembrete', 1, 1, 1], ['Agenda que se repete', 0, 1, 1], ['Vários lembretes por compromisso', 0, 1, 1, 'lembretes'], ['Escrever a data em uma frase', 0, 1, 1], ['Tarefa, compromisso, nota e ideia em um campo só', 0, 1, 1, 'campo'], ['Pomodoro na Minha Casa', 0, 1, 1, 'pomocasa'], ['Próximo passo sugerido', 0, 0, 1, 'passo'], ['Planejador de rotina', 0, 0, 1, 'planejador']]],
+  ['Rotina', [['Minha Casa', 1, 1, 1], ['Agenda com 1 lembrete', 1, 1, 1], ['Lembretes de água e de dormir', 1, 1, 1, 'pausa'], ['Pausa ativa e rotina noturna guiadas', 0, 1, 1, 'pausa'], ['Agenda que se repete', 0, 1, 1], ['Vários lembretes por compromisso', 0, 1, 1, 'lembretes'], ['Escrever a data em uma frase', 0, 1, 1], ['Tarefa, compromisso, nota e ideia em um campo só', 0, 1, 1, 'campo'], ['Pomodoro na Minha Casa', 0, 1, 1, 'pomocasa'], ['Próximo passo sugerido', 0, 0, 1, 'passo'], ['Planejador de rotina', 0, 0, 1, 'planejador']]],
   ['Estudos', [['Cronômetro livre e Pomodoro 25/5', 1, 1, 1], ['Pomodoro 50/10, 90/20 e blocos', 0, 1, 1], ['Flashcards', 0, 1, 1, 'flashcards'], ['Edital e ciclo de estudos', 0, 1, 1, 'edital'], ['Ciclo sugerido pelo app', 0, 0, 1, 'cicloauto'], ['Análise do estudo', 0, 1, 1, 'foco'], ['Modo prova e caderno de erros avançado', 0, 0, 1, 'prova']]],
   ['Academia e corrida', [['Fichas da Academia', '1', '14', '14'], ['Exercícios por ficha', '6', '20', '20'], ['Evolução da carga', 0, 1, 1], ['Recordes', 0, 1, 1, 'recordes'], ['Volume por músculo', 0, 0, 1, 'volume'], ['Periodização de treino', 0, 0, 1, 'periodizacao'], ['Corrida registrada à mão', 1, 1, 1], ['Corrida com GPS, histórico e ritmo', 0, 1, 1]]],
   ['Tarefas', [['Tarefas básicas', 1, 1, 1], ['Subtarefas, projetos e quadro', 0, 1, 1], ['Etiquetas', 0, 1, 1, 'etiquetas'], ['Matriz urgente e importante', 0, 1, 1, 'prioridades'], ['Dependências, marcos, linha do tempo e estimativas', 0, 0, 1, 'dependencias']]],
@@ -1678,7 +1684,7 @@ let planoVindo = null; // a leitura da abertura: Minha Casa espera por ela, para
 async function lerAssinatura() {
   const dono = eu?.id; if (!dono) return null;
   const r = await rpc('subscription_status'); if (eu?.id !== dono) return null;
-  assinatura = { ...r, dono }; lerProntas(r); desenharTopo(); ligarCadeados(); pintarAvisosPlano(); return assinatura;
+  assinatura = { ...r, dono }; lerProntas(r); ligarBemEstar(); desenharTopo(); ligarCadeados(); pintarAvisosPlano(); return assinatura;
 }
 // O servidor recusou por causa do plano, ou a pessoa tocou em um cadeado: explica e oferece a tela Planos, em vez de só um aviso de erro.
 // Só o servidor decide o que cada plano libera. Aqui é só o texto.
@@ -2189,7 +2195,7 @@ function botaoTema() {
 const ABAS_BARRA = [['meudia', 'Minha Casa', 'casa'], ['conversas', 'Mensagens', 'conversas'], ['tarefas', 'Tarefas', 'tarefas']];
 // o que não cabe na barra nem no menu do topo, em grupos. No computador, some daqui o que já está no menu
 const ITENS_MAIS = (todos) => [
-  ['Rotina', [cel() && ['agenda', 'Agenda', 'agenda'], ['meudia/estudo', 'Estudos', 'estudos'], temFerramenta('edital') && ['edital', 'Edital', 'edital'], ['meudia/treino', 'Academia', 'academia'], ['meudia/corrida', 'Corrida', 'corrida'], ['meudia/rotina', 'Rotina', 'agenda'], temFerramenta('cartoes') && ['cartoes', 'Cartões', 'cartoes'], temFerramenta('progresso') && ['progresso', 'Progresso', 'progresso'], temFerramenta('montanha') && ['montanha', 'Sua Montanha', 'montanha']]],
+  ['Rotina', [cel() && ['agenda', 'Agenda', 'agenda'], ['meudia/estudo', 'Estudos', 'estudos'], temFerramenta('edital') && ['edital', 'Edital', 'edital'], ['meudia/treino', 'Academia', 'academia'], ['meudia/corrida', 'Corrida', 'corrida'], ['meudia/rotina', 'Rotina', 'agenda'], temFerramenta('pausa') && ['pausa', 'Pausa e noite', 'pausa'], temFerramenta('cartoes') && ['cartoes', 'Cartões', 'cartoes'], temFerramenta('progresso') && ['progresso', 'Progresso', 'progresso'], temFerramenta('montanha') && ['montanha', 'Sua Montanha', 'montanha']]],
   ['Comunidade', [['grupos', 'Grupos', 'pessoas'], temFerramenta('dupla') && ['dupla', 'Dupla de Foco', 'dupla'], cel() && ['mural', 'Mural', 'mural'], ['tarefas/ranking', 'Ranking', 'ranking'], temNoticias() && ['mural/noticias', 'Notícias', 'noticias']]],
   ['Você', [cel() && ['perfil', 'Perfil e configurações', 'perfil'], ['ajuda', 'Ajuda', 'ajuda']]],
 ].map(([grupo, itens]) => [grupo, itens.filter((i) => i && (todos || !escondidos().includes(i[0])))]).filter(([, itens]) => itens.length);
@@ -3789,6 +3795,7 @@ async function rpc(nome, args) {
     const d = semApagadas(await chamar(nome, args));
     if (LISTAS.has(nome)) verItens(d);
     if (nome === 'live_start' && args?.p_kind === 'estudo') contar('estudo_iniciado');
+    if (nome === 'live_finish') oferecerPausa(d?.activity);
     return d;
   }
   const chave = sessao?.user?.id + nome + JSON.stringify(args), antes = semResposta.get(chave);
@@ -7702,6 +7709,93 @@ async function paginaDupla(el) {
 }
 Object.assign(NOMES_TELA, { dupla: 'Dupla de Foco' }); DENTRO_DE.dupla = 3;
 
+/* ---------- pausa ativa e rotina noturna ---------- */
+// Nada do que a pessoa faz aqui é guardado: só os ajustes de lembrete. Os textos não prometem saúde nem tratam nada.
+Object.assign(DESENHOS, { pausa: 'M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500zM16 4h4l-4 5h4' });
+const PAUSAS = {
+  pescoco: { nome: 'Pescoço e ombros', sobre: 'Para fazer sentado', passos: [['Solte os ombros', 'Suba os ombros até perto das orelhas e solte devagar. Repita.', 30], ['Cabeça para o lado', 'Leve a orelha em direção ao ombro direito, sem puxar. Respire.', 20], ['Agora o outro lado', 'Leve a orelha em direção ao ombro esquerdo, sem puxar.', 20], ['Abra o peito', 'Junte as mãos atrás das costas e abra os ombros.', 25], ['Beba água', 'Aproveite para tomar um copo.', 25]] },
+  maos: { nome: 'Mãos e olhos', sobre: 'Para quem digita ou lê muito', passos: [['Olhe para longe', 'Escolha um ponto do outro lado da sala ou da janela e fique nele.', 30], ['Abra e feche as mãos', 'Abra bem os dedos, feche a mão e repita.', 30], ['Gire os punhos', 'Devagar, para um lado e depois para o outro.', 30], ['Estique o braço', 'Palma para a frente. Com a outra mão, traga os dedos de leve na sua direção.', 20], ['Troque o braço', 'O mesmo do outro lado.', 20]] },
+  costas: { nome: 'Costas e quadril', sobre: 'Para fazer em pé', passos: [['Fique em pé', 'Pés na largura do quadril. Cresça a coluna.', 20], ['Braços para cima', 'Entrelace os dedos e estique os braços para o teto.', 30], ['Incline para a direita', 'Sem dobrar para a frente.', 20], ['Incline para a esquerda', 'O mesmo do outro lado.', 20], ['Dobre o corpo', 'Joelhos um pouco dobrados. Deixe os braços caírem para o chão.', 30], ['Passo à frente', 'Um pé à frente, quadril para baixo, costas retas.', 30], ['Troque a perna', 'O mesmo com o outro pé.', 30]] },
+  andar: { nome: 'Levantar e andar', sobre: 'Para depois de muito tempo sentado', passos: [['Levante', 'Deixe o que estava fazendo e fique em pé.', 20], ['Ande pela casa', 'Um caminho qualquer, no seu ritmo.', 120], ['Suba na ponta dos pés', 'Suba e desça devagar. Apoie a mão se precisar.', 40], ['Beba água', 'Encha o copo e beba com calma.', 40], ['Solte o corpo', 'Balance braços e pernas antes de voltar.', 30]] },
+};
+const duraPausa = (p) => Math.max(1, Math.round(p.passos.reduce((s, x) => s + x[2], 0) / 60));
+let bemEstar = null, relogioBem = null, pausaDispensada = 0; // { dono, d }
+async function ligarBemEstar() {
+  if (!eu || !temFerramenta('pausa')) { clearInterval(relogioBem); relogioBem = bemEstar = null; return; }
+  if (bemEstar?.dono === eu.id) return;
+  const dono = eu.id; bemEstar = { dono, d: null };
+  try { const d = await chamar('wellbeing_get'); if (eu?.id !== dono) return; bemEstar.d = d; clearInterval(relogioBem); relogioBem = setInterval(verBemEstar, 30000); verBemEstar(); } catch { bemEstar = null; /* tenta de novo na próxima leitura do plano */ }
+}
+// aviso com um botão. Só com o app aberto, como os outros lembretes do site
+function avisoBem(texto, acao, fn) { const d = aviso('', false, 20000); d.classList.add('oferta'); d.append(h('span', {}, texto), fn && h('button', { type: 'button', onclick: () => { d.remove(); fn(); } }, acao), h('button', { type: 'button', 'aria-label': 'Fechar o aviso', onclick: () => d.remove() }, '×')); Som.tocar('salvar'); return d; }
+function verBemEstar(agoraMesmo = new Date()) {
+  const w = bemEstar?.d; if (!w || !eu || bemEstar.dono !== eu.id || document.hidden) return;
+  const m = agoraMesmo.getHours() * 60 + agoraMesmo.getMinutes(), hoje = agoraMesmo.toLocaleDateString('sv'), agua = 'agua.' + eu.id, noite = 'noite.' + eu.id;
+  if (w.agua && m >= emMinutos(w.agua_de) && m <= emMinutos(w.agua_ate)) {
+    const ult = Number(preferencia(agua)) || 0;
+    if (!ult || ult > +agoraMesmo) preferir(agua, +agoraMesmo); else if (agoraMesmo - ult >= w.agua_cada * 6e4) { preferir(agua, +agoraMesmo); if (agoraMesmo - ult < 12 * 36e5) avisoBem('Hora de beber água.'); }
+  }
+  const passou = (m - emMinutos(w.noite_as) + 1440) % 1440;
+  if (w.noite && passou < 60 && preferencia(noite) !== hoje && !(passou > m && preferencia(noite) === new Date(agoraMesmo - 864e5).toLocaleDateString('sv'))) { preferir(noite, hoje); avisoBem('Está na hora de desacelerar.', 'Começar', () => ir('pausa/noite')); }
+}
+function oferecerPausa(a) {
+  if (a?.kind !== 'estudo' || !(a.seconds >= 2700) || !temFerramenta('pausa') || !bemEstar?.d?.pausa || Date.now() - pausaDispensada < 6e5) return;
+  pausaDispensada = Date.now(); setTimeout(() => { if (eu) avisoBem('Você estudou bastante. Que tal uma pausa de 2 minutos?', 'Fazer', () => ir('pausa/' + (bemEstar.d.pode_pausa ? 'pescoco' : ''))); }, 900);
+}
+
+async function paginaPausa(el, parte) {
+  if (!minhaAssinatura()) await lerAssinatura().catch(() => {});
+  const corpo = h('div', { class: 'grid gap-3' }), naoTem = () => { telaConfig(el, 'Pausa e noite', inicio(), corpo); troca(corpo, h('p', { class: 'cartao suave' }, 'Ainda não está disponível.')); };
+  if (!temFerramenta('pausa')) return naoTem();
+  let w = await rpc('wellbeing_get'); bemEstar = { dono: eu.id, d: w };
+  if (parte && Object.hasOwn(PAUSAS, parte) && w.pode_pausa) return guiar(PAUSAS[parte].nome, PAUSAS[parte].passos.map(([titulo, como, seg]) => ({ titulo, como, seg })), 'Se algo doer, pare. Faça só até onde for confortável.', 'Pausa feita. Bom retorno.');
+  if (parte === 'noite' && w.pode_noite) return noite();
+  telaConfig(el, 'Pausa e noite', inicio(), corpo); desenhar();
+  function desenhar() {
+    const guardar = (m) => rpc('wellbeing_save', { p: m }).then((d) => { w = d; bemEstar = { dono: eu.id, d }; if (!relogioBem) relogioBem = setInterval(verBemEstar, 30000); if (m.agua) preferir('agua.' + eu.id, Date.now()); desenhar(); }, (x) => { aviso(x.message, true); desenhar(); });
+    const chave = (nome, k, nota) => { const c = h('input', { type: 'checkbox', role: 'switch', checked: w[k], 'data-k': k }); c.addEventListener('change', () => { c.disabled = true; guardar({ [k]: c.checked }); }); return h('label', { class: 'linha-config' }, h('span', { class: 'nome grid' }, nome, nota && h('span', { class: 'suave mini' }, nota)), c); };
+    const hora = (nome, k) => campo(nome, h('input', { type: 'time', value: w[k], required: true, 'data-k': k, onchange: (e) => { if (e.target.value) guardar({ [k]: e.target.value }); } }));
+    const tinha = corpo.contains(document.activeElement) && document.activeElement.dataset.k, planoP = !w.pode_pausa && (trancado('active_break') || 'Plus'), planoN = !w.pode_noite && (trancado('night_routine') || 'Plus');
+    troca(corpo, planoP ? cartaoTrancado('Pausa ativa', 'Sequências guiadas de 2 a 4 minutos para levantar, esticar e voltar melhor para o estudo.', planoP)
+        : blocoConfig('Pausa ativa', h('p', { class: 'suave mt-1' }, 'Escolha uma e siga os passos. O tempo passa sozinho.'), h('div', { class: 'config mt-3' }, Object.entries(PAUSAS).map(([id, p]) => h('a', { class: 'linha-config', href: '#/pausa/' + id }, h('span', { class: 'nome grid' }, h('strong', {}, p.nome), h('span', { class: 'suave mini' }, p.sobre)), h('span', { class: 'suave num shrink-0' }, `${duraPausa(p)} min`))))),
+      planoN ? cartaoTrancado('Rotina noturna', 'Um caminho curto para fechar o dia: luz baixa, plano de amanhã, respiração e celular longe.', planoN)
+        : blocoConfig('Rotina noturna', h('p', { class: 'suave mt-1 mb-4' }, 'Luz baixa, plano de amanhã, respiração e celular longe. Leva uns 5 minutos.'), h('a', { class: 'btn verde cheio', href: '#/pausa/noite' }, 'Começar')),
+      blocoConfig('Lembretes', chave('Oferecer uma pausa', 'pausa', 'Depois de 45 minutos de estudo'), chave('Beber água', 'agua'),
+        w.agua && h('div', { class: 'grid gap-3 mt-2' }, campo('De quanto em quanto tempo', h('select', { 'data-k': 'agua_cada', onchange: (e) => guardar({ agua_cada: Number(e.target.value) }) }, [[30, '30 minutos'], [60, '1 hora'], [90, '1 hora e meia'], [120, '2 horas'], [180, '3 horas']].map(([v, n]) => h('option', { value: v, selected: v === w.agua_cada }, n)))), h('div', { class: 'grid grid-cols-2 gap-3' }, hora('Das', 'agua_de'), hora('Até', 'agua_ate'))),
+        chave('Desacelerar à noite', 'noite'), w.noite && h('div', { class: 'mt-2' }, hora('Horário', 'noite_as')), h('p', { class: 'suave mini mt-3' }, 'Os lembretes aparecem com o app aberto. Guardamos só estes ajustes, não o que você fez ou bebeu.')),
+      h('p', { class: 'suave mini' }, 'São sugestões de bem-estar, não orientação médica. Se você tem dor ou alguma condição, fale com um profissional.'));
+    if (tinha) corpo.querySelector(`[data-k="${tinha}"]`)?.focus({ preventScroll: true });
+  }
+  // um passo por vez, com o tempo correndo. seg vazio: a pessoa toca em Continuar
+  function guiar(nome, passos, nota, fim) {
+    let i = 0, ate = 0, resta = null, parado = false; const tela = h('div', {}), conta = h('p', { class: 'pomo-tempo num text-center', role: 'timer' }), fio = h('i');
+    telaConfig(el, nome, 'pausa', tela); let luz = null; navigator.wakeLock?.request('screen').then((x) => { luz = x; if (!tela.isConnected) x.release(); }, () => {});
+    const ligar = () => { const p = passos[i]; parado = false; resta = p?.seg || null; ate = Date.now() + (resta || 0) * 1000; pintar(); }, seguir = (n = 1) => { i = Math.max(0, i + n); ligar(); };
+    const falta = () => (parado ? resta : Math.max(0, (ate - Date.now()) / 1000));
+    function pintar() {
+      const p = passos[i], foco = tela.contains(document.activeElement);
+      if (!p) { troca(tela, h('section', { class: 'cartao text-center' }, h('h2', { tabindex: -1 }, fim), h('a', { class: 'btn verde cheio mt-5', href: '#/' + inicio() }, 'Voltar para Minha Casa'), h('a', { class: 'btn cheio mt-2', href: '#/pausa' }, 'Ver as pausas'))); $('h2', tela).focus(); Som.tocar('feito'); return; }
+      troca(tela, h('section', { class: 'cartao pz-passo' }, h('p', { class: 'suave mini' }, `Passo ${i + 1} de ${passos.length}`), h('h2', { class: 'text-2xl mt-1', 'aria-live': 'polite' }, p.titulo), p.como && h('p', { class: 'mt-2' }, p.como), p.corpo?.(), p.seg && [h('div', { class: 'mt-4' }, conta), h('div', { class: 'barra', 'aria-hidden': 'true' }, fio)],
+        h('div', { class: 'grid grid-cols-2 gap-2 mt-5' }, p.seg ? h('button', { class: 'btn', type: 'button', 'data-k': 'parar', onclick: () => { if (parado) { ate = Date.now() + resta * 1000; parado = false; } else { resta = falta(); parado = true; } pintar(); $('[data-k=parar]', tela).focus(); } }, parado ? 'Continuar' : 'Pausar') : h('button', { class: 'btn', type: 'button', disabled: i === 0, onclick: () => seguir(-1) }, 'Voltar'), h('button', { class: 'btn verde', type: 'button', 'data-k': 'proximo', onclick: () => seguir() }, i + 1 < passos.length ? 'Próximo' : 'Terminar')),
+        passos[i + 1] && h('p', { class: 'suave mini mt-4' }, 'Depois: ' + passos[i + 1].titulo)), nota && h('p', { class: 'suave mini mt-3' }, nota));
+      tique(); if (foco) $('[data-k=proximo]', tela).focus({ preventScroll: true });
+    }
+    function tique() { const p = passos[i]; if (!p?.seg) return; const f = falta(); conta.textContent = relogioCurto(Math.ceil(f)); fio.style.width = `${Math.round((1 - f / p.seg) * 100)}%`; if (f <= 0 && !parado) { Som.tocar('descanso_treino'); seguir(); } }
+    ligar(); const r = setInterval(tique, 250); return () => { clearInterval(r); luz?.release?.(); };
+  }
+  async function noite() {
+    const amanha = somarDias(new Date().toLocaleDateString('sv'), new Date().getHours() < 4 ? 0 : 1); // depois da meia-noite, "amanhã" é o dia que já começou
+    const [ag, rot] = await Promise.all([rpc('agenda_range', { p_from: amanha, p_to: amanha }).then((r) => r.items.filter((x) => emAberto(x)), () => null), rpc('day_routine_state').then((r) => r.routines.filter((x) => x.period === 'noite'), () => [])]);
+    const criadas = [], plano = () => { const t = h('input', { type: 'text', maxlength: 120, placeholder: 'Ex.: Separar o material da prova', autocomplete: 'off' }), lista = h('ul', { class: 'pg-lista mt-2' }), pintar = () => troca(lista, criadas.map((x) => h('li', {}, h('span', {}, x), h('span', { class: 'suave' }, 'anotada'))));
+      pintar(); const f = h('form', { class: 'mt-4' }, campo('Uma tarefa para amanhã (opcional)', t), h('button', { class: 'btn mt-2', type: 'submit' }, 'Anotar')); f.addEventListener('submit', (e) => { e.preventDefault(); const v = t.value.trim(); if (!v) { t.focus(); return; } ocupar(f.lastElementChild, async () => { await rpc('task_save', { p_task: { title: v, due: amanha } }); criadas.push(v); t.value = ''; pintar(); }); });
+      return h('div', { class: 'mt-3' }, ag == null ? h('p', { class: 'suave' }, 'Não deu para ler a sua agenda agora.') : ag.length ? h('ul', { class: 'pg-lista' }, ag.slice(0, 6).map((x) => h('li', {}, h('span', { class: 'min-w-0 wrap-anywhere' }, x.title), h('span', { class: 'suave num shrink-0' }, x.start_time ? x.start_time.slice(0, 5) : 'sem hora')))) : h('p', { class: 'suave' }, 'Nada marcado para amanhã.'), ag?.length > 6 && h('p', { class: 'suave mini mt-1' }, `E mais ${ag.length - 6} na agenda.`), lista, f); };
+    const respirar = () => !semMovimento() && h('div', { class: 'pz-ar', 'aria-hidden': 'true' }, h('span', {}));
+    return guiar('Rotina noturna', [{ titulo: 'Diminua a luz', como: 'Apague a luz forte e baixe o brilho da tela.' }, { titulo: 'Olhe para amanhã', como: 'Tire da cabeça o que precisa lembrar.', corpo: plano }, { titulo: 'Respire com calma', como: 'Puxe o ar enquanto o círculo cresce, por 4 segundos. Solte enquanto ele diminui, por 6.', seg: 90, corpo: respirar },
+      ...(rot[0] ? [{ titulo: 'A sua rotina da noite', como: `"${rot[0].title}" está em Rotina. Faça agora ou siga em frente.`, corpo: () => h('a', { class: 'btn mt-3', href: '#/meudia/rotina' }, 'Abrir Rotina') }] : []), { titulo: 'Celular longe', como: 'Deixe o despertador pronto e o celular fora do alcance da cama.' }], null, 'Dia fechado. Boa noite.');
+  }
+}
+Object.assign(NOMES_TELA, { pausa: 'Pausa e noite' }); DENTRO_DE.pausa = 3;
+
 /* ---------- baixar em planilha (CSV) ---------- */
 // Ponto e vírgula, vírgula nos números e marca de UTF-8: é o que o Excel em português abre direto.
 // Texto que começa como fórmula ganha um apóstrofo, para a planilha não executar nada.
@@ -7832,7 +7926,7 @@ function cartaoPomodoro(topo, dia, k, est) {
     const tinha = topo.contains(document.activeElement) ? document.activeElement.dataset.k : null;
     fase.textContent = `${FASE[e.f]} · ${e.f === 'fim' ? plural(p.n, 'bloco', 'blocos') : `bloco ${p.n}${p.goal ? ` de ${Math.max(p.n, p.goal)}` : ''}`}`;
     troca(pe, { foco: () => [b('Pausar', 'pausa', mandar('live_pause', { p_on: true })), fim('verde')], parado: () => [segue('Continuar', 'verde'), fim()],
-      descanso: () => [segue('Pular intervalo'), fim()], descansoparado: () => [b('Continuar intervalo', 'pausa', mandar('live_pomo', { p_do: 'continuar' }), 'verde'), fim()],
+      descanso: () => [segue('Pular intervalo'), temFerramenta('pausa') && h('a', { class: 'btn', href: '#/pausa', 'data-k': 'pomo-ativa' }, 'Pausa ativa'), fim()], descansoparado: () => [b('Continuar intervalo', 'pausa', mandar('live_pomo', { p_do: 'continuar' }), 'verde'), fim()],
       volta: () => [segue(`Começar bloco ${p.n + 1}`, 'verde'), fim()], fim: () => [fim('verde'), p.n < 12 && segue('Mais um bloco')] }[e.f]());
     if (tinha) (pe.querySelector(`[data-k="${tinha}"]`) || pe.firstElementChild)?.focus({ preventScroll: true });
   }
@@ -7986,7 +8080,7 @@ const tocouCadeado = (e) => { const x = vigiaCadeados && e.target.closest?.('[da
 document.addEventListener('click', tocouCadeado, true); document.addEventListener('keydown', tocouCadeado, true);
 
 const PAGINAS = { progresso: paginaProgresso, planejador: paginaPlanejador, prova: paginaProva, cartoes: paginaCartoes, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, titular: paginaTitular, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, confirmar: paginaConfirmar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
-PAGINAS.matriz = paginaMatriz; PAGINAS.edital = paginaEdital; PAGINAS.montanha = paginaMontanha; PAGINAS.dupla = paginaDupla;
+PAGINAS.matriz = paginaMatriz; PAGINAS.edital = paginaEdital; PAGINAS.montanha = paginaMontanha; PAGINAS.dupla = paginaDupla; PAGINAS.pausa = paginaPausa;
 
 /* ---------- partida ---------- */
 let CONFIG = {};
