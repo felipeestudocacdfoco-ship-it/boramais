@@ -844,7 +844,7 @@ const PARTES_CONFIG = {
 const PLANOS = [
   { id: 'gratis', nome: 'Altiplano Grátis', mensal: 0, anual: 0, frase: 'Tudo o que você já usa hoje.', itens: ['Minha Casa, tarefas, agenda, treino e corrida', 'Até 3 grupos'] },
   { id: 'plus', nome: 'Altiplano Plus', mensal: 1990, anual: 19900, frase: 'Para quem participa de mais grupos.', itens: ['Tudo do Grátis', 'Até 15 grupos'] },
-  { id: 'max', nome: 'Altiplano Max', mensal: 9790, anual: 97900, frase: 'Vai abrir quando a nutricionista com IA estiver pronta.', itens: ['Tudo do Plus', 'Até 50 grupos', 'Nutricionista com IA, em preparação'] },
+  { id: 'max', nome: 'Altiplano Max', mensal: 9790, anual: 97900, frase: 'Ainda em preparação.', itens: ['Tudo do Plus', 'Até 50 grupos'] },
 ];
 const PLANO_DO_SERVIDOR = { free: 'gratis', plus: 'plus', max: 'max' };
 let assinatura = null; // última resposta de subscription_status, da conta aberta
@@ -915,6 +915,7 @@ async function comprar(codigo, extra = {}) {
   await resposta.complete(entregue || resultado === 'pendente' ? 'success' : 'fail').catch(() => {});
   if (resultado === 'pendente') aviso('Pagamento em análise. Você recebe assim que o Google confirmar.');
   else if (resultado === 'duplicada') throw new Error('Você já tinha essa compra. O Google devolve este pagamento em alguns dias.');
+  else if (resultado === 'fundador') throw new Error('Você já tem o Max para sempre. O Google devolve este pagamento em alguns dias.');
   return entregue;
 }
 // Ao abrir o app: entrega o que foi pago e não chegou (internet caiu, celular novo, compra feita direto na Play Store).
@@ -963,11 +964,12 @@ async function paginaPlanos(el) {
   telaConfig(el, 'Planos', eu ? volta || 'config' : 'mural', corpo);
   const desenhar = () => {
     if (!vivo) return;
-    const s = eu && assinatura?.dono === eu.id ? assinatura : null, a = s?.assinatura, ligada = venda?.cobranca_ligada === true, meu = planoDaConta();
+    const s = eu && assinatura?.dono === eu.id ? assinatura : null, a = s?.assinatura, ligada = venda?.cobranca_ligada === true, meu = planoDaConta(), fundador = s?.fundador_max === true;
     const planos = PLANOS.map((p) => { const v = venda?.planos?.find((x) => PLANO_DO_SERVIDOR[x.plano] === p.id); return { ...p, mensal: v?.mensal ?? p.mensal, anual: v?.anual ?? p.anual, aVenda: v?.a_venda === true, produtos: v?.produtos || {} }; });
     const opcao = (c, nome) => h('button', { class: 'btn' + (ciclo === c ? ' verde' : ''), type: 'button', 'aria-pressed': String(ciclo === c), onclick: () => { ciclo = c; desenhar(); $(`[aria-pressed="true"]`, corpo)?.focus(); } }, nome);
     troca(corpo,
       !ligada && h('section', { class: 'cartao' }, h('h2', {}, 'Hoje é tudo grátis'), h('p', { class: 'suave mt-1' }, 'O Altiplano está grátis para todos, sem os limites abaixo. Os preços e o que entra em cada plano podem mudar até a abertura.')),
+      fundador && h('section', { class: 'cartao' }, h('h2', {}, 'Você é Fundador'), h('p', { class: 'suave mt-1' }, 'O Max é seu para sempre. Você não precisa pagar nenhum plano.' + (a && !a.cancelada_no_fim ? ' Cancele abaixo a assinatura que você já tinha, para não ser cobrado de novo.' : ''))),
       a && cartaoAssinatura(s),
       s?.origem === 'empresa' && h('section', { class: 'cartao' }, h('h2', {}, 'Plus pela sua empresa'), h('p', { class: 'suave mt-1' }, 'Sua empresa inclui o Plus enquanto você faz parte da equipe. Ela não vê o que você faz na aba Pessoal.')),
       ligada && s?.grupos?.limite && h('p', { class: 'suave' }, `Você participa de ${plural(s.grupos.usados, 'grupo', 'grupos')}. O limite do seu plano é ${s.grupos.limite}.${s.grupos.usados > s.grupos.limite ? ' Você mantém todos, mas não entra em novos.' : ''}`),
@@ -982,7 +984,7 @@ async function paginaPlanos(el) {
           preco ? h('p', { class: 'preco num' }, preco.texto, p.mensal > 0 && h('span', { class: 'suave' }, ' ' + CICLOS[ciclo][1])) : h('p', { class: 'suave' }, 'Preço indisponível agora.'),
           p.mensal > 0 && ciclo === 'annual' && m && y && m.moeda === y.moeda && m.valor * 12 > y.valor && h('p', { class: 'suave' }, `Equivale a ${dinheiro(Math.floor(y.valor / 12 * 100) / 100, y.moeda)} por mês. Economize ${dinheiro(m.valor * 12 - y.valor, y.moeda)} no ano.`),
           h('p', { class: 'suave mb-3' }, p.frase), h('ul', { class: 'pl-5 list-disc grid gap-1' }, p.itens.map((x) => h('li', {}, x))),
-          p.mensal > 0 && !este && (!venda1 ? h('p', { class: 'mt-4 font-semibold' }, 'Em breve')
+          p.mensal > 0 && !este && !fundador && (!venda1 ? h('p', { class: 'mt-4 font-semibold' }, 'Em breve')
             : !loja ? nota(SO_NO_APP)
               : !eu ? h('a', { class: 'btn verde cheio mt-4', href: '#/entrar', onclick: () => guardar('volta', 'planos') }, 'Entrar para assinar')
                 : menor ? nota('Para mudar do anual para o mensal, cancele a renovação na Google Play e assine o mensal quando o período acabar.')
