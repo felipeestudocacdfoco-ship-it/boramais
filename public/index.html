@@ -305,6 +305,7 @@ dialog .comentar{position:sticky;bottom:0}
 .do-estagiario{align-items:flex-start}
 .ponto-novo{flex:none;width:10px;height:10px;border-radius:50%;background:var(--green-text)}
 .contato-hoje h2{font-size:1.25rem}
+.aviso-dia a,.aviso-dia a:hover{color:inherit;text-decoration:none}
 .contato-hoje h2+p{font-size:1.0625rem;line-height:1.6}
 .contato-antigo summary{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;list-style:none}
 .contato-antigo summary::-webkit-details-marker{display:none}
@@ -3302,13 +3303,23 @@ function lerContatos(denovo) {
 }
 const guardarContato = (c) => { contatos.l = contatos.l.map((x) => (x.slug === c.slug ? { ...x, ...c } : x)); pintarFaixa(); };
 const DESENHO_CONTATO = { livro: 'estudos', halter: 'academia', tenis: 'corrida', vela: 'vela' };
-const rostoContato = (c, t = 44) => { const a = h('span', { class: 'letra', 'aria-hidden': 'true' }, icone(DESENHO_CONTATO[c.icone] || 'conversas', Math.round(t * .5))); a.style.setProperty('--t', t + 'px'); return a; };
-const linhaContato = (c) => h('a', { class: 'item linha-msg' + (c.novo ? ' nova' : ''), href: '#/contato/' + c.slug }, rostoContato(c), h('span', { class: 'min-w-0 flex-1' }, h('strong', { class: 'block truncate' }, c.nome), h('span', { class: 'previa block truncate' }, c.pode ? c.titulo || c.sobre : c.sobre)),
+const rostoContato = (c, t = 44) => { const a = h('span', { class: 'letra', 'aria-hidden': 'true' }, icone(DESENHO_CONTATO[c.icone] || 'conversas', Math.round(t * .5))); a.style.setProperty('--t', t + 'px');
+  // a foto cobre o desenho; se não carregar, o desenho continua ali
+  if (FOTO_CONTATO.has(c.slug)) { const f = h('img', { class: 'foto', src: `contato-${c.slug}.webp`, alt: '', width: t, height: t, decoding: 'async' }); f.addEventListener('error', () => f.remove()); a.append(f); }
+  return a; };
+const FOTO_CONTATO = new Set(['professor', 'personal', 'corredor']); // fotos do Unsplash, só ilustrativas
+const linhaContato = (c) => h('a', { class: 'item linha-msg' + (c.novo ? ' nova' : ''), href: '#/contato/' + c.slug, 'data-k': 'conversa-' + c.slug }, rostoContato(c), h('span', { class: 'min-w-0 flex-1' }, h('strong', { class: 'block truncate' }, c.nome), h('span', { class: 'previa block truncate' }, c.pode ? c.titulo || c.sobre : c.sobre)),
   !c.pode ? h('span', { class: 'selo' }, c.plano) : c.novo && h('span', { class: 'ponto-novo', role: 'img', 'aria-label': 'Ainda não lido' }));
 // Em Minha Casa, um contato só, que muda a cada dia. Some depois de lido.
 function cartaoContato() {
-  const l = meusContatos().filter((c) => c.ligado && c.pode && c.titulo), c = l[Math.floor((agora() - 10800) / 86400) % l.length];
+  const l = meusContatos().filter((c) => !c.opcional && c.ligado && c.pode && c.titulo), c = l[Math.floor((agora() - 10800) / 86400) % l.length];
   return c?.novo && h('a', { class: 'cartao linha-msg', href: '#/contato/' + c.slug, 'data-k': 'contato-do-dia' }, rostoContato(c, 36), h('span', { class: 'min-w-0 flex-1' }, h('span', { class: 'suave mini block' }, `Mensagem de hoje · ${c.nome}`), h('strong', { class: 'block truncate' }, c.titulo)), seta(DIREITA_CONTATO));
+}
+// O Versículo não é contato: é um aviso do dia, inteiro, só para quem ligou. Some ao abrir ou dispensar.
+function avisoVersiculo() {
+  const c = meusContatos().find((x) => x.opcional && x.ligado && x.pode && x.novo && x.texto); if (!c) return null;
+  const fechar = h('button', { class: 'icone', type: 'button', 'aria-label': `Dispensar ${c.nome}`, onclick: () => { guardarContato({ slug: c.slug, novo: false }); rpc('daily_contact_mark_read', { p_content_id: c.id }).catch((e) => { guardarContato({ slug: c.slug, novo: true }); aviso(e.message, true); }); } }, svg('0 0 24 24', [{ d: 'M6 6l12 12M18 6L6 18' }], { width: 20, height: 20, stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round' }));
+  return h('div', { class: 'cartao linha-msg aviso-dia', 'data-k': 'aviso-do-dia' }, h('a', { class: 'flex items-start gap-3 min-w-0 flex-1', href: '#/contato/' + c.slug }, rostoContato(c, 36), h('span', { class: 'min-w-0 flex-1' }, h('span', { class: 'suave mini block' }, c.nome), h('span', { class: 'block wrap-anywhere' }, c.texto), h('span', { class: 'suave mini block mt-1' }, c.fonte))), fechar);
 }
 const DIREITA_CONTATO = 'M9 5l7 7-7 7';
 async function ligarContato(c, ligar) {
@@ -3319,26 +3330,26 @@ async function ligarContato(c, ligar) {
 async function paginaContato(el, slug = '') {
   if (!minhaAssinatura()) await lerAssinatura().catch(() => {});
   if (!temContatos()) return ir('conversas');
-  const corpo = h('div', { class: 'grid gap-3' }), titulo = h('h1', { class: 'font-sans! text-base! font-semibold! truncate' }, 'Contato'), sobre = h('p', { class: 'suave mini truncate' }), rosto = h('span', {});
-  troca(el, h('div', { class: 'max-w-2xl mx-auto' }, h('div', { class: 'no-topo flex items-center gap-2' }, h('a', { class: 'icone -ml-2', href: '#/conversas', 'aria-label': 'Voltar' }, icone('voltar')), rosto, h('div', { class: 'min-w-0 flex-1 ml-1' }, titulo, sobre)), corpo));
+  const corpo = h('div', { class: 'grid gap-3' }), titulo = h('h1', { class: 'font-sans! text-base! font-semibold! truncate' }, 'Contato'), sobre = h('p', { class: 'suave mini truncate' }), rosto = h('span', {}), voltar = h('a', { class: 'icone -ml-2', href: '#/conversas', 'aria-label': 'Voltar' }, icone('voltar'));
+  troca(el, h('div', { class: 'max-w-2xl mx-auto' }, h('div', { class: 'no-topo flex items-center gap-2' }, voltar, rosto, h('div', { class: 'min-w-0 flex-1 ml-1' }, titulo, sobre)), corpo));
   const paragrafo = (x) => h('p', { class: 'mt-2 wrap-anywhere' }, x.texto), fonte = (c, x) => h('p', { class: 'suave mini mt-2' }, c.opcional ? `${x.fonte} · Versão livre do Altiplano` : x.fonte);
   const avisarErro = (x) => { const texto = h('textarea', { rows: 3, maxlength: 300, required: true }), cx = campo('O que está errado?', texto, 'O seu nome não aparece para quem confere.'), b = h('button', { class: 'btn verde cheio', type: 'submit' }, 'Enviar'), f = h('form', { class: 'grid gap-4', novalidate: true }, h('p', { class: 'suave' }, `"${x.titulo}"`), cx, b), j = janela('Avisar um erro', f);
     f.addEventListener('submit', (e) => { e.preventDefault(); if (!cx.erro(texto.value.trim().length >= 3 ? '' : 'Conte o que está errado.')) return texto.focus(); ocupar(b, async () => { await rpc('daily_content_report', { p_content_id: x.id, p_reason: texto.value }); j.fechar(); aviso('Obrigado. Vamos conferir.'); }); }); };
   const nomeDoDia = (d) => { const hoje = diaDe(dataISO()), n = Math.round((hoje - diaDe(d)) / 864e5); return n === 1 ? 'Ontem' : diaDe(d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }); };
   function desenhar(c) {
-    titulo.textContent = c.nome; sobre.textContent = 'Conta automática, não é uma pessoa'; troca(rosto, rostoContato(c, 38)); rosto.className = 'flex';
+    titulo.textContent = c.nome; sobre.textContent = c.opcional ? 'Aviso do dia' : 'Conta automática, não é uma pessoa'; if (c.opcional) voltar.href = '#/meudia'; troca(rosto, rostoContato(c, 38)); rosto.className = 'flex';
     if (!c.pode) return troca(corpo, cartaoTrancado(c.nome, `${c.sobre}.`, c.plano), c.ligado && desligar(c));
-    if (!c.ligado) return troca(corpo, h('section', { class: 'cartao' }, h('h2', {}, 'Contato desligado'), h('p', { class: 'suave mt-1 mb-3' }, c.sobre + '.', c.nota && c.opcional && ' ' + c.nota), botao('Ligar', async () => { await ligarContato(c, true); await abrir(); }, 'verde')));
+    if (!c.ligado) return troca(corpo, h('section', { class: 'cartao' }, h('h2', {}, c.opcional ? 'Aviso desligado' : 'Contato desligado'), h('p', { class: 'suave mt-1 mb-3' }, c.sobre + '.', c.nota && c.opcional && ' ' + c.nota), botao('Ligar', async () => { await ligarContato(c, true); await abrir(); }, 'verde')));
     const antigos = h('div', { class: 'folha' }), linha = (x) => h('details', { class: 'item contato-antigo' }, h('summary', {}, h('span', { class: 'min-w-0 flex-1' }, h('strong', { class: 'block wrap-anywhere' }, x.titulo), h('span', { class: 'suave mini' }, nomeDoDia(x.dia))), seta(BAIXO)), paragrafo(x), fonte(c, x), h('button', { class: 'texto-btn mini suave min-h-11', type: 'button', onclick: () => avisarErro(x) }, 'Avisar um erro'));
     let quantos = c.historico.length; troca(antigos, c.historico.map(linha));
     const mais = c.historico.length === 30 && botao('Ver mais antigos', async () => { const l = await rpc('daily_contact_history', { p_slug: c.slug, p_limit: 30, p_offset: quantos }); quantos += l.length; antigos.append(...l.map(linha)); if (l.length < 30) mais.remove(); }, 'cheio');
     troca(corpo, c.hoje ? h('article', { class: 'cartao contato-hoje' }, h('p', { class: 'suave mini' }, 'Hoje'), h('h2', { class: 'mt-1' }, c.hoje.titulo), paragrafo(c.hoje), fonte(c, c.hoje), h('button', { class: 'texto-btn mini suave min-h-11 mt-1', type: 'button', onclick: () => avisarErro(c.hoje) }, 'Avisar um erro')) : h('p', { class: 'cartao suave' }, 'Nenhum texto para hoje.'),
-      c.nota && h('p', { class: 'suave mini px-1' }, c.nota),
+      h('p', { class: 'suave mini px-1' }, c.nota, FOTO_CONTATO.has(c.slug) && ' Foto ilustrativa.'),
       c.historico.length > 0 && [h('h2', { class: 'mt-2 px-1' }, 'Dias anteriores'), antigos, mais], desligar(c));
   }
-  const desligar = (c) => h('div', { class: 'flex flex-wrap gap-2 justify-center mt-2' }, botao('Desligar contato', async () => {
-    if (c.opcional && !await confirmar('Desligar o contato?', 'A sua escolha e o que você já leu dele são apagados.', 'Desligar')) return;
-    await ligarContato(c, false); aviso(`${c.nome} desligado.`); ir('conversas'); }), h('a', { class: 'btn', href: '#/config/contatos' }, 'Escolher contatos'));
+  const desligar = (c) => h('div', { class: 'flex flex-wrap gap-2 justify-center mt-2' }, botao(c.opcional ? 'Desligar aviso' : 'Desligar contato', async () => {
+    if (c.opcional && !await confirmar('Desligar o aviso?', 'A sua escolha e o que você já leu são apagados.', 'Desligar')) return;
+    await ligarContato(c, false); aviso(`${c.nome} desligado.`); ir(c.opcional ? 'meudia' : 'conversas'); }), h('a', { class: 'btn', href: '#/config/contatos' }, 'Escolher contatos'));
   async function abrir() {
     const c = await rpc('daily_contact_get', { p_slug: slug }); desenhar(c);
     if (c.hoje && !c.hoje.lido) rpc('daily_contact_mark_read', { p_content_id: c.hoje.id }).then(() => lerContatos(true)).then(() => pintarFaixa()).catch(() => {});
@@ -3352,11 +3363,11 @@ async function parteContatos(el) {
   if (!temContatos()) return troca(el, h('p', { class: 'cartao suave' }, 'Ainda não está disponível.'));
   const chave = (c) => { const i = h('input', { type: 'checkbox', role: 'switch', checked: c.ligado, 'data-k': 'contato-' + c.slug });
     i.addEventListener('change', async () => { const quer = i.checked; i.disabled = true; try { if (quer && !c.pode) { i.checked = false; return avisarPlano(c.plano); } await ligarContato(c, quer); c.ligado = quer; aviso(`${c.nome} ${quer ? 'ligado' : 'desligado'}.`); } catch (e) { i.checked = !quer; aviso(e.message, true); } finally { i.disabled = false; } });
-    return h('label', { class: 'linha-config' }, rostoContato(c, 36), h('span', { class: 'nome' }, c.nome, h('small', { class: 'suave mini block' }, c.opcional ? c.sobre + '. Você pode desativar a qualquer momento.' : c.sobre)), !c.pode && h('span', { class: 'selo' }, c.plano), i); };
+    return h('label', { class: 'linha-config' }, rostoContato(c, 36), h('span', { class: 'nome' }, c.nome, h('small', { class: 'suave mini block' }, c.opcional ? 'Um versículo por dia, em Minha Casa. Você pode desativar a qualquer momento.' : c.sobre)), !c.pode && h('span', { class: 'selo' }, c.plano), i); };
   const l = await lerContatos(true);
-  troca(el, h('p', { class: 'suave' }, 'Cada contato traz um texto curto por dia, em Mensagens. São contas automáticas: não leem respostas.'),
+  troca(el, h('p', { class: 'suave' }, 'Cada contato traz um texto curto por dia, em Mensagens. São contas automáticas: não leem respostas. As fotos são ilustrativas.'),
     h('div', { class: 'config' }, l.filter((c) => !c.opcional).map(chave)),
-    l.some((c) => c.opcional) && h('section', { class: 'grupo-config' }, h('h2', {}, 'Conteúdo religioso opcional'), l.filter((c) => c.opcional).map(chave)),
+    l.some((c) => c.opcional) && h('section', { class: 'grupo-config' }, h('h2', {}, 'Aviso do dia, conteúdo religioso opcional'), l.filter((c) => c.opcional).map(chave)),
     h('p', { class: 'suave mini' }, 'Só você vê quais contatos ligou e o que já leu.'));
 }
 
@@ -4010,10 +4021,10 @@ const faixaMensagens = () => { const f = h('div', { class: 'faixa', hidden: true
 function pintarFaixa(f = $('.faixa')) {
   if (!f) return;
   const de = eu?.privadas || [], resto = de.length - 2;
-  const novidade = cartaoEstagiario(), dica = cartaoContato();
+  const novidade = cartaoEstagiario(), dica = cartaoContato(), versiculo = avisoVersiculo();
   const convidou = espacos?.conta === eu?.id && espacos?.convites > 0, daEmpresa = convidou || (espacos?.conta === eu?.id && espacos?.avisos > 0);
-  f.hidden = !de.length && !novidade && !daEmpresa && !dica;
-  troca(f, novidade, daEmpresa && h('a', { class: 'cartao linha-msg', href: convidou ? '/empresa/' : '/empresa/#avisos' }, iconeConfig('empresa', 22), h('span', { class: 'min-w-0 flex-1 truncate' }, h('strong', {}, convidou ? 'Convite de empresa para responder' : espacos.avisos > 1 ? 'Avisos do modo empresa' : 'Aviso do modo empresa')), h('span', { class: 'bolha', 'aria-hidden': 'true' }, espacos.avisos)), de.length > 0 && h('a', { class: 'cartao linha-msg', href: '#/conversas' }, icone('conversas'), h('span', { class: 'min-w-0 flex-1 truncate' }, h('strong', {}, de.length > 1 ? 'Mensagens de ' : 'Mensagem de '), de.slice(0, 2).map((u) => '@' + u).join(resto > 0 ? ', ' : ' e '), resto > 0 && ` e mais ${resto}`), h('span', { class: 'bolha', 'aria-hidden': 'true' }, de.length)), dica);
+  f.hidden = !de.length && !novidade && !daEmpresa && !dica && !versiculo;
+  troca(f, versiculo, novidade, daEmpresa && h('a', { class: 'cartao linha-msg', href: convidou ? '/empresa/' : '/empresa/#avisos' }, iconeConfig('empresa', 22), h('span', { class: 'min-w-0 flex-1 truncate' }, h('strong', {}, convidou ? 'Convite de empresa para responder' : espacos.avisos > 1 ? 'Avisos do modo empresa' : 'Aviso do modo empresa')), h('span', { class: 'bolha', 'aria-hidden': 'true' }, espacos.avisos)), de.length > 0 && h('a', { class: 'cartao linha-msg', href: '#/conversas' }, icone('conversas'), h('span', { class: 'min-w-0 flex-1 truncate' }, h('strong', {}, de.length > 1 ? 'Mensagens de ' : 'Mensagem de '), de.slice(0, 2).map((u) => '@' + u).join(resto > 0 ? ', ' : ' e '), resto > 0 && ` e mais ${resto}`), h('span', { class: 'bolha', 'aria-hidden': 'true' }, de.length)), dica);
 }
 let limpar = null, vez = 0, soltarTrilha = null;
 async function navegar() {
@@ -6411,26 +6422,26 @@ async function paginaConversas(el) {
   const lista = h('div', { class: 'folha mt-3' });
   let cs = [], desenho = '';
   const busca = h('input', { type: 'search', maxlength: 40, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', enterkeyhint: 'search', placeholder: 'Buscar conversas', 'aria-label': 'Buscar conversas', oninput: () => desenhar() });
-  const diarios = h('section', { class: 'mt-4', hidden: true, 'aria-labelledby': 'contatos-diarios' });
   const caixaBusca = h('div', { class: 'busca mt-4', hidden: true }, icone('lupa'), busca), deGrupo = h('div', { class: 'soltos flex flex-wrap gap-2 justify-center mt-4' });
   // quem não está em nenhum grupo vê um caminho só: a tela Grupos explica, cria e recebe o código
   const pintarDeGrupo = () => { const tem = !window.BMBModulos || cs.some((c) => c.tipo === 'group'); if (deGrupo.dataset.tem === String(tem)) return; deGrupo.dataset.tem = tem;
     troca(deGrupo, tem ? window.BMBModulos && h('a', { class: 'btn', href: '#/grupos' }, 'Painéis dos grupos') : h('a', { class: 'btn', href: '#/grupos' }, 'Conversar em grupo')); };
   troca(el, h('div', { class: 'max-w-xl mx-auto' }, h('div', { class: 'no-topo flex items-center justify-between gap-3' }, h('h1', {}, 'Mensagens'), h('button', { class: 'btn verde', type: 'button', 'data-k': 'novo', 'aria-haspopup': 'dialog', onclick: novoEmMensagens }, svg('0 0 24 24', [{ d: 'M12 5v14M5 12h14' }], { width: 18, height: 18, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.6, 'stroke-linecap': 'round' }), 'Novo')), caixaBusca, lista, deGrupo,
-    h('p', { class: 'nota mini mx-auto mt-4' }, 'As mensagens somem em 24 horas.'), diarios));
+    h('p', { class: 'nota mini mx-auto mt-4' }, 'As mensagens somem em 24 horas.')));
   const responder = (c, sim) => async () => { await rpc('answer_direct', { p_conversation: c.id, p_accept: sim }); await carregarEu(); if (sim) ir('conversa/' + c.id); else await carregar(); };
   function desenhar() {
     const q = semAcento(busca.value.trim()), novo = q + JSON.stringify([cs, eu?.estagiario, meusContatos()]); if (novo === desenho) return; // nada mudou: não tira o foco de quem usa teclado
     desenho = novo;
     const contato = (!q || semAcento(ESTAGIARIO).includes(q)) && linhaEstagiario();
     caixaBusca.hidden = !cs.length;
-    const cd = meusContatos().filter((c) => c.ligado && (!q || semAcento(c.nome).includes(q))); diarios.hidden = q ? !cd.length : !meusContatos().length;
-    troca(diarios, h('div', { class: 'flex items-center justify-between gap-3 px-1' }, h('h2', { id: 'contatos-diarios', class: 'text-base!' }, 'Contatos diários'), h('a', { class: 'mini inline-flex items-center min-h-11', href: '#/config/contatos' }, 'Escolher')), cd.length > 0 ? h('div', { class: 'folha' }, cd.map(linhaContato)) : h('p', { class: 'suave px-1' }, 'Todos desligados.'));
+    // o contato diário entra na mesma lista, na hora em que o texto do dia saiu (meia-noite de Brasília). O que o plano não inclui fica no fim
+    const cd = meusContatos().filter((c) => !c.opcional && c.ligado && (!q || semAcento(c.nome).includes(q))), meiaNoite = Math.floor((agora() - 10800) / 86400) * 86400 + 10800;
+    if (meusContatos().length && !deGrupo.querySelector('[data-k=escolher-contatos]')) deGrupo.append(h('a', { class: 'btn', href: '#/config/contatos', 'data-k': 'escolher-contatos' }, 'Escolher contatos diários'));
     // pessoas e grupos juntos, na ordem em que o banco manda: a mais recente primeiro. A busca é só no aparelho
     const minhas = q ? cs.filter((c) => semAcento(c.nome + ' ' + (c.ultima ? previa(c) : '')).includes(q)) : cs;
     troca(lista, contato, minhas.filter((c) => c.pedido).map((c) => h('div', { class: 'cartao my-3' }, h('div', { class: 'flex items-center gap-3' }, letra(c.nome), h('span', { class: 'min-w-0 flex-1' }, h('span', { class: 'block truncate' }, pessoa(c.nome.slice(1))), h('span', { class: 'suave mini' }, 'quer conversar com você'))), h('div', { class: 'grid grid-cols-2 gap-2 mt-3' }, botao('Recusar', responder(c, false)), botao('Aceitar', responder(c, true), 'verde')))),
-      minhas.filter((c) => !c.pedido).map(linhaConversa),
-      !minhas.length && !(q && contato) && h('p', { class: 'suave py-8 text-center' }, q ? 'Nenhuma conversa com esse nome.' : 'Nenhuma conversa ainda. Toque em Novo e chame alguém pelo @.'));
+      [...minhas.filter((c) => !c.pedido).map((c) => [c.em, linhaConversa(c)]), ...cd.map((c) => [c.pode ? meiaNoite : 0, linhaContato(c)])].sort((a, b) => b[0] - a[0]).map((x) => x[1]),
+      !minhas.length && !(q && (contato || cd.length)) && h('p', { class: 'suave py-8 text-center' }, q ? 'Nenhuma conversa com esse nome.' : 'Nenhuma conversa ainda. Toque em Novo e chame alguém pelo @.'));
   }
   async function carregar() { cs = await rpc('list_conversations'); pintarDeGrupo(); desenhar(); nota.hidden = false; }
   const nota = $('.nota', el); nota.hidden = true; troca(lista, h('div', { class: 'grid gap-4 py-4', 'aria-label': 'Carregando' }, h('div', { class: 'esqueleto' }), h('div', { class: 'esqueleto w-3/4' }), h('div', { class: 'esqueleto' })));
