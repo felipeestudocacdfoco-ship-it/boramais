@@ -306,6 +306,13 @@ dialog .comentar{position:sticky;bottom:0}
 .faixa{display:grid;gap:12px}
 .faixa[hidden]{display:none}
 .do-estagiario{align-items:flex-start}
+.ponto-novo{flex:none;width:10px;height:10px;border-radius:50%;background:var(--green-text)}
+.contato-hoje h2{font-size:1.25rem}
+.aviso-dia a,.aviso-dia a:hover{color:inherit;text-decoration:none}
+.contato-hoje h2+p{font-size:1.0625rem;line-height:1.6}
+.contato-antigo summary{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;list-style:none}
+.contato-antigo summary::-webkit-details-marker{display:none}
+.contato-antigo[open] summary svg{transform:rotate(180deg)}
 .tres-linhas{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .painel{display:grid;gap:16px}
 .painel-menu{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
@@ -1357,6 +1364,7 @@ const LEGAL = {
 /* ---------- configurações (engrenagem do Perfil) ---------- */
 // Só entra item que funciona. Endereços: #/config e #/config/<parte>.
 const DESENHOS_CONFIG = {
+  conversas: 'M20.5 11.5a8 8 0 0 1-11.7 7.1L4 20l1.4-4.8a8 8 0 1 1 15.1-3.7z',
   quiz: 'M6 3.500h9l4 4v13H6zM9 12l2 2 4-4M9 17.500h6',
   ajuda: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.500h.01',
   empresa: 'M4 21V8l8-5 8 5v13M2.500 21h19M9.500 21v-6h5v6M8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01',
@@ -1399,7 +1407,7 @@ async function paginaConfig(el, parte) {
     eu.mod !== undefined && grupo('Cuidar do Altiplano', linhaConfig('escudo', 'Painel', 'dono', { valor: eu.mod || '' })),
     grupo('Sua conta', linhaConfig('perfil', 'Editar perfil', editarPerfil), linhaConfig('foto', 'Foto de perfil', () => trocarFoto()), linhaConfig('senha', 'E-mail e senha', 'config/conta'), linhaConfig('plano', 'Planos e assinatura', 'planos', { valor: nomeCurto(planoDaConta()) })),
     titularDe,
-    m && grupo('Como você usa o Altiplano', meuTour()?.quiz && linhaConfig('quiz', meuTour().respondeu ? 'Refazer quiz' : 'Responder o quiz', 'config/quiz'), linhaConfig('atividade', 'Sua atividade', 'config/atividade'), temFerramenta('progresso') && linhaConfig('atividade', 'Meu progresso', 'progresso'), temFerramenta('progresso') && linhaConfig('texto', 'Baixar em planilha', 'config/baixar'), linhaConfig('sino', 'Notificações', 'config/notificacoes')),
+    m && grupo('Como você usa o Altiplano', meuTour()?.quiz && linhaConfig('quiz', meuTour().respondeu ? 'Refazer quiz' : 'Responder o quiz', 'config/quiz'), linhaConfig('atividade', 'Sua atividade', 'config/atividade'), temFerramenta('progresso') && linhaConfig('atividade', 'Meu progresso', 'progresso'), temFerramenta('progresso') && linhaConfig('texto', 'Baixar em planilha', 'config/baixar'), linhaConfig('sino', 'Notificações', 'config/notificacoes'), temContatos() && linhaConfig('conversas', 'Contatos diários', 'config/contatos')),
     grupo('Quem pode ver seu conteúdo', linhaConfig('olho', 'Quem vê o quê', 'config/quem-ve'), linhaContagens, m && linhaConfig('grupos', 'Compartilhar com grupos', 'config/grupos'), m && aparecer),
     grupo('Como outras pessoas podem interagir com você', bloqueados, linhaConfig('convite', 'Convidar amigos', convidarAmigos)),
     grupo('Seu app', linhaConfig('tema', 'Tema', 'config/tema', { valor: temaClaro() ? 'Claro' : 'Escuro' }), linhaConfig('paisagem', 'Topo e movimento', 'config/paisagem'), linhaConfig('som', 'Sons', 'config/som', { valor: Som.ligado() ? Som.volume() + '%' : 'Desligado' }), m && linhaConfig('widgets', 'Widgets do celular', 'config/widgets'), linhaConfig('aparelho', 'Permissões do aparelho', 'config/permissoes')),
@@ -1449,6 +1457,8 @@ function parteSons(el) {
 }
 const PARTES_CONFIG = {
   quiz: ['Quiz', async (el) => { if ((await lerTour())?.quiz) await paginaComecar(el, true); else ir('config'); }],
+  contatos: ['Contatos diários', parteContatos],
+
   notificacoes: ['Notificações', (el) => (window.BMBModulos ? window.BMBModulos.notificacoes(el) : ir('config'))],
   conta: ['E-mail e senha', (el) => troca(el,
     blocoConfig('E-mail da conta', h('p', { class: 'mt-1 wrap-anywhere' }, sessao.user.email || 'Não informado'), h('p', { class: 'suave mini mt-1' }, 'Só você vê o seu e-mail.')),
@@ -1462,7 +1472,7 @@ const PARTES_CONFIG = {
     blocoConfig('Quem tem conta no Altiplano', h('p', { class: 'suave mt-1' }, 'A sua bio e os seus totais, no seu perfil', enfeitesVisiveis(), '. O que você publica no Chat geral, por 24 horas, com o seu @, o seu estado e o total de votos. Quem votou, ninguém vê.' + (window.BMBModulos?.temRanking() ? ' No ranking da semana, o seu @, o seu estado, a sua posição e os seus pontos, nunca o que você fez.' : ''))),
     blocoConfig('Só quem está na conversa', h('p', { class: 'suave mt-1' }, 'Mensagens e fotos. Elas somem em 24 horas.')),
     window.BMBModulos && blocoConfig('O grupo', h('p', { class: 'suave mt-1' }, 'O que você compartilhar com ele, os hábitos que marcar nele e o seu total nos desafios em que entrar.')),
-    window.BMBModulos && blocoConfig('Só você', h('p', { class: 'suave mt-1' }, 'Tarefas, agenda, corridas, estudos e treinos que você não compartilhar. O trajeto da corrida fica só no aparelho.')),
+    window.BMBModulos && blocoConfig('Só você', h('p', { class: 'suave mt-1' }, 'Tarefas, agenda, corridas, estudos e treinos que você não compartilhar. O trajeto da corrida fica só no aparelho.' + (temContatos() ? ' Também os contatos diários que você ligou e o que já leu deles.' : ''))),
     blocoConfig('Ninguém no site', h('p', { class: 'suave mt-1' }, 'Seu e-mail e sua data de nascimento.')),
     h('p', { class: 'suave mini' }, 'Conteúdo denunciado é visto pela moderação. O texto completo está na ', h('a', { href: '#/privacidade', 'data-legal': 'privacidade' }, 'Política de Privacidade'), '.'))],
 
@@ -1516,7 +1526,7 @@ const PARTES_CONFIG = {
 const PLANOS = [
   { id: 'gratis', nome: 'Altiplano Free', mensal: 0, anual: 0, frase: 'Para começar e usar todo dia.', texto: 'Agenda simples, estudos com Pomodoro 25/5, academia básica, corrida manual, tarefas, mural e ranking. O essencial para manter a rotina no ar.' },
   { id: 'plus', nome: 'Altiplano Plus', mensal: 1990, anual: 19900, frase: 'Para quem usa todo dia e quer ir além.', antes: 'Tudo do Free',
-    itens: ['agenda com recorrência', 'Pomodoro completo', ['flashcards', 'flashcards'], 'academia com evolução', ['recordes', 'recordes'], 'corrida com GPS', 'tarefas com subtarefas e projetos', '5 grupos', ['relatorio', 'relatório semanal'], ['csv', 'exportar CSV']] },
+    itens: ['agenda com recorrência', 'Pomodoro completo', ['flashcards', 'flashcards'], 'academia com evolução', ['recordes', 'recordes'], ['contatos', 'contatos com dicas diárias'], 'corrida com GPS', 'tarefas com subtarefas e projetos', '5 grupos', ['relatorio', 'relatório semanal'], ['csv', 'exportar CSV']] },
   { id: 'max', nome: 'Altiplano Max', mensal: 9790, anual: 97900, frase: 'Para quem quer análise, planejamento e exclusividade.', antes: 'Tudo do Plus',
     itens: [['estatisticas', 'estatísticas avançadas'], ['volume', 'volume por músculo'], 'grupos sem limite no plano', ['planejador', 'planejador de rotina'], ['relatorios', 'relatório mensal e anual'], ['metas', 'metas avançadas'], ['prova', 'modo prova'], ['periodizacao', 'periodização'], ['ia', 'IA']] },
 ];
@@ -1525,7 +1535,7 @@ const PLANOS = [
 // As que dependem do banco entram sozinhas, quando ele responde que já tem as funções (campo ferramentas).
 // Quem fica em cada plano: matriz confirmada pelo Felipe em 29/12/2026 (docs/MATRIZ-PLANOS-ATUALIZADA.md, no altiplano-servidor)
 const PRONTAS = new Set([]);
-const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades'] };
+const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades'], contatos: ['contatos'] };
 const lerProntas = (r) => { for (const [nome, codigos] of Object.entries(DO_BANCO)) if (r?.ferramentas) for (const c of codigos) PRONTAS[nome.split('+').every((n) => r.ferramentas[n] === true) ? 'add' : 'delete'](c); };
 // [recurso, Free, Plus, Max, código]. 1 = incluído, 0 = não incluído, texto = quantidade. Com código fora de PRONTAS, o 1 vira "Em breve".
 const TABELA_PLANOS = [
@@ -1533,7 +1543,7 @@ const TABELA_PLANOS = [
   ['Estudos', [['Cronômetro livre e Pomodoro 25/5', 1, 1, 1], ['Pomodoro 50/10, 90/20 e blocos', 0, 1, 1], ['Flashcards', 0, 1, 1, 'flashcards'], ['Análise do estudo', 0, 1, 1, 'foco'], ['Modo prova e caderno de erros avançado', 0, 0, 1, 'prova']]],
   ['Academia e corrida', [['Fichas da Academia', '1', '14', '14'], ['Exercícios por ficha', '6', '20', '20'], ['Evolução da carga', 0, 1, 1], ['Recordes', 0, 1, 1, 'recordes'], ['Volume por músculo', 0, 0, 1, 'volume'], ['Periodização de treino', 0, 0, 1, 'periodizacao'], ['Corrida registrada à mão', 1, 1, 1], ['Corrida com GPS, histórico e ritmo', 0, 1, 1]]],
   ['Tarefas', [['Tarefas básicas', 1, 1, 1], ['Subtarefas, projetos e quadro', 0, 1, 1], ['Etiquetas', 0, 1, 1, 'etiquetas'], ['Matriz urgente e importante', 0, 1, 1, 'prioridades'], ['Dependências, marcos, linha do tempo e estimativas', 0, 0, 1, 'dependencias']]],
-  ['Comunidade', [['Mural, check-in, chat e notícias', 1, 1, 1], ['Ranking e chama', 1, 1, 1], ['Grupos, no limite do plano', 'Até 2', 'Até 5', 'Sem limite'], ['Filtros de check-in', 0, 1, 1, 'filtros'], ['Gráfico dos check-ins', 0, 1, 1, 'checkins'], ['Salvar notícias', 0, 1, 1, 'salvar'], ['Criar e entrar em startup', 0, 1, 1, 'startup'], ['Metas coletivas avançadas', 0, 0, 1, 'coletivas']]],
+  ['Comunidade', [['Mural, check-in, chat e notícias', 1, 1, 1], ['Contatos com dicas diárias', 0, 1, 1, 'contatos'], ['Ranking e chama', 1, 1, 1], ['Grupos, no limite do plano', 'Até 2', 'Até 5', 'Sem limite'], ['Filtros de check-in', 0, 1, 1, 'filtros'], ['Gráfico dos check-ins', 0, 1, 1, 'checkins'], ['Salvar notícias', 0, 1, 1, 'salvar'], ['Criar e entrar em startup', 0, 1, 1, 'startup'], ['Metas coletivas avançadas', 0, 0, 1, 'coletivas']]],
   ['Relatórios e dados', [['Relatório da semana', 0, 1, 1, 'relatorio'], ['Estatísticas avançadas', 0, 0, 1, 'estatisticas'], ['Relatório mensal e anual', 0, 0, 1, 'relatorios'], ['Metas avançadas', 0, 0, 1, 'metas'], ['Exportar CSV', 0, 1, 1, 'csv'], ['Exportar PDF e backup completo', 0, 0, 1, 'pdf']]],
   ['Extras', [['Temas extras', 0, 1, 1, 'temas'], ['Temas e selo exclusivos do Max', 0, 0, 1, 'max'], ['Sem anúncios, quando houver anúncios', 0, 1, 1, 'anuncios'], ['Suporte prioritário e acesso antecipado', 0, 0, 1, 'suporte'], ['IA', 0, 0, 1, 'ia']]],
 ];
@@ -2083,7 +2093,7 @@ function abrirMais() {
       botao('Mostrar', async () => { await guardarTour({ mostrar: true }); j.fechar(); abrirMais(); }))), { classe: 'mais gaveta' });
 }
 // 3 é o Mais: os lugares que se acham por ele
-const DENTRO_DE = { meudia: 0, conversas: 1, conversa: 1, estagiario: 1, convite: 1, tarefas: 2, agenda: 3, mural: 3, grupos: 3, perfil: 3, config: 3, loja: 3, ajuda: 3, dono: 3, planos: 3, progresso: 3, planejador: 3, prova: 3, cartoes: 3 };
+const DENTRO_DE = { meudia: 0, conversas: 1, conversa: 1, estagiario: 1, contato: 1, convite: 1, tarefas: 2, agenda: 3, mural: 3, grupos: 3, perfil: 3, config: 3, loja: 3, ajuda: 3, dono: 3, planos: 3, progresso: 3, planejador: 3, prova: 3, cartoes: 3 };
 const lugarNaBarra = (rota = partes()) => (window.BMBModulos && noMais(rota.join('/')) ? 3 : !window.BMBModulos && rota[0] === 'mural' ? 0 : DENTRO_DE[rota[0]]);
 function desenharBarra(tela) {
   const nav = $('#barra'), abas = window.BMBModulos ? ABAS_BARRA : [['mural', 'Mural', 'mural'], ABAS_BARRA[1]];
@@ -3053,7 +3063,7 @@ const nivel = () => NIVEL[eu?.cargo] || 0;
 // parte: [nome, cargo mínimo, desenhar(el, resto)]
 const PARTES_DONO = {
   inicio: ['Início', 1, donoInicio], denuncias: ['Denúncias', 1, donoDenuncias], usuarios: ['Usuários', 1, donoUsuarios], conteudo: ['Conteúdo', 1, donoConteudo],
-  grupos: ['Grupos', 2, donoGrupos], ajustes: ['Ajustes', 2, donoAjustes], uso: ['Uso', 2, donoUso], noticias: ['Notícias', 2, donoNoticias], equipe: ['Equipe', 3, donoEquipe], estagiario: ['Estagiário', 3, donoEstagiario], simulados: ['Simulados', 3, donoSimulados], ...(!window.PREVIA && { previa: ['Prévia', 3, donoPrevia] }), registro: ['Registro', 2, donoRegistro],
+  grupos: ['Grupos', 2, donoGrupos], ajustes: ['Ajustes', 2, donoAjustes], uso: ['Uso', 2, donoUso], noticias: ['Notícias', 2, donoNoticias], equipe: ['Equipe', 3, donoEquipe], estagiario: ['Estagiário', 3, donoEstagiario], contatos: ['Contatos diários', 2, donoContatos], simulados: ['Simulados', 3, donoSimulados], ...(!window.PREVIA && { previa: ['Prévia', 3, donoPrevia] }), registro: ['Registro', 2, donoRegistro],
 };
 const ACOES = {
   conta_silenciar: 'silenciou', conta_tirou_foto: 'tirou a foto de', conta_falar: 'tirou o silêncio de', conta_suspender: 'suspendeu', conta_banir: 'baniu', conta_liberar: 'liberou a conta de', conta_senha: 'mandou e-mail de senha nova para',
@@ -3061,6 +3071,7 @@ const ACOES = {
   post_removeu: 'removeu um post de', grupo_tirou: 'tirou de um grupo', grupo_excluiu: 'excluiu o grupo',
   chat_abriu: 'abriu o Chat geral', chat_fechou: 'fechou o Chat geral', recado_publicou: 'publicou o aviso no topo', recado_tirou: 'tirou o aviso do topo', manutencao_ligou: 'ligou a manutenção', manutencao_desligou: 'desligou a manutenção', partes_mudou: 'mudou as partes ligadas',
   estagiario_enviou: 'mandou uma mensagem pelo Estagiário', estagiario_apagou: 'apagou uma mensagem do Estagiário',
+  contato_ocultar: 'ocultou, nos contatos diários, o texto', contato_reativar: 'devolveu ao rodízio, nos contatos diários, o texto', contato_manter: 'conferiu e manteve, nos contatos diários, o texto',
   denunciou: 'denunciou conteúdo de', denunciou_mensagem: 'denunciou uma mensagem que recebeu',
   simulados_criar: 'criou perfis simulados', simulados_ativar: 'ativou os simulados', simulados_pausar: 'pausou os simulados', simulados_reiniciar: 'reiniciou os simulados', simulados_excluir: 'excluiu os simulados', simulados_mostrar: 'mostrou os simulados no Mural', simulados_esconder: 'escondeu os simulados do Mural',
   noticias_tirou: 'tirou do ar a notícia', noticias_config: 'mudou os ajustes de Notícias', noticias_fonte_nova: 'adicionou a fonte de notícias', noticias_fonte_autorizar: 'registrou a autorização da fonte', noticias_fonte_mudar: 'mudou a fonte de notícias', noticias_fonte_agora: 'mandou ler agora a fonte', noticias_fonte_tirar: 'removeu a fonte de notícias',
@@ -3140,7 +3151,7 @@ async function donoPrevia(el, quem, tamanho) {
 
 // uma parte nova que ninguém pôs em grupo aparece no primeiro, em vez de sumir
 const GRUPOS_DONO = () => {
-  const pode = Object.keys(PARTES_DONO).filter((id) => PARTES_DONO[id][1] <= nivel()), grupos = [['Comunidade', ['conteudo', 'grupos', 'noticias', 'estagiario']], ['Site', ['uso', 'ajustes', 'equipe', 'simulados', 'previa', 'registro']]];
+  const pode = Object.keys(PARTES_DONO).filter((id) => PARTES_DONO[id][1] <= nivel()), grupos = [['Comunidade', ['conteudo', 'grupos', 'noticias', 'estagiario', 'contatos']], ['Site', ['uso', 'ajustes', 'equipe', 'simulados', 'previa', 'registro']]];
   return [['', pode.filter((id) => !grupos.some(([, ids]) => ids.includes(id)))], ...grupos.map(([g, ids]) => [g, ids.filter((id) => pode.includes(id))])].filter(([, ids]) => ids.length);
 };
 async function paginaDono(el, parte = 'inicio', ...resto) {
@@ -3371,7 +3382,7 @@ function pintarRecado(t) {
 /* ---------- "Estagiário": o contato do app, que manda as novidades. Não é uma pessoa, e a tela diz isso ---------- */
 // Vem no get_me: { n: sem ler, txt: começo da última, em }. Nulo enquanto o dono não mandou nada: aí ele não aparece em lugar nenhum.
 const ESTAGIARIO = 'Estagiário', SOBRE_ESTAGIARIO = 'Conta automática do Altiplano';
-const rostoEstagiario = (t = 44) => { const a = h('span', { class: 'letra da-casa', 'aria-hidden': 'true' }, montanha()); a.style.setProperty('--t', t + 'px'); return a; };
+const rostoEstagiario = (t = 44) => { const a = h('span', { class: 'letra da-casa', 'aria-hidden': 'true' }, montanha()); a.style.setProperty('--t', t + 'px'); return fotoContato(a, 'estagiario', t); };
 const linhaEstagiario = (e = eu?.estagiario) => e && h('a', { class: 'item linha-msg' + (e.n > 0 ? ' nova' : ''), href: '#/estagiario' }, rostoEstagiario(), h('span', { class: 'min-w-0 flex-1' }, h('strong', { class: 'block truncate' }, ESTAGIARIO, h('span', { class: 'selo ml-2' }, 'Altiplano')), h('span', { class: 'previa block truncate' }, e.txt)),
   h('span', { class: 'grid justify-items-end gap-1' }, h('span', { class: 'suave mini num' }, agora() - e.em < 86400 ? horaBR(e.em) : dataBR(e.em).slice(0, 5)), e.n > 0 && h('span', { class: 'bolha', 'aria-label': e.n + (e.n === 1 ? ' nova' : ' novas') }, e.n)));
 // em Minha Casa, enquanto a pessoa não abre
@@ -3392,6 +3403,102 @@ async function paginaEstagiario(el) {
   };
   desenhar(await rpc('notes_open'));
   if (eu?.estagiario?.n > 0) atualizarAvisos(0); // já foi lida aqui
+}
+
+/* ---------- contatos diários: Professor, Personal, Corredor e Versículo do Dia ---------- */
+// Texto pronto, um por dia, escolhido pelo servidor. Só aparece quando o banco avisa que tem as funções. Todos nascem ligados; só se desliga em Configurações.
+// Não entram na conta de mensagens novas do menu: lá ficam só as pessoas, os grupos e o Estagiário.
+let contatos = { l: [] }, pedindoContatos = null;
+const temContatos = () => Boolean(eu) && temFerramenta('contatos');
+const meusContatos = () => (temContatos() && contatos.dono === eu.id && contatos.dia === dataBR(agora()) ? contatos.l : []);
+function lerContatos(denovo) {
+  if (!temContatos()) return Promise.resolve([]);
+  if (!denovo && contatos.dono === eu.id && contatos.dia === dataBR(agora())) return Promise.resolve(contatos.l);
+  if (denovo) pedindoContatos = null;
+  const dono = eu.id, dia = dataBR(agora());
+  const p = pedindoContatos ||= rpc('daily_contacts_list').then((l) => { if (eu?.id === dono && pedindoContatos === p) contatos = { dono, dia, l }; return l; }).finally(() => { if (pedindoContatos === p) pedindoContatos = null; });
+  return p;
+}
+const guardarContato = (c) => { contatos.l = contatos.l.map((x) => (x.slug === c.slug ? { ...x, ...c } : x)); pintarFaixa(); };
+const DESENHO_CONTATO = { livro: 'estudos', halter: 'academia', tenis: 'corrida', vela: 'vela' };
+const rostoContato = (c, t = 44) => { const a = h('span', { class: 'letra', 'aria-hidden': 'true' }, icone(DESENHO_CONTATO[c.icone] || 'conversas', Math.round(t * .5))); a.style.setProperty('--t', t + 'px');
+  return FOTO_CONTATO.has(c.slug) ? fotoContato(a, c.slug, t) : a; };
+// a foto cobre o desenho; se não carregar, o desenho continua ali
+function fotoContato(a, slug, t) { const f = h('img', { class: 'foto', src: `contato-${slug}.webp`, alt: '', width: t, height: t, decoding: 'async' }); f.addEventListener('error', () => f.remove()); a.append(f); return a; }
+const FOTO_CONTATO = new Set(['professor', 'personal', 'corredor']); // fotos do Unsplash, só ilustrativas
+const linhaContato = (c) => h('a', { class: 'item linha-msg' + (c.novo ? ' nova' : ''), href: '#/contato/' + c.slug, 'data-k': 'conversa-' + c.slug }, rostoContato(c), h('span', { class: 'min-w-0 flex-1' }, h('strong', { class: 'block truncate' }, c.nome), h('span', { class: 'previa block truncate' }, c.pode ? c.titulo || c.sobre : c.sobre)),
+  !c.pode ? h('span', { class: 'selo' }, c.plano) : c.novo && h('span', { class: 'ponto-novo', role: 'img', 'aria-label': 'Ainda não lido' }));
+// Em Minha Casa, um contato só, que muda a cada dia. Some depois de lido.
+function cartaoContato() {
+  const l = meusContatos().filter((c) => !c.opcional && c.ligado && c.pode && c.titulo), c = l[Math.floor((agora() - 10800) / 86400) % l.length];
+  return c?.novo && h('a', { class: 'cartao linha-msg', href: '#/contato/' + c.slug, 'data-k': 'contato-do-dia' }, rostoContato(c, 36), h('span', { class: 'min-w-0 flex-1' }, h('span', { class: 'suave mini block' }, `Mensagem de hoje · ${c.nome}`), h('strong', { class: 'block truncate' }, c.titulo)), seta(DIREITA_CONTATO));
+}
+// O Versículo não é contato: é um aviso do dia, inteiro. Some ao abrir ou dispensar.
+function avisoVersiculo() {
+  const c = meusContatos().find((x) => x.opcional && x.ligado && x.pode && x.novo && x.texto); if (!c) return null;
+  const fechar = h('button', { class: 'icone', type: 'button', 'aria-label': `Dispensar ${c.nome}`, onclick: () => { guardarContato({ slug: c.slug, novo: false }); rpc('daily_contact_mark_read', { p_content_id: c.id }).catch((e) => { guardarContato({ slug: c.slug, novo: true }); aviso(e.message, true); }); } }, svg('0 0 24 24', [{ d: 'M6 6l12 12M18 6L6 18' }], { width: 20, height: 20, stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round' }));
+  return h('div', { class: 'cartao linha-msg aviso-dia', 'data-k': 'aviso-do-dia' }, h('a', { class: 'flex items-start gap-3 min-w-0 flex-1', href: '#/contato/' + c.slug }, rostoContato(c, 36), h('span', { class: 'min-w-0 flex-1' }, h('span', { class: 'suave mini block' }, c.nome), h('span', { class: 'block wrap-anywhere' }, c.texto), h('span', { class: 'suave mini block mt-1' }, c.fonte))), fechar);
+}
+const DIREITA_CONTATO = 'M9 5l7 7-7 7';
+async function ligarContato(c, ligar) {
+  const novo = await rpc('daily_contact_prefs_set', { p_slug: c.slug, p_enabled: ligar });
+  await lerContatos(true).catch(() => guardarContato(novo)); pintarFaixa(); return novo;
+}
+
+async function paginaContato(el, slug = '') {
+  if (!minhaAssinatura()) await lerAssinatura().catch(() => {});
+  if (!temContatos()) return ir('conversas');
+  const corpo = h('div', { class: 'grid gap-3' }), titulo = h('h1', { class: 'font-sans! text-base! font-semibold! truncate' }, 'Contato'), sobre = h('p', { class: 'suave mini truncate' }), rosto = h('span', {}), voltar = h('a', { class: 'icone -ml-2', href: '#/conversas', 'aria-label': 'Voltar' }, icone('voltar'));
+  troca(el, h('div', { class: 'max-w-2xl mx-auto' }, h('div', { class: 'no-topo flex items-center gap-2' }, voltar, rosto, h('div', { class: 'min-w-0 flex-1 ml-1' }, titulo, sobre)), corpo));
+  const paragrafo = (x) => h('p', { class: 'mt-2 wrap-anywhere' }, x.texto), fonte = (c, x) => h('p', { class: 'suave mini mt-2' }, c.opcional ? `${x.fonte} · Versão livre do Altiplano` : x.fonte);
+  const avisarErro = (x) => { const texto = h('textarea', { rows: 3, maxlength: 300, required: true }), cx = campo('O que está errado?', texto, 'O seu nome não aparece para quem confere.'), b = h('button', { class: 'btn verde cheio', type: 'submit' }, 'Enviar'), f = h('form', { class: 'grid gap-4', novalidate: true }, h('p', { class: 'suave' }, `"${x.titulo}"`), cx, b), j = janela('Avisar um erro', f);
+    f.addEventListener('submit', (e) => { e.preventDefault(); if (!cx.erro(texto.value.trim().length >= 3 ? '' : 'Conte o que está errado.')) return texto.focus(); ocupar(b, async () => { await rpc('daily_content_report', { p_content_id: x.id, p_reason: texto.value }); j.fechar(); aviso('Obrigado. Vamos conferir.'); }); }); };
+  const nomeDoDia = (d) => { const hoje = diaDe(dataISO()), n = Math.round((hoje - diaDe(d)) / 864e5); return n === 1 ? 'Ontem' : diaDe(d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }); };
+  function desenhar(c) {
+    titulo.textContent = c.nome; sobre.textContent = c.opcional ? 'Aviso do dia' : 'Conta automática, não é uma pessoa'; if (c.opcional) voltar.href = '#/meudia'; troca(rosto, rostoContato(c, 38)); rosto.className = 'flex';
+    if (!c.pode) return troca(corpo, cartaoTrancado(c.nome, `${c.sobre}.`, c.plano), c.ligado && ajustar());
+    if (!c.ligado) return troca(corpo, h('section', { class: 'cartao' }, h('h2', {}, c.opcional ? 'Aviso desligado' : 'Contato desligado'), h('p', { class: 'suave mt-1 mb-3' }, c.sobre + '.', c.nota && c.opcional && ' ' + c.nota), botao('Ligar', async () => { await ligarContato(c, true); await abrir(); }, 'verde')));
+    const antigos = h('div', { class: 'folha' }), linha = (x) => h('details', { class: 'item contato-antigo' }, h('summary', {}, h('span', { class: 'min-w-0 flex-1' }, h('strong', { class: 'block wrap-anywhere' }, x.titulo), h('span', { class: 'suave mini' }, nomeDoDia(x.dia))), seta(BAIXO)), paragrafo(x), fonte(c, x), h('button', { class: 'texto-btn mini suave min-h-11', type: 'button', onclick: () => avisarErro(x) }, 'Avisar um erro'));
+    let quantos = c.historico.length; troca(antigos, c.historico.map(linha));
+    const mais = c.historico.length === 30 && botao('Ver mais antigos', async () => { const l = await rpc('daily_contact_history', { p_slug: c.slug, p_limit: 30, p_offset: quantos }); quantos += l.length; antigos.append(...l.map(linha)); if (l.length < 30) mais.remove(); }, 'cheio');
+    troca(corpo, c.hoje ? h('article', { class: 'cartao contato-hoje' }, h('p', { class: 'suave mini' }, 'Hoje'), h('h2', { class: 'mt-1' }, c.hoje.titulo), paragrafo(c.hoje), fonte(c, c.hoje), h('button', { class: 'texto-btn mini suave min-h-11 mt-1', type: 'button', onclick: () => avisarErro(c.hoje) }, 'Avisar um erro')) : h('p', { class: 'cartao suave' }, 'Nenhum texto para hoje.'),
+      h('p', { class: 'suave mini px-1' }, c.nota, FOTO_CONTATO.has(c.slug) && ' Foto ilustrativa.'),
+      c.historico.length > 0 && [h('h2', { class: 'mt-2 px-1' }, 'Dias anteriores'), antigos, mais], ajustar());
+  }
+  const ajustar = () => h('div', { class: 'flex justify-center mt-2' }, h('a', { class: 'btn', href: '#/config/contatos' }, 'Abrir em Configurações')); // ligar e desligar fica só lá
+  async function abrir() {
+    const c = await rpc('daily_contact_get', { p_slug: slug }); desenhar(c);
+    if (c.hoje && !c.hoje.lido) rpc('daily_contact_mark_read', { p_content_id: c.hoje.id }).then(() => lerContatos(true)).then(() => pintarFaixa()).catch(() => {});
+  }
+  await abrir();
+}
+const dataISO = () => new Date((agora() - 10800) * 1000).toISOString().slice(0, 10); // o dia de Brasília, como no servidor
+
+async function parteContatos(el) {
+  if (!minhaAssinatura()) await lerAssinatura().catch(() => {});
+  if (!temContatos()) return troca(el, h('p', { class: 'cartao suave' }, 'Ainda não está disponível.'));
+  const chave = (c) => { const i = h('input', { type: 'checkbox', role: 'switch', checked: c.ligado, 'data-k': 'contato-' + c.slug });
+    i.addEventListener('change', async () => { const quer = i.checked; i.disabled = true; try { if (quer && !c.pode) { i.checked = false; return avisarPlano(c.plano); } await ligarContato(c, quer); c.ligado = quer; aviso(`${c.nome} ${quer ? 'ligado' : 'desligado'}.`); } catch (e) { i.checked = !quer; aviso(e.message, true); } finally { i.disabled = false; } });
+    return h('label', { class: 'linha-config' }, rostoContato(c, 36), h('span', { class: 'nome' }, c.nome, c.opcional && h('small', { class: 'suave mini block' }, 'Você pode desativar a qualquer momento.')), !c.pode && h('span', { class: 'selo' }, c.plano), i); };
+  const l = await lerContatos(true);
+  troca(el, h('p', { class: 'suave' }, 'Contas automáticas, com fotos ilustrativas.'),
+    h('div', { class: 'config' }, l.filter((c) => !c.opcional).map(chave)),
+    l.some((c) => c.opcional) && h('section', { class: 'grupo-config' }, h('h2', {}, 'Aviso do dia, conteúdo religioso opcional'), l.filter((c) => c.opcional).map(chave)),
+    h('p', { class: 'suave mini' }, 'Só você vê quais contatos ligou e o que já leu.'));
+}
+
+/* no Painel: conferir os textos e os erros que as pessoas avisaram. Nunca mostra quem avisou */
+async function donoContatos(el, slug = 'professor') {
+  if (!minhaAssinatura()) await lerAssinatura().catch(() => {});
+  if (!temContatos()) return troca(el, h('h1', {}, 'Contatos diários'), nada('Ainda não está disponível.'));
+  const desenhar = (d) => { const agir = (x, acao, feito) => async () => { desenhar(await rpc('daily_content_moderate', { p_content_id: x.id, p_action: acao })); aviso(feito); lerContatos(true).then(() => pintarFaixa()).catch(() => {}); };
+    troca(el, h('h1', {}, 'Contatos diários'), h('div', { class: 'abas', role: 'group', 'aria-label': 'Contatos' }, d.contatos.map((c) => h('button', { type: 'button', 'aria-pressed': String(c.slug === slug), onclick: () => ir('dono/contatos/' + c.slug) }, c.nome.split(' ')[0], c.avisos > 0 && h('span', { class: 'bolha ml-1', 'aria-label': plural(c.avisos, 'erro avisado', 'erros avisados') }, c.avisos)))),
+      h('p', { class: 'suave' }, `${plural(d.itens.filter((x) => x.ativo).length, 'texto no rodízio', 'textos no rodízio')}. Ocultar tira o texto na hora, inclusive dos dias anteriores.`),
+      h('div', { class: 'folha' }, d.itens.map((x) => h('div', { class: 'item' }, h('div', { class: 'flex flex-wrap items-center gap-2' }, h('strong', { class: 'min-w-0 wrap-anywhere' }, x.titulo), x.hoje && h('span', { class: 'selo ok' }, 'Hoje'), !x.ativo && h('span', { class: 'selo atencao' }, 'Oculto')), h('p', { class: 'mt-1 wrap-anywhere' }, x.texto), h('p', { class: 'suave mini mt-1' }, x.fonte),
+        x.erros.length > 0 && h('div', { class: 'mt-2' }, h('p', { class: 'mini font-semibold' }, 'Avisaram um erro:'), h('ul', { class: 'mini' }, x.erros.map((t) => h('li', { class: 'wrap-anywhere' }, t)))),
+        h('div', { class: 'flex flex-wrap gap-2 mt-2' }, x.ativo ? botao('Ocultar', agir(x, 'ocultar', 'Texto oculto.'), x.erros.length ? 'perigo' : '') : botao('Voltar ao rodízio', agir(x, 'reativar', 'De volta ao rodízio.')), x.erros.length > 0 && botao('Está certo', agir(x, 'manter', 'Avisos resolvidos.')))))));
+  };
+  desenhar(await rpc('daily_content_admin', { p_slug: slug }));
 }
 
 /* no Painel, só para o dono */
@@ -3489,7 +3596,7 @@ const DESENHOS = {
   agenda: 'M5 6h14v14H5zM5 10.5h14M9 3.5V8M15 3.5V8', estudos: 'M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13', academia: 'M7 7v10M4 9.5v5M17 7v10M20 9.5v5M7 12h10',
   cartoes: 'M4 8h12v12H4zM8 8V4h12v12h-4', progresso: 'M4 20V4M4 20h16M7.5 15l4-4.5 3 2.500 5-6.500',
   corrida: 'M12 21a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM12 10v3.5l2.5 1.5M9.5 3h5', ranking: 'M5 20v-7h4v7M10 20V5h4v15M15 20v-9h4v9M3 20h18', noticias: 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2h-1M7.5 9h6M7.5 12.5h6M7.5 16h3.5',
-  ajuda: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.500h.01', tarefas: 'M5 5h14v14H5zM8.5 12l2.5 2.5 4.5-5', casa: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', mural: 'M4 5h16M4 10h16M4 15h10M4 20h7',
+  ajuda: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.500h.01', tarefas: 'M5 5h14v14H5zM8.5 12l2.5 2.5 4.5-5', vela: 'M9 21v-9h6v9zM6.5 21h11M12 12v-2M12 3c1.7 1.9 2.3 3 2.3 4.2a2.3 2.3 0 0 1-4.6 0C9.7 6 10.3 4.9 12 3z', casa: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', mural: 'M4 5h16M4 10h16M4 15h10M4 20h7',
 };
 function svg(vb, partes, attrs) {
   const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg');
@@ -3913,7 +4020,7 @@ function voltarAoPonto(y, minha) {
   })();
 }
 // o nome da tela na aba do navegador e no histórico. Sem nome de pessoa, grupo ou projeto
-const NOMES_TELA = { 'meudia/estudo': 'Estudos', 'meudia/treino': 'Academia', 'meudia/corrida': 'Corrida', 'meudia/agora': 'Em andamento', meudia: 'Minha Casa', agenda: 'Agenda', 'tarefas/ranking': 'Ranking', 'tarefas/projeto': 'Projeto', 'tarefas/projetos': 'Projetos', tarefas: 'Tarefas', grupos: 'Grupos', conversas: 'Mensagens', conversa: 'Conversa', convite: 'Convite', estagiario: 'Estagiário', 'mural/noticias': 'Notícias', 'mural/chat': 'Chat geral', 'mural/post': 'Publicação', 'mural/ranking': 'Ranking', mural: 'Mural', perfil: 'Perfil', loja: 'Loja', planos: 'Planos', ajuda: 'Ajuda', config: 'Configurações', dono: 'Painel', entrar: 'Entrar', criar: 'Criar conta', recuperar: 'Recuperar a senha', 'nova-senha': 'Trocar a senha', termos: 'Termos de Uso', privacidade: 'Política de Privacidade' };
+const NOMES_TELA = { 'meudia/estudo': 'Estudos', 'meudia/treino': 'Academia', 'meudia/corrida': 'Corrida', 'meudia/agora': 'Em andamento', meudia: 'Minha Casa', agenda: 'Agenda', 'tarefas/ranking': 'Ranking', 'tarefas/projeto': 'Projeto', 'tarefas/projetos': 'Projetos', tarefas: 'Tarefas', grupos: 'Grupos', conversas: 'Mensagens', conversa: 'Conversa', convite: 'Convite', estagiario: 'Estagiário', contato: 'Contato diário', 'mural/noticias': 'Notícias', 'mural/chat': 'Chat geral', 'mural/post': 'Publicação', 'mural/ranking': 'Ranking', mural: 'Mural', perfil: 'Perfil', loja: 'Loja', planos: 'Planos', ajuda: 'Ajuda', config: 'Configurações', dono: 'Painel', entrar: 'Entrar', criar: 'Criar conta', recuperar: 'Recuperar a senha', 'nova-senha': 'Trocar a senha', termos: 'Termos de Uso', privacidade: 'Política de Privacidade' };
 function nomearAba() {
   const [a, b, c] = partes(), nome = a === 'grupos' && b && b !== 'novo' ? 'Grupo' : a === 'config' && Object.hasOwn(PARTES_CONFIG, b || '') ? PARTES_CONFIG[b][0] : a === 'dono' && nivel() && Object.hasOwn(PARTES_DONO, b || '') && b !== 'inicio' ? PARTES_DONO[b][0] + (c ? '' : ' · Painel') : NOMES_TELA[a + '/' + b] || NOMES_TELA[a];
   document.title = nome && (eu || !['mural', ''].includes(a) || b) ? nome + ' · Altiplano' : 'Altiplano';
@@ -3991,7 +4098,7 @@ function desenharTopo() {
   if (eu && Object.keys(vizinhasDaTela()).length) document.body.dataset.arrasta = ''; else delete document.body.dataset.arrasta;
   desenharBarra(tela);
   const rota = partes().join('/'), noTopo = menu().some(([id]) => id === tela) && !rota.startsWith('mural/noticias'), mais = Boolean(eu && !noTopo && noMais(rota)) || Boolean(eu && noMais(rota) && noMais(rota) !== tela);
-  const item = ([id, nome, , n]) => h('a', { href: '#/' + id, 'aria-current': (tela === id && !mais) || (id === 'tarefas' && tela === 'matriz') || (id === 'conversas' && ['conversa', 'convite', 'estagiario'].includes(tela)) || (id === 'perfil' && ['config', 'dono', 'loja'].includes(tela)) ? 'page' : null },
+  const item = ([id, nome, , n]) => h('a', { href: '#/' + id, 'aria-current': (tela === id && !mais) || (id === 'tarefas' && tela === 'matriz') || (id === 'conversas' && ['conversa', 'convite', 'estagiario', 'contato'].includes(tela)) || (id === 'perfil' && ['config', 'dono', 'loja'].includes(tela)) ? 'page' : null },
     h('span', null, nome), n > 0 && h('span', { class: 'bolha', 'aria-label': n + ' com novidade' }, n));
   troca(topo, h('div', { class: 'topo-linha' },
     h('a', { class: 'marca', href: '#/' + inicio(), 'aria-label': 'Altiplano. Ir para o início' }, logo()),
@@ -4041,14 +4148,14 @@ async function conferirVersao() {
 document.addEventListener('visibilitychange', conferirVersao);
 window.addEventListener('load', () => setTimeout(conferirVersao, 4000));
 // linha de Minha Casa: só aparece quando alguém escreveu ou chamou no privado
-const faixaMensagens = () => { const f = h('div', { class: 'faixa', hidden: true }); pintarFaixa(f); return f; };
+const faixaMensagens = () => { const f = h('div', { class: 'faixa', hidden: true }); pintarFaixa(f); if (temContatos()) lerContatos().then(() => { if (f.isConnected) pintarFaixa(f); }, () => {}); return f; };
 function pintarFaixa(f = $('.faixa')) {
   if (!f) return;
   const de = eu?.privadas || [], resto = de.length - 2;
-  const novidade = cartaoEstagiario();
+  const novidade = cartaoEstagiario(), dica = cartaoContato(), versiculo = avisoVersiculo();
   const convidou = espacos?.conta === eu?.id && espacos?.convites > 0, daEmpresa = convidou || (espacos?.conta === eu?.id && espacos?.avisos > 0);
-  f.hidden = !de.length && !novidade && !daEmpresa;
-  troca(f, novidade, daEmpresa && h('a', { class: 'cartao linha-msg', href: convidou ? '/empresa/' : '/empresa/#avisos' }, iconeConfig('empresa', 22), h('span', { class: 'min-w-0 flex-1 truncate' }, h('strong', {}, convidou ? 'Convite de empresa para responder' : espacos.avisos > 1 ? 'Avisos do modo empresa' : 'Aviso do modo empresa')), h('span', { class: 'bolha', 'aria-hidden': 'true' }, espacos.avisos)), de.length > 0 && h('a', { class: 'cartao linha-msg', href: '#/conversas' }, icone('conversas'), h('span', { class: 'min-w-0 flex-1 truncate' }, h('strong', {}, de.length > 1 ? 'Mensagens de ' : 'Mensagem de '), de.slice(0, 2).map((u) => '@' + u).join(resto > 0 ? ', ' : ' e '), resto > 0 && ` e mais ${resto}`), h('span', { class: 'bolha', 'aria-hidden': 'true' }, de.length)));
+  f.hidden = !de.length && !novidade && !daEmpresa && !dica && !versiculo;
+  troca(f, versiculo, novidade, daEmpresa && h('a', { class: 'cartao linha-msg', href: convidou ? '/empresa/' : '/empresa/#avisos' }, iconeConfig('empresa', 22), h('span', { class: 'min-w-0 flex-1 truncate' }, h('strong', {}, convidou ? 'Convite de empresa para responder' : espacos.avisos > 1 ? 'Avisos do modo empresa' : 'Aviso do modo empresa')), h('span', { class: 'bolha', 'aria-hidden': 'true' }, espacos.avisos)), de.length > 0 && h('a', { class: 'cartao linha-msg', href: '#/conversas' }, icone('conversas'), h('span', { class: 'min-w-0 flex-1 truncate' }, h('strong', {}, de.length > 1 ? 'Mensagens de ' : 'Mensagem de '), de.slice(0, 2).map((u) => '@' + u).join(resto > 0 ? ', ' : ' e '), resto > 0 && ` e mais ${resto}`), h('span', { class: 'bolha', 'aria-hidden': 'true' }, de.length)), dica);
 }
 let limpar = null, vez = 0, soltarTrilha = null;
 async function navegar() {
@@ -6460,20 +6567,24 @@ async function paginaConversas(el) {
     h('p', { class: 'nota mini mx-auto mt-4' }, 'As mensagens somem em 24 horas.')));
   const responder = (c, sim) => async () => { await rpc('answer_direct', { p_conversation: c.id, p_accept: sim }); await carregarEu(); if (sim) ir('conversa/' + c.id); else await carregar(); };
   function desenhar() {
-    const q = semAcento(busca.value.trim()), novo = q + JSON.stringify([cs, eu?.estagiario]); if (novo === desenho) return; // nada mudou: não tira o foco de quem usa teclado
+    const q = semAcento(busca.value.trim()), novo = q + JSON.stringify([cs, eu?.estagiario, meusContatos()]); if (novo === desenho) return; // nada mudou: não tira o foco de quem usa teclado
     desenho = novo;
     const contato = (!q || semAcento(ESTAGIARIO).includes(q)) && linhaEstagiario();
     caixaBusca.hidden = !cs.length;
+    // o contato diário entra na mesma lista, na hora em que o texto do dia saiu (meia-noite de Brasília). O que o plano não inclui fica no fim
+    const cd = meusContatos().filter((c) => !c.opcional && c.ligado && (!q || semAcento(c.nome).includes(q))), meiaNoite = Math.floor((agora() - 10800) / 86400) * 86400 + 10800;
+    if (meusContatos().length && !deGrupo.querySelector('[data-k=escolher-contatos]')) deGrupo.append(h('a', { class: 'btn', href: '#/config/contatos', 'data-k': 'escolher-contatos' }, 'Escolher contatos diários'));
     // pessoas e grupos juntos, na ordem em que o banco manda: a mais recente primeiro. A busca é só no aparelho
     const minhas = q ? cs.filter((c) => semAcento(c.nome + ' ' + (c.ultima ? previa(c) : '')).includes(q)) : cs;
     troca(lista, contato, minhas.filter((c) => c.pedido).map((c) => h('div', { class: 'cartao my-3' }, h('div', { class: 'flex items-center gap-3' }, letra(c.nome), h('span', { class: 'min-w-0 flex-1' }, h('span', { class: 'block truncate' }, pessoa(c.nome.slice(1))), h('span', { class: 'suave mini' }, 'quer conversar com você'))), h('div', { class: 'grid grid-cols-2 gap-2 mt-3' }, botao('Recusar', responder(c, false)), botao('Aceitar', responder(c, true), 'verde')))),
-      minhas.filter((c) => !c.pedido).map(linhaConversa),
-      !minhas.length && !(q && contato) && h('p', { class: 'suave py-8 text-center' }, q ? 'Nenhuma conversa com esse nome.' : 'Nenhuma conversa ainda. Toque em Novo e chame alguém pelo @.'));
+      [...minhas.filter((c) => !c.pedido).map((c) => [c.em, linhaConversa(c)]), ...cd.map((c) => [c.pode ? meiaNoite : 0, linhaContato(c)])].sort((a, b) => b[0] - a[0]).map((x) => x[1]),
+      !minhas.length && !(q && (contato || cd.length)) && h('p', { class: 'suave py-8 text-center' }, q ? 'Nenhuma conversa com esse nome.' : 'Nenhuma conversa ainda. Toque em Novo e chame alguém pelo @.'));
   }
   async function carregar() { cs = await rpc('list_conversations'); pintarDeGrupo(); desenhar(); nota.hidden = false; }
   const nota = $('.nota', el); nota.hidden = true; troca(lista, h('div', { class: 'grid gap-4 py-4', 'aria-label': 'Carregando' }, h('div', { class: 'esqueleto' }), h('div', { class: 'esqueleto w-3/4' }), h('div', { class: 'esqueleto' })));
   await carregar();
   carregarEu().then(desenhar);
+  (minhaAssinatura() ? Promise.resolve() : lerAssinatura()).then(() => lerContatos()).then(desenhar).catch(() => {});
   const t = setInterval(() => { if (!document.hidden) carregar().catch(() => {}); }, 30000);
   return () => clearInterval(t);
 }
@@ -7524,7 +7635,7 @@ function ligarCadeados() {
 const tocouCadeado = (e) => { const x = vigiaCadeados && e.target.closest?.('[data-trava]'); if (!x || (e.type === 'keydown' && (!x.dataset.travaPapel || !['Enter', ' '].includes(e.key)))) return; e.preventDefault(); e.stopImmediatePropagation(); avisarPlano(x.dataset.trava, x.dataset.nota); };
 document.addEventListener('click', tocouCadeado, true); document.addEventListener('keydown', tocouCadeado, true);
 
-const PAGINAS = { progresso: paginaProgresso, planejador: paginaPlanejador, prova: paginaProva, cartoes: paginaCartoes, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, titular: paginaTitular, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, confirmar: paginaConfirmar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
+const PAGINAS = { progresso: paginaProgresso, planejador: paginaPlanejador, prova: paginaProva, cartoes: paginaCartoes, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, contato: paginaContato, perfil: paginaPerfil, titular: paginaTitular, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, confirmar: paginaConfirmar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
 PAGINAS.matriz = paginaMatriz;
 
 /* ---------- partida ---------- */
