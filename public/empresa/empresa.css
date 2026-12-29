@@ -102,7 +102,8 @@ main{position:relative;z-index:1}
 .tools{flex:none;flex-wrap:nowrap;gap:var(--esp-1)}
 .avatar{display:grid;place-items:center;flex:none;width:40px;height:40px;object-fit:cover;border-radius:var(--raio-m);background:var(--surface-2);color:var(--text);font-size:var(--t-nota);font-weight:600}
 button.identity{flex-wrap:nowrap;justify-content:flex-start;min-width:0;max-width:320px;margin-left:auto;padding:var(--esp-1);border-color:transparent;background:none;color:var(--text);text-align:left}
-.identity:hover{background:var(--surface-2)}
+/* escurece ao passar o ponteiro: o texto pequeno em branco continua legível */
+.identity:hover{background:rgb(0 0 0/.18)}
 .identity .avatar{flex-shrink:0}
 .identity span{min-width:0;font-size:var(--t-nota);line-height:1.3}
 .identity small{display:block;font-size:var(--t-etiqueta);font-weight:400}
@@ -416,3 +417,9 @@ dialog .grid:has(.plain){grid-template-columns:minmax(0,1fr)}
 .site-item{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;min-width:0}.site-item .ghost{justify-self:start}
 .site-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px;margin-bottom:12px}.site-item img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:var(--surface-2)}
 .site-acts .bad{margin-top:0}.site-gap{margin-top:12px}
+
+/* ---------- conquistas e faixas do bem-estar ---------- */
+.badges{list-style:none;margin:0;padding:0}.badges li{display:flex;gap:14px;align-items:flex-start;padding:14px 0}.badges li+li{border-top:1px solid var(--line)}.badges li>div{flex:1;min-width:0}.badges .bar{height:8px;margin-top:8px}.badges .mark{flex:none;width:32px;height:32px;border:2px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--green)}.badges .done .mark{border-color:var(--green);background:var(--surface-2)}
+.faixa4{display:flex;gap:4px}.faixa4 i{width:22px;height:10px;border-radius:5px;border:1px solid var(--line);background:var(--surface-2)}.faixa4 .on{background:var(--green);border-color:var(--green)}
+.check input{flex:none}
+.cena{display:block;width:100%;height:auto;aspect-ratio:8/3;object-fit:cover;border-radius:12px;margin-bottom:16px}.dark .cena{filter:brightness(.86)}@media print{.cena{display:none}}
