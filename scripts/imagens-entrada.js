@@ -1,10 +1,10 @@
 // Refaz as imagens da entrada a partir da tela de verdade, com uma pessoa inventada:
-//   public/entrada-app.webp (página de entrada) e public/og.jpg (imagem do link).
+//   public/entrada-app.webp (página de entrada) e public/og.jpg (imagem do link, da montanha).
 // Rode depois de mudar Minha Casa: node scripts/imagens-entrada.js (precisa do Playwright; CDN=pasta usa cópias locais das bibliotecas).
 // Nada aqui vem de conta real: as respostas do servidor estão escritas abaixo.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const PUB = path.join(__dirname, '../public'), DIA = '2027-01-05', id = '00000000-0000-0000-0000-000000000001';
-const TIPO = { html: 'text/html', js: 'text/javascript', json: 'application/json', webp: 'image/webp', woff2: 'font/woff2', svg: 'image/svg+xml' };
+const TIPO = { html: 'text/html', css: 'text/css', js: 'text/javascript', json: 'application/json', webp: 'image/webp', woff2: 'font/woff2', svg: 'image/svg+xml' };
 const evento = (n, title, ini, fim, category, location) => ({ id: id.slice(0, -1) + n, day: DIA, date: DIA, kind: 'evento', title, status: 'marcado', origin: 'pessoal', can_edit: true, category, start_time: ini, end_time: fim, location, in_agenda: true, repeat_freq: 'none', repeat_every: 1 });
 const meta = (kind, day, week, hoje, semana) => ({ kind, day, week, month: null, totals: { day: hoje, week: semana, month: semana, week_days: [], week_count: 0, month_count: 0, week_seconds: 0 } });
 const RESPOSTAS = {
@@ -29,12 +29,13 @@ const RESPOSTAS = {
   const tela = 'data:image/png;base64,' + (await p.screenshot()).toString('base64');
   const salvar = async (src, w, hh, tipo, q, nome) => { const d = await p.evaluate(async ([s, w2, h2, t, q2]) => { const i = new Image(); i.src = s; await i.decode(); const k = document.createElement('canvas'); k.width = w2; k.height = h2; k.getContext('2d').drawImage(i, 0, 0, w2, h2); return k.toDataURL(t, q2); }, [src, w, hh, tipo, q]); const x = Buffer.from(d.split(',')[1], 'base64'); fs.writeFileSync(path.join(PUB, nome), x); console.log(nome, Math.round(x.length / 1024) + ' KB'); };
   await salvar(tela, 540, 1169, 'image/webp', 0.82, 'entrada-app.webp');
-  const o = await (await b.newContext({ viewport: { width: 1200, height: 630 } })).newPage();
-  await o.goto(URL_ + 'manifest.json');
-  await o.setContent(`<base href="${URL_}"><style>@font-face{font-family:I;src:url(inter.woff2);font-weight:100 900}*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;overflow:hidden;position:relative;background:url(topo.svg),linear-gradient(#0f4a36,#0a3527);color:#fff;font-family:I;letter-spacing:-.02em}</style>
-    <div style="padding:84px 0 0 80px;width:690px"><div style="font:600 40px I;letter-spacing:-.035em">Altiplano</div><h1 style="font:600 78px/1.05 I;letter-spacing:-.04em;margin-top:60px">Sua rotina em um lugar só</h1><p style="font-size:33px;line-height:1.4;margin-top:28px;opacity:.85">Agenda, estudos, treino e corrida.<br>Grátis.</p></div>
-    <div style="position:absolute;right:90px;top:62px;width:330px;height:640px;border:9px solid #17251f;border-radius:46px;overflow:hidden;box-shadow:0 20px 50px rgb(4 20 14/.5);background:url(${tela}) top/cover"></div>`);
-  await o.waitForTimeout(800);
-  await salvar('data:image/png;base64,' + (await o.screenshot()).toString('base64'), 1200, 630, 'image/jpeg', 0.84, 'og.jpg');
+  // imagem do link: a última cena da montanha, sem nenhum texto
+  const o = await (await b.newContext({ viewport: { width: 1900, height: 1000 } })).newPage();
+  await o.goto(URL_ + 'sem-internet.html');
+  await o.setContent(`<base href="${URL_}"><link rel="stylesheet" href="montanha.css"><style>body{margin:0}.mt>:not(canvas){display:none!important}</style>`);
+  await o.addScriptTag({ url: URL_ + 'montanha.js' });
+  await o.evaluate(() => { window.m = Montanha.abrir(document.body, { calmo: true, som: false }); document.querySelector('.mt .cheio').click(); for (let i = 0; i < 12; i++) m.gesto(); });
+  await o.waitForFunction(() => m.estado().cena === 'vitoria'); await o.waitForTimeout(500);
+  await salvar('data:image/png;base64,' + (await o.screenshot({ clip: { x: 350, y: 215, width: 1200, height: 630 } })).toString('base64'), 1200, 630, 'image/jpeg', 0.86, 'og.jpg');
   await b.close(); srv.close();
 })().catch((e) => { console.error(e); process.exit(1); });
