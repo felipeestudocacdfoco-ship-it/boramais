@@ -934,7 +934,7 @@ const PLANOS = [
 // lembretes, flashcards, volume, filtros, relatorio, estatisticas, csv, periodizacao, etiquetas, dependencias, coletivas, salvar, relatorios, planejador, metas, prova, pdf, temas, max, anuncios, suporte, ia
 // As que dependem do banco entram sozinhas, quando ele responde que já tem as funções (campo ferramentas).
 const PRONTAS = new Set([]);
-const DO_BANCO = { progresso: ['relatorio', 'csv', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'] };
+const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'] };
 const lerProntas = (r) => { for (const [nome, codigos] of Object.entries(DO_BANCO)) if (r?.ferramentas) for (const c of codigos) PRONTAS[nome.split('+').every((n) => r.ferramentas[n] === true) ? 'add' : 'delete'](c); };
 // [recurso, Free, Plus, Max, código]. 1 = incluído, 0 = não incluído, texto = quantidade. Com código fora de PRONTAS, o 1 vira "Em breve".
 const TABELA_PLANOS = [
@@ -4442,6 +4442,10 @@ function mapaConstancia(k, de, dias) {
   return h('figure', { class: 'pg-graf' }, h('div', { class: 'pg-mapa', role: 'img', 'aria-label': `Constância: ${n} dias com registro em 26 semanas.`, onpointerleave: parado }, quadros), leitura);
 }
 
+// Cada medida segue o plano dela na matriz: [gráficos, recordes]. Do treino e da corrida, quem não tem os gráficos ainda pode ter os recordes.
+const PARTES_ESTAT = { estudo: ['study_analytics'], treino: ['stats_advanced', 'workout_records'], corrida: ['stats_advanced', 'run_records'], tarefa: ['stats_advanced'], checkin: ['checkin_history'] };
+const presaEstat = (k) => (PARTES_ESTAT[k].every((r) => trancado(r)) ? trancado(PARTES_ESTAT[k].at(-1)) : '');
+
 async function paginaProgresso(el, parte) {
   const corpo = h('div', { class: 'grid gap-3' }), lugar = h('div', { class: 'grid gap-3' }); let vez = 0;
   telaConfig(el, 'Meu progresso', inicio(), corpo);
@@ -4453,11 +4457,11 @@ async function paginaProgresso(el, parte) {
   const mostrar = async (fn) => { const minha = ++vez; lugar.setAttribute('aria-busy', 'true'); try { const x = await fn(); if (minha === vez) troca(lugar, x); } catch (e) { if (minha === vez) troca(lugar, h('p', { class: 'cartao suave' }, e.message)); } finally { if (minha === vez) lugar.removeAttribute('aria-busy'); } };
   if (periodo2) { const p = trancado('report_monthly') || trancado('report_annual'); if (p) return troca(lugar, cartaoTrancado('Relatório do mês e do ano', 'Quanto você fez, em quantos dias, a maior sequência e a comparação com o período anterior.', p)); return mostrar(() => mesOuAno('mes', null)); }
   if (!estat) { if (trancado('report')) return troca(lugar, cartaoTrancado('Relatório da semana', 'O resumo de estudo, treino, corrida e tarefas, comparado com a semana anterior.', trancado('report'))); return mostrar(() => semana(null)); }
-  if (trancado('stats_advanced')) return troca(lugar, cartaoTrancado('Estatísticas', 'Gráficos por semana, mês e ano, tendência, horários em que você mais estuda, volume por músculo, recordes e ritmo das corridas.', trancado('stats_advanced')));
+  if (Object.keys(MEDIDAS).every(presaEstat)) return troca(lugar, cartaoTrancado('Estatísticas', 'Tempo por matéria, horários em que você mais estuda, tendência, gráfico dos check-ins e recordes. Os gráficos de treino, corrida e tarefas são do Max.', presaEstat('estudo')));
   let k = lembrar('pg.k') || 'estudo', periodo = 'mes';
-  const caixa = h('div', { class: 'grid gap-3' }), escolher = (lista, atual, rotulo, fn) => h('label', { class: 'campo' }, h('span', {}, rotulo), h('select', { onchange: (e) => fn(e.target.value) }, Object.entries(lista).map(([v, n]) => h('option', { value: v, selected: v === atual }, n))));
+  const caixa = h('div', { class: 'grid gap-3' }), escolher = (lista, atual, rotulo, fn) => h('label', { class: 'campo' }, h('span', {}, rotulo), h('select', { onchange: (e) => fn(e.target.value) }, Object.entries(lista).map(([v, n]) => h('option', { value: v, selected: v === atual }, MEDIDAS[v] && presaEstat(v) ? `${n} (${presaEstat(v)})` : n))));
   if (!MEDIDAS[k]) k = 'estudo';
-  const recarregar = async () => { guardar('pg.k', k); const minha = ++vez; caixa.setAttribute('aria-busy', 'true'); try { const s = await rpc('progress_stats', { p_kind: k, p_period: periodo }); if (minha === vez) troca(caixa, estatisticas(s, k, periodo), temFerramenta('analise') && k === 'treino' && proximaCarga(), temFerramenta('analise') && k === 'corrida' && planoCorrida()); } catch (e) { if (minha === vez) troca(caixa, h('p', { class: 'cartao suave' }, e.message)); } finally { if (minha === vez) caixa.removeAttribute('aria-busy'); } };
+  const recarregar = async () => { guardar('pg.k', k); const minha = ++vez; if (presaEstat(k)) { caixa.removeAttribute('aria-busy'); return troca(caixa, cartaoTrancado(MEDIDAS[k], 'Gráficos por semana, mês e ano, tendência e constância.', presaEstat(k))); } caixa.setAttribute('aria-busy', 'true'); try { const s = await rpc('progress_stats', { p_kind: k, p_period: periodo }); if (minha === vez) troca(caixa, estatisticas(s, k, periodo), temFerramenta('analise') && k === 'treino' && proximaCarga(), temFerramenta('analise') && k === 'corrida' && planoCorrida()); } catch (e) { if (minha === vez) troca(caixa, h('p', { class: 'cartao suave' }, e.message)); } finally { if (minha === vez) caixa.removeAttribute('aria-busy'); } };
   troca(lugar, h('div', { class: 'grid grid-cols-2 gap-3' }, escolher(MEDIDAS, k, 'O que ver', (v) => { k = v; recarregar(); }), escolher({ semana: 'Esta semana', mes: 'Este mês', ano: 'Este ano' }, periodo, 'Período', (v) => { periodo = v; recarregar(); })), caixa);
   await recarregar();
 
@@ -4490,20 +4494,22 @@ async function paginaProgresso(el, parte) {
   }
 }
 function estatisticas(s, k, periodo) {
-  const quando = `de ${diaCurto(s.antes_de)} a ${diaCurto(s.antes_ate)}`, nomes = periodo === 'ano' ? (d) => diaDe(d).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '') : diaCurto;
+  const graficos = 'agora' in s, quando = graficos && `de ${diaCurto(s.antes_de)} a ${diaCurto(s.antes_ate)}`, nomes = periodo === 'ano' ? (d) => diaDe(d).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '') : diaCurto;
   const TEND = { subindo: 'Subindo', caindo: 'Caindo', estavel: 'Estável' }, HORAS = { madrugada: 'Madrugada', manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' };
   const horas = s.horarios && Object.entries(s.horarios).sort((a, b) => b[1] - a[1]), ritmos = [...(s.corridas || [])];
   return [
-    h('section', { class: 'cartao' }, h('h2', {}, MEDIDAS[k]), h('p', { class: 'preco num' }, medida(k, s.agora)), h('p', { class: 'suave' }, s.antes ? `${s.agora === s.antes ? 'O mesmo' : medida(k, Math.abs(s.agora - s.antes)) + ' a ' + (s.agora > s.antes ? 'mais' : 'menos')} que ${quando}.` : `Nada registrado ${quando}.`),
+    graficos && h('section', { class: 'cartao' }, h('h2', {}, MEDIDAS[k]), h('p', { class: 'preco num' }, medida(k, s.agora)), h('p', { class: 'suave' }, s.antes ? `${s.agora === s.antes ? 'O mesmo' : medida(k, Math.abs(s.agora - s.antes)) + ' a ' + (s.agora > s.antes ? 'mais' : 'menos')} que ${quando}.` : `Nada registrado ${quando}.`),
       graficoColunas((s.serie || []).map((i) => ({ v: i.v, nome: nomes(i.d) })), (v) => medida(k, v), `${MEDIDAS[k]} no período`)),
-    blocoConfig('Tendência', h('p', { class: 'mt-1' }, s.tendencia ? h('strong', {}, TEND[s.tendencia]) : 'Ainda há poucos registros para dizer.'), h('p', { class: 'suave mini mt-1' }, 'Compara as últimas 4 semanas completas com as 4 anteriores.')),
-    Object.keys(s.mapa).length > 0 && blocoConfig('Constância', mapaConstancia(k, s.mapa_de, s.mapa)),
+    graficos && blocoConfig('Tendência', h('p', { class: 'mt-1' }, s.tendencia ? h('strong', {}, TEND[s.tendencia]) : 'Ainda há poucos registros para dizer.'), h('p', { class: 'suave mini mt-1' }, 'Compara as últimas 4 semanas completas com as 4 anteriores.')),
+    graficos && Object.keys(s.mapa).length > 0 && blocoConfig('Constância', mapaConstancia(k, s.mapa_de, s.mapa)),
     k === 'estudo' && blocoConfig('Quando você mais estuda', horas ? [h('p', { class: 'mt-1' }, h('strong', {}, HORAS[horas[0][0]])), barras(Object.keys(HORAS).map((x) => ({ nome: HORAS[x], v: s.horarios[x] })), duracao)] : h('p', { class: 'mt-1' }, 'Aparece depois de 5 sessões cronometradas em 90 dias.')),
     s.materias?.length > 0 && blocoConfig('Tempo por matéria', barras(s.materias, duracao)),
     k === 'corrida' && s.recordes?.maior && blocoConfig('Recordes', h('ul', { class: 'pg-totais' }, h('li', {}, h('span', { class: 'suave' }, 'Maior distância'), h('strong', { class: 'num' }, `${(s.recordes.maior / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} km`)), s.recordes.melhor_ritmo && h('li', {}, h('span', { class: 'suave' }, 'Melhor ritmo, em 1 km ou mais'), h('strong', { class: 'num' }, ritmoKm(s.recordes.melhor_ritmo))))),
     ritmos.length > 0 && blocoConfig('Ritmo das últimas corridas', h('p', { class: 'suave mini mt-1' }, 'Quanto menor o tempo por km, mais rápido.'), h('ul', { class: 'pg-lista num' }, ritmos.reverse().slice(0, 12).map((c) => h('li', {}, h('span', {}, diaCurto(c.d)), h('span', { class: 'suave' }, `${(c.m / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} km`), h('span', {}, ritmoKm(c.ritmo)))))),
     s.volume?.length > 0 && blocoConfig('Volume por músculo', h('p', { class: 'suave mini mt-1' }, 'Repetições vezes carga, sem o aquecimento.'), barras(s.volume, (v) => `${v.toLocaleString('pt-BR')} kg`)),
-    k === 'treino' && s.recordes?.length > 0 && blocoConfig('Recordes de carga', h('ul', { class: 'pg-lista num' }, s.recordes.map((r) => h('li', {}, h('span', {}, r.nome), h('strong', {}, `${r.kg.toLocaleString('pt-BR')} kg × ${r.reps}`), h('span', { class: 'suave' }, diaDe(r.d).toLocaleDateString('pt-BR'))))))];
+    k === 'treino' && s.recordes?.length > 0 && blocoConfig('Recordes de carga', h('ul', { class: 'pg-lista num' }, s.recordes.map((r) => h('li', {}, h('span', {}, r.nome), h('strong', {}, `${r.kg.toLocaleString('pt-BR')} kg × ${r.reps}`), h('span', { class: 'suave' }, diaDe(r.d).toLocaleDateString('pt-BR')))))),
+    !graficos && !(s.recordes?.length || s.recordes?.maior) && blocoConfig('Recordes', h('p', { class: 'mt-1' }, k === 'treino' ? 'Aparecem depois do primeiro treino com carga.' : 'Aparecem depois da primeira corrida.')),
+    !graficos && cartaoTrancado('Gráficos e tendência', k === 'treino' ? 'Quanto você treinou no período, a constância e o volume por músculo.' : 'Quanto você correu no período, a constância e o ritmo de cada corrida.', trancado('stats_advanced'))];
 }
 
 /* ---------- próxima carga, plano de corrida, planejador e modo prova ---------- */
@@ -4636,7 +4642,7 @@ async function paginaCartoes(el, parte, id) {
     const l = await rpc('flashcard_error_list'), porMateria = Map.groupBy ? Map.groupBy(l, (e) => e.materia || 'Sem matéria') : l.reduce((m, e) => { const x = e.materia || 'Sem matéria'; return m.set(x, [...(m.get(x) || []), e]); }, new Map()), preso = trancado('error_book');
     desenhar(preso ? cartaoTrancado('Caderno de erros', 'Guarde as questões que você errou e volte nelas antes da prova.' + (l.length ? ' O que você já anotou continua aqui.' : ''), preso)
       : h('section', { class: 'cartao' }, h('h2', {}, l.length ? plural(l.length, 'erro anotado', 'erros anotados') : 'Erre uma vez só'), h('p', { class: 'suave mt-1' }, 'Guarde as questões que você errou e volte nelas antes da prova.'), h('button', { class: 'btn verde mt-4', type: 'button', onclick: () => anotarErro(null, erros) }, 'Anotar um erro')),
-    !preso && temFerramenta('analise') && !trancado('exam_mode') && porMateria.size > 1 && blocoConfig('Onde você mais erra', barras([...porMateria].map(([nome, es]) => ({ nome, v: es.length })).sort((a, b) => b.v - a.v), (v) => plural(v, 'erro', 'erros'))),
+    !preso && temFerramenta('analise') && !trancado('error_stats') && porMateria.size > 1 && blocoConfig('Onde você mais erra', barras([...porMateria].map(([nome, es]) => ({ nome, v: es.length })).sort((a, b) => b.v - a.v), (v) => plural(v, 'erro', 'erros'))),
     [...porMateria].map(([m, es]) => h('section', { class: 'grid gap-3' }, h('h2', { class: 'mt-2' }, m), es.map((e) => h('div', { class: 'cartao' }, h('p', { class: 'font-semibold whitespace-pre-wrap wrap-anywhere' }, e.questao), e.errada && h('p', { class: 'mt-2 whitespace-pre-wrap wrap-anywhere' }, h('span', { class: 'suave' }, 'Respondi: '), e.errada), e.certa && h('p', { class: 'mt-1 whitespace-pre-wrap wrap-anywhere' }, h('span', { class: 'suave' }, 'Certo: '), e.certa),
       h('div', { class: 'flex items-center justify-between gap-2 mt-3' }, h('span', { class: 'suave mini num' }, diaDe(e.dia).toLocaleDateString('pt-BR')), botao('Apagar', async () => { if (!await confirmar('Apagar este erro?', 'Ele some do seu caderno.', 'Apagar', true)) return; await rpc('flashcard_error_delete', { p_id: e.id }); await erros(); }, 'perigo')))))));
   }
