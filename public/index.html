@@ -1212,7 +1212,7 @@ const Som = (() => {
     abrir();
     // toque só no botão principal. Links, abas, cancelar, voltar, fechar, chaves e excluir ficam em silêncio
     const b = e.target.closest?.('button.btn.verde');
-    if (b && !b.matches('.perigo, [disabled], [aria-disabled=true], [aria-busy=true], [data-sem-som]')) tocar('toque');
+    if (b && !b.matches('.perigo, [disabled], [aria-disabled=true], [aria-busy=true], [data-sem-som], .bm-captura .soma')) tocar('toque');
   }, { capture: true, passive: true });
 
   return { tocar, configurar, pararTudo, abrir, acao, falhou, ligado, acoes, volume, _vivos: vivos, _estado: () => ctx?.state };
