@@ -1,4 +1,4 @@
-// Mostra notificações (mensagem nova e fim do Pomodoro) e, sem internet, a página de aviso. Guarda só essa página: o site em si vem sempre da rede.
+// Mostra notificações (mensagem nova, fim do Pomodoro e, para a equipe, denúncia) e, sem internet, a página de aviso. Guarda só essa página: o site em si vem sempre da rede.
 const SEM_REDE = '/sem-internet.html';
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -37,9 +37,15 @@ async function pomodoro({ p, b, r, m, s }) {
   const [titulo, body] = p === 'intervalo' ? ['Fim do intervalo', 'Hora de voltar para o foco.'] : descanso ? [`Bloco ${bloco} concluído`, `Intervalo de ${descanso} minutos.`] : ['Sessão concluída', bloco === 1 ? '1 bloco feito.' : `${bloco} blocos feitos.`];
   await self.registration.showNotification(titulo, { body, tag: 'pomodoro', renotify: !ja, icon: 'icon-192.png', silent: ja || !som, data: { caminho: 'meudia/agora' } });
 }
+// Denúncia nova, só para a equipe. Não traz o conteúdo, o motivo nem quem denunciou. A urgente ignora o horário silencioso.
+async function denuncia(urgente) {
+  const e = await caches.open('bmb-avisos').then((c) => c.match('/escolhas')).then((r) => r?.json()).catch(() => null) || {};
+  await self.registration.showNotification(urgente ? 'Denúncia urgente para analisar' : 'Denúncia nova para analisar', { body: 'Toque para abrir a fila.', tag: 'denuncias', renotify: true, icon: 'icon-192.png', silent: urgente ? e.som === false : calado(e), data: { caminho: 'dono/denuncias' } });
+}
 self.addEventListener('push', (e) => {
   let d = {}; try { d = e.data.json() || {}; } catch { /* aviso sem conteúdo: vale por uma mensagem */ }
   if (d.p === 'foco' || d.p === 'intervalo') { e.waitUntil(pomodoro(d)); return; }
+  if (d.d === 'nova' || d.d === 'urgente') { e.waitUntil(denuncia(d.d === 'urgente')); return; }
   e.waitUntil(chegou(Math.min(99, Math.max(1, Math.trunc(d.n) || 1))));
 });
 

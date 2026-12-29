@@ -254,6 +254,9 @@ body{visibility:hidden;animation:mostra 0s 3s forwards}
   .dobra-ajuda .dobra-ajuda{border-top:1px solid var(--line)}
   .dobra-ajuda .dobra-ajuda summary{font-weight:600}
   .cartao.dobra-ajuda{padding-block:8px}
+  .dobra-ajuda{scroll-margin-top:72px}
+  .lista-ajuda .dobra-ajuda .dobra-ajuda{padding-left:12px}
+  .lista-ajuda .dobra-ajuda .dobra-ajuda summary{font-weight:500}
   .chave-pix{display:block;margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:var(--raio-m);font-family:ui-monospace,monospace;font-size:var(--t-corpo);overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
   .grupo-config h2{font-family:inherit;font-size:var(--t-nota);font-weight:600;color:var(--muted);padding:8px 4px 2px}
   .legal h3{font-size:var(--t-corpo);font-weight:600;margin:16px 0 4px}
@@ -1401,15 +1404,16 @@ async function paginaConfig(el, parte) {
   titularDe.append(startupLinha, espacosLinha);
   estadoEmpresa().then((x) => { if (!x) return; espacosLinha.valor(x.novos ? (x.novos === 1 ? '1 novidade' : x.novos + ' novidades') : ''); titularDe.hidden = false; $('.nome', empresa).textContent = x.nome; empresa.valor(x.valor); if (x.destino) empresa.dataset.destino = x.destino; startupLinha.hidden = !x.startup; });
   const grupo = (titulo, ...linhas) => h('section', { class: 'grupo-config' }, h('h2', {}, titulo), linhas.filter(Boolean));
+  const linhaContagens = linhaConfig('atividade', 'Contagens de uso', 'config/contagens'); linhaContagens.hidden = true; bancoConta().then((sim) => { linhaContagens.hidden = !sim; });
   telaConfig(el, 'Configurações e atividade', 'perfil', h('div', { class: 'config' },
     eu.mod !== undefined && grupo('Cuidar do Altiplano', linhaConfig('escudo', 'Painel', 'dono', { valor: eu.mod || '' })),
     grupo('Sua conta', linhaConfig('perfil', 'Editar perfil', editarPerfil), linhaConfig('foto', 'Foto de perfil', () => trocarFoto()), linhaConfig('senha', 'E-mail e senha', 'config/conta'), linhaConfig('plano', 'Planos e assinatura', 'planos', { valor: nomeCurto(planoDaConta()) })),
     titularDe,
     m && grupo('Como você usa o Altiplano', meuTour()?.quiz && linhaConfig('quiz', meuTour().respondeu ? 'Refazer quiz' : 'Responder o quiz', 'config/quiz'), linhaConfig('atividade', 'Sua atividade', 'config/atividade'), temFerramenta('progresso') && linhaConfig('atividade', 'Meu progresso', 'progresso'), temFerramenta('progresso') && linhaConfig('texto', 'Baixar em planilha', 'config/baixar'), linhaConfig('sino', 'Notificações', 'config/notificacoes')),
-    grupo('Quem pode ver seu conteúdo', linhaConfig('olho', 'Quem vê o quê', 'config/quem-ve'), m && linhaConfig('grupos', 'Compartilhar com grupos', 'config/grupos'), m && aparecer),
+    grupo('Quem pode ver seu conteúdo', linhaConfig('olho', 'Quem vê o quê', 'config/quem-ve'), linhaContagens, m && linhaConfig('grupos', 'Compartilhar com grupos', 'config/grupos'), m && aparecer),
     grupo('Como outras pessoas podem interagir com você', bloqueados, linhaConfig('convite', 'Convidar amigos', convidarAmigos)),
     grupo('Seu app', linhaConfig('tema', 'Tema', 'config/tema', { valor: temaClaro() ? 'Claro' : 'Escuro' }), linhaConfig('paisagem', 'Topo e movimento', 'config/paisagem'), linhaConfig('som', 'Sons', 'config/som', { valor: Som.ligado() ? Som.volume() + '%' : 'Desligado' }), m && linhaConfig('widgets', 'Widgets do celular', 'config/widgets'), linhaConfig('aparelho', 'Permissões do aparelho', 'config/permissoes')),
-    grupo('Ajuda e informações', linhaConfig('ajuda', 'Ajuda', 'ajuda'), meuTour()?.dicas && linhaConfig('ajuda', 'Ver tour de novo', async () => { await guardarTour({ de_novo: true }); ir('meudia'); }), linhaConfig('paisagem', 'Ver a montanha de novo', reverMontanha), linhaConfig('carta', 'Falar com o Altiplano', 'config/contato'), linhaConfig('texto', 'Termos de Uso', 'termos', { legal: 'termos' }), linhaConfig('escudo', 'Política de Privacidade', 'privacidade', { legal: 'privacidade' })),
+    grupo('Ajuda e informações', linhaConfig('ajuda', 'Ajuda', 'ajuda'), meuTour()?.dicas && linhaConfig('ajuda', 'Ver tour de novo', async () => { await guardarTour({ de_novo: true }); ir('meudia'); }), linhaConfig('paisagem', 'Ver a montanha de novo', reverMontanha), linhaConfig('carta', 'Falar com o suporte', 'config/contato'), linhaConfig('texto', 'Termos de Uso', 'termos', { legal: 'termos' }), linhaConfig('escudo', 'Política de Privacidade', 'privacidade', { legal: 'privacidade' })),
     grupo('Entrar e sair', linhaConfig('sair', 'Sair', async () => { if (await confirmar('Sair da conta?', `Você sai de @${eu.username} neste aparelho.`, 'Sair', true)) await sair(); }, { perigo: true }), linhaConfig('lixo', 'Excluir Minha Conta', () => ir('config/excluir'), { perigo: true }))));
   window.scrollTo(0, rolagemConfig);
   rpc('list_blocks').then((l) => bloqueados.valor(l.length || '')).catch(() => {});
@@ -1507,8 +1511,10 @@ const PARTES_CONFIG = {
       blocoConfig('Como mudar', h('p', { class: 'suave mt-1' }, 'No navegador: toque no ícone ao lado do endereço do site e abra as permissões.'), h('p', { class: 'suave mt-2' }, 'No aplicativo Android: Configurações do celular > Apps > Altiplano (ou BMB, na versão antiga) > Permissões.')));
   }],
 
-  contato: ['Falar com o Altiplano', (el) => troca(el, blocoConfig('E-mail', h('p', { class: 'mt-1 wrap-anywhere' }, CONTATO), h('p', { class: 'suave mt-1 mb-3' }, 'Dúvida, problema, contestação de uma decisão ou pedido sobre os seus dados, como receber uma cópia.'),
-    h('div', { class: 'flex flex-wrap gap-2' }, h('a', { class: 'btn verde', href: 'mailto:' + CONTATO }, 'Escrever e-mail'), botao('Copiar endereço', async () => { await navigator.clipboard.writeText(CONTATO).catch(() => { throw new Error('Não deu para copiar. O endereço está logo acima.'); }); aviso('Endereço copiado.'); }))))],
+  contato: ['Falar com o suporte', (el) => troca(el, h('section', { class: 'cartao' }, falarComSuporte()), h('div', { class: 'cartao' }, linkAjuda('ajuda', 'Procurar na Ajuda')))],
+
+  contagens: ['Contagens de uso', (el) => troca(el, h('div', { class: 'config' }, chaveConfig('Permitir contagens', 'Contar quantas vezes algumas telas são usadas, sem saber quem usou.', permiteContagem(), (on) => { preferir('analise', on ? 'sim' : null); aviso(on ? 'Contagens permitidas neste aparelho.' : 'Contagens desligadas neste aparelho.'); })),
+    blocoConfig('O que é contado', h('p', { class: 'suave mt-1' }, 'Entrar na conta, terminar os primeiros passos, começar um estudo, abrir um assunto da Ajuda, ver os Planos e tocar em assinar.'), h('p', { class: 'suave mt-2' }, 'Guardamos o dia e o total. Não guardamos o seu @, o que você escreve, a sua saúde nem o lugar onde você está. Nada vai para outra empresa.')))],
 
   excluir: ['Excluir Minha Conta', (el) => troca(el, h('section', { class: 'cartao' }, h('p', { class: 'mb-4' }, `Apaga na hora seu login, perfil, check-ins, mensagens${window.BMBModulos ? ', fotos, tarefas, agenda e registros. O que você compartilhou com um grupo fica nele, sem o seu nome' : ' e fotos'}. Não dá para desfazer.`), h('button', { class: 'btn perigo', type: 'button', onclick: excluirConta }, 'Excluir Minha Conta')))],
 };
@@ -1720,6 +1726,7 @@ async function recuperarCompras() {
   if (novas && eu?.id === dono) { await lerAssinatura(); aviso(novas === 1 ? 'Sua compra foi entregue.' : 'Suas compras foram entregues.'); if (['planos', 'loja'].includes(partes()[0])) await navegar(); }
 }
 async function assinar(p, ciclo, preco) {
+  contar('assinar_toque');
   const codigo = p.produtos[ciclo], [, por, sempre] = CICLOS[ciclo], a = assinatura?.assinatura; let extra = {};
   if (a) { // já assina: troca a que existe, sem criar uma segunda
     const antiga = (await (await playLoja())?.listPurchases() || []).find((c) => c.itemId === a.produto);
@@ -1762,6 +1769,7 @@ function tabelaPlanos(meu) {
       linhas.map(([nome, f, p, m, codigo]) => papel('tr', 'row', {}, papel('th', 'rowheader', { scope: 'row' }, nome), [f, p, m].map((v, i) => celula(v, codigo, i)))))));
 }
 async function paginaPlanos(el) {
+  contar('planos_vista');
   const volta = voltaPlanos; voltaPlanos = null;
   let ciclo = 'monthly', venda = null, vivo = true, loja = null, precos = {};
   const corpo = h('div', { class: 'grid gap-4' });
@@ -1834,21 +1842,88 @@ const PIX = { chave: '60d05410-d551-44c0-855b-6a3bd01f8b0a', qr: '', lado: 0 };
 const PACOTE_PLAY = 'android-app://br.com.boramaisbrasil.altiplano';
 const noAppDaPlay = () => { if (document.referrer.startsWith(PACOTE_PLAY)) guardar('play', '1'); return lembrar('play') === '1'; };
 const linkAjuda = (rota, nome) => h('a', { class: 'inline-flex items-center min-h-11 min-w-11 mr-5 underline underline-offset-4', href: rota.startsWith('/') ? rota : '#/' + rota, 'data-legal': Object.hasOwn(LEGAL, rota) ? rota : null }, nome);
-const DUVIDAS = () => [
-  ['O que é o Altiplano?', 'Um lugar para organizar a rotina e não desistir dela. Tem um lado só seu, com agenda, tarefas, estudos, treinos e corridas. E tem um lado social, com mural, grupos e mensagens. É gratuito e só para maiores de 18 anos.'],
-  ['Como crio minha conta?', 'Escolha um @, seu estado, e-mail e senha. Depois digite o código que chega no seu e-mail. Ele pode cair no spam.', !eu && ['criar', 'Criar conta']],
-  ['Esqueci minha senha.', 'Peça um link por e-mail e crie outra.', eu ? ['nova-senha', 'Trocar a senha'] : ['recuperar', 'Recuperar a senha']],
-  ['O que é a Minha Casa?', 'É a primeira tela de quem entrou. Mostra o seu dia: compromissos, tarefas, check-in e progresso.', ['meudia', 'Minha Casa']],
-  ['Qual a diferença entre compromisso e tarefa?', 'Compromisso tem dia marcado, como “dentista às 15h”. Tarefa é algo para terminar, como “comprar caderno”.', ['agenda', 'Agenda'], ['tarefas', 'Tarefas']],
-  ['Como funcionam os Estudos?', 'Escreva o que vai estudar, escolha o ritmo e comece. O app conta o tempo e guarda o histórico. Esqueceu de ligar? Dá para registrar à mão.', ['meudia/estudo', 'Estudos']],
-  ['Como funciona a Academia?', 'Monte suas fichas e marque cada série com repetições e peso. O app mostra como a sua carga evoluiu.', ['meudia/treino', 'Academia']],
-  ['Como funciona a Corrida?', 'O GPS mede a distância e o ritmo. Deixe a tela acesa, porque o GPS para quando ela apaga. Também dá para registrar à mão. O trajeto fica só no seu aparelho.', ['meudia/corrida', 'Corrida']],
-  ['O que é o check-in?', 'É avisar “hoje eu fiz”. Pode ser um por dia em cada trilha: Estudo, Shape e Rotina. Ele aparece no Mural por 24 horas, e qualquer pessoa pode ver, mesmo sem conta.', ['mural', 'Mural']],
-  ['Como entro em um grupo?', 'Peça o código ou o link a quem já participa. Ou crie o seu e convide até 50 pessoas no total.', ['grupos', 'Grupos']],
-  ['O que são a chama e o ranking?', 'A chama conta quantos dias seguidos você fez check-in. O ranking soma pontos da semana e recomeça na segunda. É brincadeira: não vale prêmio nem dinheiro, e você pode sair dele.', ['tarefas/ranking', 'Ranking']],
-  ['De onde vêm as notícias?', 'De sites de notícias, sempre com o link para a matéria original. A categoria é escolhida automaticamente e pode errar.', temNoticias() && ['mural/noticias', 'Notícias']],
-  ['Quem é o Estagiário?', 'Uma conta automática que manda recados. Não é uma pessoa nem inteligência artificial, e não lê respostas.'],
-  ['O que ainda não existe?', 'Inteligência artificial, planos pagos à venda, modo empresa, loja e app próprio para iPhone. No iPhone, use pelo navegador.'],
+// Só entra o que existe hoje. Textos das funções que ainda vão chegar: docs/AJUDA-TEXTOS-EM-ESPERA.md, no repositório privado.
+// assunto: [endereço em #/ajuda/, título, [[pergunta, resposta, ...links]]]
+const ASSUNTOS = () => [
+  ['comecando', 'Começando', [
+    ['O que é o Altiplano?', 'Um lugar para organizar a rotina e não desistir dela. Tem um lado só seu, com agenda, tarefas, estudos, treinos e corridas. E tem um lado social, com mural, grupos e mensagens.'],
+    ['Como crio minha conta?', 'Escolha um @, seu estado, e-mail e senha. Depois digite o código que chega no seu e-mail.', !eu && ['criar', 'Criar conta']],
+    ['O e-mail de confirmação não chegou.', 'Olhe a caixa de spam e confira se o e-mail foi escrito certo. Na tela do código, dá para pedir outro. Sem confirmar, o cadastro é apagado em 3 dias, e você pode criar de novo.'],
+    ['Esqueci minha senha.', 'Peça um link por e-mail e crie outra. Nunca mande sua senha para ninguém, nem para o suporte.', eu ? ['nova-senha', 'Trocar a senha'] : ['recuperar', 'Recuperar a senha']],
+    ['Por que só maiores de 18 anos?', 'O Altiplano tem conversa e conteúdo de outras pessoas, e foi pensado para adultos. Contas de menores são apagadas.'],
+  ]],
+  ['minha-casa', 'Minha Casa', [
+    ['O que aparece na Minha Casa?', 'O seu dia: compromissos, tarefas, check-in e progresso. É a primeira tela de quem entrou, e só você vê.', ['meudia', 'Minha Casa']],
+    ['Como mudo a ordem da tela?', 'Toque em “Organizar esta tela”, o ícone de ajustes no alto da Minha Casa, e escolha a ordem e o que aparece.'],
+  ]],
+  ['agenda', 'Agenda', [
+    ['Qual a diferença entre compromisso e tarefa?', 'Compromisso tem dia marcado, como “dentista às 15h”. Tarefa é algo para terminar, como “comprar caderno”.', ['agenda', 'Agenda'], ['tarefas', 'Tarefas']],
+    ['Como faço um compromisso se repetir?', 'Ao criar ou editar, abra “Repetir, avisar e categoria”. Dá para repetir por dias, semanas ou meses.'],
+    ['Como funcionam os lembretes?', 'Escolha no compromisso quanto tempo antes quer ser avisado. Os avisos precisam estar ligados no seu aparelho.', eu && ['config/notificacoes', 'Notificações']],
+    ['E se dois compromissos baterem?', 'O app avisa que há dois no mesmo horário. Ele não impede: você decide se muda ou mantém.'],
+  ]],
+  ['estudos', 'Estudos', [
+    ['Como funcionam os Estudos?', 'Escreva o que vai estudar, escolha o ritmo e comece. O app conta o tempo e guarda o histórico.', ['meudia/estudo', 'Estudos']],
+    ['Qual ritmo eu escolho?', 'O Livre só conta o tempo. Os outros alternam foco e intervalo: 25 e 5 minutos, 50 e 10, ou 90 e 20. Em cada um, você pode definir quantos blocos quer fazer.'],
+    ['Esqueci de ligar o cronômetro.', 'Dá para registrar o estudo à mão, com o tempo que você fez.'],
+    ['Como crio uma meta?', 'Na tela Estudos, em Metas, escreva quanto quer estudar por dia ou por semana. Academia e Corrida também têm metas.'],
+  ]],
+  ['academia', 'Academia', [
+    ['Como monto uma ficha?', 'Escolha os músculos ou os exercícios de cada dia. Depois você troca o que quiser.', ['meudia/treino', 'Academia']],
+    ['Como marco as séries?', 'Abra o treino do dia e escreva repetições e peso de cada série. O descanso é contado entre uma e outra.'],
+    ['Onde vejo minha evolução?', 'Na própria Academia, por exercício. Só você vê.'],
+    ['O app substitui um profissional?', 'Não. O Altiplano registra o que você faz, mas não substitui médico, nutricionista ou educador físico. Sentiu dor ou mal-estar? Pare e procure ajuda.'],
+  ]],
+  ['corrida', 'Corrida', [
+    ['Como uso o GPS?', 'Toque em começar e permita a localização. O GPS mede a distância e o ritmo. Deixe a tela acesa, porque ele para quando ela apaga.', ['meudia/corrida', 'Corrida']],
+    ['Posso registrar à mão?', 'Sim. Escreva a distância e o tempo, por exemplo de uma corrida na esteira.'],
+    ['Quem vê meu trajeto?', 'Ninguém. O trajeto fica só no seu aparelho, e some quando você sai da conta nele.'],
+    ['Como corro com segurança?', 'Olhe para a rua, não para a tela. Prefira lugares claros e conhecidos e respeite os seus limites. Em emergência, ligue 192 (SAMU) ou 190 (Polícia).'],
+  ]],
+  ['tarefas', 'Tarefas e projetos', [
+    ['Como divido uma tarefa grande?', 'Abra a tarefa e escreva as subtarefas, até 30. Para algo maior, crie um projeto.', ['tarefas', 'Tarefas']],
+    ['O que é o Quadro?', 'É outro jeito de ver as tarefas, em colunas, do que falta ao que está pronto.'],
+    ['Por que uma tarefa se concluiu sozinha?', 'Porque ela está ligada a um registro. Se você escolheu “Concluir sozinha” com Corrida, por exemplo, ela se conclui quando você registra uma corrida no dia. Dá para desligar na edição.'],
+  ]],
+  ['grupos', 'Grupos e mensagens', [
+    ['Como entro em um grupo?', 'Peça o código ou o link a quem cuida do grupo. Ou crie o seu e convide até 50 pessoas no total.', ['grupos', 'Grupos']],
+    ['O que o grupo vê de mim?', 'Seu perfil, o que você escreve lá e o que escolher compartilhar. Seu tempo de estudo e seus treinos só aparecem se você ligar.', eu && ['config/grupos', 'Compartilhar com grupos']],
+    ['Por quanto tempo ficam as mensagens?', 'Elas somem em 24 horas. A foto de ver uma vez some depois de aberta, mas alguém ainda pode fotografar a tela.'],
+  ]],
+  ['mural', 'Mural, Chat e Notícias', [
+    ['O que é o check-in?', 'É avisar “hoje eu fiz”. Pode ser um por dia em cada trilha: Estudo, Shape e Rotina.', ['mural', 'Mural']],
+    ['Quem vê o que eu publico?', 'Qualquer pessoa vê os check-ins do Mural, mesmo sem conta. O Chat geral é só para quem tem conta. Os dois somem em 24 horas.'],
+    ['De onde vêm as notícias?', 'De sites de notícias, sempre com o link para a matéria original. A categoria é escolhida automaticamente e pode errar.', temNoticias() && ['mural/noticias', 'Notícias']],
+  ]],
+  ['ranking', 'Chama e ranking', [
+    ['O que é a chama?', 'Ela conta quantos dias seguidos você fez check-in. A patente sobe junto.'],
+    ['Como funciona o ranking?', 'Ele soma pontos da semana e recomeça na segunda. É brincadeira: não vale prêmio nem dinheiro.', ['tarefas/ranking', 'Ranking']],
+    ['Posso sair do ranking?', 'Sim, na própria tela dele. Seu @ some na hora, e você pode voltar quando quiser.'],
+  ]],
+  ['recados', 'Recados do Estagiário', [
+    ['Quem é o Estagiário?', 'Uma conta automática que manda recados. Não é uma pessoa nem inteligência artificial, e não lê respostas.'],
+    ['Como paro de receber?', 'Abra o contato Estagiário, em Mensagens, e desligue o que não quiser.', eu && ['estagiario', 'Estagiário']],
+  ]],
+  ['planos', 'Planos', [
+    ['Quanto custa usar?', 'Hoje, nada. A tela Planos mostra ideias para depois, e não há cobrança.', ['planos', 'Planos']],
+    ['O que é o selo Fundador?', 'Uma marca para as 100 primeiras contas do Altiplano. Aparece ao lado do @.'],
+  ]],
+  ['dados', 'Privacidade e seus dados', [
+    ['O que é público?', 'Seus check-ins no Mural, com o seu @ e o seu estado, por 24 horas. Quem tem conta também vê seu perfil, o Chat geral e sua posição no ranking.', eu && ['config/quem-ve', 'Quem vê o quê']],
+    ['O que é privado?', 'Minha Casa, agenda, tarefas, estudos, treinos e corridas são só seus. Um grupo vê apenas o que você compartilhar com ele. Mensagens, só quem está na conversa. Conteúdo denunciado pode ser visto pela moderação.'],
+    ['Como recebo uma cópia dos meus dados?', 'Escreva para o suporte, do mesmo e-mail da sua conta, e escolha “Meus dados”.', ['ajuda/contato', 'Falar com o suporte']],
+    ['Como excluo minha conta?', 'Em Configurações, toque em Excluir Minha Conta. Se não conseguir entrar, veja a página de exclusão.', ['/excluir-conta', 'Excluir conta']],
+  ]],
+  ['denuncias', 'Denúncias e segurança', [
+    ['Como denuncio?', 'Use o botão Denunciar, no post, comentário, mensagem ou perfil. A pessoa não fica sabendo quem denunciou.'],
+    ['O que acontece depois que eu denuncio?', 'O conteúdo some para você na hora. A equipe analisa e pode liberar, remover, suspender ou banir. Casos graves saem do ar antes da análise. Você não recebe um aviso com o resultado.'],
+    ['Como bloqueio alguém?', 'Abra o perfil da pessoa e toque em Bloquear. Vocês deixam de se ver no Mural, e a conversa privada de vocês é apagada. Dá para desfazer em Configurações.'],
+    ['Discordo de uma decisão. E agora?', 'Escreva para o suporte e escolha “Contestar uma decisão”. Diga o seu @, o que aconteceu e por que discorda. Sempre que der, outra pessoa da equipe revisa.', ['ajuda/contato', 'Falar com o suporte']],
+    ['Estou em perigo ou preciso de ajuda agora.', 'O suporte não atende na hora. Em emergência, ligue 190 (Polícia) ou 192 (SAMU). Para apoio emocional, ligue 188 (CVV), gratuito e 24 horas.'],
+  ]],
+  ['nao-existe', 'O que não existe hoje', [
+    ['O que ainda não existe?', 'Inteligência artificial, cobrança, loja e app próprio para iPhone. No iPhone, use pelo navegador.'],
+  ]],
 ];
 const dobraAjuda = (titulo, corpo, { parte, aberta } = {}) => h('details', { class: parte ? 'cartao dobra-ajuda' : 'dobra-ajuda', 'data-parte': parte, open: Boolean(aberta) },
   h('summary', {}, parte ? h('h2', {}, titulo) : h('span', {}, titulo), iconeConfig('seta', 18)), h('div', { class: 'pb-2' }, corpo));
@@ -1863,22 +1938,52 @@ const apoioPix = () => [
   h('p', { class: 'suave mt-4' }, 'Confira a chave e o nome de quem recebe antes de enviar. O Altiplano não pede doação por e-mail, mensagem ou ligação.'),
   h('p', { class: 'suave mt-3' }, 'Não registramos quem doou nem o valor. O Pix vai direto para o banco.'),
 ];
-// #/ajuda/apoio abre direto no Pix
-function paginaAjuda(el, parte = 'como-usar') {
-  const comPix = !noAppDaPlay(), dobra = (id, titulo, corpo) => dobraAjuda(titulo, corpo, { parte: id, aberta: id === parte });
-  telaConfig(el, 'Ajuda', eu ? 'config' : 'mural', h('p', { class: 'mb-3' }, comPix ? 'Como usar o Altiplano, seus dados, contato e como apoiar.' : 'Como usar o Altiplano, seus dados e contato.'), h('div', { class: 'grid gap-3' },
-    dobra('como-usar', 'Como usar o Altiplano', [eu && listaTutoriais(), perguntas(DUVIDAS())]),
+// Suporte por e-mail. O título e as perguntas já vão escritos, e a pessoa vê tudo antes de enviar. Prazos: docs/SUPORTE.md, no repositório privado.
+const PEDIDOS = [
+  ['Problema no app', 'Problema', 'O que você tocou antes de acontecer:\n\nO que apareceu na tela:\n\nCelular ou computador, e navegador ou app:\n'],
+  ['Conta e acesso', 'Conta', 'Seu @:\n\nO que aconteceu:\n\n(Não escreva a sua senha.)\n'],
+  ['Meus dados', 'Privacidade', 'Seu @:\n\nO que você quer (cópia, correção ou exclusão):\n'],
+  ['Contestar uma decisão', 'Contestação', 'Seu @:\n\nO que foi removido ou suspenso, e quando:\n\nPor que você discorda:\n'],
+  ['Outro assunto', 'Outro', ''],
+];
+const falarComSuporte = () => [
+  h('p', {}, 'Escolha o assunto. O seu e-mail abre com o começo da mensagem pronto.'),
+  h('ul', { class: 'list-none p-0 my-3 grid gap-2' }, PEDIDOS.map(([nome, marca, corpo]) => h('li', {}, h('a', { class: 'btn cheio', href: `mailto:${CONTATO}?subject=${encodeURIComponent(`[${marca}] Altiplano`)}${corpo && '&body=' + encodeURIComponent(corpo.replace(/\n/g, '\r\n'))}` }, nome)))),
+  h('p', { class: 'suave' }, 'Respondemos em até 3 dias úteis. Pedidos sobre os seus dados, em até 72 horas.'),
+  h('p', { class: 'mt-3 wrap-anywhere' }, 'O e-mail não abriu? Escreva para ' + CONTATO + '.'),
+  botao('Copiar e-mail', async () => { await copiar(CONTATO).catch(() => { throw new Error('Não deu para copiar. O endereço está logo acima.'); }); aviso('E-mail copiado!'); }, 'mt-2'),
+];
+const paraBuscar = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+// todas as palavras precisam aparecer. O que a pessoa digita não sai do aparelho
+function procurarAjuda(texto, assuntos) {
+  const palavras = paraBuscar(texto).split(/[^a-z0-9]+/).filter((p) => p.length > 1 && !['como', 'que', 'de', 'do', 'da', 'um', 'uma', 'meu', 'minha', 'para', 'no', 'na', 'em', 'os', 'as', 'eu', 'faco'].includes(p));
+  if (!palavras.length) return null;
+  const nota = (onde) => palavras.filter((p) => onde.includes(p)).length;
+  return assuntos.flatMap(([, titulo, lista]) => lista.map((item) => ({ item, tudo: paraBuscar([titulo, item[0], item[1]].join(' ')), alto: paraBuscar(titulo + ' ' + item[0]) })))
+    .filter(({ tudo }) => nota(tudo) === palavras.length).sort((a, b) => nota(b.alto) - nota(a.alto)).map(({ item }) => item);
+}
+// #/ajuda/<assunto> abre direto nele; #/ajuda/apoio e #/ajuda/contato também
+function paginaAjuda(el, parte = '') {
+  const comPix = !noAppDaPlay(), assuntos = ASSUNTOS(), dobra = (id, titulo, corpo) => dobraAjuda(titulo, corpo, { parte: id, aberta: id === parte });
+  const legais = h('div', {}, Object.hasOwn(LEGAL, 'regras') && linkAjuda('regras', 'Regras da Comunidade'), linkAjuda('termos', 'Termos de Uso'), linkAjuda('privacidade', 'Política de Privacidade'));
+  const conta = h('p', { class: 'suave', role: 'status' }), achados = h('div', {}), resultado = h('section', { class: 'cartao', hidden: true, 'aria-label': 'Resultado da busca' }, conta, achados);
+  const tudo = h('div', { class: 'grid gap-3' }, eu && listaTutoriais(),
+    h('section', { class: 'cartao lista-ajuda' }, h('h2', { class: 'mb-2' }, 'Perguntas por assunto'), assuntos.map(([id, titulo, lista]) => { const c = dobraAjuda(titulo, [perguntas(lista), ['dados', 'denuncias'].includes(id) && h('div', { class: 'mt-2' }, legais.cloneNode(true))], { aberta: id === parte }); c.dataset.parte = id; c.addEventListener('toggle', () => { if (c.open) contar('ajuda_aberta'); }, { once: true }); return c; })),
+    dobra('contato', 'Falar com o suporte', falarComSuporte()),
     comPix && dobra('apoio', 'Apoie o projeto', apoioPix()),
-    dobra('dados', 'Privacidade e seus dados', [perguntas([
-      ['O que é público?', 'Seus check-ins no Mural, com o seu @ e o seu estado, por 24 horas. Quem tem conta também vê seu perfil, o Chat geral e sua posição no ranking.'],
-      ['O que é privado?', 'Minha Casa, agenda, tarefas, estudos, treinos e corridas são só seus. Um grupo vê apenas o que você compartilhar com ele. Mensagens, só quem está na conversa. Conteúdo denunciado pode ser visto pela moderação.'],
-      ['Como excluo minha conta?', 'Em Configurações, toque em Excluir Minha Conta. Se não conseguir entrar, veja a página de exclusão.', ['/excluir-conta', 'Excluir conta']]]),
-      h('div', { class: 'mt-2' }, linkAjuda('privacidade', 'Política de Privacidade'), linkAjuda('termos', 'Termos de Uso'))]),
-    dobra('contato', 'Contato', [h('p', { class: 'wrap-anywhere' }, `Dúvida, problema ou pedido sobre os seus dados? Escreva para ${CONTATO}.`),
-      h('div', { class: 'flex flex-wrap gap-2 mt-3' }, h('a', { class: 'btn verde', href: 'mailto:' + CONTATO }, 'Escrever e-mail'), botao('Copiar e-mail', async () => { await copiar(CONTATO); aviso('E-mail copiado!'); }))]),
     dobra('sobre', 'Sobre o Altiplano', [h('p', {}, 'O Altiplano ajuda você a cumprir a própria rotina, com o progresso à vista e companhia. Antes se chamava BMB, ou BoraMaisBrasil.'),
-      meuTour()?.dicas && botao('Ver tour de novo', async () => { await guardarTour({ de_novo: true }); ir('meudia'); }, 'mt-3')])));
-  if (parte !== 'como-usar') $(`[data-parte="${CSS.escape(parte)}"]`, el)?.scrollIntoView({ block: 'center' });
+      meuTour()?.dicas && botao('Ver tour de novo', async () => { await guardarTour({ de_novo: true }); ir('meudia'); }, 'mt-3')]), legais);
+  const pintar = () => {
+    const r = procurarAjuda(campo.value, assuntos);
+    resultado.hidden = !r; tudo.hidden = Boolean(r);
+    if (!r) return;
+    conta.textContent = r.length ? plural(r.length, 'resposta encontrada', 'respostas encontradas') : 'Nenhuma resposta com essas palavras.';
+    troca(achados, r.length ? perguntas(r) : [h('p', { class: 'mt-2' }, 'Tente uma palavra só, ou fale com o suporte.'), h('div', { class: 'mt-3' }, falarComSuporte())]);
+    if (r.length === 1) $('details', achados).open = true;
+  };
+  const campo = h('input', { type: 'search', maxlength: 60, autocomplete: 'off', enterkeyhint: 'search', placeholder: 'Buscar na Ajuda', 'aria-label': 'Buscar na Ajuda', oninput: pintar });
+  telaConfig(el, 'Ajuda', eu ? 'config' : 'mural', h('div', { class: 'grid gap-3', role: 'search' }, campo), h('div', { class: 'grid gap-3 mt-3' }, resultado, tudo));
+  if (parte) $(`[data-parte="${CSS.escape(parte)}"]`, el)?.scrollIntoView({ block: 'start' });
 }
 
 /* ---------- desenho do topo ---------- */
@@ -2230,7 +2335,7 @@ function trocarFoto(grupo, nome, depois) {
   function inicio() {
     const a = letra(grupo ? nome : eu.username, 128); if (grupo) troca(a, icone('pessoas', 56));
     const tem = temFoto(chave);
-    troca(corpo, comFoto(a, chave), !grupo && eu.foto_analise && h('p', { class: 'erro mini text-center' }, 'Sua foto está em análise por denúncia. Enquanto isso, ninguém vê.'), escolher(tem ? 'Escolher outra foto' : 'Escolher foto', 'verde cheio'),
+    troca(corpo, comFoto(a, chave), !grupo && eu.foto_analise && h('p', { class: 'erro mini text-center' }, 'Sua foto está em análise por denúncia. Enquanto isso, ninguém vê. ', h('a', { href: '#/ajuda/denuncias', onclick: () => document.querySelectorAll('dialog[open]').forEach((x) => x.close()) }, 'Como contestar')), escolher(tem ? 'Escolher outra foto' : 'Escolher foto', 'verde cheio'),
       (tem || (!grupo && eu.foto_analise)) && botao('Remover a foto', async () => { await rpc('remove_photo', { p_group: grupo || null }); pronto('Foto removida.'); }, 'perigo cheio'));
   }
   arquivo.addEventListener('change', async () => {
@@ -2966,7 +3071,7 @@ const nivel = () => NIVEL[eu?.cargo] || 0;
 // parte: [nome, cargo mínimo, desenhar(el, resto)]
 const PARTES_DONO = {
   inicio: ['Início', 1, donoInicio], denuncias: ['Denúncias', 1, donoDenuncias], usuarios: ['Usuários', 1, donoUsuarios], conteudo: ['Conteúdo', 1, donoConteudo],
-  grupos: ['Grupos', 2, donoGrupos], ajustes: ['Ajustes', 2, donoAjustes], noticias: ['Notícias', 2, donoNoticias], equipe: ['Equipe', 3, donoEquipe], estagiario: ['Estagiário', 3, donoEstagiario], simulados: ['Simulados', 3, donoSimulados], ...(!window.PREVIA && { previa: ['Prévia', 3, donoPrevia] }), registro: ['Registro', 2, donoRegistro],
+  grupos: ['Grupos', 2, donoGrupos], ajustes: ['Ajustes', 2, donoAjustes], uso: ['Uso', 2, donoUso], noticias: ['Notícias', 2, donoNoticias], equipe: ['Equipe', 3, donoEquipe], estagiario: ['Estagiário', 3, donoEstagiario], simulados: ['Simulados', 3, donoSimulados], ...(!window.PREVIA && { previa: ['Prévia', 3, donoPrevia] }), registro: ['Registro', 2, donoRegistro],
 };
 const ACOES = {
   conta_silenciar: 'silenciou', conta_tirou_foto: 'tirou a foto de', conta_falar: 'tirou o silêncio de', conta_suspender: 'suspendeu', conta_banir: 'baniu', conta_liberar: 'liberou a conta de', conta_senha: 'mandou e-mail de senha nova para',
@@ -3053,7 +3158,7 @@ async function donoPrevia(el, quem, tamanho) {
 
 // uma parte nova que ninguém pôs em grupo aparece no primeiro, em vez de sumir
 const GRUPOS_DONO = () => {
-  const pode = Object.keys(PARTES_DONO).filter((id) => PARTES_DONO[id][1] <= nivel()), grupos = [['Comunidade', ['conteudo', 'grupos', 'noticias', 'estagiario']], ['Site', ['ajustes', 'equipe', 'simulados', 'previa', 'registro']]];
+  const pode = Object.keys(PARTES_DONO).filter((id) => PARTES_DONO[id][1] <= nivel()), grupos = [['Comunidade', ['conteudo', 'grupos', 'noticias', 'estagiario']], ['Site', ['uso', 'ajustes', 'equipe', 'simulados', 'previa', 'registro']]];
   return [['', pode.filter((id) => !grupos.some(([, ids]) => ids.includes(id)))], ...grupos.map(([g, ids]) => [g, ids.filter((id) => pode.includes(id))])].filter(([, ids]) => ids.length);
 };
 async function paginaDono(el, parte = 'inicio', ...resto) {
@@ -3124,6 +3229,7 @@ function fotoDenunciada(i) {
   lugar.append(b);
   return lugar;
 }
+const esperaMod = (em) => { const hs = Math.max(0, Math.floor((agora() - em) / 3600)); return hs < 1 ? 'chegou há menos de 1 hora' : hs < 48 ? `espera há ${plural(hs, 'hora', 'horas')}` : `espera há ${plural(Math.floor(hs / 24), 'dia', 'dias')}`; };
 function itemMod(i, depois) {
   const agir = (acao, texto, pergunta, perigo) => botao(texto, async () => {
     if (pergunta && !await confirmar(texto + '?', pergunta, texto, true)) return;
@@ -3133,6 +3239,7 @@ function itemMod(i, depois) {
   const quem = i.u ? '@' + i.u : 'esta conta';
   return h('section', { class: 'cartao' },
     h('div', { class: 'flex items-baseline justify-between gap-3' }, h('h2', {}, TIPOS_MOD[i.tipo]), h('span', { class: 'suave mini text-right' }, quando(i.em))),
+    i.prazo && h('p', { class: 'mini mt-1' + (i.prazo < agora() ? ' erro' : '') }, i.prazo < agora() ? 'Atrasada: ' : i.grave ? 'Urgente: ' : '', esperaMod(i.em)),
     h('p', { class: 'mt-2 wrap-anywhere' }, i.txt), (i.tipo === 'photo' || i.foto) && fotoDenunciada(i),
     h('p', { class: 'mt-2 mini' }, h('strong', {}, i.motivos.map((m) => MOTIVOS[m] || m).join(', ')), ` · ${plural(i.pessoas, 'pessoa', 'pessoas')} · ${i.fora ? 'já fora do ar' : 'ainda no ar'}`),
     i.detalhes.map((d) => h('p', { class: 'suave mini mt-1 wrap-anywhere' }, `"${d}"`)),
@@ -3151,7 +3258,7 @@ async function donoDenuncias(el) {
   const desenhar = (x) => {
     titulo.textContent = x.total ? plural(x.total, 'denúncia para decidir', 'denúncias para decidir') : 'Nada para decidir';
     if (eu && eu.mod !== x.total) { eu.mod = x.total; desenharTopo(); }
-    troca(fila, x.itens.map((i) => itemMod(i, async () => desenhar(await rpc('mod_queue')))), x.total > x.itens.length && h('p', { class: 'suave mini text-center' }, `Mostrando ${x.itens.length} de ${x.total}. As próximas aparecem quando você decidir estas.`));
+    troca(fila, x.atrasadas > 0 && h('p', { class: 'erro' }, x.atrasadas === 1 ? '1 passou do prazo.' : `${x.atrasadas} passaram do prazo.`), x.total > 0 && h('p', { class: 'suave mini' }, 'As urgentes vêm primeiro. O prazo é de 24 horas, ou 72 para perfil e foto de perfil.'), x.itens.map((i) => itemMod(i, async () => desenhar(await rpc('mod_queue')))), x.total > x.itens.length && h('p', { class: 'suave mini text-center' }, `Mostrando ${x.itens.length} de ${x.total}. As próximas aparecem quando você decidir estas.`));
   };
   const d = await rpc('mod_queue');
   acertar(d.agora); pintarChave(d.aberto); desenhar(d);
@@ -3244,6 +3351,17 @@ async function donoEquipe(el, quem) {
   desenhar(await rpc('adm_team'));
   troca(el, h('h1', {}, 'Equipe'), lista, blocoConfig('Dar um cargo', h('div', { class: 'grid gap-3 mt-3' }, campo('@ da pessoa', user), campo('Cargo', cargo), botao('Dar cargo', async () => { const u = user.value.trim().replace(/^@/, ''); if (!u) throw new Error('Escreva o @ da pessoa.'); if (await confirmar(`Dar cargo de ${CARGOS[cargo.value].toLowerCase()} a @${u}?`, 'A pessoa passa a ver o painel.', 'Dar cargo')) await mudar(u, cargo.value); }, 'verde'))),
     blocoConfig('O que cada cargo faz', h('ul', { class: 'suave mt-1 pl-5 list-disc' }, h('li', {}, 'Moderador: decide denúncias, remove posts, silencia e suspende por até 7 dias e fecha o chat.'), h('li', {}, 'Administrador: também suspende por 30 dias, bane, desbane, manda senha nova, cuida dos grupos, publica o aviso no topo, abre o chat e vê o registro.'), h('li', {}, 'Dono: tudo, mais cargos, manutenção, e partes do Altiplano.'))));
+}
+
+// contagens de 7 ou 30 dias. A primeira parte soma o que o app já guarda; a segunda, só quem permitiu
+const USO_APP = { contas_criadas: 'Contas criadas', contas_confirmadas: 'Contas confirmadas', checkins: 'Check-ins', tarefas: 'Tarefas concluídas', estudos: 'Sessões de estudo', treinos: 'Treinos', corridas: 'Corridas', grupos: 'Grupos criados', entradas: 'Entradas em grupos' };
+const USO_EVENTOS = { login: 'Entraram na conta', primeiro_uso: 'Terminaram os primeiros passos', estudo_iniciado: 'Estudos começados', ajuda_aberta: 'Assuntos abertos na Ajuda', planos_vista: 'Tela Planos aberta', assinar_toque: 'Toques em assinar' };
+async function donoUso(el, dias) {
+  const n = dias === '30' ? 30 : 7, d = await rpc('adm_metrics', { p_days: n });
+  const tabela = (nomes, valores, vazio) => h('dl', { class: 'm-0 mt-2' }, Object.entries(nomes).map(([k, nome]) => h('div', { class: 'item flex justify-between gap-4' }, h('dt', {}, nome), h('dd', { class: 'm-0 num font-semibold text-right' }, valores[k] === null ? 'menos de 5 pessoas' : (valores[k] ?? vazio).toLocaleString('pt-BR')))));
+  troca(el, h('h1', {}, 'Uso'), h('div', { class: 'abas' }, [7, 30].map((x) => h('button', { type: 'button', 'aria-pressed': String(x === n), onclick: () => ir('dono/uso/' + x) }, `${x} dias`))),
+    blocoConfig('No app inteiro', h('p', { class: 'suave mini mt-1' }, `Desde ${dataBR(Date.parse(d.desde + 'T12:00:00-03:00') / 1000)}. O que foi apagado não entra.`), tabela(USO_APP, d.app, 0)),
+    blocoConfig('De quem permitiu contagens', d.ligado ? [h('p', { class: 'suave mini mt-1' }, 'São vezes, não pessoas. O número real é maior, porque nem todo mundo permite.'), tabela(USO_EVENTOS, d.eventos, 0)] : h('p', { class: 'suave mt-1' }, 'Desligado. Só liga depois da nova Política de Privacidade.')));
 }
 
 async function donoRegistro(el) {
@@ -3537,11 +3655,26 @@ const CONFERE = {
   },
 };
 function verItens(x) { if (!x || typeof x !== 'object') return; if (x.id) vistos.add(String(x.id)); for (const v of Object.values(x)) verItens(v); }
+/* ---------- contagens de uso: só o dia, o evento e o total, só de quem permitiu ---------- */
+// A escolha fica no aparelho, em bmb.analise: 'sim' ou nada. O aviso de cookies usa a mesma chave. O banco ainda precisa estar com product_events_enabled ligada.
+const permiteContagem = () => preferencia('analise') === 'sim';
+let contagem = null; // { de, sim }: o banco está contando?
+async function bancoConta() {
+  const de = eu?.id; if (!de) return false;
+  if (contagem?.de !== de) contagem = { de, sim: chamar('product_events_state').then((x) => x === true).catch(() => false) };
+  return contagem.sim;
+}
+// nunca atrapalha a tela: sem permissão, sem conta ou com erro, não faz nada
+function contar(evento) {
+  if (!eu || !permiteContagem() || window.PREVIA) return;
+  bancoConta().then((sim) => sim && permiteContagem() && chamar('product_event_save', { p_evento: evento })).catch(() => {});
+}
 async function rpc(nome, args) {
   const confere = CONFERE[nome];
   if (!confere) {
     const d = semApagadas(await chamar(nome, args));
     if (LISTAS.has(nome)) verItens(d);
+    if (nome === 'live_start' && args?.p_kind === 'estudo') contar('estudo_iniciado');
     return d;
   }
   const chave = sessao?.user?.id + nome + JSON.stringify(args), antes = semResposta.get(chave);
@@ -4892,7 +5025,7 @@ CASA.topo.push((d, k) => {
   function pintar() {
     const t = meuTour(); if (!t?.passos && !t?.festa) return false;
     const l = passosDe(t), feito = (q) => t.usou[PASSOS[q].usa || q] || (q === 'checkin' && eu.hoje.length > 0), n = l.filter(feito).length;
-    if (n === l.length && t.passos) { t.festa = true; t.passos = false; guardarTour({ feito: true }).catch(() => {}); }
+    if (n === l.length && t.passos) { t.festa = true; t.passos = false; guardarTour({ feito: true }).catch(() => {}); contar('primeiro_uso'); }
     const barra = h('i'); barra.style.width = `${Math.round(100 * n / l.length)}%`;
     troca(el, h('div', { class: 'bm-sectopo' }, h('h2', { id: 'passos' }, t.festa ? 'Pronto, você já sabe o básico' : '3 passos para começar'), h('span', { class: 'num suave', role: 'status' }, `${n} de ${l.length}`)),
       h('div', { class: 'barra', 'aria-hidden': 'true' }, barra),
@@ -6327,7 +6460,13 @@ function denunciar(tipo, alvo, nome, depois) {
   const j = janela('Denunciar', form);
   form.addEventListener('submit', (e) => { e.preventDefault(); ocupar(b, async () => {
     await rpc('report_content', { p_type: tipo, p_target: alvo, p_reason: new FormData(form).get('m'), p_details: detalhe.value });
-    j.fechar(); aviso('Denúncia recebida. Obrigado por cuidar do Altiplano.'); depois?.();
+    depois?.();
+    troca(form, h('p', {}, 'Obrigado por cuidar do Altiplano. O conteúdo já saiu da sua tela.'), h('p', { class: 'mt-3' }, 'Agora a equipe analisa e decide se libera, remove ou pune a conta. Casos graves saem do ar antes da análise. Você não recebe um aviso com o resultado.'),
+      h('p', { class: 'mt-3' }, 'Alguém corre perigo? Ligue 190 (Polícia) ou 192 (SAMU). Para apoio emocional, ligue 188 (CVV).'),
+      h('div', { class: 'grid gap-2 mt-4' }, h('button', { class: 'btn verde cheio', type: 'button', onclick: () => j.fechar() }, 'Entendi'), nome && nome !== eu?.username && botao('Bloquear @' + nome, () => { j.fechar(); return bloquear(nome, () => navegar()); }, 'cheio')),
+      h('p', { class: 'mt-3' }, linkAjuda('ajuda/denuncias', 'Como funcionam as denúncias'), Object.hasOwn(LEGAL, 'regras') && linkAjuda('regras', 'Regras da Comunidade')));
+    $('h2', j.el).textContent = 'Denúncia recebida'; $('.btn.verde', form).focus();
+    form.addEventListener('click', (e) => { if (e.target.closest('a')) j.fechar(); });
   }); });
 }
 async function bloquear(u, depois) {
@@ -6660,7 +6799,7 @@ async function paginaPerfil(el) {
     meuCartao = h('section', { class: 'cartao' }, h('div', { class: 'flex items-start gap-4' }, h('button', { class: 'trocar-foto', type: 'button', 'aria-label': temFoto('p:' + eu.username) ? 'Trocar a foto de perfil' : 'Colocar foto de perfil', onclick: () => trocarFoto(null, null, navegar) }, carinha(eu.username, 72), h('span', { class: 'selo-camera' }, icone('camera', 16))), h('div', { class: 'min-w-0 flex-1' }, h('h1', { class: eu.username.length > 9 ? 'text-xl sm:text-2xl' : '' }, '@' + eu.username), h('p', { class: 'suave mt-1' }, UFS[eu.uf]), h('div', { class: 'flex flex-wrap items-center gap-2 mt-1' }, fundador(eu.fundador), patente(eu.patente), seloPlano())),
         temConfig && h('a', { class: 'icone -mt-2 -mr-2', href: '#/config', 'aria-label': 'Configurações' }, icone('config'))),
       h('div', { class: 'mt-3' }, lugarPlano('perfil')),
-      eu.em_analise && h('p', { class: 'erro mt-3' }, 'Sua conta está em análise por denúncias. Enquanto isso, seus check-ins não aparecem.'),
+      eu.em_analise && h('p', { class: 'erro mt-3' }, 'Sua conta está em análise por denúncias. Enquanto isso, seus check-ins não aparecem.', ' ', h('a', { href: '#/ajuda/denuncias' }, 'Como contestar')),
       h('p', { class: 'mt-4' + (eu.bio ? '' : ' suave') }, eu.bio || 'Conte em uma frase quem você é e o que está buscando.'),
       h('button', { class: 'btn cheio mt-4', type: 'button', onclick: editarPerfil }, eu.bio ? 'Editar perfil' : 'Escrever minha bio'),
       h('a', { class: 'btn cheio mt-2', href: '#/ajuda' }, 'Ajuda'),
@@ -6819,7 +6958,7 @@ function antiRobo() {
   const inicio = Date.now(), mel = h('input', { type: 'text', name: 'site', tabindex: '-1', autocomplete: 'off' });
   return { el: h('div', { class: 'mel', 'aria-hidden': 'true' }, h('label', {}, 'Deixe em branco', mel)), ok: () => { if (mel.value) throw new Error(GENERICO); if (Date.now() - inicio < 3000) throw new Error('Calma, confira os dados e toque de novo.'); } };
 }
-function depoisDeEntrar() { pedirNota(); const v = lembrar('volta'); guardar('volta'); ir(v && !/^(entrar|criar|confirmar|recuperar)/.test(v) ? v : inicio()); }
+function depoisDeEntrar() { contar('login'); pedirNota(); const v = lembrar('volta'); guardar('volta'); ir(v && !/^(entrar|criar|confirmar|recuperar)/.test(v) ? v : inicio()); }
 
 function paginaEntrar(el) {
   const email = h('input', { type: 'email', autocomplete: 'email', required: true, inputmode: 'email' }), senha = h('input', { type: 'password', autocomplete: 'current-password', required: true });
