@@ -666,8 +666,11 @@ button.eu-topo{border:0;background:none;padding:0;cursor:pointer}
 
 /* ---------- barra de baixo (celular) ---------- */
 #barra{display:none}
+#escolha{position:fixed;z-index:25;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:0;padding:16px;border:1px solid var(--line)}
 @media(max-width:759.9px){
   .logado .menu{display:none}
+  .tem-barra #escolha{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .digitando #escolha{display:none}
   #barra:not([hidden]){position:fixed;z-index:30;left:0;right:0;bottom:0;height:calc(72px + env(safe-area-inset-bottom));padding:6px max(8px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px,env(safe-area-inset-left));display:grid;grid-template-columns:repeat(var(--abas,3),minmax(0,1fr));border-radius:22px 22px 0 0;background:var(--barra);box-shadow:var(--sombra-barra)}
   #barra button{border:0;padding:0;background:none}
   #barra :is(a,button){position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:var(--raio-g);color:var(--muted);font-size:var(--t-etiqueta);font-weight:500;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent}
@@ -1404,7 +1407,7 @@ async function paginaConfig(el, parte) {
   titularDe.append(startupLinha, espacosLinha);
   estadoEmpresa().then((x) => { if (!x) return; espacosLinha.valor(x.novos ? (x.novos === 1 ? '1 novidade' : x.novos + ' novidades') : ''); titularDe.hidden = false; $('.nome', empresa).textContent = x.nome; empresa.valor(x.valor); if (x.destino) empresa.dataset.destino = x.destino; startupLinha.hidden = !x.startup; });
   const grupo = (titulo, ...linhas) => h('section', { class: 'grupo-config' }, h('h2', {}, titulo), linhas.filter(Boolean));
-  const linhaContagens = linhaConfig('atividade', 'Contagens de uso', 'config/contagens'); linhaContagens.hidden = true; bancoConta().then((sim) => { linhaContagens.hidden = !sim; });
+  const linhaContagens = linhaConfig('escudo', 'Dados neste aparelho', 'config/contagens');
   telaConfig(el, 'Configurações e atividade', 'perfil', h('div', { class: 'config' },
     eu.mod !== undefined && grupo('Cuidar do Altiplano', linhaConfig('escudo', 'Painel', 'dono', { valor: eu.mod || '' })),
     grupo('Sua conta', linhaConfig('perfil', 'Editar perfil', editarPerfil), linhaConfig('foto', 'Foto de perfil', () => trocarFoto()), linhaConfig('senha', 'E-mail e senha', 'config/conta'), linhaConfig('plano', 'Planos e assinatura', 'planos', { valor: nomeCurto(planoDaConta()) })),
@@ -1513,8 +1516,15 @@ const PARTES_CONFIG = {
 
   contato: ['Falar com o suporte', (el) => troca(el, h('section', { class: 'cartao' }, falarComSuporte()), h('div', { class: 'cartao' }, linkAjuda('ajuda', 'Procurar na Ajuda')))],
 
-  contagens: ['Contagens de uso', (el) => troca(el, h('div', { class: 'config' }, chaveConfig('Permitir contagens', 'Contar quantas vezes algumas telas são usadas, sem saber quem usou.', permiteContagem(), (on) => { preferir('analise', on ? 'sim' : null); aviso(on ? 'Contagens permitidas neste aparelho.' : 'Contagens desligadas neste aparelho.'); })),
-    blocoConfig('O que é contado', h('p', { class: 'suave mt-1' }, 'Entrar na conta, terminar os primeiros passos, começar um estudo, abrir um assunto da Ajuda, ver os Planos e tocar em assinar.'), h('p', { class: 'suave mt-2' }, 'Guardamos o dia e o total. Não guardamos o seu @, o que você escreve, a sua saúde nem o lugar onde você está. Nada vai para outra empresa.')))],
+  // o endereço continua "contagens", que a Ajuda e o suporte já citam
+  contagens: ['Dados neste aparelho', async (el) => {
+    const conta = await bancoConta(), e = lerEscolha(); if (!el.isConnected) return;
+    troca(el, blocoConfig('Essenciais, sempre ligados', h('p', { class: 'suave mt-1' }, 'Sessão de login, segurança, tema, sons, avisos e o que está em andamento. Sem isso o app não funciona.')),
+      conta && h('div', { class: 'config' }, chaveConfig('Análise', 'Contar quantas vezes algumas telas são usadas, sem saber quem usou.', permiteContagem(), (on) => { escolherAnalise(on); aviso(on ? 'Contagens permitidas neste aparelho.' : 'Contagens desligadas neste aparelho.'); })),
+    conta && blocoConfig('O que é contado', h('p', { class: 'suave mt-1' }, 'Entrar na conta, terminar os primeiros passos, começar um estudo, abrir um assunto da Ajuda, ver os Planos e tocar em assinar.'), h('p', { class: 'suave mt-2' }, 'Guardamos o dia e o total. Não guardamos o seu @, o que você escreve, a sua saúde nem o lugar onde você está. Nada vai para outra empresa.'), e && h('p', { class: 'suave mini mt-2' }, `Sua escolha neste aparelho é de ${new Date(e.em).toLocaleDateString('pt-BR')}.`)),
+    blocoConfig('Publicidade', h('p', { class: 'suave mt-1' }, 'Não usamos cookies de publicidade.')),
+    h('p', { class: 'suave mini' }, 'A escolha vale para este aparelho, também na área da empresa.'));
+  }],
 
   excluir: ['Excluir Minha Conta', (el) => troca(el, h('section', { class: 'cartao' }, h('p', { class: 'mb-4' }, `Apaga na hora seu login, perfil, check-ins, mensagens${window.BMBModulos ? ', fotos, tarefas, agenda e registros. O que você compartilhou com um grupo fica nele, sem o seu nome' : ' e fotos'}. Não dá para desfazer.`), h('button', { class: 'btn perigo', type: 'button', onclick: excluirConta }, 'Excluir Minha Conta')))],
 };
@@ -3664,6 +3674,21 @@ async function bancoConta() {
   if (contagem?.de !== de) contagem = { de, sim: chamar('product_events_state').then((x) => x === true).catch(() => false) };
   return contagem.sim;
 }
+// Escolha de privacidade: aparece em Minha Casa só quando existe algo opcional para escolher. Hoje, o único é a contagem de uso.
+// Fica no aparelho, com data e versão do texto. Mudou o que se pede: suba VERSAO_ESCOLHA, e o aviso pergunta de novo.
+const VERSAO_ESCOLHA = 1;
+const lerEscolha = () => { try { const x = JSON.parse(preferencia('escolha')); return x?.v === VERSAO_ESCOLHA ? x : null; } catch { return null; } };
+function escolherAnalise(sim) { preferir('analise', sim ? 'sim' : null); preferir('escolha', JSON.stringify({ v: VERSAO_ESCOLHA, em: new Date().toISOString(), analise: Boolean(sim) })); $('#escolha')?.remove(); }
+async function pedirEscolha() {
+  const pode = () => eu && !window.PREVIA && partes()[0] === 'meudia' && !partes()[1] && !lerEscolha() && !permiteContagem() && !meuTour()?.escolher;
+  if (!pode()) return void $('#escolha')?.remove();
+  if (!(await bancoConta()) || !pode() || $('#escolha')) return;
+  const decidir = (sim) => () => { escolherAnalise(sim); aviso(sim ? 'Contagens permitidas neste aparelho.' : 'Tudo certo. Só o essencial fica neste aparelho.'); focarTitulo($('#conteudo')); };
+  $('#barra').before(h('section', { id: 'escolha', class: 'cartao', 'aria-labelledby': 'escolha-t' }, h('h2', { id: 'escolha-t' }, 'Sua privacidade'),
+    h('p', { class: 'mt-1' }, 'O essencial para o app funcionar fica neste aparelho. Podemos também contar quantas vezes algumas telas são usadas, sem saber quem usou?'),
+    h('div', { class: 'grid grid-cols-2 gap-2 mt-3' }, botao('Recusar', decidir(false)), botao('Aceitar', decidir(true))),
+    h('div', { class: 'flex flex-wrap gap-x-4' }, h('a', { class: 'texto-btn mini min-h-11 inline-flex items-center', href: '#/config/contagens' }, 'Escolher'), h('a', { class: 'texto-btn mini min-h-11 inline-flex items-center', href: '#/privacidade' }, 'Política de Privacidade'))));
+}
 // nunca atrapalha a tela: sem permissão, sem conta ou com erro, não faz nada
 function contar(evento) {
   if (!eu || !permiteContagem() || window.PREVIA) return;
@@ -4087,7 +4112,7 @@ async function navegar() {
     if (nome === 'empresa' && eu) { location.replace('/empresa/'); return; }
     const modulo = modulos().find(([id]) => id === nome);
     const trazida = adotarVizinha(nome, args);
-    if (trazida) { troca(el, trazida.el); window.scrollTo(0, 0); desenharTopo(); atualizarAvisos(); limpar = trazida.encerrar; porDica(trazida.el, nome, args); pintarAvisosPlano(); return; }
+    if (trazida) { troca(el, trazida.el); window.scrollTo(0, 0); desenharTopo(); atualizarAvisos(); limpar = trazida.encerrar; porDica(trazida.el, nome, args); pintarAvisosPlano(); pedirEscolha(); return; }
     const pagina = h('div', {});
     troca(el, pagina); soltarTrilha = porTrilha(el, pagina);
     window.scrollTo(0, 0);
@@ -4098,6 +4123,7 @@ async function navegar() {
       porDica(pagina, nome, args);
       const fim = modulo ? await window.BMBModulos.abrir(pagina, nome, { ...paraModulos(), id: args.join('/') })
         : await (Object.hasOwn(PAGINAS, nome) ? PAGINAS[nome] : PAGINAS.mural)(pagina, ...args);
+      if (minha === vez) pedirEscolha();
       if (minha === vez) limpar = typeof fim === 'function' ? fim : null; else if (typeof fim === 'function') fim();
     } catch (e) {
       if (minha === vez) troca(pagina, h('div', { class: 'cartao text-center', 'data-falhou': '', role: 'alert' }, h('p', { class: 'mb-4' }, e.message), botao('Tentar de novo', navegar)));
