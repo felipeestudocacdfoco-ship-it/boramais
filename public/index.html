@@ -685,8 +685,10 @@ async function paginaConfig(el, parte) {
   const empresa = linhaConfig('empresa', 'Solicitar modo empresarial', () => abrirEmpresa(empresa.dataset.destino)), titularDe = h('section', { class: 'grupo-config', hidden: true }, h('h2', {}, 'Empresa'), empresa);
   // Pedidos, convites e avisos: fora do seletor de espaços, para não misturar com as identidades.
   const espacosLinha = linhaConfig('sino', 'Meus espaços', () => abrirEmpresa());
-  titularDe.append(espacosLinha);
-  estadoEmpresa().then((x) => { if (!x) return; espacosLinha.valor(x.novos ? (x.novos === 1 ? '1 novidade' : x.novos + ' novidades') : ''); titularDe.hidden = false; $('.nome', empresa).textContent = x.nome; empresa.valor(x.valor); if (x.destino) empresa.dataset.destino = x.destino; });
+  // Só para quem ainda não tem empresa, startup nem pedido aberto, e quando o servidor já aceita startup.
+  const startupLinha = linhaConfig('convite', 'Criar startup com amigos', () => abrirEmpresa('startup')); startupLinha.hidden = true;
+  titularDe.append(startupLinha, espacosLinha);
+  estadoEmpresa().then((x) => { if (!x) return; espacosLinha.valor(x.novos ? (x.novos === 1 ? '1 novidade' : x.novos + ' novidades') : ''); titularDe.hidden = false; $('.nome', empresa).textContent = x.nome; empresa.valor(x.valor); if (x.destino) empresa.dataset.destino = x.destino; startupLinha.hidden = !x.startup; });
   const grupo = (titulo, ...linhas) => h('section', { class: 'grupo-config' }, h('h2', {}, titulo), linhas.filter(Boolean));
   telaConfig(el, 'Configurações e atividade', 'perfil', h('div', { class: 'config' },
     eu.mod !== undefined && grupo('Cuidar do Altiplano', linhaConfig('escudo', 'Painel', 'dono', { valor: eu.mod || '' })),
@@ -2339,15 +2341,15 @@ async function estadoEmpresa() {
     if (e) return { novos, nome: ['suspended', 'closed'].includes(e.status) ? 'Consultar situação de ' + e.nome : 'Abrir ' + e.nome, valor: { approved: 'Falta ativar', paused: 'Pausada', suspended: 'Suspensa', closed: 'Encerrada' }[e.status] || '', destino: 'abrir/' + e.id };
     if (p?.status === 'draft') return { novos, nome: 'Continuar solicitação', valor: 'Rascunho', destino: 'pedido' };
     if (['pending', 'changes_requested', 'rejected'].includes(p?.status)) return { novos, nome: 'Acompanhar solicitação', valor: { pending: 'Em análise', changes_requested: 'Precisa de ajustes', rejected: 'Não aprovada' }[p.status], destino: 'acompanhar' };
-    return { novos, nome: 'Solicitar modo empresarial', valor: '', destino: '' };
+    return { novos, nome: 'Solicitar modo empresarial', valor: '', destino: '', startup: Boolean(c.startup) };
   } catch { return null; }
 }
 function trocarEspaco() {
-  const papeis = { titular: 'Titular', equipe: 'Equipe', cliente: 'Cliente' };
+  const papeis = { titular: 'Titular', equipe: 'Equipe', cofundador: 'Co-fundador', cliente: 'Cliente' }, papel = (x) => (x.tipo === 'startup' ? 'Startup · ' + (x.papel === 'titular' ? 'Fundador' : papeis[x.papel] || '') : papeis[x.papel] || '');
   const rosto = (x) => (x.logotipo ? h('img', { class: 'logo-empresa', src: x.logotipo, alt: '' }) : h('span', { class: 'letra-empresa', 'aria-hidden': 'true' }, x.nome.slice(0, 2).toUpperCase()));
   const j = janela('Trocar de espaço', h('div', {},
     h('button', { class: 'espaco', type: 'button', 'aria-current': 'true', onclick: () => { j.fechar(); ir('perfil'); } }, carinha(eu.username, 38), h('span', {}, h('strong', {}, 'Pessoal'), h('small', {}, '@' + eu.username + ' · ver perfil')), h('small', {}, 'Você está aqui')),
-    [espacos.dados.empresa, ...espacos.dados.vinculos].filter((x) => x && x.papel !== 'convite').map((x) => h('button', { class: 'espaco', type: 'button', onclick: () => { j.fechar(); abrirEmpresa('abrir/' + x.id); } }, rosto(x), h('span', {}, h('strong', {}, x.nome), h('small', {}, (papeis[x.papel] || '') + (x.status === 'suspended' ? ' · Suspensa' : ''))), iconeConfig('seta', 18)))));
+    [espacos.dados.empresa, ...espacos.dados.vinculos].filter((x) => x && x.papel !== 'convite').map((x) => h('button', { class: 'espaco', type: 'button', onclick: () => { j.fechar(); abrirEmpresa('abrir/' + x.id); } }, rosto(x), h('span', {}, h('strong', {}, x.nome), h('small', {}, papel(x) + (x.status === 'suspended' ? ' · Suspensa' : ''))), iconeConfig('seta', 18)))));
 }
 
 /* ---------- navegação ---------- */
