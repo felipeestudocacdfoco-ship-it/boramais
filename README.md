@@ -31,7 +31,13 @@ Depois abra `http://localhost:8000`. Esse servidor simples não aplica o
 
 O `_headers` lista o hash SHA-256 de cada script embutido na página. Se um
 desses scripts mudar, o hash correspondente precisa ser atualizado, ou o
-navegador bloqueia o script e o app não abre.
+navegador bloqueia o script e o app não abre. Rode `node scripts/atualizar-csp.mjs`
+para atualizar.
+
+## Imagens da página de entrada
+
+`public/entrada-app.webp` e `public/og.jpg` são feitas a partir da tela Hoje, com
+uma pessoa inventada. Se a tela mudar, rode `node scripts/imagens-entrada.js`.
 
 ## Segurança
 
