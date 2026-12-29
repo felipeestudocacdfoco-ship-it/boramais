@@ -74,7 +74,7 @@ const stages=['Ideia','MVP','Lançada','Crescimento'],phases=['Validação','MVP
 let joining=null,links=[]
 const initial={page:'spaces',id:'',unit:'',date:today(),span:'day',month:today().slice(0,7),filter:'',search:'',step:1,tab:'pending',sit:'',prio:'',when:'month'}
 // c: visão da empresa para quem está olhando. emp: dados do titular (identidade e situação).
-let state={...initial},ctx=null,me=null,c=null,emp=null,pedido=null,avisos=null,reservas=[],fila=null,caso=null,trilha=null,site=null,siteCaso=null,well=null,downloads=[],busy=false,timer,restoreFocus
+let state={...initial},ctx=null,me=null,c=null,emp=null,pedido=null,avisos=null,reservas=[],fila=null,caso=null,trilha=null,site=null,siteCaso=null,well=null,comm=null,downloads=[],busy=false,timer,restoreFocus
 // Formulário aberto: a mesma chave vale para tentar de novo, e "dirty" avisa antes de perder o texto.
 let dirty=false,formKey=null,formSave=null,formCaption='Salvar'
 let client,account
@@ -213,7 +213,7 @@ async function outdated(e){
 const store=(k,v)=>{try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,JSON.stringify(v))}catch{}}
 const stored=k=>{try{return JSON.parse(sessionStorage.getItem(k)||'null')}catch{return null}}
 function forget(){
- ctx=me=c=emp=pedido=avisos=fila=caso=trilha=site=siteCaso=siteForm=well=null;photos.clear();joining=null;links=[];reservas=[];downloads=[];dirty=false;formSave=null;formKey=null
+ ctx=me=c=emp=pedido=avisos=fila=caso=trilha=site=siteCaso=siteForm=well=comm=null;photos.clear();joining=null;links=[];reservas=[];downloads=[];dirty=false;formSave=null;formKey=null
  if(modal.open)modal.close();modal.replaceChildren();asker.replaceChildren();root.replaceChildren()
 }
 function signoff(){
@@ -331,19 +331,24 @@ async function wellness(x){
  if(x.role!=='equipe'&&!(x.role==='titular'&&x.plan==='max'))return null
  try{const w=await rpc('empresa_bem_estar_estado',{p_empresa:x.id});return w.disponivel&&x.role==='titular'?{...w,...await rpc('empresa_bem_estar_painel',{p_empresa:x.id})}:w}catch{return null}
 }
+// Sem a parte do banco, ou para quem não é titular, a tela não existe.
+async function community(x){
+ if(x.role!=='titular')return null
+ try{const w=await rpc('empresa_comunidade');return w.pode||w.comunidade?w:null}catch{return null}
+}
 async function reload(){
  const id=c.id
  const [x,e]=await Promise.all([api({op:'get',company:id}),founder()?rpc('empresa_atual'):null])
- const w=await wellness(x)
+ const [w,g]=await Promise.all([wellness(x),community(x)])
  if(c?.id!==id)return
- c=x;emp=e;well=w
+ c=x;emp=e;well=w;comm=g
 }
 async function loadCompany(id){
  const mine=ctx.empresa?.id===id
  const [x,e]=await Promise.all([api({op:'get',company:id}),mine?rpc('empresa_atual'):null])
- const w=await wellness(x)
+ const [w,g]=await Promise.all([wellness(x),community(x)])
  fila=caso=trilha=null;if(id!==c?.id)downloads=[]
- c=x;emp=e;well=w;await loadLinks()
+ c=x;emp=e;well=w;comm=g;await loadLinks()
 }
 async function openCompany(id,page,extra){
  remember();await loadCompany(id)
@@ -443,7 +448,7 @@ function paint(reset=true){
   state.filter='';setTimeout(()=>toast('A ferramenta '+wanted+' está desligada nesta empresa'))
  }
  const live=!!c?.events
- const pages={spaces:spaceView,pedido:requestView,acompanhar:followView,news:newsView,queue:queueView,review:reviewView,adminCompany:adminCompanyView,siteReview:siteReviewView,site:siteView,home,agenda,clients,detail,tickets,thread,team:()=>isStartup()?startupTeam():teamView(),tasks:taskView,join:()=>joinView(joining),milestones,decisions,wins,checkins,profile,notices,orders,more,reports,config,identity,units:unitsView,plan:planView,about:aboutView,badges:badgesView,well:wellView,help:helpView,helpThread,myAgenda,myTasks}
+ const pages={spaces:spaceView,pedido:requestView,acompanhar:followView,news:newsView,queue:queueView,review:reviewView,adminCompany:adminCompanyView,siteReview:siteReviewView,site:siteView,home,agenda,clients,detail,tickets,thread,team:()=>isStartup()?startupTeam():teamView(),tasks:taskView,join:()=>joinView(joining),milestones,decisions,wins,checkins,profile,notices,orders,more,reports,config,identity,units:unitsView,plan:planView,about:aboutView,badges:badgesView,well:wellView,community:communityView,help:helpView,helpThread,myAgenda,myTasks}
  let nav=''
  if(live&&isTeam())nav=navItem('Início','home','home')+navItem('Agenda','myAgenda','date')+navItem('Tarefas','myTasks','check')+navItem('Suporte','help','chat')+navItem('Mais','more','more')
  else if(live&&isStartup()&&owner())nav=navItem('Início','home','home')+navItem('Tarefas','tasks','check')+navItem('Marcos','milestones','chart')+navItem('Agenda','agenda','date')+navItem('Clientes','clients','people',true)+navItem('Atendimento','tickets','chat',true)+moreItem()
@@ -845,6 +850,20 @@ function wellAsk(){
  },on?'Deixar de participar':'Participar')
 }
 const wellLink=()=>!well?.disponivel?'':owner()?link('Bem-estar da equipe','go','well','Faixas do mês, sem nomes'):link('Bem-estar da equipe','wellAsk','',well.participa?'Você participa':'Você não participa')
+const commKinds={enem:'ENEM',vestibulares:'Vestibulares',concursos:'Concursos',educacao:'Educação',corrida:'Corrida',academia:'Academia',produtividade:'Produtividade'},commState={analise:'Em análise',ativa:'Ativa',pausada:'Pausada'}
+const commLink=()=>!comm?'':link('Comunidade','go','community',comm.comunidade?comm.comunidade.nome+' · '+commState[comm.comunidade.status]:'Um grupo aberto com o nome da '+word(c))
+function communityView(){
+ const back=action('Voltar','go','more'),g=comm?.comunidade
+ if(!comm)return title('Comunidade','',back)+card(empty('Esta tela não está disponível.'))
+ const how=card('<ul class="plain"><li>Aparece para todas as pessoas do Altiplano, com o nome da '+h(word(c))+'.</li><li>Antes de aparecer, o Altiplano confere o nome e a descrição.</li><li>Ninguém é colocado nela: cada pessoa decide se entra.</li><li>Ela não mostra quem é da equipe ou cliente, e esta tela não lista quem participa.</li><li>Na comunidade, as pessoas veem o seu nome de usuário.</li></ul>','Como funciona')
+ if(!g)return title('Comunidade','Um grupo aberto, criado pela '+word(c)+'.',back)+grid(card(pageForm('community',field('Nome','nome','','text','required minlength="3" maxlength="40"')+select('Assunto','categoria',[['','Escolha'],...Object.entries(commKinds)])+area('Para que serve?','sobre','','required minlength="20" maxlength="300"')+hint('De 20 a 300 letras, sem link.')+select('Como as pessoas entram?','pedido',[['1','Com pedido, e você aceita'],['','Qualquer pessoa entra']],'1','')+btn('Enviar para análise')))+how,'cols')
+ const about={analise:'O Altiplano está conferindo o nome e a descrição. Até lá, só você vê.',ativa:'Já aparece na lista de comunidades.',pausada:'O Altiplano pausou a comunidade. Ninguém entra nem escreve nela.'}[g.status]
+ return title('Comunidade','Um grupo aberto, criado pela '+word(c)+'.',back)+grid(card('<div class="line"><h2>'+h(g.nome)+'</h2>'+tag(commState[g.status])+'</div><p>'+h(g.sobre)+'</p>'+note(about)+row('Assunto',commKinds[g.categoria]||'')+row('Entrada',g.pedido?'Com pedido, e você aceita':'Qualquer pessoa entra')+row('Pessoas',g.pessoas+' de '+g.cabem)+(g.pedidos?row('Pedidos para entrar',g.pedidos+' esperando'):'')+(g.empresa?'':note('O nome da '+word(c)+' não aparece enquanto ela não estiver ativa.'))+'<div class="space"></div><a class="btn" href="/#/comunidades/'+h(g.id)+'">Abrir a comunidade</a>'+hint('Abre no seu espaço pessoal. Lá você conversa, aceita pedidos e exclui.'))+how,'cols')
+}
+pageForms.community=f=>{
+ const save=async()=>{const d=Object.fromEntries(new FormData(f));comm=await rpc('empresa_comunidade_criar',{p:{...d,pedido:!!d.pedido}});settled();paint();toast('Comunidade enviada para análise')}
+ openForm(save,'Enviar para análise');f.oninput=()=>{dirty=true};f.onsubmit=e=>{e.preventDefault();run(save)}
+}
 async function newsPrefs(){
  const off=(await rpc('empresa_avisos_preferencias')).desligados
  popup('Escolher avisos',newsKinds.map(([k,t])=>check(t,'ligados',!off.includes(k),k)).join('')+hint('Vale para todas as empresas de que você participa. Sem o aviso de reservas, confira a agenda antes de sair de casa.')+note('Avisos sobre a sua conta e sobre a situação da empresa sempre chegam.'),async(_,fd)=>{
@@ -1043,7 +1062,7 @@ function moreGroups(){
  if(isClient())return grupo('Comunicados',[noticesLink()])+grupo('Seus registros',kinds().map(kindLink))+account
  if(isStartup())return startupGroups(account)
  const tools=Object.fromEntries(toolGroups.map(([t,list])=>[t,list.map(x=>x[0]).filter(has)]))
- return grupo('Agenda',tools.Agenda.map(toolLink))+grupo('Clientes',[noticesLink()])+grupo('Vendas',tools.Vendas.map(kindLink))+grupo('Operação',tools['Operação'].map(kindLink))
+ return grupo('Agenda',tools.Agenda.map(toolLink))+grupo('Clientes',[noticesLink(),commLink()])+grupo('Vendas',tools.Vendas.map(kindLink))+grupo('Operação',tools['Operação'].map(kindLink))
   +grupo('Equipe',[link('Equipe','go','team'),tasksLink(),link('Avisar a equipe','teamNotice','','Comunicado que só a equipe vê'),link('Suporte da equipe','go','help',openHelp().length+' em aberto')])+grupo('Análise',[link('Relatórios','go','reports','Resultados do mês','no-menu'),c.badges?link('Conquistas','go','badges',won()+' de '+c.badges.length):''])+account
 }
 function more(){
@@ -1432,7 +1451,7 @@ function startupTeam(){
 function startupGroups(account){
  return grupo('Startup',[link('Decisões','go','decisions','O que vocês combinaram'),link('Conquistas','go','wins','Pequenas vitórias'),link('Check-in da semana','go','checkins',myCheckin()?'Você já escreveu':'Você ainda não escreveu'),link('Perfil da startup','go','profile','Missão, visão e valores')])
   +grupo('Equipe',[link('Equipe','go','team',c.team.some(active)?1+c.team.filter(active).length+' pessoas':'Só você por enquanto')])
-  +grupo('Clientes',[link('Clientes','go','clients','','no-menu'),link('Atendimento','go','tickets',openCases().length+' em aberto','no-menu'),noticesLink()])
+  +grupo('Clientes',[link('Clientes','go','clients','','no-menu'),link('Atendimento','go','tickets',openCases().length+' em aberto','no-menu'),noticesLink(),commLink()])
   +grupo('Vendas e operação',[...['Reservas','Turmas','Chamada'].filter(has).map(toolLink),...kinds().map(kindLink)])
   +grupo('Análise',[link('Relatórios','go','reports','Resultados do mês')])+account
 }
