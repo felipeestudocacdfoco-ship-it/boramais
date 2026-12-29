@@ -1,5 +1,13 @@
-// BMB: só mostra notificações. Não guarda páginas nem intercepta pedidos.
-self.addEventListener('install', () => self.skipWaiting());
+// Mostra notificações e, sem internet, a página de aviso. Guarda só essa página: o site em si vem sempre da rede.
+const SEM_REDE = '/sem-internet.html';
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  e.waitUntil(caches.open('altiplano-sem-rede').then((c) => c.add(new Request(SEM_REDE, { cache: 'reload' }))).catch(() => {}));
+});
+self.addEventListener('fetch', (e) => {
+  if (e.request.mode !== 'navigate') return;
+  e.respondWith(fetch(e.request).catch(async () => (await caches.match(SEM_REDE)) || Response.error()));
+});
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
 // Mensagem nova com o BMB fechado. O aviso traz só quantas conversas têm novidade, nunca o texto nem quem escreveu.

@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "br.com.boramaisbrasil.altiplano",
+      "sha256_cert_fingerprints": [
+        "D1:E4:52:C9:02:51:58:7C:B5:94:4D:C3:32:39:87:EF:E7:38:C0:91:F3:DB:79:6A:84:DC:5A:70:70:6A:A1:30"
+      ]
+    }
+  }
+]
