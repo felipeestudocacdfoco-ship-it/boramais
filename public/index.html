@@ -2876,7 +2876,7 @@ function marcador(x, aoTocar) {
   return tocar(b, x, aoTocar, abre ? null : para);
 }
 function tocar(b, x, aoTocar, para) {
-  const pintar = (s) => { const linha = b.closest('.bm-ev,.bm-tar'), m = linha && $('.bm-marca', linha); if (!m) return; linha.dataset.s = m.dataset.s = s; m.replaceChildren(...[desenhoDaMarca(s)].filter(Boolean)); };
+  const pintar = (s) => { const linha = b.closest('.bm-ev,.bm-tar'), m = linha ? $('.bm-marca', linha) : b; if (linha) linha.dataset.s = s; if (m) { m.dataset.s = s; m.replaceChildren(...[desenhoDaMarca(s)].filter(Boolean)); } };
   b.addEventListener('click', async (e) => {
     e.stopPropagation();
     if (x.can_act === false) { aviso('Essa tarefa está com outra pessoa.', true); return; }
