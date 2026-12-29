@@ -4055,7 +4055,7 @@ function trocarEspaco() {
   const rosto = (x) => (x.logotipo ? h('img', { class: 'logo-empresa', src: x.logotipo, alt: '' }) : h('span', { class: 'letra-empresa', 'aria-hidden': 'true' }, x.nome.slice(0, 2).toUpperCase()));
   const j = janela('Trocar de espaço', h('div', {},
     h('button', { class: 'espaco', type: 'button', 'aria-current': 'true', onclick: () => { j.fechar(); ir('perfil'); } }, carinha(eu.username, 38), h('span', {}, h('strong', {}, 'Pessoal'), h('small', {}, '@' + eu.username + ' · ver perfil')), h('small', {}, 'Você está aqui')),
-    [espacos.dados.empresa, ...espacos.dados.vinculos].filter((x) => x && x.papel !== 'convite').map((x) => h('button', { class: 'espaco', type: 'button', onclick: () => { j.fechar(); abrirEmpresa('abrir/' + x.id); } }, rosto(x), h('span', {}, h('strong', {}, x.nome), h('small', {}, papel(x) + (x.status === 'suspended' ? ' · Suspensa' : ''))), iconeConfig('seta', 18)))));
+    [espacos.dados.empresa, ...espacos.dados.vinculos].filter((x) => x && x.papel !== 'convite').map((x) => h('button', { class: 'espaco', type: 'button', onclick: () => abrirEmpresa('abrir/' + x.id) }, rosto(x), h('span', {}, h('strong', {}, x.nome), h('small', {}, papel(x) + (x.status === 'suspended' ? ' · Suspensa' : ''))), iconeConfig('seta', 18)))));
 }
 
 const modulos = () => (window.BMBModulos ? [['meudia', 'Minha Casa'], ['grupos', 'Grupos'], ['tarefas', 'Tarefas'], ['agenda', 'Agenda']] : []);
