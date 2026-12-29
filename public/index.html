@@ -4020,7 +4020,7 @@ function paginaConfirmar(el) {
   const codigo = h('input', { type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 14, required: true, class: 'codigo-email' }), c = campo('Código do e-mail', codigo), b = h('button', { class: 'btn verde cheio', type: 'submit' }, 'Entrar');
   codigo.addEventListener('input', () => { codigo.value = codigo.value.replace(/\D/g, '').slice(0, 10); });
   const f = h('form', { class: 'grid gap-4', novalidate: true },
-    h('p', {}, 'Mandamos um código para ', h('strong', { class: 'wrap-anywhere' }, email), '. Digite aqui para entrar.'),
+    h('p', {}, 'Mandamos um código para ', h('strong', { class: 'wrap-anywhere' }, email), '. Digite aqui para entrar. Se o e-mail trouxer só um link, toque nele.'),
     h('p', { class: 'aviso-spam' }, h('strong', {}, 'O e-mail pode cair no spam.'), ' Se não estiver na caixa de entrada, abra a pasta Spam do Gmail.'),
     c, b, reenviar(email),
     h('p', { class: 'text-center suave' }, 'Já tinha conta com esse e-mail? ', h('a', { href: '#/entrar' }, 'Entrar')),
