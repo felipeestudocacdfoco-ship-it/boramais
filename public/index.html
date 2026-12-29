@@ -6630,13 +6630,102 @@ function editarPerfil() {
     j.fechar(); aviso('Perfil salvo.'); navegar();
   }); });
 }
-function excluirConta() {
-  formulario('Excluir Minha Conta', 'Para confirmar, escreva EXCLUIR', h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'characters', required: true }), 'Tudo é apagado agora e não volta. O número de Fundador também se perde.', 'Excluir para sempre', async (v, j) => {
+function apagarConta(recado) {
+  formulario('Excluir Minha Conta', 'Para confirmar, escreva EXCLUIR', h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'characters', required: true }), (recado ? recado + ' ' : '') + 'Tudo é apagado agora e não volta. O número de Fundador também se perde.', 'Excluir para sempre', async (v, j) => {
     if (v.toUpperCase() !== 'EXCLUIR') throw new Error('Escreva EXCLUIR para confirmar.');
     if (!await comSenha(() => rpc('delete_my_account'))) return;
     limparAparelho();
     j.fechar(); await sair(true); ir('mural'); aviso('Sua conta e seus dados foram apagados.');
   }, true);
+}
+// Quem é titular de empresa encerra ou transfere antes. Sem as funções da empresa no banco, a exclusão segue como sempre: o servidor decide.
+async function excluirConta(ev) {
+  let s = { situacao: 'livre' };
+  const pedir = async () => { try { s = await rpc('conta_exclusao_estado') || s; } catch { /* banco sem modo empresa */ } };
+  if (ev?.currentTarget) await ocupar(ev.currentTarget, pedir); else await pedir();
+  const nome = s.empresa;
+  if (s.situacao === 'livre') return apagarConta();
+  if (s.situacao === 'pedido') return apagarConta('Seu pedido de empresa também será apagado.');
+  if (s.situacao === 'encerrada') return apagarConta(`${nome} está encerrada. Se você apagar a conta, a empresa não poderá ser reaberta.`);
+  const ligar = (t, para, classe) => h('button', { class: 'btn cheio ' + (classe || ''), type: 'button', onclick: () => { j.fechar(); ir(para); } }, t);
+  const casos = {
+    aberta: [`Você é titular de ${nome}. Para apagar sua conta, encerre a empresa ou passe-a para outra pessoa.`,
+      ligar('Transferir empresa', 'titular/transferir'), ligar('Encerrar empresa', 'titular/encerrar', 'perigo')],
+    transferencia: [s.troca?.status === 'confirmado' ? `A transferência de ${nome} para @${s.troca.sucessor} aguarda a aprovação do Altiplano.` : `A transferência de ${nome} aguarda a resposta de @${s.troca?.sucessor}.`,
+      h('p', { class: 'suave' }, 'Você poderá apagar a conta quando ela terminar.'), ligar('Ver a transferência', 'titular/transferir')],
+    suspensa: [`${nome} está suspensa. Fale com o suporte para encerrá-la e apagar sua conta.`, h('a', { class: 'btn verde cheio', href: 'mailto:' + CONTATO }, 'Falar com o suporte')],
+  };
+  const [texto, ...resto] = casos[s.situacao] || casos.aberta;
+  const j = janela('Antes de excluir a conta', h('div', { class: 'grid gap-3' }, h('p', {}, texto), resto));
+}
+
+/* ---------- titular de empresa: encerrar e transferir ---------- */
+// Os erros "CAMPO:x" do servidor aparecem embaixo do campo x.
+function fichaTitular(campos, sim, enviar, perigo) {
+  const b = h('button', { class: `btn ${perigo ? 'perigo' : 'verde'} cheio`, type: 'submit' }, sim), f = h('form', { class: 'grid gap-4', novalidate: true }, Object.values(campos).map((c) => c.el), b);
+  f.addEventListener('submit', (e) => { e.preventDefault(); ocupar(b, async () => {
+    try { await enviar(Object.fromEntries(Object.entries(campos).map(([k, c]) => [k, c.entrada.value.trim()]))); }
+    catch (x) { const c = campos[(x.dica || '').replace('CAMPO:', '')]; if (!c) throw x; c.el.erro(x.message); c.entrada.focus(); }
+  }); });
+  return f;
+}
+const campoTitular = (rotulo, entrada, dica) => ({ entrada, el: campo(rotulo, entrada, dica) });
+const cartaoTitular = (titulo, ...f) => h('section', { class: 'cartao grid gap-3' }, h('h2', {}, titulo), f);
+
+async function paginaTitular(el, parte) {
+  const voltar = h('a', { class: 'suave', href: '#/perfil' }, 'Voltar ao perfil');
+  const tela = (titulo, ...f) => troca(el, h('div', { class: 'max-w-xl mx-auto grid gap-4' }, h('div', { class: 'no-topo' }, h('h1', {}, titulo)), f, voltar));
+  if (parte === 'encerrar') return telaEncerrar(tela);
+  if (parte === 'transferir') return telaTransferir(tela);
+  return telaConvites(tela);
+}
+
+async function telaEncerrar(tela) {
+  const abrir = () => telaEncerrar(tela), e = await rpc('empresa_atual');
+  if (!e) return tela('Encerrar empresa', cartaoTitular('Você não é titular de uma empresa'));
+  if (e.status === 'closed') return tela('Empresa encerrada', cartaoTitular(e.nome, h('p', {}, 'A equipe e os clientes já não têm acesso. Os horários futuros foram cancelados.'),
+    h('p', { class: 'suave' }, 'Para reabrir, fale com o Altiplano antes de apagar sua conta.'), botao('Voltar ao perfil', () => ir('perfil'), 'cheio'), h('button', { class: 'btn perigo cheio', type: 'button', onclick: excluirConta }, 'Apagar minha conta')));
+  if (e.status === 'suspended') return tela('Encerrar empresa', cartaoTitular(`${e.nome} está suspensa`, h('p', {}, 'Fale com o suporte para encerrá-la.'), h('a', { class: 'btn verde cheio', href: 'mailto:' + CONTATO }, 'Falar com o suporte')));
+  const p = await rpc('empresa_pendencias');
+  const itens = [[p.equipe, 'pessoa da equipe', 'pessoas da equipe'], [p.clientes, 'cliente', 'clientes'], [p.horarios_futuros, 'horário futuro', 'horários futuros'], [p.atendimentos_abertos, 'atendimento aberto', 'atendimentos abertos'], [p.tarefas_abertas, 'tarefa aberta', 'tarefas abertas'], [p.registros_abertos, 'registro aberto', 'registros abertos']].filter(([n]) => n > 0);
+  const afetados = itens.length > 0 && cartaoTitular('O que será afetado', h('ul', { class: 'grid gap-1' }, itens.map(([n, um, varios]) => h('li', {}, plural(n, um, varios)))), h('p', { class: 'suave' }, 'Equipe e clientes com conta no Altiplano recebem um aviso no app.'));
+  const area = (max) => h('textarea', { maxlength: max, rows: 3, required: true });
+  if (p.horarios_futuros > 0) return tela(`Encerrar ${e.nome}`, afetados, cartaoTitular('Primeiro, cancele os horários futuros', h('p', {}, `Há ${plural(p.horarios_futuros, 'horário marcado', 'horários marcados')}. Quem tem reserva recebe um aviso com o motivo.`),
+    fichaTitular({ motivo: campoTitular('Motivo para mostrar aos clientes', area(220)) }, p.horarios_futuros === 1 ? 'Cancelar o horário' : 'Cancelar todos os horários', async (v) => {
+      if (!await confirmar('Cancelar os horários?', 'As reservas são perdidas. Não dá para desfazer.', 'Cancelar horários', true)) return;
+      await rpc('empresa_horarios_cancelar', { p_motivo: v.motivo, p_versao: e.versao }); aviso('Horários cancelados.'); await abrir();
+    }, true)));
+  tela(`Encerrar ${e.nome}`, afetados, cartaoTitular('Confirmar o encerramento',
+    h('ul', { class: 'grid gap-1 list-disc pl-5' }, ['A equipe e os clientes perdem o acesso na hora.', 'Os dados pessoais de cada um no Altiplano não mudam.', 'Você não poderá abrir outra empresa com esta conta.', 'Só o Altiplano pode reabrir a empresa, enquanto você tiver conta.'].map((t) => h('li', {}, t))),
+    fichaTitular({ motivo: campoTitular('Motivo', area(300)), confirmacao: campoTitular(`Para confirmar, escreva ${e.nome}`, h('input', { type: 'text', autocomplete: 'off', required: true })) }, 'Encerrar empresa', async (v) => {
+      await rpc('empresa_encerrar', { p_motivo: v.motivo, p_confirmacao: v.confirmacao, p_versao: e.versao }); aviso('Empresa encerrada.'); await abrir();
+    }, true)));
+}
+
+async function telaTransferir(tela) {
+  const abrir = () => telaTransferir(tela), e = await rpc('empresa_atual');
+  if (!e) return tela('Transferir empresa', cartaoTitular('Você não é titular de uma empresa', h('p', { class: 'suave' }, 'Se a transferência terminou, você já pode apagar sua conta.'), h('button', { class: 'btn cheio', type: 'button', onclick: excluirConta }, 'Apagar minha conta')));
+  const { minha_empresa: t } = await rpc('empresa_titularidade_atual');
+  if (t) return tela(`Transferir ${e.nome}`, cartaoTitular(t.status === 'confirmado' ? 'Aguardando o Altiplano' : `Aguardando @${t.sucessor}`,
+    h('p', {}, t.status === 'confirmado' ? `@${t.sucessor} aceitou. Quando o Altiplano aprovar, você perde o acesso à empresa e poderá apagar sua conta.` : `O convite vale até ${new Date(t.expira_em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}. Até lá, você continua titular.`),
+    botao('Cancelar transferência', async () => { if (!await confirmar('Cancelar a transferência?', 'Você continua titular da empresa.', 'Cancelar transferência', true)) return; await rpc('empresa_titularidade_recusar', { p_id: t.id }); aviso('Transferência cancelada.'); await abrir(); }, 'perigo cheio')));
+  if (!['approved', 'active', 'paused'].includes(e.status)) return tela('Transferir empresa', cartaoTitular(e.nome, h('p', {}, e.status === 'closed' ? 'A empresa está encerrada e não pode ser transferida.' : 'A empresa está suspensa. Fale com o suporte.')));
+  const chave = crypto.randomUUID();
+  tela(`Transferir ${e.nome}`, cartaoTitular('Como funciona', h('ol', { class: 'grid gap-1 list-decimal pl-5' }, ['A pessoa recebe um convite no app e responde em até 7 dias.', 'O Altiplano aprova a troca.', 'Ela assume a empresa, com equipe, clientes e agenda. Você perde o acesso na hora.', 'Seus dados pessoais não passam para ela.'].map((x) => h('li', {}, x)))),
+    cartaoTitular('Quem vai assumir', fichaTitular({ sucessor: campoTitular('O @ da pessoa', h('input', { type: 'text', maxlength: 21, required: true, autocapitalize: 'none', autocomplete: 'off', spellcheck: 'false', placeholder: '@nome' }), 'Ela não pode ter outra empresa nem um pedido em análise.'), motivo: campoTitular('Motivo (opcional)', h('textarea', { maxlength: 300, rows: 2 })) }, 'Enviar convite', async (v) => {
+      await rpc('empresa_titularidade_indicar', { p_sucessor: v.sucessor, p_motivo: v.motivo, p_idempotency_key: chave }); aviso('Convite enviado.'); await abrir();
+    })));
+}
+
+// convites para assumir uma empresa
+async function telaConvites(tela) {
+  const abrir = () => telaConvites(tela), { recebidas } = await rpc('empresa_titularidade_atual');
+  tela('Convites para assumir empresa', recebidas.length ? recebidas.map((t) => cartaoTitular(t.empresa, h('p', {}, `@${t.titular} quer passar esta empresa para você.`), t.motivo && h('p', { class: 'suave' }, `Motivo: ${t.motivo}`),
+    t.status === 'confirmado' ? h('p', {}, 'Você aceitou. Falta a aprovação do Altiplano.') : [
+      h('ul', { class: 'grid gap-1 list-disc pl-5' }, ['Você vira o responsável pela empresa, com a equipe, os clientes e a agenda.', `@${t.titular} perde o acesso quando a troca for aprovada.`, 'Cada pessoa pode ser titular de uma empresa só.'].map((x) => h('li', {}, x))),
+      fichaTitular({ contato: campoTitular('Seu contato profissional', h('input', { type: 'text', maxlength: 110, required: true }), 'Só a administração do Altiplano vê.') }, 'Aceitar', async (v) => { await rpc('empresa_titularidade_confirmar', { p_id: t.id, p_contato: v.contato }); aviso('Convite aceito.'); await abrir(); })],
+    botao(t.status === 'confirmado' ? 'Desistir' : 'Recusar', async () => { if (!await confirmar('Recusar a empresa?', 'O titular atual continua responsável por ela.', 'Recusar', true)) return; await rpc('empresa_titularidade_recusar', { p_id: t.id }); aviso('Convite recusado.'); await abrir(); }, 'cheio')))
+    : cartaoTitular('Nenhum convite aberto'));
 }
 
 /* ---------- entrar, criar conta e senha ---------- */
@@ -7293,7 +7382,7 @@ function ligarCadeados() {
 const tocouCadeado = (e) => { const x = vigiaCadeados && e.target.closest?.('[data-trava]'); if (!x || (e.type === 'keydown' && (!x.dataset.travaPapel || !['Enter', ' '].includes(e.key)))) return; e.preventDefault(); e.stopImmediatePropagation(); avisarPlano(x.dataset.trava, x.dataset.nota); };
 document.addEventListener('click', tocouCadeado, true); document.addEventListener('keydown', tocouCadeado, true);
 
-const PAGINAS = { progresso: paginaProgresso, planejador: paginaPlanejador, prova: paginaProva, cartoes: paginaCartoes, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, confirmar: paginaConfirmar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
+const PAGINAS = { progresso: paginaProgresso, planejador: paginaPlanejador, prova: paginaProva, cartoes: paginaCartoes, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, titular: paginaTitular, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, confirmar: paginaConfirmar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
 PAGINAS.matriz = paginaMatriz;
 
 /* ---------- partida ---------- */
