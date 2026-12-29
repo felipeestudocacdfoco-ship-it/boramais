@@ -4,7 +4,16 @@ self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(caches.open('altiplano-sem-rede').then((c) => c.add(new Request(SEM_REDE, { cache: 'reload' }))).catch(() => {}));
 });
+// Texto ou link que a pessoa compartilhou de outro app: fica só no aparelho, sem passar pela rede, até ela escolher o que fazer em #/receber.
+async function recebido(pedido) {
+  try {
+    const f = await pedido.formData(), pega = (k) => String(f.get(k) || '').slice(0, 2000);
+    await (await caches.open('altiplano-recebido')).put('/recebido', new Response(JSON.stringify({ titulo: pega('titulo'), texto: pega('texto'), link: pega('link'), em: Date.now() })));
+  } catch { /* sem armazenamento: abre a tela vazia */ }
+  return Response.redirect('/#/receber', 303);
+}
 self.addEventListener('fetch', (e) => {
+  if (e.request.method === 'POST' && new URL(e.request.url).pathname === '/receber') { e.respondWith(recebido(e.request)); return; }
   if (e.request.mode !== 'navigate') return;
   e.respondWith(fetch(e.request).catch(async () => (await caches.match(SEM_REDE)) || Response.error()));
 });
