@@ -304,5 +304,21 @@ window.BMBFerramentas = (app) => {
     troca(corpo, c, h('div', { class: 'grid grid-cols-2 gap-3' }, campo('Mostrar', tipo), campo('Cor', cor)), escolhas, h('div', { class: 'grid gap-2' }, botao('Compartilhar', async () => { const f = await arquivo(); if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (e) { if (e.name !== 'AbortError') throw e; } } else await salvar(); }, 'verde cheio'), botao('Salvar a imagem', salvar, 'cheio')), h('p', { class: 'suave mini' }, 'A imagem é feita no seu aparelho. Só vê quem você escolher.')); return null;
   };
 
+  /* ---------- convite de amigos ---------- */
+  telas.convidar = async (el) => {
+    const corpo = await abrir(el, 'Convidar amigos', 'config', 'convites'); if (!corpo) return null; let r = await rpc('referral_mine'); const link = () => `${location.origin}${location.pathname}#/c/${r.codigo}`;
+    const missao = (nome, n) => { const i = h('i', {}); i.style.width = Math.min(100, porcento(r.firmes, n)) + '%'; return h('li', { class: 'block!' }, h('div', { class: 'flex justify-between gap-3' }, h('span', {}, nome), h('span', { class: 'num' }, r.firmes >= n ? 'Feito' : `${r.firmes} de ${n}`)), h('div', { class: 'pg-tempo', 'aria-hidden': 'true' }, i)); };
+    const pintar = () => troca(corpo, h('section', { class: 'cartao text-center grid gap-3' }, h('p', { class: 'suave' }, 'Seu código de convite'), h('p', { class: 'fe-codigo num' }, r.codigo), botao(navigator.share ? 'Compartilhar o convite' : 'Copiar o convite', () => copiar(link()), 'verde cheio')),
+      blocoConfig('Seus convites', h('ul', { class: 'pg-totais mt-2' }, h('li', {}, h('span', { class: 'suave' }, 'Criaram a conta'), h('strong', { class: 'num' }, String(r.entraram))), h('li', {}, h('span', { class: 'suave' }, 'Já fizeram 3 dias de check-in'), h('strong', { class: 'num' }, String(r.firmes)))), h('p', { class: 'suave mini mt-2' }, 'Você vê só os números. Quem entrou não aparece aqui.')),
+      blocoConfig('Missões', h('p', { class: 'suave mini mt-1' }, 'Contam quando a pessoa faz check-in em 3 dias.'), lista([missao('Trazer 1 amigo', 1), missao('Trazer 3 amigos', 3)])),
+      r.dias != null && blocoConfig('Dias de Plus', h('p', { class: 'mt-1' }, r.plus_ate ? `Seu Plus por convite vale até ${dataHora(r.plus_ate)}.` : r.dias ? `Você tem ${plural(r.dias, 'dia guardado', 'dias guardados')}.` : 'Cada amigo que faz 3 dias de check-in vale 7 dias de Plus, até 4 amigos por mês.'), r.dias > 0 && r.pode_usar && botao(`Usar ${plural(r.dias, 'dia', 'dias')} agora`, async () => { if (!await confirmar('Usar os dias de Plus?', 'Eles começam a contar agora e não param.', 'Usar')) return; r = await rpc('referral_use'); await lerAssinatura().catch(() => {}); aviso('Plus liberado.'); pintar(); }, 'verde mt-3')));
+    pintar(); return null;
+  };
+  telas.c = async (el, codigo) => {   // quem abre o convite. O código só fica no aparelho se a pessoa tocar para criar a conta
+    const c = (codigo || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 12).toUpperCase(), corpo = h('div', { class: 'max-w-md mx-auto grid gap-3 sob-topo' }); troca(el, corpo);
+    troca(corpo, h('section', { class: 'cartao text-center' }, h('h1', { class: 'text-2xl' }, 'Você foi convidado para o Altiplano'), h('p', { class: 'suave mt-2' }, 'Rotina, estudos, treinos e hábitos em um lugar só.'), eu ? [h('p', { class: 'mt-3' }, 'O convite vale para conta criada há até 7 dias.'), botao('Usar o convite', async () => { const r = await rpc('referral_redeem', { p_code: c }); if (r.erro) throw new Error(r.erro); aviso('Convite registrado.'); ir(inicio()); }, 'verde mt-4')]
+      : [botao('Criar minha conta', () => { try { localStorage.setItem('altiplano.indicado', JSON.stringify({ c, t: Date.now() })); } catch { /* sem armazenamento: segue sem o convite */ } ir('criar'); }, 'verde mt-4'), h('p', { class: 'suave mini mt-3' }, 'Quem convidou vê que mais uma pessoa entrou, mas não vê que foi você.')])); return null;
+  };
+
   return telas;
 };

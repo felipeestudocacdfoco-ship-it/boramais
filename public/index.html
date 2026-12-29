@@ -1527,6 +1527,7 @@ async function paginaConfig(el, parte) {
 }
 
 async function convidarAmigos() {
+  if (temFerramenta('convites')) return ir('convidar');
   const link = 'https://boramaisbrasil.com.br', texto = 'Vem somar pontos para o seu estado no Altiplano: ' + link;
   if (navigator.share) return navigator.share({ text: texto }).catch(() => {});
   await navigator.clipboard.writeText(texto).catch(() => { throw new Error('Não deu para copiar. O endereço é ' + link); });
@@ -3964,7 +3965,14 @@ async function carregarEu() {
   try { novo = await rpc('get_me'); acertar(novo.agora); } catch (e) { if (e.dica === 'SUSPENSA') aviso(e.message, true); }
   if (sessao?.user?.id !== dono) return; // a conta mudou no caminho: quem entrou carrega a própria
   eu = novo; desenharTopo(); lerTour();
-  if (eu) { pintarRecado(eu.recado); planoVindo = lerAssinatura().catch(() => {}); recuperarCompras().catch(() => {}); }
+  if (eu) { pintarRecado(eu.recado); planoVindo = lerAssinatura().catch(() => {}); recuperarCompras().catch(() => {}); usarIndicado(); }
+}
+// convite que a pessoa abriu antes de criar a conta (ver telas.c em ferramentas.js). O nome não começa com bmb. para não contar como aparelho já usado
+async function usarIndicado() {
+  let x; try { x = JSON.parse(localStorage.getItem('altiplano.indicado')); } catch { x = null; } if (!x) return;
+  const tirar = () => { try { localStorage.removeItem('altiplano.indicado'); } catch { /* sem armazenamento */ } };
+  if (!(Date.now() - x.t < 7 * 864e5)) return tirar();
+  try { await rpc('referral_redeem', { p_code: x.c }); tirar(); } catch (e) { if (e.dica) tirar(); }
 }
 const limparAparelho = () => { try { for (const k of Object.keys(sessionStorage)) if (k.startsWith('altiplano:')) sessionStorage.removeItem(k); for (const k of Object.keys(localStorage)) if (k.startsWith('bmb.mod.')) localStorage.removeItem(k); } catch { /* sem armazenamento */ } };
 async function sair(calado) {
@@ -4216,7 +4224,7 @@ async function navegar() {
   if (ponto > 0 && minha === vez) voltarAoPonto(ponto, minha);
   async function abrir(nome, args) {
     limpar?.(); limpar = null; soltarTrilha?.(); soltarTrilha = null; soltarDica(); if (tour) tour.festa = false;
-    const publico = ['mural', 'planos', 'ajuda', 'entrar', 'criar', 'confirmar', 'recuperar', 'p'].includes(nome);
+    const publico = ['mural', 'planos', 'ajuda', 'entrar', 'criar', 'confirmar', 'recuperar', 'p', 'c'].includes(nome);
     if (!publico && !eu && manutencao) { desenharTopo(); return void troca(el, h('div', { class: 'cartao text-center' }, h('p', { class: 'mb-4' }, manutencao), botao('Tentar de novo', async () => { await carregarEu(); await navegar(); }))); }
     if (!publico && !eu) { if (nome !== 'nova-senha') { guardar('volta', location.hash.slice(2)); } nome = 'entrar'; args = []; }
     if (nome === 'empresa' && eu) { location.replace('/empresa/'); return; }
@@ -7642,7 +7650,7 @@ async function paginaNotas(el, parte, id) {
 }
 /* ---------- ferramentas.js: só baixa quando a pessoa abre uma tela dela ---------- */
 Object.assign(DESENHOS, { salas: 'M4 21V4h11v17M15 7h5v14M2 21h20M11.500 12.500v.01', simulados: 'M9 4h6v3H9zM9 5.500H6V20h12V5.500h-3M9 12l1.500 1.500L13.500 10.500M9 17h6' });
-Object.assign(NOMES_TELA, { simulados: 'Simulados', redacao: 'Redação', salas: 'Salas de estudo', arquivos: 'Trazer e levar', resumo: 'Resumo', p: 'Perfil público', pagina: 'Página pública', cartao: 'Cartão para compartilhar' }); DENTRO_DE.pagina = DENTRO_DE.cartao = DENTRO_DE.resumo = DENTRO_DE.arquivos = DENTRO_DE.salas = DENTRO_DE.simulados = DENTRO_DE.redacao = 3;
+Object.assign(NOMES_TELA, { simulados: 'Simulados', redacao: 'Redação', salas: 'Salas de estudo', arquivos: 'Trazer e levar', resumo: 'Resumo', p: 'Perfil público', pagina: 'Página pública', cartao: 'Cartão para compartilhar', convidar: 'Convidar amigos', c: 'Convite' }); DENTRO_DE.convidar = DENTRO_DE.pagina = DENTRO_DE.cartao = DENTRO_DE.resumo = DENTRO_DE.arquivos = DENTRO_DE.salas = DENTRO_DE.simulados = DENTRO_DE.redacao = 3;
 let ferramentas = null, tentouFerr = 0;
 const copiarOuMandar = async (t) => { if (navigator.share) return navigator.share({ url: t }).catch(() => {}); await navigator.clipboard.writeText(t).catch(() => { throw new Error('Não deu para copiar. O endereço é ' + t); }); aviso('Endereço copiado.'); };
 const telaFerramenta = (nome) => async (el, ...args) => {
@@ -7946,7 +7954,7 @@ document.addEventListener('click', tocouCadeado, true); document.addEventListene
 
 const PAGINAS = { notas: paginaNotas, progresso: paginaProgresso, planejador: paginaPlanejador, prova: paginaProva, cartoes: paginaCartoes, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, titular: paginaTitular, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, confirmar: paginaConfirmar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
 PAGINAS.matriz = paginaMatriz;
-for (const nome of ['simulados', 'redacao', 'salas', 'arquivos', 'resumo', 'p', 'pagina', 'cartao']) PAGINAS[nome] = telaFerramenta(nome);
+for (const nome of ['simulados', 'redacao', 'salas', 'arquivos', 'resumo', 'p', 'c', 'pagina', 'cartao', 'convidar']) PAGINAS[nome] = telaFerramenta(nome);
 
 /* ---------- partida ---------- */
 let CONFIG = {};
