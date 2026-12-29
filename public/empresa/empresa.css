@@ -95,3 +95,5 @@ details.setup{padding-block:6px}
 .top .wrap{position:relative}.more-menu{position:absolute;z-index:9;top:100%;left:28px;right:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:8px;max-height:70vh;overflow:auto;padding:12px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:0 0 16px 16px;box-shadow:0 14px 40px #0c261b33}
 .more-menu .card{border:0;padding:8px}.more-menu h2{font-size:.84rem;letter-spacing:0;color:var(--sub);margin-bottom:6px}.more-menu .stack{gap:2px}.more-menu .listbtn{border-color:transparent;padding:9px 10px}.more-menu .listbtn>svg{display:none}
 .line.tool{flex-wrap:nowrap}.line.tool>div:first-child{flex:1 1 0}.line.tool .tag{flex:none}h3.eyebrow{margin:18px 0 0}.check .hint{margin-top:2px}
+.plain{margin:0;padding-left:20px}.plain li{margin-bottom:7px}
+dialog .grid:has(.plain){grid-template-columns:minmax(0,1fr)}
