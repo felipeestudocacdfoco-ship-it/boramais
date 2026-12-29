@@ -284,11 +284,16 @@ dialog .comentar{position:sticky;bottom:0}
 @media(min-width:760px){.painel{grid-template-columns:180px minmax(0,1fr);gap:32px}.painel-menu{flex-direction:column;overflow:visible;margin:0;padding:0}}
 .planos{max-width:1040px;margin:0 auto}
 .planos-topo{display:grid;gap:12px;padding:20px 0 12px;max-width:38rem}
-.planos-topo h2{font-size:clamp(1.875rem,1.4rem + 2.4vw,2.75rem);line-height:1.12;text-wrap:balance}
+.planos-topo h2{font-size:clamp(1.75rem,1.3rem + 2.2vw,2.5rem);line-height:1.15}
 .planos-topo p{font-size:1.0625rem}
 .planos-cartoes{display:grid;gap:12px}
 .plano{display:flex;flex-direction:column;gap:8px}
-.plano h3{font-family:"Bodoni Moda",Didot,Georgia,serif;font-weight:500;font-size:1.375rem}
+/* Pedido do Felipe em 29/12/2026: letra mais firme nos planos. Títulos em Inter; a Bodoni fica na marca */
+.planos :is(h1,h2,h3),.janela-plano h2,.tabela-planos .assunto th{font-family:inherit;font-weight:650;letter-spacing:-.015em;text-wrap:balance}
+.janela-plano h2{font-size:1.25rem;line-height:1.3}
+.planos .planos-topo h2{font-weight:700;letter-spacing:-.028em}
+.plano h3{font-size:1.25rem}
+.planos .preco,.comprar-aqui .num{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .plano .acao{margin-top:auto;padding-top:10px}
 .cartao.plano.atual{border:2px solid var(--green-text);outline-offset:3px}
 .plano-fundador{display:grid;gap:10px;justify-items:start;border-color:var(--gold)!important}
@@ -308,7 +313,7 @@ dialog .comentar{position:sticky;bottom:0}
 .tabela-planos tr{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,52px);align-items:center;min-height:48px;padding:8px 0;border-top:1px solid var(--line)}
 .tabela-planos .assunto{border:0}
 .tabela-planos th{font-weight:400;text-align:left;padding-right:8px}
-.tabela-planos .assunto th{font-family:"Bodoni Moda",Didot,Georgia,serif;font-weight:500;font-size:1.1875rem}
+.tabela-planos .assunto th{font-size:1.0625rem}
 .tabela-planos .nomes{grid-column:2/5;display:grid;grid-template-columns:repeat(3,1fr);font-size:.8125rem;font-weight:600;text-align:center}
 .tabela-planos td:not(.nomes){display:grid;place-items:center;text-align:center;font-size:.875rem;font-weight:600;line-height:1.2}
 .tabela-planos .tem{color:var(--green-text)}
@@ -970,7 +975,7 @@ function explicarPlano(texto) {
   recusaPlano = texto; setTimeout(() => { recusaPlano = ''; }, 1500);
   const plano = /faz parte do (Plus|Max)/.exec(texto)?.[1], venda = h('span', { role: 'status' }), ids = plano ? [plano.toLowerCase()] : meuEstado()?.plano === 'plus' ? ['max'] : meuEstado()?.plano === 'max' ? [] : ['plus', 'max'];
   const j = janela(plano ? `Recurso do ${plano}` : 'Limite do seu plano', h('div', {}, h('p', { class: 'suave mb-4' }, texto, ' ', venda), comprarAqui(ids, { fim: () => j.fechar() }), h('div', { class: 'flex gap-2 justify-end flex-wrap mt-4' },
-    h('button', { class: 'btn', type: 'button', onclick: () => j.fechar() }, 'Agora não'), h('button', { class: 'btn', type: 'button', autofocus: true, onclick: () => { j.fechar(); ir('planos'); } }, 'Ver planos'))));
+    h('button', { class: 'btn', type: 'button', onclick: () => j.fechar() }, 'Agora não'), h('button', { class: 'btn', type: 'button', autofocus: true, onclick: () => { j.fechar(); ir('planos'); } }, 'Ver planos'))), { classe: 'janela-plano' });
   if (plano) lerOfertas().then((o) => { venda.textContent = aVenda(o.venda, plano.toLowerCase()) ? 'Assine para desbloquear.' : `A assinatura do ${plano} ainda não abriu.`; }, () => {});
 }
 
@@ -1047,11 +1052,11 @@ function janelasDoTeste(s) {
   if (n > 3 && !preferencia(oi)) {
     preferir(oi, 1);
     const j = janela(`Você tem ${plural(n, 'dia', 'dias')} de Max grátis`, h('div', {}, h('p', {}, `Aproveite tudo: ${emLista(recursosDoTeste())}. Sem cartão.`), h('p', { class: 'suave mt-2 mb-5' }, 'Depois, sua conta volta para o Free. Você decide se quer continuar.'),
-      h('button', { class: 'btn verde cheio', type: 'button', autofocus: true, onclick: () => { j.fechar(); ir('meudia'); } }, 'Começar')));
+      h('button', { class: 'btn verde cheio', type: 'button', autofocus: true, onclick: () => { j.fechar(); ir('meudia'); } }, 'Começar')), { classe: 'janela-plano' });
   } else if (testeAcabou(s) && !preferencia(fim)) {
     preferir(fim, 1);
     const j = janela('Seu teste do Max acabou', h('div', {}, h('p', {}, `Você voltou para o Free. Quer continuar com ${emLista(recursosDoTeste())}?`), h('p', { class: 'suave mt-2 mb-5' }, 'O que você registrou continua guardado.'),
-      comprarAqui(['plus', 'max'], { fim: () => j.fechar() }), h('button', { class: 'btn cheio mt-4', type: 'button', autofocus: true, onclick: () => j.fechar() }, 'Continuar no Free')));
+      comprarAqui(['plus', 'max'], { fim: () => j.fechar() }), h('button', { class: 'btn cheio mt-4', type: 'button', autofocus: true, onclick: () => j.fechar() }, 'Continuar no Free')), { classe: 'janela-plano' });
   }
 }
 
@@ -1127,7 +1132,7 @@ async function assinar(p, ciclo, preco) {
   }
   const cancelar = 'Você cancela quando quiser na Google Play, sem multa, e usa até o fim do período pago. Nos primeiros 7 dias, pode desistir e receber o dinheiro de volta: escreva para ' + CONTATO + '.';
   if (!await confirmar(a ? `Mudar para o ${nomeCurto(p)} ${CICLOS[ciclo][0]}?` : `Assinar o ${nomeCurto(p)} ${CICLOS[ciclo][0]}`,
-    h('span', {}, a ? `Você paga ${preco.texto} agora. O tempo que ainda não usou da assinatura atual é somado ao novo período. Depois, ${preco.texto} ${sempre}, até você cancelar.` : `${preco.texto} ${por}. A assinatura renova sozinha ${sempre}, até você cancelar.`, h('br'), h('br'), cancelar, h('br'), h('br'), 'O pagamento é feito pelo Google Play.'), 'Continuar para o Google Play')) return false;
+    h('span', {}, a ? `Você paga ${preco.texto} agora. O tempo que ainda não usou da assinatura atual é somado ao novo período. Depois, ${preco.texto} ${sempre}, até você cancelar.` : `${preco.texto} ${por}. A assinatura renova sozinha ${sempre}, até você cancelar.`, h('br'), h('br'), cancelar, h('br'), h('br'), 'O pagamento é feito pelo Google Play.'), 'Continuar para o Google Play', false, 'janela-plano')) return false;
   const entregue = await comprar(codigo, extra);
   if (entregue) { await lerAssinatura(); aviso(a ? 'Plano atualizado.' : `Boas-vindas ao ${nomeCurto(p)}.`); }
   if (entregue || partes()[0] === 'planos') await navegar(); // desistiu dentro de um aviso: a tela fica como estava
@@ -2842,11 +2847,11 @@ function janela(titulo, corpo, opcoes = {}) {
   return { el: d, fechar };
 }
 // pergunta sim/não; devolve true ou false
-const confirmar = (titulo, texto, sim, perigo) => new Promise((ok) => {
+const confirmar = (titulo, texto, sim, perigo, classe) => new Promise((ok) => {
   let r = false;
   const j = janela(titulo, h('div', {}, h('p', { class: 'suave mb-5' }, texto), h('div', { class: 'flex gap-2 justify-end flex-wrap' },
     h('button', { class: 'btn', type: 'button', onclick: () => j.fechar() }, 'Cancelar'),
-    h('button', { class: 'btn ' + (perigo ? 'perigo' : 'verde'), type: 'button', onclick: () => { r = true; j.fechar(); } }, sim))), { aoFechar: () => ok(r) });
+    h('button', { class: 'btn ' + (perigo ? 'perigo' : 'verde'), type: 'button', onclick: () => { r = true; j.fechar(); } }, sim))), { classe, aoFechar: () => ok(r) });
 });
 async function ocupar(btn, fn) {
   if (btn.getAttribute('aria-busy') === 'true') return;
