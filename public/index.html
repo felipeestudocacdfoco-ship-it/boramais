@@ -1679,11 +1679,11 @@ const PLANOS = [
 // O widget do Android fica fora até existir a versão do app que o tem. A data em uma frase já existe no app, por isso não tem código.
 // Quem fica em cada plano: matriz confirmada pelo Felipe em 29/12/2026 (docs/MATRIZ-PLANOS-ATUALIZADA.md, no altiplano-servidor)
 const PRONTAS = new Set([]);
-const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], edital: ['edital', 'cicloauto'], montanha: ['temporadas'], dupla: ['dupla'], pausa: ['pausa'], financas: ['financas'], voz: ['voz'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades', 'campo', 'pomocasa', 'passo'] };
+const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], edital: ['edital', 'cicloauto'], montanha: ['temporadas'], dupla: ['dupla'], pausa: ['pausa'], financas: ['financas'], voz: ['voz'], modelos: ['modelos'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades', 'campo', 'pomocasa', 'passo'] };
 const lerProntas = (r) => { for (const [nome, codigos] of Object.entries(DO_BANCO)) if (r?.ferramentas) for (const c of codigos) PRONTAS[nome.split('+').every((n) => r.ferramentas[n] === true) ? 'add' : 'delete'](c); };
 // [recurso, Free, Plus, Max, código]. 1 = incluído, 0 = não incluído, texto = quantidade. Com código fora de PRONTAS, o 1 vira "Em breve".
 const TABELA_PLANOS = [
-  ['Rotina', [['Minha Casa', 1, 1, 1], ['Agenda com 1 lembrete', 1, 1, 1], ['Finanças: lançamentos, contas a pagar e orçamento', 0, 1, 1, 'financas'], ['Finanças: 12 meses e projeção', 0, 0, 1, 'financas'], ['Escrever falando', 0, 1, 1, 'voz'], ['Lembretes de água e de dormir', 1, 1, 1, 'pausa'], ['Pausa ativa e rotina noturna guiadas', 0, 1, 1, 'pausa'], ['Agenda que se repete', 0, 1, 1], ['Vários lembretes por compromisso', 0, 1, 1, 'lembretes'], ['Escrever a data em uma frase', 0, 1, 1], ['Tarefa, compromisso, nota e ideia em um campo só', 0, 1, 1, 'campo'], ['Pomodoro na Minha Casa', 0, 1, 1, 'pomocasa'], ['Próximo passo sugerido', 0, 0, 1, 'passo'], ['Planejador de rotina', 0, 0, 1, 'planejador']]],
+  ['Rotina', [['Minha Casa', 1, 1, 1], ['Agenda com 1 lembrete', 1, 1, 1], ['Finanças: lançamentos, contas a pagar e orçamento', 0, 1, 1, 'financas'], ['Finanças: 12 meses e projeção', 0, 0, 1, 'financas'], ['Escrever falando', 0, 1, 1, 'voz'], ['Modelos prontos de estudo, treino, rotina e semana', 0, 1, 1, 'modelos'], ['Lembretes de água e de dormir', 1, 1, 1, 'pausa'], ['Pausa ativa e rotina noturna guiadas', 0, 1, 1, 'pausa'], ['Agenda que se repete', 0, 1, 1], ['Vários lembretes por compromisso', 0, 1, 1, 'lembretes'], ['Escrever a data em uma frase', 0, 1, 1], ['Tarefa, compromisso, nota e ideia em um campo só', 0, 1, 1, 'campo'], ['Pomodoro na Minha Casa', 0, 1, 1, 'pomocasa'], ['Próximo passo sugerido', 0, 0, 1, 'passo'], ['Planejador de rotina', 0, 0, 1, 'planejador']]],
   ['Estudos', [['Cronômetro livre e Pomodoro 25/5', 1, 1, 1], ['Pomodoro 50/10, 90/20 e blocos', 0, 1, 1], ['Flashcards', 0, 1, 1, 'flashcards'], ['Edital e ciclo de estudos', 0, 1, 1, 'edital'], ['Ciclo sugerido pelo app', 0, 0, 1, 'cicloauto'], ['Análise do estudo', 0, 1, 1, 'foco'], ['Modo prova e caderno de erros avançado', 0, 0, 1, 'prova']]],
   ['Academia e corrida', [['Fichas da Academia', '1', '14', '14'], ['Exercícios por ficha', '6', '20', '20'], ['Evolução da carga', 0, 1, 1], ['Recordes', 0, 1, 1, 'recordes'], ['Volume por músculo', 0, 0, 1, 'volume'], ['Periodização de treino', 0, 0, 1, 'periodizacao'], ['Corrida registrada à mão', 1, 1, 1], ['Corrida com GPS, histórico e ritmo', 0, 1, 1]]],
   ['Tarefas', [['Tarefas básicas', 1, 1, 1], ['Subtarefas, projetos e quadro', 0, 1, 1], ['Etiquetas', 0, 1, 1, 'etiquetas'], ['Matriz urgente e importante', 0, 1, 1, 'prioridades'], ['Dependências, marcos, linha do tempo e estimativas', 0, 0, 1, 'dependencias']]],
@@ -2222,7 +2222,7 @@ function botaoTema() {
 const ABAS_BARRA = [['meudia', 'Minha Casa', 'casa'], ['conversas', 'Mensagens', 'conversas'], ['tarefas', 'Tarefas', 'tarefas']];
 // o que não cabe na barra nem no menu do topo, em grupos. No computador, some daqui o que já está no menu
 const ITENS_MAIS = (todos) => [
-  ['Rotina', [cel() && ['agenda', 'Agenda', 'agenda'], ['meudia/estudo', 'Estudos', 'estudos'], temFerramenta('edital') && ['edital', 'Edital', 'edital'], ['meudia/treino', 'Academia', 'academia'], ['meudia/corrida', 'Corrida', 'corrida'], ['meudia/rotina', 'Rotina', 'agenda'], temFerramenta('pausa') && ['pausa', 'Pausa e noite', 'pausa'], temFerramenta('financas') && ['financas', 'Finanças', 'financas'], temFerramenta('cartoes') && ['cartoes', 'Cartões', 'cartoes'], temFerramenta('progresso') && ['progresso', 'Progresso', 'progresso'], temFerramenta('montanha') && ['montanha', 'Sua Montanha', 'montanha']]],
+  ['Rotina', [cel() && ['agenda', 'Agenda', 'agenda'], ['meudia/estudo', 'Estudos', 'estudos'], temFerramenta('edital') && ['edital', 'Edital', 'edital'], ['meudia/treino', 'Academia', 'academia'], ['meudia/corrida', 'Corrida', 'corrida'], ['meudia/rotina', 'Rotina', 'agenda'], temFerramenta('pausa') && ['pausa', 'Pausa e noite', 'pausa'], temFerramenta('financas') && ['financas', 'Finanças', 'financas'], temFerramenta('modelos') && ['modelos', 'Modelos', 'modelos'], temFerramenta('cartoes') && ['cartoes', 'Cartões', 'cartoes'], temFerramenta('progresso') && ['progresso', 'Progresso', 'progresso'], temFerramenta('montanha') && ['montanha', 'Sua Montanha', 'montanha']]],
   ['Comunidade', [['grupos', 'Grupos', 'pessoas'], temFerramenta('dupla') && ['dupla', 'Dupla de Foco', 'dupla'], cel() && ['mural', 'Mural', 'mural'], ['tarefas/ranking', 'Ranking', 'ranking'], temNoticias() && ['mural/noticias', 'Notícias', 'noticias']]],
   ['Você', [cel() && ['perfil', 'Perfil e configurações', 'perfil'], ['ajuda', 'Ajuda', 'ajuda']]],
 ].map(([grupo, itens]) => [grupo, itens.filter((i) => i && (todos || !escondidos().includes(i[0])))]).filter(([, itens]) => itens.length);
@@ -3207,13 +3207,13 @@ const NIVEL = { moderador: 1, admin: 2, owner: 3 }, CARGOS = { owner: 'Dono', ad
 const nivel = () => NIVEL[eu?.cargo] || 0;
 // parte: [nome, cargo mínimo, desenhar(el, resto)]
 const PARTES_DONO = {
-  inicio: ['Início', 1, donoInicio], denuncias: ['Denúncias', 1, donoDenuncias], usuarios: ['Usuários', 1, donoUsuarios], conteudo: ['Conteúdo', 1, donoConteudo],
+  inicio: ['Início', 1, donoInicio], denuncias: ['Denúncias', 1, donoDenuncias], usuarios: ['Usuários', 1, donoUsuarios], conteudo: ['Conteúdo', 1, donoConteudo], modelos: ['Modelos', 1, donoModelos],
   grupos: ['Grupos', 2, donoGrupos], ajustes: ['Ajustes', 2, donoAjustes], uso: ['Uso', 2, donoUso], noticias: ['Notícias', 2, donoNoticias], equipe: ['Equipe', 3, donoEquipe], estagiario: ['Estagiário', 3, donoEstagiario], simulados: ['Simulados', 3, donoSimulados], ...(!window.PREVIA && { previa: ['Prévia', 3, donoPrevia] }), registro: ['Registro', 2, donoRegistro],
 };
 const ACOES = {
   conta_silenciar: 'silenciou', conta_tirou_foto: 'tirou a foto de', conta_falar: 'tirou o silêncio de', conta_suspender: 'suspendeu', conta_banir: 'baniu', conta_liberar: 'liberou a conta de', conta_senha: 'mandou e-mail de senha nova para',
   denuncia_liberar: 'liberou o conteúdo denunciado de', denuncia_remover: 'removeu o conteúdo denunciado de', denuncia_limpar: 'apagou a bio de', denuncia_suspender1: 'suspendeu por 1 dia, por denúncia,', denuncia_suspender7: 'suspendeu por 7 dias, por denúncia,', denuncia_banir: 'baniu, por denúncia,',
-  post_removeu: 'removeu um post de', grupo_tirou: 'tirou de um grupo', grupo_excluiu: 'excluiu o grupo',
+  modelo_remover: 'tirou do ar um modelo de', modelo_liberar: 'liberou um modelo de', post_removeu: 'removeu um post de', grupo_tirou: 'tirou de um grupo', grupo_excluiu: 'excluiu o grupo',
   chat_abriu: 'abriu o Chat geral', chat_fechou: 'fechou o Chat geral', recado_publicou: 'publicou o aviso no topo', recado_tirou: 'tirou o aviso do topo', manutencao_ligou: 'ligou a manutenção', manutencao_desligou: 'desligou a manutenção', partes_mudou: 'mudou as partes ligadas',
   estagiario_enviou: 'mandou uma mensagem pelo Estagiário', estagiario_apagou: 'apagou uma mensagem do Estagiário',
   denunciou: 'denunciou conteúdo de', denunciou_mensagem: 'denunciou uma mensagem que recebeu',
@@ -3295,7 +3295,7 @@ async function donoPrevia(el, quem, tamanho) {
 
 // uma parte nova que ninguém pôs em grupo aparece no primeiro, em vez de sumir
 const GRUPOS_DONO = () => {
-  const pode = Object.keys(PARTES_DONO).filter((id) => PARTES_DONO[id][1] <= nivel()), grupos = [['Comunidade', ['conteudo', 'grupos', 'noticias', 'estagiario']], ['Site', ['uso', 'ajustes', 'equipe', 'simulados', 'previa', 'registro']]];
+  const pode = Object.keys(PARTES_DONO).filter((id) => PARTES_DONO[id][1] <= nivel()), grupos = [['Comunidade', ['conteudo', ...(temFerramenta('modelos') ? ['modelos'] : []), 'grupos', 'noticias', 'estagiario']], ['Site', ['uso', 'ajustes', 'equipe', 'simulados', 'previa', 'registro']]];
   return [['', pode.filter((id) => !grupos.some(([, ids]) => ids.includes(id)))], ...grupos.map(([g, ids]) => [g, ids.filter((id) => pode.includes(id))])].filter(([, ids]) => ids.length);
 };
 async function paginaDono(el, parte = 'inicio', ...resto) {
@@ -6574,7 +6574,7 @@ function denunciar(tipo, alvo, nome, depois) {
   h('p', { class: 'suave mini mt-3' }, tipo === 'group' ? 'O dono do grupo não fica sabendo quem denunciou. O grupo continua na sua lista: se quiser, saia dele. ' : 'A pessoa não fica sabendo quem denunciou. O conteúdo some para você na hora. ', 'O que é proibido está nas ', linkRegras(), '.'));
   const j = janela('Denunciar', form);
   form.addEventListener('submit', (e) => { e.preventDefault(); ocupar(b, async () => {
-    await rpc('report_content', { p_type: tipo, p_target: alvo, p_reason: new FormData(form).get('m'), p_details: detalhe.value });
+    const p = { p_reason: new FormData(form).get('m'), p_details: detalhe.value }; await (tipo === 'modelo' ? rpc('template_report', { p_id: alvo, ...p }) : rpc('report_content', { p_type: tipo, p_target: alvo, ...p }));
     depois?.();
     troca(form, h('p', {}, 'Obrigado por cuidar do Altiplano. O conteúdo já saiu da sua tela.'), h('p', { class: 'mt-3' }, 'Agora a equipe analisa e decide se libera, remove ou pune a conta. Casos graves saem do ar antes da análise. Você não recebe um aviso com o resultado.'),
       h('p', { class: 'mt-3' }, 'Alguém corre perigo? Ligue 190 (Polícia) ou 192 (SAMU). Para apoio emocional, ligue 188 (CVV).'),
@@ -8006,6 +8006,85 @@ async function paginaReceber(el) {
 }
 Object.assign(NOMES_TELA, { receber: 'Anotar' }); DENTRO_DE.receber = 0;
 
+/* ---------- modelos: ciclos, treinos, rotinas e semanas prontos ---------- */
+// O conteúdo é montado no banco só com campos permitidos. Quem copia fica com uma cópia própria, que não muda se o modelo sair do ar.
+Object.assign(DESENHOS, { modelos: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.500 13.500v6M13.500 16.500h6' });
+const MODELOS = { study_cycle: ['Ciclo de estudos', 'bloco', 'blocos'], workout_split: ['Divisão de treino', 'ficha', 'fichas'], routine: ['Rotina', 'passo', 'passos'], planner: ['Semana', 'horário', 'horários'] }, PERIODO_MOD = { manha: 'de manhã', tarde: 'à tarde', noite: 'à noite', fds: 'no fim de semana' };
+const DIAS_MOD = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'], tamanhoMod = (x) => plural(x.tamanho, MODELOS[x.tipo][1], MODELOS[x.tipo][2]);
+function verModelo(tipo, c) {
+  const li = (a, b) => h('li', {}, h('span', { class: 'wrap-anywhere' }, a), b && h('span', { class: 'suave num shrink-0' }, b));
+  if (tipo === 'study_cycle') return h('ul', { class: 'pg-lista' }, c.blocos.map((b) => li(b.materia, `${b.min} min`)));
+  if (tipo === 'routine') return h('div', {}, h('p', { class: 'suave mini' }, `Para fazer ${PERIODO_MOD[c.periodo] || ''}${c.dias?.length ? ', ' + c.dias.map((d) => DIAS_MOD[d - 1].slice(0, 3).toLowerCase()).join(', ') : ''}.`), h('ul', { class: 'pg-lista' }, c.passos.map((p) => li(p.t, p.m ? `${p.m} min` : ''))));
+  if (tipo === 'workout_split') return h('div', { class: 'grid gap-4' }, c.fichas.map((f) => h('div', {}, h('h3', { class: 'wrap-anywhere' }, f.nome), h('ul', { class: 'pg-lista' }, f.itens.map((i) => li(i.n, [i.s && `${i.s} séries`, i.r && `${i.r} repetições`].filter(Boolean).join(', ')))))));
+  return h('div', { class: 'grid gap-4' }, DIAS_MOD.map((d, n) => { const l = c.blocos.filter((b) => b.dia === n + 1); return l.length > 0 && h('div', {}, h('h3', {}, d), h('ul', { class: 'pg-lista' }, l.map((b) => li(b.titulo, `${b.inicio} a ${b.fim}`)))); }));
+}
+async function paginaModelos(el, id) {
+  if (!minhaAssinatura()) await lerAssinatura().catch(() => {});
+  const corpo = h('div', { class: 'grid gap-3' }), meus = id === 'meus', um = id && !meus, desenhar = (...f) => troca(corpo, f); telaConfig(el, 'Modelos', um ? 'modelos' : inicio(), corpo);
+  if (!temFerramenta('modelos')) return desenhar(h('p', { class: 'cartao suave' }, 'Ainda não está disponível.'));
+  const plano = trancado('templates');
+  if (um) return detalhe();
+  const abas = h('nav', { class: 'nt-chips fi-abas', 'aria-label': 'Partes de Modelos' }, [['', 'Explorar'], ['meus', 'Meus modelos']].map(([k, n]) => h('a', { class: 'nt-chip', 'aria-current': (k === 'meus') === meus ? 'page' : null, href: '#/modelos' + (k && '/' + k) }, n)));
+  return meus ? meusModelos() : explorar();
+
+  function cartao(x) {
+    return h('a', { class: 'cartao block no-underline text-inherit', href: '#/modelos/' + x.id }, h('p', { class: 'suave mini' }, `${MODELOS[x.tipo][0]} · ${tamanhoMod(x)}`), h('h2', { class: 'wrap-anywhere mt-1' }, x.titulo), x.sobre && h('p', { class: 'mt-1 line-clamp-2 wrap-anywhere' }, x.sobre),
+      h('p', { class: 'suave mini mt-2' }, meus ? (!x.no_ar ? (x.fora_por === 'author' ? 'Fora do ar' : 'Tirado do ar pela equipe') : x.publico ? 'Público' : 'Só você vê') + (x.copias ? ` · ${plural(x.copias, 'cópia', 'cópias')}` : '') : [`por @${x.autor}`, x.copias > 0 && plural(x.copias, 'cópia', 'cópias'), x.copiei && 'você já copiou'].filter(Boolean).join(' · ')));
+  }
+  async function explorar() {
+    if (plano) return desenhar(abas, cartaoTrancado('Modelos', 'Copie ciclos de estudo, treinos, rotinas e semanas que outras pessoas montaram e adapte para você.', plano));
+    const e = explorar.e ||= { tipo: '', q: '', ordem: 'novos' }, lista = h('div', { class: 'grid gap-3', 'aria-live': 'polite' }); let itens = [], vez = 0;
+    const ler = async (mais) => { const v = ++vez, r = await rpc('template_list_public', { p_kind: e.tipo || null, p_search: e.q, p_order: e.ordem, p_offset: mais ? itens.length : 0 }); if (v !== vez) return; itens = mais ? [...itens, ...r.itens] : r.itens;
+      troca(lista, itens.map(cartao), !itens.length && h('p', { class: 'cartao suave' }, e.q || e.tipo ? 'Nenhum modelo com esse filtro.' : 'Ainda não há modelos públicos. Que tal publicar o primeiro?'), itens.length < r.total && botao('Ver mais', () => ler(true), 'cheio')); };
+    const tipo = h('select', { onchange: () => { e.tipo = tipo.value; ler().catch((x) => aviso(x.message, true)); } }, opcoes([['', 'Todos'], ...Object.entries(MODELOS).map(([k, [n]]) => [k, n])], e.tipo)), ordem = h('select', { onchange: () => { e.ordem = ordem.value; ler().catch((x) => aviso(x.message, true)); } }, opcoes([['novos', 'Mais recentes'], ['usados', 'Mais copiados']], e.ordem));
+    let espera; const q = h('input', { type: 'search', maxlength: 60, value: e.q, placeholder: 'Buscar modelo', 'aria-label': 'Buscar modelo', oninput: () => { clearTimeout(espera); espera = setTimeout(() => { e.q = q.value; ler().catch((x) => aviso(x.message, true)); }, 350); } });
+    desenhar(abas, h('section', { class: 'cartao grid gap-3' }, q, h('div', { class: 'grid grid-cols-2 gap-3' }, campo('Tipo', tipo), campo('Ordem', ordem))), lista); await ler();
+  }
+  async function meusModelos() {
+    const l = await rpc('my_templates');
+    desenhar(abas, plano ? cartaoTrancado('Criar modelos', 'Guarde e publique os seus.' + (l.length ? ' Os que você já fez continuam aqui.' : ''), plano) : h('section', { class: 'cartao' }, h('h2', {}, l.length ? plural(l.length, 'modelo seu', 'modelos seus') : 'Transforme o que funciona em modelo'), h('p', { class: 'suave mt-1' }, 'Guarde só para você ou publique para outras pessoas copiarem.'), botao('Criar modelo', criar, (l.length ? '' : 'verde ') + 'cheio mt-4')), l.map(cartao));
+  }
+
+  async function criar() {
+    const tipo = h('select', { 'data-k': 'tipo', onchange: () => ler().catch((x) => aviso(x.message, true)) }, opcoes(Object.entries(MODELOS).map(([k, [n]]) => [k, n]), 'study_cycle')), fonte = h('div', { class: 'grid gap-4' }), nome = h('input', { type: 'text', maxlength: 60, required: true, minlength: 3, autocomplete: 'off', placeholder: 'Ex.: Ciclo para quem trabalha' }), sobre = h('textarea', { rows: 2, maxlength: 300 }), pub = h('input', { type: 'checkbox', role: 'switch', 'data-k': 'publico' }); let pega = null;
+    const escolha = (lista) => h('ul', { class: 'config' }, lista.map(([v, n, marcado, sub]) => h('li', {}, h('label', { class: 'marcar min-h-11' }, h('input', { type: 'checkbox', value: v, checked: marcado }), h('span', { class: 'grid min-w-0' }, h('span', { class: 'wrap-anywhere' }, n), sub && h('span', { class: 'suave mini' }, sub)))))), marcados = (u) => [...u.querySelectorAll('input:checked')].map((i) => i.value);
+    const vazio = (texto, rota, acao) => { pega = null; troca(fonte, h('p', { class: 'suave' }, texto, ' ', h('a', { class: 'underline underline-offset-4', href: '#/' + rota, onclick: () => j.fechar() }, acao))); };
+    async function ler() {
+      const k = tipo.value; pega = null; troca(fonte, h('p', { class: 'suave' }, 'Lendo…'));
+      if (k === 'study_cycle') { const eds = temFerramenta('edital') ? await rpc('edital_tracker_list') : [], cs = (await Promise.all(eds.map((e) => rpc('study_cycle_list', { p_tracker_id: e.id }).then((l) => l.map((c) => [c.id, `${c.nome} (${e.nome})`]))))).flat(); if (tipo.value !== k) return; if (!cs.length) return vazio('Você ainda não tem um ciclo de estudos.', 'edital', 'Montar no Edital'); const s = h('select', {}, opcoes(cs)); pega = () => ({ p_sources: [s.value] }); troca(fonte, campo('Qual ciclo', s, 'Vão as matérias e os minutos. O nome do edital não vai.')); }
+      else if (k === 'routine') { const l = (await rpc('day_routine_state')).routines; if (tipo.value !== k) return; if (!l.length) return vazio('Você ainda não tem uma rotina.', 'meudia/rotina', 'Criar em Rotina'); const s = h('select', {}, opcoes(l.map((r) => [r.id, r.title]))); pega = () => ({ p_sources: [s.value] }); troca(fonte, campo('Qual rotina', s, 'Vão os passos, os minutos e os dias.')); }
+      else if (k === 'workout_split') { const l = (await rpc('workout_home')).routines.filter((r) => r.items.length); if (tipo.value !== k) return; if (!l.length) return vazio('Você ainda não tem uma ficha com exercícios.', 'meudia/treino', 'Montar em Academia'); const u = escolha(l.map((r) => [r.id, r.title, l.length <= 7, plural(r.items.length, 'exercício', 'exercícios')])); pega = () => ({ p_sources: marcados(u) }); troca(fonte, h('fieldset', { class: 'border-0 p-0 m-0' }, h('legend', { class: 'rotulo font-semibold' }, 'Quais fichas'), u), h('p', { class: 'suave mini' }, 'Vão exercícios, séries e descanso. Carga e observações não vão.')); }
+      else { const hj = new Date().toLocaleDateString('sv'), seg = somarDias(hj, -((diaDe(hj).getDay() + 6) % 7)), l = (await rpc('agenda_range', { p_from: seg, p_to: somarDias(seg, 6) })).items.filter((x) => x.origin === 'pessoal' && !ehTarefa(x) && x.start_time && x.end_time && x.end_time > x.start_time).slice(0, 40); if (tipo.value !== k) return; if (!l.length) return vazio('Não há compromissos seus com início e fim nesta semana.', 'agenda', 'Abrir a Agenda');
+        const blocos = l.map((x) => ({ dia: ((diaDe(x.day).getDay() + 6) % 7) + 1, inicio: x.start_time.slice(0, 5), fim: x.end_time.slice(0, 5), tipo: ['estudo', 'treino', 'aula', 'corrida'].includes(x.kind) ? x.kind : 'evento', titulo: x.title.slice(0, 60) })), u = escolha(blocos.map((b, n) => [n, b.titulo, b.tipo !== 'evento', `${DIAS_MOD[b.dia - 1]}, ${b.inicio} a ${b.fim}`])); pega = () => ({ p_blocks: marcados(u).map((n) => blocos[n]) }); troca(fonte, h('fieldset', { class: 'border-0 p-0 m-0' }, h('legend', { class: 'rotulo font-semibold' }, 'Quais horários desta semana'), u), h('p', { class: 'suave mini' }, 'O título aparece como está. Tire o que for pessoal, como consultas e nomes.')); }
+    }
+    const j = fichaEdital('Criar modelo', [campo('Tipo', tipo), fonte, campo('Título', nome), campo('Descrição (opcional)', sobre), h('label', { class: 'linha-config' }, h('span', { class: 'nome grid' }, 'Publicar', h('span', { class: 'suave mini' }, 'Quem tem conta vê o modelo e o seu @. Dá para tirar do ar quando quiser.')), pub)], async () => {
+      if (!pega) throw new Error('Escolha o que vai virar modelo.'); const p = pega(); if ((p.p_sources && !p.p_sources.length) || (p.p_blocks && !p.p_blocks.length)) throw new Error('Marque pelo menos um item.');
+      if (pub.checked) await avisarRegras(); const novo = await rpc('template_publish', { p_kind: tipo.value, p_title: nome.value, p_description: sobre.value, ...p, p_public: pub.checked }); aviso(pub.checked ? 'Modelo publicado.' : 'Modelo guardado. Só você vê.'); setTimeout(() => ir('modelos/' + novo));
+    }, { salvar: 'Criar modelo' });
+    await ler();
+  }
+
+  async function detalhe() {
+    const x = await rpc('template_get', { p_id: id }), refazer = () => paginaModelos(el, id);
+    const copiar = async () => {
+      let semana = null; if (x.tipo === 'planner') { const hj = new Date().toLocaleDateString('sv'), seg = somarDias(hj, -((diaDe(hj).getDay() + 6) % 7)), s = h('select', {}, opcoes([0, 1, 2, 3].map((n) => [somarDias(seg, n * 7), (n === 0 ? 'Esta semana' : n === 1 ? 'Semana que vem' : 'Semana de ' + diaCurto(somarDias(seg, n * 7)))]), somarDias(seg, 7))); semana = await new Promise((ok) => { let v = null; const f = h('form', { class: 'grid gap-4' }, campo('Em qual semana', s, 'Dias que já passaram ficam de fora.'), h('button', { class: 'btn verde cheio', type: 'submit' }, 'Pôr na Agenda')), j = janela('Copiar a semana', f, { classe: 'gaveta', aoFechar: () => ok(v) }); f.addEventListener('submit', (e) => { e.preventDefault(); v = s.value; j.fechar(); }); }); if (!semana) return; }
+      const r = await rpc('template_import', { p_id: x.id, p_week: semana }); aviso({ study_cycle: 'Ciclo copiado. Ajuste do seu jeito.', workout_split: 'Fichas copiadas. Escolha os dias em Academia.', routine: 'Rotina copiada.', planner: `${plural(r.criados, 'compromisso criado', 'compromissos criados')} na Agenda.` }[x.tipo]); ir({ study_cycle: 'edital/' + r.edital + '/ciclo', workout_split: 'meudia/treino', routine: 'meudia/rotina', planner: 'agenda' }[x.tipo]);
+    };
+    const editar = () => { const n = h('input', { type: 'text', maxlength: 60, minlength: 3, required: true, value: x.titulo }), s = h('textarea', { rows: 2, maxlength: 300, value: x.sobre }), p = h('input', { type: 'checkbox', role: 'switch', checked: x.publico }); fichaEdital('Editar modelo', [campo('Título', n), campo('Descrição (opcional)', s), h('label', { class: 'linha-config' }, h('span', { class: 'nome' }, 'Público'), p)], async () => { if (p.checked && !x.publico) await avisarRegras(); await rpc('template_update', { p_id: x.id, p_title: n.value, p_description: s.value, p_public: p.checked }); aviso('Modelo salvo.'); await refazer(); }); };
+    desenhar(h('section', { class: 'cartao' }, h('p', { class: 'suave mini' }, `${MODELOS[x.tipo][0]} · ${tamanhoMod(x)}`), h('h2', { class: 'text-2xl wrap-anywhere mt-1' }, x.titulo), x.sobre && h('p', { class: 'mt-2 wrap-anywhere' }, x.sobre), h('p', { class: 'suave mt-1 dp-nome' }, x.meu ? (!x.no_ar ? (x.fora_por === 'author' ? 'Fora do ar' : 'Tirado do ar pela equipe') : x.publico ? 'Público, com o seu @' : 'Só você vê') : ['por ', pessoa(x.autor)], x.copias > 0 && ` · ${plural(x.copias, 'cópia', 'cópias')}`),
+        botao(x.copiei ? 'Copiar de novo' : x.meu ? 'Usar este modelo' : 'Copiar para mim', () => (plano ? avisarPlano(plano) : copiar()), 'verde cheio mt-4'), !x.meu && h('p', { class: 'suave mini mt-2' }, 'Vira uma cópia sua. Você muda o que quiser.' + (x.tipo === 'workout_split' ? ' Ajuste ao seu corpo e pare se doer.' : ''))),
+      h('section', { class: 'cartao' }, h('h2', { class: 'mb-2' }, 'O que vem'), verModelo(x.tipo, x.conteudo)),
+      x.meu ? h('div', { class: 'grid gap-2' }, botao('Editar título e quem vê', editar, 'cheio'), x.publico && (x.no_ar || x.fora_por === 'author') && botao(x.no_ar ? 'Tirar do ar' : 'Pôr no ar de novo', async () => { await rpc('template_hide', { p_id: x.id, p_hide: x.no_ar }); aviso(x.no_ar ? 'Fora do ar.' : 'No ar de novo.'); await refazer(); }, 'cheio'), botao('Apagar modelo', async () => { if (!await confirmar('Apagar o modelo?', `${x.titulo}. Quem já copiou fica com a cópia. Não dá para desfazer.`, 'Apagar', true)) return; await rpc('template_delete', { p_id: x.id }); aviso('Modelo apagado.'); ir('modelos/meus'); }, 'perigo cheio'))
+        : botao('Denunciar', () => denunciar('modelo', x.id, x.autor, () => ir('modelos')), 'perigo cheio'));
+  }
+}
+Object.assign(NOMES_TELA, { modelos: 'Modelos' }); DENTRO_DE.modelos = 3;
+async function donoModelos(el) {
+  const l = await rpc('template_moderation'), agir = async (x, acao) => { const p = { p_id: x.id, p_action: acao }; if (acao === 'remover') { const r = await pedirMotivo('Tirar o modelo do ar?', 'Ninguém mais vê nem copia. Quem já copiou fica com a cópia.', 'Tirar do ar'); if (!r) return; p.p_reason = r.motivo; } await rpc('template_moderation', p); aviso('Pronto.'); await donoModelos(el); };
+  troca(el, h('h1', {}, 'Modelos'), l.length ? l.map((x) => h('section', { class: 'cartao mb-3' }, h('p', { class: 'suave mini' }, `${MODELOS[x.tipo][0]} · `, h('a', { href: '#/dono/usuarios/' + x.autor }, '@' + x.autor), x.fora_por === 'reports' && ' · fora do ar por 3 denúncias'), h('h2', { class: 'wrap-anywhere' }, x.titulo), x.sobre && h('p', { class: 'wrap-anywhere' }, x.sobre), h('ul', { class: 'pg-lista mt-2' }, x.denuncias.map((d) => h('li', {}, h('span', {}, MOTIVOS[d.motivo], d.detalhe && `: ${d.detalhe}`), h('span', { class: 'suave mini shrink-0' }, dataLonga(d.quando))))),
+    h('details', { class: 'mt-2' }, h('summary', {}, 'Ver o conteúdo'), verModelo(x.tipo, x.conteudo)), h('div', { class: 'flex flex-wrap gap-2 mt-3' }, botao('Tirar do ar', () => agir(x, 'remover'), 'perigo'), botao('Está tudo bem', () => agir(x, 'liberar'))))) : nada('Nenhum modelo denunciado.'));
+}
+
 /* ---------- baixar em planilha (CSV) ---------- */
 // Ponto e vírgula, vírgula nos números e marca de UTF-8: é o que o Excel em português abre direto.
 // Texto que começa como fórmula ganha um apóstrofo, para a planilha não executar nada.
@@ -8290,7 +8369,7 @@ const tocouCadeado = (e) => { const x = vigiaCadeados && e.target.closest?.('[da
 document.addEventListener('click', tocouCadeado, true); document.addEventListener('keydown', tocouCadeado, true);
 
 const PAGINAS = { progresso: paginaProgresso, planejador: paginaPlanejador, prova: paginaProva, cartoes: paginaCartoes, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, titular: paginaTitular, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, confirmar: paginaConfirmar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
-PAGINAS.matriz = paginaMatriz; PAGINAS.edital = paginaEdital; PAGINAS.montanha = paginaMontanha; PAGINAS.dupla = paginaDupla; PAGINAS.pausa = paginaPausa; PAGINAS.financas = paginaFinancas; PAGINAS.receber = paginaReceber;
+PAGINAS.matriz = paginaMatriz; PAGINAS.edital = paginaEdital; PAGINAS.montanha = paginaMontanha; PAGINAS.dupla = paginaDupla; PAGINAS.pausa = paginaPausa; PAGINAS.financas = paginaFinancas; PAGINAS.receber = paginaReceber; PAGINAS.modelos = paginaModelos;
 
 /* ---------- partida ---------- */
 let CONFIG = {};
