@@ -38,7 +38,7 @@
 <meta property="og:image" content="https://boramaisbrasil.com.br/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Altiplano. Sua rotina em um lugar só. Ao lado, a tela do app no celular.">
+<meta property="og:image:alt" content="Pessoa de braços erguidos no topo de uma montanha, com o sol nascendo atrás.">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
@@ -1399,7 +1399,7 @@ async function paginaConfig(el, parte) {
     grupo('Quem pode ver seu conteúdo', linhaConfig('olho', 'Quem vê o quê', 'config/quem-ve'), m && linhaConfig('grupos', 'Compartilhar com grupos', 'config/grupos'), m && aparecer),
     grupo('Como outras pessoas podem interagir com você', bloqueados, linhaConfig('convite', 'Convidar amigos', convidarAmigos)),
     grupo('Seu app', linhaConfig('tema', 'Tema', 'config/tema', { valor: temaClaro() ? 'Claro' : 'Escuro' }), linhaConfig('paisagem', 'Topo e movimento', 'config/paisagem'), linhaConfig('som', 'Sons', 'config/som', { valor: Som.ligado() ? Som.volume() + '%' : 'Desligado' }), m && linhaConfig('widgets', 'Widgets do celular', 'config/widgets'), linhaConfig('aparelho', 'Permissões do aparelho', 'config/permissoes')),
-    grupo('Ajuda e informações', linhaConfig('ajuda', 'Ajuda', 'ajuda'), meuTour()?.dicas && linhaConfig('ajuda', 'Ver tour de novo', async () => { await guardarTour({ de_novo: true }); ir('meudia'); }), linhaConfig('carta', 'Falar com o Altiplano', 'config/contato'), linhaConfig('texto', 'Termos de Uso', 'termos', { legal: 'termos' }), linhaConfig('escudo', 'Política de Privacidade', 'privacidade', { legal: 'privacidade' })),
+    grupo('Ajuda e informações', linhaConfig('ajuda', 'Ajuda', 'ajuda'), meuTour()?.dicas && linhaConfig('ajuda', 'Ver tour de novo', async () => { await guardarTour({ de_novo: true }); ir('meudia'); }), linhaConfig('paisagem', 'Ver a montanha de novo', reverMontanha), linhaConfig('carta', 'Falar com o Altiplano', 'config/contato'), linhaConfig('texto', 'Termos de Uso', 'termos', { legal: 'termos' }), linhaConfig('escudo', 'Política de Privacidade', 'privacidade', { legal: 'privacidade' })),
     grupo('Entrar e sair', linhaConfig('sair', 'Sair', async () => { if (await confirmar('Sair da conta?', `Você sai de @${eu.username} neste aparelho.`, 'Sair', true)) await sair(); }, { perigo: true }), linhaConfig('lixo', 'Excluir Minha Conta', () => ir('config/excluir'), { perigo: true }))));
   window.scrollTo(0, rolagemConfig);
   rpc('list_blocks').then((l) => bloqueados.valor(l.length || '')).catch(() => {});
@@ -7388,6 +7388,29 @@ document.addEventListener('click', tocouCadeado, true); document.addEventListene
 const PAGINAS = { progresso: paginaProgresso, planejador: paginaPlanejador, prova: paginaProva, cartoes: paginaCartoes, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, titular: paginaTitular, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, confirmar: paginaConfirmar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
 PAGINAS.matriz = paginaMatriz;
 
+/* ---------- boas-vindas da montanha ---------- */
+// Antes do cadastro, uma vez por aparelho. Fica em montanha.js e montanha.css, que só baixam quando ela vai abrir.
+// "Já vi" fica no aparelho (bmb.montanha): aqui ainda não existe conta. Quem já usou o Altiplano neste aparelho não vê.
+const primeiraVez = () => {
+  if (window.PREVIA || window.parent !== window || !/^#?\/?(mural\/?)?$/.test(location.hash) || !document.createElement('canvas').getContext) return false;
+  try { return !Object.keys(localStorage).some((k) => k.startsWith('bmb.')); } catch { return false; } // sem armazenamento, repetiria a cada abertura
+};
+let pedidoMontanha = null;
+const baixarMontanha = () => pedidoMontanha ||= Promise.all([
+  new Promise((ok, falha) => { const l = h('link', { rel: 'stylesheet', href: 'montanha.css', onload: ok, onerror: falha }); document.head.append(l); }),
+  import('./montanha.js'),
+]).catch((e) => { pedidoMontanha = null; throw e; });
+const focarMontanha = () => $('.mt .cheio')?.focus({ preventScroll: true });
+function subirMontanha(acoes) {
+  const fora = [...document.body.children].filter((x) => !x.inert), depois = (fn) => () => { for (const x of fora) x.inert = false; document.documentElement.style.overflow = ''; corTema(); try { localStorage.setItem('bmb.montanha', '1'); } catch { /* sem armazenamento */ } fn?.(); };
+  for (const x of fora) x.inert = true;
+  document.documentElement.style.overflow = 'hidden'; $('meta[name=theme-color]').setAttribute('content', '#041c22');
+  const { fechar } = window.Montanha.abrir(document.body, { ...Object.fromEntries(Object.entries(acoes).map(([k, fn]) => [k, depois(fn)])), som: Som.ligado(), volume: Som.volume() / 100, calmo: semMovimento() });
+  focarMontanha();
+  return fechar;
+}
+const reverMontanha = () => baixarMontanha().then(() => { subirMontanha({ voltar: null }); }, () => aviso('Não deu para abrir a montanha. Confira sua internet e tente de novo.', true));
+
 /* ---------- partida ---------- */
 let CONFIG = {};
 const corTema = () => $('meta[name=theme-color]').setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--topo').trim());
@@ -7399,6 +7422,7 @@ async function mostrarQuandoPronto() {
   p.remove(); document.documentElement.classList.add('pronto');
 }
 async function iniciar() {
+  const montanha = primeiraVez() && baixarMontanha().then(() => true, () => false);
   corTema(); usarPaisagem(); ligarArrasto();
   try { CONFIG = JSON.parse($('#config').textContent); } catch { return erroFatal('As chaves no topo do index.html estão com erro de digitação. Confira as aspas e a vírgula entre as duas linhas.'); }
   CONFIG.SUPABASE_URL = String(CONFIG.SUPABASE_URL || '').trim().replace(/\/+$/, '');
@@ -7443,8 +7467,12 @@ async function iniciar() {
           sessao = data.session; await carregarEu(); chegou();
         }, 'verde cheio'), h('a', { class: 'btn cheio', href: '#/mural' }, 'Não é minha'))));
     } else chegou();
-  } else { navegar(); pedirNota(); }
-  mostrarQuandoPronto();
+  } else {
+    navegar(); pedirNota();
+    // a página de entrada já está pronta por baixo. Se a montanha demorar mais de 2 s, fica para a próxima vez
+    if (montanha && !eu && !sessao && !manutencao && await Promise.race([montanha, new Promise((ok) => { setTimeout(ok, 2000, false); })]) && primeiraVez()) subirMontanha({ criar: () => ir('criar'), entrar: () => ir('entrar'), pular: () => {} });
+  }
+  await mostrarQuandoPronto(); focarMontanha();
 }
 iniciar();
 </script>
