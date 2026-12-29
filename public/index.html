@@ -206,7 +206,7 @@ body{visibility:hidden;animation:mostra 0s 3s forwards}
   .abas,.bm-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--borda);border-radius:var(--raio-g);background:var(--surface)}
   :is(.abas,.bm-seg) button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:36px;padding:0 12px;border:0;border-radius:var(--raio-m);background:none;color:var(--muted);font-weight:600;white-space:nowrap}
   :is(.abas,.bm-seg) button:hover{color:var(--text)}
-  :is(.abas,.bm-seg) [aria-pressed=true],:is(.abas,.bm-seg) [aria-pressed=true]:hover{background:var(--surface-2);color:var(--nele)}
+  :is(.abas,.bm-seg) [aria-pressed=true],:is(.abas,.bm-seg) [aria-pressed=true]:hover{background:var(--cheio);color:var(--nele)}
   .bolha[hidden]{display:none}
   .ficha,.bm-fichas button,.nt-chip,.bora{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 16px;border:1px solid var(--contorno);border-radius:var(--raio-pilula);background:transparent;color:var(--text);font-weight:600;font-size:var(--t-nota);white-space:nowrap}
   :is(.ficha,.bm-fichas button,.nt-chip,.bora):not(:disabled):hover{background:var(--surface-2)}
@@ -307,7 +307,7 @@ dialog .comentar{position:sticky;bottom:0}
 .painel-menu a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:var(--raio-m);color:var(--muted);font-weight:600;text-decoration:none;white-space:nowrap}
 .painel-grupo{align-self:center;flex:none;padding:0 4px 0 16px;font-size:var(--t-nota);color:var(--muted)}
 @media(min-width:760px){.painel-grupo{align-self:start;padding:16px 16px 4px}}
-.painel-menu a[aria-current=page]{background:var(--cheio);color:var(--text)}
+.painel-menu a[aria-current=page]{background:var(--surface-2);color:var(--text)}
 .numero{display:grid;gap:2px;color:var(--text);text-decoration:none}
 .numero strong{font-size:var(--t-janela);line-height:1.2}
 #recado{display:flex;align-items:center;gap:8px;max-width:1040px;width:100%;margin:0 auto;padding:8px 8px 8px 16px;background:color-mix(in srgb,var(--green) 16%,var(--bg))}
