@@ -362,7 +362,9 @@ dialog .comentar{position:sticky;bottom:0}
 .nt-foto small{position:absolute;right:0;bottom:0;padding:4px 8px;border-radius:8px 0 0;background:rgb(0 0 0/.72);color:#fff;font-size:var(--t-etiqueta)}
 .nt-fig{display:grid;place-items:center;color:var(--green-text);background:color-mix(in srgb,var(--green) 16%,var(--surface-2))}
 .nt-foto .nt-fig{width:100%;height:100%}
-.nt-item .nt-fig{width:52px;height:52px;border-radius:var(--raio-g)}
+.nt-item .nt-fig{width:52px;height:52px;border-radius:var(--raio-g);overflow:hidden}
+.nt-item .nt-fig>*{grid-area:1/1}
+.nt-item .nt-fig img{width:52px;height:52px;object-fit:cover}
 .nt-destaques{display:grid;gap:16px}
 .nt-meta{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
 .nt-resumo{color:var(--text);line-height:1.5}
@@ -2076,6 +2078,42 @@ function abrirFonte(i, l, site, ...f) {
 const haTempo = (e) => { const s = Math.max(0, agora() - e); return s < 60 ? 'agora' : s < 3600 ? `há ${Math.floor(s / 60)} min` : s < 86400 ? `há ${Math.floor(s / 3600)} h` : `${dataBR(e).slice(0, 5)}, ${horaBR(e)}`; };
 const FOTOS_NT = new Map(); // some quando a página fecha
 
+// Imagem ilustrativa do assunto, para a notícia que vem sem foto liberada. Arquivos nossos em /noticias; créditos em /noticias/creditos.html.
+// Cada assunto tem uma ou mais imagens, e o texto guarda quem fez cada uma, na ordem dos arquivos.
+const IMG_NT = { congresso: 'Eduardo Aigner|Senado Federal|Moises.on|Senado Federal|Eurritimia', planalto: 'Hugo Pardo Kuklinski|Michel Temer|Cesar Cardoso', justica: 'KeithBurtis|Ronnie Macdonald|umjanedoan|jkbeitz', cuba: 'Carlos Reusser Monsalvez|Brian Snelson|Laura|Leandro Neumann Ciuffo|Tony Hisgett|Stephen Colebourne|Christopher L.|Dan Taylor-Watt|Rui Fernandes', eua: 'Tony Webster|AnnCam|Rob Crawley|Ian Dick|www.GlynLowe.com', onu: 'xlibber|Fiona Bradley', russia: 'Stas Wilf|Eldar Vagapov', mundo: 'Wendy Cope|Gareth Simpson', dinheiro: 'William Warby|Images Money|Sprott Money|Jeremy Keith', contas: 'Jenn Durfey|Horia Varlan', celular: 'The Next Web Photos|Luke Jones', saude: 'Medisave UK|Tareq Salahuddin|Phalinn Ooi', remedio: 'Christian Schnettelker|Farm Studio Field|University of Michigan School of Natural Resources & Environment', insulina: 'Tess Watson', mosquito: 'Bert Cash|tanakawho', agua: 'Abdulla Al Muhairi|Rory Harnden', sol: 'Rachel Kramer|Michael Pollak|violablom', chuva: 'Not So Nice Duck|Prasad Pillai|GPS', fogo: 'Rob Swystun|born1945|Kecko', fumaca: 'Mike Fisher|Scott Murphy', policia: 'Si1very|FotoSleuth', prisao: 'Jon Worth', futebol: 'Dave|Chris Tan', corrida: 'Jonathan Bowen|Twang_Dunga', neve: 'The Camp of Champions Snowboard & Ski Summer Camp|The Camp of Champions Snowboard & Ski Summer Camp', escola: 'Luca Masters|Nazareth College', prova: 'photosteve101|Thomas Eagle', livros: 'Jeremy Carbaugh', servidores: 'Drew from Zhrodague|Dave Habben', crianca: 'Grey Hatcher|Elliott Brown', bebe: 'Think Draw', idosos: 'Winter_1983|Diamond Moutain', acesso: 'The Conmunity -  Pop Culture Geek', olho: 'Michael Nukular', maos: 'Jing Qu', biblia: 'George Bannister', igreja: 'Prefeitura Municipal Itanhaém|Enrique López-Tamayo Biosca', campo: 'Martin Pettitt|Daniel X. O’Neil', gado: 'David Lisbona|Chelsea Nesvig', porto: 'alan miles|arianravan', aviao: 'Mikey|Naotake Murayama', transito: 'Steven Damron|DaraKero_F', museu: 'Martin Hendrikx|Paul Wilkinson', cinema: 'Rusty Clark - On the Air M-F 8am-noon|greg westfall', show: 'Jacob Bøtter', fogos: 'Shane Global|Thiago Monteiro Bernardo (Vento)', rio: 'Paul Mannix|amanderson2', saopaulo: 'Diego Torres Silvestre|connectionconsulting', imprensa: 'Holmes Palacios Jr.|Shannon Hauser', floresta: 'Jess Wood|skifatenum', anta: 'Emran Kassim', carvao: 'Jeremy Buckingham|Michael Pereckas', militar: 'U.S. Army Europe Images', artesanato: 'cea +', lab: 'yellowcloud|Kitmondo Marketplace', sangue: 'Horia Varlan', arcoiris: 'D. A. Lewis|Beatrice Murch', energia: 'Eva Cristescu|jaliyaj', comida: 'kate hiscock|Vegan Feast Catering', girassol: 'Keromi Keroyama|Audrey', velas: 'Andrew Smithson|francois schnell', violetas: 'Rusty Clark - On the Air M-F 8am-noon|Rusty Clark - On the Air M-F 8am-noon', goias: 'Onofre Pimenta|Chris  Jackson', cavalo: 'Jennifer C.', brasil: 'Nao Iizuka|Douglas Fernandes', araras: 'Brett Klorer', multidao: 'Robert Swier', papel: 'Paul Downey|Brian Boucheron' };
+// a primeira regra que combina com o título vale; por isso as mais específicas vêm antes
+const ASSUNTO_IMG = [
+  ['anta', /\bantas?\b/], ['insulina', /insulin|diabet/], ['mosquito', /dengue|mosquito|chikungunya|\bzika|malaria|febre amarela/], ['girassol', /giras/], ['corrida', /sao silvestre|maratona|\bcorrida de rua|atletismo|cbat\b|corredor/],
+  ['neve', /olimpiadas? de inverno|\bneve\b|\besqui|snowboard/], ['fogos', /reveillon|ano novo|fogos/], ['fogo', /incendi|bombeir|queimadur/], ['fumaca', /fumaca|queimada|desmatamento/], ['cavalo', /equoterapia|cavalo|equin|hipismo/],
+  ['arcoiris', /lgbt|homofob|transfob|orgulho gay|\btrans\b/], ['russia', /\brussi?a?\b|\brusso|moscou|putin|ucrania/], ['onu', /\bonu\b|nacoes unidas|conselho de seguranca/], ['cuba', /\bcuba|havana|diaz-canel/], ['eua', /\beua\b|estados unidos|trump|casa branca|washington/],
+  ['violetas', /mulher|feminicid|\bmaes?\b|gestante|materni|aborto|violencia domestica/],
+  ['prova', /\benem\b|vestibular|gabarito|concurso|\bprovas?\b|\bsisu\b/], ['militar', /militar(es)? (obrigatorio|da)|alistamento|exercito|marinha|forcas armadas|quartel/],
+  ['celular', /\bpor ia\b|inteligencia artificial|deepfake|crimes? digita|golpes? (virtua|na internet|no pix)/], ['justica', /moraes|\bstf\b|supremo/],
+  ['policia', /policia|\bpf\b|\bpm\b|guardas? municipa|porte de arma|\barmas?\b|atentado|assassin|homicid|trafico|assalto|crime|crimin|seguranca publica|ameaca de morte|golpe/], ['prisao', /\bpris|\bpres[oa]s?\b|\bpena\b|penitenc|cadeia|condenad|detent/],
+  ['futebol', /futebol|selecao|palmeir|flamengo|corinthian|libertadores|copa do mundo|campeonato|torcedor|\bgol(s|eiro)?\b|rei da america|brasileirao|estadio|\bfifa\b|\bcbf\b/],
+  ['acesso', /deficiencia(?! visual)|deficiente|autis|cadeirante/], ['sangue', /sangue|hemofil|hemocentro|transfus/], ['araras', /indigena|quilombol|povos tradicionais/], ['lab', /parasit|\bvirus|bacteri|\bhiv\b|\baids\b|pesquisador|cientist|ciencia(?! indigena)|cancer|\bexames?\b/], ['remedio', /anvisa.*(remedio|medicamento|colageno|falsific)|remedio|medicamento|vacina|farmac|colageno/],
+  ['maos', /surd|\blibras\b/], ['olho', /\bvisao\b|\bcego|deficiencia visual|oftalmo/], ['comida', /alerg|alimenta|merenda|cesta basica|\bfome\b|amendoim/], ['gado', /proteina|pecuar|\bgado\b|\bcarnes?\b|zootecn|veterinar|frango|suin/],
+  ['agua', /\bagua\b|saneamento|sabesp|esgoto|abastecimento/], ['energia', /energia|sem luz|apagao|eletric|\benel\b/], ['carvao', /carvao|mineracao|\bminas de\b/], ['sol', /calor|\bquente|temperatura|\bseca\b|estiagem|\bsol\b/], ['chuva', /chuva|tempestade|temporal|enchente|alagament|inmet|ciclone|frente fria|deslizament/],
+  ['floresta', /mata atlantica|amazon|floresta|meio ambiente|biodivers|ribeirinh|\bclima|\bcop ?\d/], ['campo', /safra|agricult|agro|trator|colheita|rural|\bsoja\b|\bmst\b/], ['porto', /navega|\bporto\b(?! (belo|alegre|velho|seguro))|\bportos\b|\bnavio|exporta|tarifa|importac/], ['aviao', /aeroporto|\bvoos?\b|aviao|avioes|companhias? aerea|passageir/],
+  ['transito', /ipva|transito|rodovia|\bcarros?\b|mobilidade|onibus|metro\b|\bcnh\b|motorista|pedagio|combustive|gasolina|viagens/], ['idosos', /idos[oa]|repouso|aposentad|previdencia|\binss\b|asilo/], ['bebe', /\bbebes?\b|recem-nascid|amamenta|vacinacao infantil/], ['crianca', /crianca|adolescente|infancia|infantil|\beca\b/],
+  ['biblia', /biblia|evangeli|\bpastor/], ['igreja', /romaria|religios|igreja|catolic|\bpapa\b|padre|santuario|natal\b/], ['artesanato', /artesa/], ['museu', /museu|exposicao|\barte\b|patrimonio|estatua/], ['show', /\bshows?\b|festival|carnaval|musica|cantor/], ['cinema', /cinema|\bfilmes?\b|audiovisual|cultura|teatro/],
+  ['servidores', /data center|datacenter|internet|\bfust\b|inclusao digital|\b5g\b|telecom|prontuario/], ['celular', /\bpix\b|celular|digital|\bia\b|inteligencia artificial|aplicativo|redes sociais|hacker|whatsapp|\bcodigos\b/], ['imprensa', /\bebc\b|imprensa|jornalis|comunicacao|\bradio\b|\btv\b/],
+  ['justica', /\bstf\b|\bstj\b|\btse\b|\btcdf\b|\btcu\b|moraes|fachin|gilmar|mendonca|\bpgr\b|justica|habeas|liminar|julgamento|tribunal|juiz|penduricalho/],
+  ['escola', /escola|educa|professor|\baluno|ensino|universidade|curricul|fundef|fundeb|\bmec\b/], ['contas', /imposto|\bcbs\b|tribut|\bibs\b|\bcnpj|nota fiscal|receita federal|\bigp|inflacao|\bipca\b|orcament|\bmei\b|desconto/],
+  ['dinheiro', /salario|economi|banco|emprestimo|\bjuros\b|selic|\bdolar\b|\bpib\b|beneficio|r\$|desemprego|emprego|mercado|credito|fiscal|precatorio|bilh/], ['saude', /saude|\bsus\b|hospital|medic|enfermeir|doenca|residencia medica|socorrista|\bsamu\b|terap/],
+  ['planalto', /\blula\b|planalto|presidente da republica|ministeri|ministr|posse|governo federal|bolsonaro|governador/], ['goias', /\bgoias\b|goiania|goian/], ['rio', /\brio\b(?! grande)|carioca|copacabana/], ['saopaulo', /sao paulo|\bsp\b|paulista/], ['congresso', /congresso|senado|senador|camara|deputad|comissao|projeto|\blei\b|\bcre\b|\bcct\b|vetad|\bveto|plenario|sancao|medida provisoria/], ['velas', /\bmortes?\b|\bmort[oa]s?\b|\bmorre|luto|velorio/], ['multidao', /protesto|manifestantes|\bato\b|greve/]];
+// título que não combina com nada: vale a categoria, e por último a casa de onde veio
+const IMG_CAT = { goias: 'goias', mundo: 'mundo', politica: 'congresso', economia: 'dinheiro', tecnologia: 'celular', esportes: 'futebol', entretenimento: 'cinema', saude: 'saude', educacao: 'livros', seguranca: 'policia', acidentes: 'fogo', clima: 'sol' };
+const ESCOLHIDAS_NT = new Map(), VEZ_NT = new Map(); // a mesma notícia fica com a mesma imagem até a página fechar; notícias seguidas do mesmo assunto revezam
+function imagemNoticia(i) {
+  if (!ESCOLHIDAS_NT.has(i.i)) {
+    const t = semAcento(i.t), k = ASSUNTO_IMG.find(([, r]) => r.test(t))?.[0] || (/(senado|camara)\.leg\.br$/.test(i.s) ? 'congresso' : IMG_CAT[i.k.find((c) => IMG_CAT[c])]) || 'brasil';
+    const autores = IMG_NT[k].split('|'), n = VEZ_NT.get(k) || 0; VEZ_NT.set(k, n + 1);
+    const v = n % autores.length; ESCOLHIDAS_NT.set(i.i, { src: `/noticias/${k}-${v + 1}.webp`, mini: `/noticias/mini/${k}-${v + 1}.webp`, credito: `Imagem ilustrativa: ${autores[v]}, CC BY 2.0` });
+  }
+  return ESCOLHIDAS_NT.get(i.i);
+}
+
 function linhaFonte(i, nomes) {
   const cat = i.k.find((k) => nomes.has(k));
   return h('p', { class: 'nt-meta suave mini' }, i.u && h('strong', { class: 'nt-urg' }, 'Urgente'), h('strong', {}, i.f), h('time', { datetime: new Date(i.e * 1000).toISOString(), title: `Publicada em ${quando(i.e)}` }, haTempo(i.e)), cat && h('span', {}, nomes.get(cat)));
@@ -2139,14 +2177,17 @@ async function feedNoticias(el, catRota) {
         h('h2', { class: i.t.length > 95 ? 'longo' : null }, i.t), i.r && h('p', { class: 'nf-r' }, i.r), i.a && !i.o && h('p', { class: 'nf-cred' }, 'Ainda não confirmada por outra fonte.')),
       h('div', { class: 'nf-lado' }, href && lado('Enviar', svg('0 0 24 24', [{ d: 'M12 15V3.5M7.5 8L12 3.5 16.5 8M5 12.5V20h14v-7.5' }], { width: 29, height: 29, ...TRACO, 'stroke-width': 1.7 }), () => enviarNoticia(i, href)), lado('Mais', icone('mais', 29), () => opcoes(i))));
     const ler = abrirFonte(i, i.l, i.s, 'Ler no site da fonte'); if (href) { ler.className = 'nf-ler'; a.children[1].append(ler); }
-    a.por = (src) => { if (a.classList.contains('foto')) return; a.classList.add('foto'); a.prepend(h('img', { src, alt: '', decoding: 'async' })); a.querySelector('.nf-t').append(h('p', { class: 'nf-cred' }, 'Foto: ' + i.m)); };
-    if (FOTOS_NT.has(i.i)) a.por(FOTOS_NT.get(i.i)); else if (i.m) a.dataset.falta = i.i;
+    a.por = (src, credito) => { if (a.classList.contains('foto')) return; a.classList.add('foto'); const img = h('img', { src, alt: '', decoding: 'async' }), cred = h('p', { class: 'nf-cred' }, credito); img.onerror = () => { img.remove(); cred.remove(); a.classList.remove('foto'); }; a.prepend(img); a.querySelector('.nf-t').append(cred); };
+    // sem a foto da fonte, ou se ela não vier: a imagem do assunto. Se nem ela abrir, fica a cor com o desenho
+    a.credito = 'Foto: ' + i.m; a.ilustrar = () => { const m = imagemNoticia(i); a.por(m.src, m.credito); };
+    if (FOTOS_NT.has(i.i)) a.por(FOTOS_NT.get(i.i), a.credito); else a.dataset.falta = i.m ? i.i : '';
     return a;
   }
   function opcoes(i) {
     const s = janela(i.f, h('div', { class: 'grid gap-2' },
       botao('Não me interessa', () => { s.fechar(); escondidas.add(i.i); const n = at; montar(); rolo.children[Math.min(n, rolo.children.length - 1)]?.scrollIntoView(); aviso('Escondida até você fechar o app.'); }),
-      botao('Por que estou vendo isto?', () => { s.fechar(); janela('Por que estou vendo isto?', h('p', {}, 'A ordem é a mesma para todo mundo: as mais novas primeiro, com os assuntos alternados. O app não monta um perfil seu. Títulos e trechos são das próprias fontes, e a escolha da categoria é automática e pode errar.')); }),
+      botao('Por que estou vendo isto?', () => { s.fechar(); janela('Por que estou vendo isto?', h('p', {}, 'A ordem é a mesma para todo mundo: as mais novas primeiro, com os assuntos alternados. O app não monta um perfil seu. Títulos e trechos são das próprias fontes, e a escolha da categoria e da imagem do assunto é automática e pode errar.')); }),
+      h('a', { class: 'btn', href: '/noticias/creditos.html', target: '_blank', rel: 'noopener' }, 'Créditos das imagens'),
       rodapeNoticia(i, () => { s.fechar(); escondidas.add(i.i); montar(); })));
   }
   function fim() {
@@ -2172,9 +2213,12 @@ async function feedNoticias(el, catRota) {
   }
   // a foto da tela atual e as das próximas; as de longe esperam, para não gastar os dados do celular
   async function trazerFotos() {
-    const perto = [...rolo.children].slice(at, at + 4).filter((a) => a.dataset.falta); if (!perto.length) return;
+    const todas = [...rolo.children].slice(at, at + 4).filter((a) => a.dataset.falta !== undefined), perto = todas.filter((a) => a.dataset.falta);
+    for (const a of todas) if (!a.dataset.falta) { delete a.dataset.falta; a.ilustrar(); }
+    if (!perto.length) return;
     const ids = perto.map((a) => { const n = +a.dataset.falta; delete a.dataset.falta; return n; });
-    try { const f = await rpc('news_photos', { p_ids: ids }); perto.forEach((a, n) => { const s = f[ids[n]]; if (typeof s === 'string' && s.startsWith('data:image/jpeg;base64,')) { FOTOS_NT.set(ids[n], s); a.por(s); } }); } catch { /* fica a cor com o desenho */ }
+    try { const f = await rpc('news_photos', { p_ids: ids }); perto.forEach((a, n) => { const s = f[ids[n]]; if (typeof s === 'string' && s.startsWith('data:image/jpeg;base64,')) { FOTOS_NT.set(ids[n], s); a.por(s, a.credito); } }); } catch { /* segue com a do assunto */ }
+    for (const a of perto) if (!a.classList.contains('foto')) a.ilustrar();
   }
   function receber(r) {
     if (r.cats) { nomes = new Map(r.cats); troca(cats, [[null, 'Todas'], ...r.cats].map(([k, v]) => h('button', { type: 'button', 'aria-pressed': String(k === cat), onclick: () => escolher(k) }, v))); }
@@ -2213,20 +2257,26 @@ async function paginaNoticias(el, catRota) {
   const buscar = (t) => { t = t.trim(); if (t === q) return; q = lembrado.q = t; return carregar().catch((e) => aviso(e.message, true)); };
   const escolher = (c) => { if (c === cat) return; cat = c; history.replaceState(null, '', '#/mural/noticias/lista' + (c ? '/' + c : '')); for (const b of chips.children) b.setAttribute('aria-pressed', String((b.dataset.c || null) === c)); return carregar().catch((e) => aviso(e.message, true)); };
 
-  const itemLista = (i) => h('article', { class: 'nt-item' }, figura(i.k.find((k) => nomes.has(k)), 26), h('div', { class: 'min-w-0' }, linhaFonte(i, nomes), h('h3', {}, abrirFonte(i, i.l, i.s, i.t)), i.r && h('p', { class: 'nt-resumo' }, i.r), h('p', { class: 'nt-ler' }, abrirFonte(i, i.l, i.s, 'Ler no site: ' + i.f)), rodapeNoticia(i, carregar)));
+  function miniatura(i) {
+    const f = figura(i.k.find((k) => nomes.has(k)), 26), img = h('img', { src: imagemNoticia(i).mini, alt: '', width: 52, height: 52, loading: 'lazy', decoding: 'async' });
+    img.onerror = () => img.remove(); f.append(img); return f;
+  }
+  const itemLista = (i) => h('article', { class: 'nt-item' }, miniatura(i), h('div', { class: 'min-w-0' }, linhaFonte(i, nomes), h('h3', {}, abrirFonte(i, i.l, i.s, i.t)), i.r && h('p', { class: 'nt-resumo' }, i.r), h('p', { class: 'nt-ler' }, abrirFonte(i, i.l, i.s, 'Ler no site: ' + i.f)), rodapeNoticia(i, carregar)));
   function cartao(i, grande) {
     const c = i.k.find((k) => nomes.has(k)), img = h('div', { class: 'nt-foto' }, figura(c, grande ? 56 : 34));
-    const por = (src) => troca(img, h('img', { src, alt: '', width: 480, height: 287, decoding: 'async' }), grande && h('small', {}, 'Foto: ' + i.m));
-    if (FOTOS_NT.has(i.i)) por(FOTOS_NT.get(i.i)); else if (i.m) img.dataset.falta = i.i;
-    img.por = por;
-    return h('article', { class: 'nt-cartao cartao' + (grande ? ' grande' : '') }, img, h('div', { class: 'nt-texto' }, linhaFonte(i, nomes), h(grande ? 'h2' : 'h3', {}, abrirFonte(i, i.l, i.s, i.t)), grande && i.r && h('p', { class: 'nt-resumo' }, i.r), !grande && i.m && h('p', { class: 'suave mini' }, 'Foto: ' + i.m), grande && h('p', { class: 'nt-ler' }, abrirFonte(i, i.l, i.s, 'Ler no site: ' + i.f)), rodapeNoticia(i, carregar)));
+    const cred = h('p', { class: 'suave mini' });
+    const por = (src, credito) => { const f = h('img', { src, alt: '', width: 480, height: 287, decoding: 'async' }); f.onerror = () => { cred.textContent = ''; troca(img, figura(c, grande ? 56 : 34)); }; cred.textContent = credito; troca(img, f, grande && h('small', {}, credito)); };
+    img.por = (src) => por(src, 'Foto: ' + i.m); img.ilustrar = () => { const m = imagemNoticia(i); por(m.src, m.credito); };
+    if (FOTOS_NT.has(i.i)) img.por(FOTOS_NT.get(i.i)); else if (i.m) img.dataset.falta = i.i; else img.ilustrar();
+    return h('article', { class: 'nt-cartao cartao' + (grande ? ' grande' : '') }, img, h('div', { class: 'nt-texto' }, linhaFonte(i, nomes), h(grande ? 'h2' : 'h3', {}, abrirFonte(i, i.l, i.s, i.t)), grande && i.r && h('p', { class: 'nt-resumo' }, i.r), !grande && cred, grande && h('p', { class: 'nt-ler' }, abrirFonte(i, i.l, i.s, 'Ler no site: ' + i.f)), rodapeNoticia(i, carregar)));
   }
   const curta = (i) => h('li', {}, h('span', {}, abrirFonte(i, i.l, i.s, i.t), h('span', { class: 'suave mini block' }, `${i.f} · ${haTempo(i.e)}`)));
   const blocoLado = (nome, itens, tag) => itens.length > 0 && h('section', { class: 'cartao', 'aria-label': nome }, h('h2', {}, nome), h(tag, { class: 'nt-curtas' }, itens.map(curta)));
 
   async function trazerFotos() {
     const faltam = [...topo.querySelectorAll('[data-falta]')].slice(0, 5); if (!faltam.length) return;
-    try { const f = await rpc('news_photos', { p_ids: faltam.map((x) => +x.dataset.falta) }); for (const x of faltam) { const s = f[x.dataset.falta]; if (typeof s === 'string' && s.startsWith('data:image/jpeg;base64,')) { FOTOS_NT.set(+x.dataset.falta, s); x.por(s); } } } catch { /* fica o desenho */ }
+    try { const f = await rpc('news_photos', { p_ids: faltam.map((x) => +x.dataset.falta) }); for (const x of faltam) { const s = f[x.dataset.falta]; if (typeof s === 'string' && s.startsWith('data:image/jpeg;base64,')) { FOTOS_NT.set(+x.dataset.falta, s); x.por(s); } } } catch { /* segue com a do assunto */ }
+    for (const x of faltam) if (!FOTOS_NT.has(+x.dataset.falta)) x.ilustrar();
   }
   function pintar(n) {
     d = n; em = Date.now(); novas.hidden = true; esperando = null; acertar(d.agora);
@@ -2246,7 +2296,7 @@ async function paginaNoticias(el, catRota) {
     troca(lado, inteira && blocoLado('Notícias de Goiás', d.goias, 'ul'), inteira && blocoLado('Mais lidas', d.lidas, 'ol'),
       h('section', { class: 'cartao', 'aria-label': 'Fontes' }, h('h2', {}, 'Fontes'), fora.length > 0 && h('p', { class: 'mini mt-1' }, `${plural(fora.length, 'fonte fora do ar', 'fontes fora do ar')} agora.`),
         h('ul', { class: 'nt-fontes' }, d.fontes.map((f) => h('li', {}, h('span', {}, f.n), h('span', { class: 'mini ' + (f.fora ? 'erro' : 'suave') }, f.fora ? `Indisponível${f.em ? ' desde ' + haTempo(f.em).replace(/^há /, '') + ' atrás' : ''}` : f.em ? haTempo(f.em) : 'Ainda não lida')))),
-        h('p', { class: 'suave mini mt-3' }, 'Títulos e trechos são das próprias fontes. A coleta e a escolha da categoria são automáticas e podem errar.')));
+        h('p', { class: 'suave mini mt-3' }, 'Títulos e trechos são das próprias fontes. A coleta, a categoria e a imagem do assunto são automáticas e podem errar. ', h('a', { class: 'underline', href: '/noticias/creditos.html', target: '_blank', rel: 'noopener' }, 'Créditos das imagens'))));
     trazerFotos();
   }
   async function carregar() {
