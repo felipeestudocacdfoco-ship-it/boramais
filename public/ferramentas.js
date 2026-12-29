@@ -1,4 +1,4 @@
-// Ferramentas que só baixam quando a pessoa abre uma delas: simulados, redação e salas de estudo. O index.html chama window.BMBFerramentas uma vez, com as peças dele,
+// Ferramentas que só baixam quando a pessoa abre uma delas: simulados, redação, salas de estudo e arquivos. O index.html chama window.BMBFerramentas uma vez, com as peças dele,
 // e recebe uma função por tela. Mesmas regras de lá: tudo vira elemento, nunca HTML, e quem manda no plano é o servidor.
 window.BMBFerramentas = (app) => {
   'use strict';
@@ -36,7 +36,7 @@ window.BMBFerramentas = (app) => {
     if (c || l.length) { l.push(c.replace(/\r$/, '')); ls.push(l); }
     return ls.filter((x) => x.some((y) => y.trim()));
   }
-  const escolherArquivo = (tipos, fn) => { const a = h('input', { type: 'file', accept: tipos, hidden: true }); a.addEventListener('change', async () => { const f = a.files[0]; a.remove(); if (!f) return; if (f.size > 3e6) return aviso('O arquivo passa de 3 MB.', true); try { await fn(await f.text(), f.name); } catch (e) { aviso(e.message, true); } }); document.body.append(a); a.click(); };
+  const escolherArquivo = (tipos, fn, varios) => { const a = h('input', { type: 'file', accept: tipos, hidden: true, multiple: Boolean(varios) }); a.addEventListener('change', async () => { const f = a.files[0]; a.remove(); if (!f) return; if ([...a.files].some((x) => x.size > 3e6)) return aviso('O arquivo passa de 3 MB.', true); try { await fn(varios ? [...a.files] : await f.text(), f.name); } catch (e) { aviso(e.message, true); } }); document.body.append(a); a.click(); };
 
   /* ---------- simulados ---------- */
   const LETRAS = 'ABCDE', deDesempenho = (m) => h('li', {}, h('span', {}, m.materia, h('span', { class: 'suave mini block' }, `${m.certas} de ${plural(m.questoes, 'questão', 'questões')} · ${tempoRelogio(m.segundos / m.questoes)} por questão`)), h('strong', { class: 'num' }, porcento(m.certas, m.questoes) + '%'));
@@ -207,6 +207,42 @@ window.BMBFerramentas = (app) => {
     const volta = () => { if (!document.hidden) tick(); }; document.addEventListener('visibilitychange', volta);
     return () => { clearInterval(relogio); clearInterval(poll); document.removeEventListener('visibilitychange', volta); if (!saiu) { saiu = true; rpc('study_room_tick', { p_id: id, p_in: false }).catch(() => {}); } };
   }
+
+  /* ---------- arquivos: trazer e levar ---------- */
+  // campo do Anki vem com HTML dentro: vira texto, nunca elemento
+  const semHtml = (t) => t.replace(/\[sound:[^\]]*\]/g, '').replace(/\{\{c\d+::(.*?)(::[^}]*)?\}\}/g, '$1').replace(/<br\s*\/?>|<\/(div|p|li|tr|h\d)>/gi, '\n').replace(/<li[^>]*>/gi, '• ').replace(/<[a-z/!][^>]*>/gi, '').replace(/&(nbsp|lt|gt|quot|#39|amp);/g, (_, x) => ({ nbsp: ' ', lt: '<', gt: '>', quot: '"', '#39': "'", amp: '&' })[x]).replace(/\n{3,}/g, '\n\n').trim();
+  function lerCartoes(t) {
+    if (t.startsWith('PK') || t.startsWith('SQLite')) throw new Error('Este é um pacote do Anki. No Anki, escolha Exportar e depois “Notas em texto simples (.txt)”.');
+    const cab = {}, linhas = t.replace(/^\uFEFF/, '').split('\n'); let i = 0; for (; i < linhas.length && linhas[i].startsWith('#'); i++) { const m = linhas[i].trim().match(/^#([^:]+):(.*)$/); if (m) cab[m[1].toLowerCase()] = m[2]; }
+    const fora = new Set(['guid column', 'notetype column', 'deck column', 'tags column'].map((k) => Number(cab[k]) - 1).filter((x) => x >= 0)), html = cab.html === 'true' || /<(br|div|b|i|img|p|span)\b/i.test(t);
+    const ls = lerTabela(linhas.slice(i).join('\n')).map((l) => l.filter((_, k) => !fora.has(k)).map((x) => (html ? semHtml(x) : x.trim()))); const n = Math.max(0, ...ls.map((l) => l.length)); if (n < 2) throw new Error('Não encontrei duas colunas: a pergunta e a resposta.'); return { ls, n };
+  }
+  // zip sem compressão, com nomes em UTF-8: o bastante para um monte de textos
+  const TAB_CRC = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  function fazerZip(arqs) {
+    const e = new TextEncoder(), partesZ = [], centro = []; let pos = 0; const n2 = (x) => [x & 255, (x >> 8) & 255], n4 = (x) => [x & 255, (x >>> 8) & 255, (x >>> 16) & 255, (x >>> 24) & 255], d = new Date(), data = n4(((d.getFullYear() - 1980) << 25) | ((d.getMonth() + 1) << 21) | (d.getDate() << 16) | (d.getHours() << 11) | (d.getMinutes() << 5));
+    for (const [nome, texto] of arqs) { const nb = e.encode(nome), b = e.encode(texto); let c = 0xffffffff; for (const x of b) c = TAB_CRC[(c ^ x) & 255] ^ (c >>> 8); c = (c ^ 0xffffffff) >>> 0; const comum = [...n2(20), ...n2(2048), ...n2(0), ...data, ...n4(c), ...n4(b.length), ...n4(b.length), ...n2(nb.length), ...n2(0)]; partesZ.push(new Uint8Array([80, 75, 3, 4, ...comum]), nb, b); centro.push(new Uint8Array([80, 75, 1, 2, ...n2(20), ...comum, ...n2(0), ...n2(0), ...n2(0), ...n4(0), ...n4(pos)]), nb); pos += 30 + nb.length + b.length; }
+    const tam = centro.reduce((a, x) => a + x.length, 0); return new Blob([...partesZ, ...centro, new Uint8Array([80, 75, 5, 6, 0, 0, 0, 0, ...n2(arqs.length), ...n2(arqs.length), ...n4(tam), ...n4(pos), 0, 0])], { type: 'application/zip' });
+  }
+  telas.arquivos = async (el) => {
+    const corpo = await abrir(el, 'Trazer e levar', 'config', 'arquivos'); if (!corpo) return null;
+    const cartoes = async () => { const p = trancado('flashcard_import') || trancado('flashcards'); if (p) return avisarPlano(p); const bs = await rpc('flashcard_deck_list').catch(() => []);
+      escolherArquivo('.txt,.csv,.tsv,text/plain,text/csv', (t, nome) => { const { ls, n } = lerCartoes(t), col = (sel) => h('select', {}, Array.from({ length: n }, (_, i) => h('option', { value: i, selected: i === sel }, `Coluna ${i + 1}: ${(ls.find((l) => l[i])?.[i] || 'vazia').slice(0, 30)}`))), f = col(0), v = col(1), destino = h('select', {}, h('option', { value: '' }, 'Um baralho com o nome abaixo'), bs.map((b) => h('option', { value: b.id }, b.nome))), nm = linha(nome.replace(/\.[^.]+$/, '').slice(0, 60), 60), previa = h('div', { class: 'fe-recado', 'aria-live': 'polite' }), boas = () => ls.map((l) => ({ f: l[f.value] || '', v: l[v.value] || '' })).filter((x) => x.f && x.v);
+        const pintar = () => { const b = boas(); troca(previa, h('p', { class: 'font-semibold' }, plural(b.length, 'cartão', 'cartões') + (b.length > 1000 ? ', entram os primeiros 1.000' : '')), ls.length > b.length && h('p', { class: 'suave mini' }, `${plural(ls.length - b.length, 'linha', 'linhas')} sem pergunta ou resposta fica${ls.length - b.length > 1 ? 'm' : ''} de fora.`), b.slice(0, 2).map((x) => h('p', { class: 'mini mt-2 wrap-anywhere line-clamp-2' }, `${x.f} → ${x.v}`))); }; f.addEventListener('change', pintar); v.addEventListener('change', pintar); pintar();
+        const cNome = campo('Nome do baralho', nm); destino.addEventListener('change', () => { cNome.hidden = Boolean(destino.value); });
+        formulario('Trazer cartões', [previa, campo('Pergunta', f), campo('Resposta', v), campo('Onde guardar', destino), cNome], async () => { const b = boas().slice(0, 1000); if (!b.length) throw new Error('Escolha as colunas da pergunta e da resposta.'); const grande = b.findIndex((x) => x.f.length > 1000 || x.v.length > 1000); if (grande >= 0) throw new Error(`O cartão ${grande + 1} passa de 1.000 letras. Encurte no arquivo e tente de novo.`); const r = await rpc('cards_import', { p_deck: destino.value || null, p_name: nm.value, p_rows: b }); aviso(`${plural(r.novos, 'cartão trazido', 'cartões trazidos')}${r.repetidos ? `, ${plural(r.repetidos, 'repetido ficou', 'repetidos ficaram')} de fora` : ''}.`); ir('cartoes/' + r.baralho); }, 'Trazer'); }); };
+    const notas = () => { const p = trancado('notebooks'); if (p) return avisarPlano(p); escolherArquivo('.md,.markdown,.txt,text/markdown,text/plain', async (fs) => { if (fs.length > 50) throw new Error('Escolha até 50 arquivos por vez.'); let ok = 0; const ruins = [];
+      for (const f of fs) { let t = (await f.text()).replace(/^\uFEFF/, '').replace(/\r\n/g, '\n'), titulo = f.name.replace(/\.[^.]+$/, '').slice(0, 120), etiquetas = []; const m = t.match(/^---\n([\s\S]*?)\n---\n/); if (m) { t = t.slice(m[0].length); const tt = m[1].match(/^title:\s*(.+)$/m), tg = m[1].match(/^tags:\s*\[?([^\]\n]*)\]?$/m); if (tt) titulo = tt[1].replace(/^["']|["']$/g, '').slice(0, 120); if (tg) etiquetas = tg[1].split(',').map((x) => x.trim().replace(/^["'#]+|["']$/g, '').slice(0, 30)).filter(Boolean).slice(0, 10); } try { await rpc('kb_note_save', { p_id: null, p: { titulo, texto: t.trim(), etiquetas } }); ok++; } catch (e) { ruins.push(`${f.name}: ${e.message}`); if (e.dica) break; } }
+      if (ruins.length) janela('Nem tudo entrou', h('div', { class: 'grid gap-2' }, h('p', {}, `${plural(ok, 'nota entrou', 'notas entraram')}.`), ruins.map((x) => h('p', { class: 'suave wrap-anywhere' }, x)))); else { aviso(`${plural(ok, 'nota trazida', 'notas trazidas')}.`); ir('notas'); } }, true); };
+    const levarNotas = async () => { const l = await rpc('kb_export'); if (!l.length) return aviso('Você ainda não tem notas.'); const usados = new Set(), limpa = (t) => t.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').replace(/^[. ]+/, '').slice(0, 80).replace(/[. ]+$/, '') || 'nota'; baixar('altiplano-notas.zip', fazerZip(l.map((n) => { const base = (n.pasta ? limpa(n.pasta) + '/' : '') + limpa(n.titulo); let nome = base, i = 2; while (usados.has(nome.toLowerCase())) nome = `${base} ${i++}`; usados.add(nome.toLowerCase()); return [nome + '.md', `---\ntitle: ${n.titulo}\ntags: [${n.etiquetas.join(', ')}]\n---\n\n${n.texto}\n`]; })), 'application/zip'); aviso(`${plural(l.length, 'nota', 'notas')} no arquivo.`); };
+    const cartao = (t, d, ...b) => h('section', { class: 'cartao' }, h('h2', {}, t), h('p', { class: 'suave mt-1' }, d), h('div', { class: 'flex gap-2 flex-wrap mt-3' }, b));
+    troca(corpo, temFerramenta('cartoes') && cartao('Cartões de revisão', 'Do Anki, exporte como “Notas em texto simples”. De uma planilha, salve como CSV com a pergunta e a resposta em colunas.', botao('Trazer cartões', cartoes, 'verde')),
+      temFerramenta('notas') && cartao('Notas', 'Textos em Markdown (.md), um arquivo por nota. Funciona com Obsidian e Notion.', botao('Trazer notas', notas), botao('Levar minhas notas', levarNotas)),
+      temFerramenta('simulados') && cartao('Questões de simulado', 'Abra um simulado e escolha “Trazer de uma planilha”.', h('a', { class: 'btn', href: '#/simulados' }, 'Ver simulados')),
+      window.BMBModulos && cartao('Agenda', 'Traga compromissos de outra agenda com um arquivo .ics. O Google Agenda gera esse arquivo em Configurações, Importar e exportar.', h('a', { class: 'btn', href: '#/agenda' }, 'Abrir a agenda')),
+      cartao('Seus registros', 'Estudos, treinos, corridas e check-ins em planilha.', h('a', { class: 'btn', href: '#/config/baixar' }, 'Baixar em planilha')));
+    return null;
+  };
 
   return telas;
 };
