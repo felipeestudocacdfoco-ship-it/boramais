@@ -53,6 +53,8 @@ const modules=['Turmas','Chamada','Reservas','Orçamentos','Ordens de serviço',
 // Ferramentas extras por grupo, com a frase que o titular e a administração leem.
 const toolGroups=[
  ['Agenda',[['Reservas','O cliente marca e troca horários sozinho'],['Turmas','Horários com mais de uma vaga e fila de espera'],['Chamada','Registro de quem veio e de quem faltou']]],
+ // Site fica fora de "modules": tem tela própria e não é um registro de cliente.
+ ['Clientes',[['Site','Página pública da empresa, com endereço próprio']]],
  ['Vendas',[['Orçamentos','O cliente aprova ou recusa o valor pelo app'],['Pedidos','Acompanhe cada pedido do cliente por etapa'],['Inscrições','Controle inscrições em cursos e eventos']]],
  ['Operação',[['Ordens de serviço','Acompanhe serviços em andamento'],['Entregas','Acompanhe o que falta entregar'],['Projetos','Acompanhe trabalhos maiores por cliente']]]]
 // Estas três moram na Agenda: o atalho abre a lista já filtrada.
@@ -63,7 +65,7 @@ const roles={titular:'Titular',equipe:'Equipe',cliente:'Cliente',convite:'Convit
 const days=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado']
 const initial={page:'spaces',id:'',unit:'',date:today(),span:'day',month:today().slice(0,7),filter:'',search:'',step:1,tab:'pending'}
 // c: visão da empresa para quem está olhando. emp: dados do titular (identidade e situação).
-let state={...initial},ctx=null,me=null,c=null,emp=null,pedido=null,avisos=null,reservas=[],fila=null,caso=null,trilha=null,downloads=[],busy=false,timer,restoreFocus
+let state={...initial},ctx=null,me=null,c=null,emp=null,pedido=null,avisos=null,reservas=[],fila=null,caso=null,trilha=null,site=null,siteCaso=null,downloads=[],busy=false,timer,restoreFocus
 // Formulário aberto: a mesma chave vale para tentar de novo, e "dirty" avisa antes de perder o texto.
 let dirty=false,formKey=null,formSave=null,formCaption='Salvar'
 let client,account
@@ -181,7 +183,7 @@ async function outdated(e){
 const store=(k,v)=>{try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,JSON.stringify(v))}catch{}}
 const stored=k=>{try{return JSON.parse(sessionStorage.getItem(k)||'null')}catch{return null}}
 function forget(){
- ctx=me=c=emp=pedido=avisos=fila=caso=trilha=null;reservas=[];downloads=[];dirty=false;formSave=null;formKey=null
+ ctx=me=c=emp=pedido=avisos=fila=caso=trilha=site=siteCaso=siteForm=null;photos.clear();reservas=[];downloads=[];dirty=false;formSave=null;formKey=null
  if(modal.open)modal.close();modal.replaceChildren();asker.replaceChildren();root.replaceChildren()
 }
 function signoff(){
@@ -267,9 +269,10 @@ async function goBack(s){
  let page=s?.page||'spaces'
  if(s?.company){
   if(c?.id!==s.company)await loadCompany(s.company)
+  if(page==='site'&&owner()&&has('Site'))site=await rpc('site_empresa_atual')
  }else{
   // telas da administração e do pedido precisam dos dados que já foram soltos
-  if(['review','adminCompany'].includes(page)&&!caso)page='queue'
+  if(['review','adminCompany'].includes(page)&&!caso||page==='siteReview'&&!siteCaso)page='queue'
   if(page==='queue'&&!fila)fila=await loadQueue(state.tab)
   if(page==='news'&&!avisos)avisos=await rpc('empresa_avisos')
   if(page==='pedido'&&!editable())page='acompanhar'
@@ -368,7 +371,7 @@ function switcher(){
  popup('Trocar de espaço',line({name:'Pessoal'},'@'+me.name+' · sua rotina, só sua','toPersonal','')+all.map(x=>line({name:x.nome,logo:x.logotipo},(roles[x.papel]||'')+(x.papel==='titular'||x.status==='suspended'?' · '+situations[x.status]:''),'open',x.id,c?.id===x.id)).join(''))
 }
 // Telas da administração do Altiplano: não são de nenhuma empresa.
-const platform=['queue','review','adminCompany']
+const platform=['queue','review','adminCompany','siteReview']
 function paint(reset=true){
  if(state.page==='orders'&&c?.events&&!c.modules?.includes(state.id)){
   // ferramenta desligada depois de aberta, ou endereço antigo no histórico
@@ -376,12 +379,16 @@ function paint(reset=true){
   Object.assign(state,{page:'home',id:''});shown=JSON.stringify(['home','',c.id]);history.replaceState({page:'home',id:'',company:c.id,step:state.step},'')
   setTimeout(()=>toast('A ferramenta '+tool+' está desligada nesta empresa'))
  }
+ if(state.page==='site'&&c?.events&&!(owner()&&has('Site')&&site)){
+  Object.assign(state,{page:'config',id:''});shown=JSON.stringify(['config','',c.id]);history.replaceState({page:'config',id:'',company:c.id,step:state.step},'')
+  if(owner())setTimeout(()=>toast('A ferramenta Site está desligada nesta empresa'))
+ }
  const wanted=Object.keys(agendaTools).find(m=>agendaTools[m][0]===state.filter)
  if(state.page==='agenda'&&c?.events&&!isClient()&&wanted&&!has(wanted)){
   state.filter='';setTimeout(()=>toast('A ferramenta '+wanted+' está desligada nesta empresa'))
  }
  const live=!!c?.events
- const pages={spaces:spaceView,pedido:requestView,acompanhar:followView,news:newsView,queue:queueView,review:reviewView,adminCompany:adminCompanyView,home,agenda,clients,detail,tickets,thread,team:teamView,tasks:taskView,notices,orders,more,reports,config,identity,units:unitsView,plan:planView,help:helpView,helpThread,myAgenda,myTasks}
+ const pages={spaces:spaceView,pedido:requestView,acompanhar:followView,news:newsView,queue:queueView,review:reviewView,adminCompany:adminCompanyView,siteReview:siteReviewView,site:siteView,home,agenda,clients,detail,tickets,thread,team:teamView,tasks:taskView,notices,orders,more,reports,config,identity,units:unitsView,plan:planView,help:helpView,helpThread,myAgenda,myTasks}
  let nav=''
  if(live&&isTeam())nav=navItem('Início','home','home')+navItem('Agenda','myAgenda','date')+navItem('Tarefas','myTasks','check')+navItem('Suporte','help','chat')+navItem('Mais','more','more')
  else if(live)nav=navItem('Início','home','home')+navItem('Agenda','agenda','date')+(isClient()?navItem('Atendimento','tickets','chat'):navItem('Clientes','clients','people')+navItem('Atendimento','tickets','chat')+navItem('Relatórios','reports','chart',true))+moreItem()
@@ -419,7 +426,7 @@ async function openNews(){
  if(avisos.novos)rpc('empresa_avisos_ler').then(()=>{if(avisos)avisos.novos=0}).catch(()=>{})
 }
 function newsView(){
- const to=a=>({solicitacao:action('Ver pedido','follow'),fila:me.dono?action('Ver pedidos','queue'):'',empresa:ctx.empresa?action('Abrir empresa','open',ctx.empresa.id):'',titularidade:away('Ver convite ou troca','titular')})[a.destino]||''
+ const to=a=>({solicitacao:action('Ver pedido','follow'),fila:!me.dono?'':a.tipo==='site_pedido'?action('Ver sites','queueTab','sites'):action('Ver pedidos','queue'),empresa:ctx.empresa?action('Abrir empresa','open',ctx.empresa.id):'',titularidade:away('Ver convite ou troca','titular')})[a.destino]||''
  return title('Avisos','Sobre seus pedidos e empresas.',action('Meus espaços','spaces'))+card(avisos.itens.map(a=>row(a.titulo,[a.texto,when(a.em)].filter(Boolean).join('\n'),(a.lido?'':tag('Novo'))+to(a))).join('')||empty('Você ainda não tem avisos.'))
 }
 
@@ -488,6 +495,7 @@ function followView(){
 /* ---------- administração da plataforma ---------- */
 async function loadQueue(tab){
  if(tab==='trocas'){const itens=await rpc('empresa_titularidade_listar_pendentes');return {total:itens.length,itens}}
+ if(tab==='sites'){const itens=(await rpc('site_empresa_admin_listar')).map(x=>({...x,id:x.empresa}));return {total:itens.length,itens}}
  return tab==='empresas'?rpc('empresa_admin_listar'):rpc('empresa_solicitacao_listar',{p_status:tab})
 }
 async function openQueue(tab=state.tab){
@@ -499,12 +507,12 @@ async function moreQueue(){
  const p={p_offset:fila.itens.length},next=state.tab==='empresas'?await rpc('empresa_admin_listar',p):await rpc('empresa_solicitacao_listar',{...p,p_status:state.tab})
  fila={total:next.total,itens:[...fila.itens,...next.itens.filter(x=>!byId(fila.itens,x.id))]};paint(false)
 }
-const tabs=[['pending','Em análise'],['changes_requested','Em ajuste'],['rejected','Recusados'],['approved','Aprovados'],['empresas','Empresas'],['trocas','Trocas de titular']]
+const tabs=[['pending','Em análise'],['changes_requested','Em ajuste'],['rejected','Recusados'],['approved','Aprovados'],['empresas','Empresas'],['trocas','Trocas de titular'],['sites','Sites']]
 function queueView(){
  const all=state.tab==='empresas'
- const swap=state.tab==='trocas',list=fila.itens.map(v=>swap?row(v.empresa,'De @'+v.titular+' para @'+v.sucessor+' · aceito em '+when(v.confirmada_em)+'\nContato: '+v.contato_sucessor+(v.motivo?'\nMotivo: '+v.motivo:''),action('Aprovar','swapOk',v.id)+b('Recusar','swapNo',v.id,'bad')):all?row(v.nome,[v.titular?'@'+v.titular:'Sem titular',v.cidade,plans[v.plano]?.[0],v.pedido_ferramentas?'Pediu revisão das ferramentas':''].filter(Boolean).join(' · '),tag(situations[v.status],v.status!=='active')+action('Abrir','adminCompany',v.id))
+ const swap=state.tab==='trocas',list=fila.itens.map(v=>state.tab==='sites'?siteRow(v):swap?row(v.empresa,'De @'+v.titular+' para @'+v.sucessor+' · aceito em '+when(v.confirmada_em)+'\nContato: '+v.contato_sucessor+(v.motivo?'\nMotivo: '+v.motivo:''),action('Aprovar','swapOk',v.id)+b('Recusar','swapNo',v.id,'bad')):all?row(v.nome,[v.titular?'@'+v.titular:'Sem titular',v.cidade,plans[v.plano]?.[0],v.pedido_ferramentas?'Pediu revisão das ferramentas':''].filter(Boolean).join(' · '),tag(situations[v.status],v.status!=='active')+action('Abrir','adminCompany',v.id))
   :row(v.dados.nome,'@'+v.usuario+' · '+v.dados.cidade+' · '+v.protocolo+' · '+when(v.enviada_em),action('Analisar','review',v.id))).join('')
- return title('Pedidos e empresas','Só a administração do Altiplano vê esta tela.',action('Voltar ao app','toPanel'))+'<div class="tabs">'+tabs.map(([v,l])=>'<button type="button" data-a="queueTab" data-id="'+v+'" class="'+(state.tab===v?'':'alt')+'" aria-pressed="'+(state.tab===v)+'">'+l+'</button>').join('')+'</div><div class="space"></div>'+card((list||empty(swap?'Nenhuma troca para aprovar.':all?'Nenhuma empresa ainda.':'Nenhum pedido aqui.'))+(fila.itens.length<fila.total?action('Mostrar mais','moreQueue'):''))
+ return title('Pedidos e empresas','Só a administração do Altiplano vê esta tela.',action('Voltar ao app','toPanel'))+'<div class="tabs">'+tabs.map(([v,l])=>'<button type="button" data-a="queueTab" data-id="'+v+'" class="'+(state.tab===v?'':'alt')+'" aria-pressed="'+(state.tab===v)+'">'+l+'</button>').join('')+'</div><div class="space"></div>'+card((list||empty(state.tab==='sites'?'Nenhum site publicado ou para aprovar.':swap?'Nenhuma troca para aprovar.':all?'Nenhuma empresa ainda.':'Nenhum pedido aqui.'))+(fila.itens.length<fila.total?action('Mostrar mais','moreQueue'):''))
 }
 const toolChecks=list=>'<fieldset><legend>Ferramentas extras</legend>'+hint('Clientes, Agenda e Atendimento já vêm em todas. Ferramentas desligadas não aparecem no menu. Sem Reservas, o cliente não marca sozinho. Sem Turmas, cada horário tem uma vaga.')+toolGroups.map(([t,tools])=>'<h3 class="eyebrow">'+h(t)+'</h3>'+tools.map(([m,text])=>'<label class="check"><input type="checkbox" name="modulos" value="'+h(m)+'" '+(list.includes(m)?'checked':'')+'><span>'+h(m)+hint(text)+'</span></label>').join('')).join('')+'</fieldset>'
 const planSelect=v=>select('Plano','plano',Object.entries(plans).map(([k,p])=>[k,p[0]+' · '+money(p[1])]),v)
@@ -525,7 +533,7 @@ pageForms.approve=f=>{
 async function openAdminCompany(id){
  caso=byId(fila.itens,id)||caso;trilha=await rpc('empresa_admin_auditoria',{p_empresa_id:id});settled();show('adminCompany',{id})
 }
-const actions={solicitacao_criada:'Pedido começado',solicitacao_enviada:'Pedido enviado',solicitacao_aprovada:'Pedido aprovado',solicitacao_rejeitada:'Pedido recusado',solicitacao_ajustes_pedidos:'Ajustes pedidos',solicitacao_ajustada:'Dados corrigidos pela administração',solicitacao_retirada:'Pedido retirado',empresa_ativada:'Empresa ativada',empresa_atualizada:'Identidade alterada',empresa_pausada:'Empresa pausada',empresa_reativada:'Empresa reativada',empresa_encerrada:'Empresa encerrada',empresa_suspensa:'Empresa suspensa',empresa_reativada_plataforma:'Reativada pela administração',empresa_ferramentas_pedidas:'Revisão de ferramentas pedida',empresa_configurada:'Ferramentas alteradas',empresa_plano_mudou:'Plano alterado',unidade_criada:'Unidade criada',unidade_editada:'Unidade alterada',unidade_removida:'Unidade removida',titularidade_indicada:'Novo titular indicado',titularidade_confirmada:'Novo titular confirmou',titularidade_aprovada:'Titular trocado',titularidade_recusada:'Troca de titular recusada',titularidade_expirada:'Troca de titular expirou',titular_excluiu_conta:'Titular excluiu a conta',empresa_horarios_cancelados:'Horários futuros cancelados',empresa_dados_apagados:'Dados apagados pelo prazo'}
+const actions={solicitacao_criada:'Pedido começado',solicitacao_enviada:'Pedido enviado',solicitacao_aprovada:'Pedido aprovado',solicitacao_rejeitada:'Pedido recusado',solicitacao_ajustes_pedidos:'Ajustes pedidos',solicitacao_ajustada:'Dados corrigidos pela administração',solicitacao_retirada:'Pedido retirado',empresa_ativada:'Empresa ativada',empresa_atualizada:'Identidade alterada',empresa_pausada:'Empresa pausada',empresa_reativada:'Empresa reativada',empresa_encerrada:'Empresa encerrada',empresa_suspensa:'Empresa suspensa',empresa_reativada_plataforma:'Reativada pela administração',empresa_ferramentas_pedidas:'Revisão de ferramentas pedida',empresa_configurada:'Ferramentas alteradas',empresa_plano_mudou:'Plano alterado',unidade_criada:'Unidade criada',unidade_editada:'Unidade alterada',unidade_removida:'Unidade removida',titularidade_indicada:'Novo titular indicado',titularidade_confirmada:'Novo titular confirmou',titularidade_aprovada:'Titular trocado',titularidade_recusada:'Troca de titular recusada',titularidade_expirada:'Troca de titular expirou',titular_excluiu_conta:'Titular excluiu a conta',empresa_horarios_cancelados:'Horários futuros cancelados',empresa_dados_apagados:'Dados apagados pelo prazo',site_pedido:'Site enviado para aprovação',site_publicado:'Site publicado',site_desligado:'Site tirado do ar pelo titular',site_aprovado:'Site aprovado',site_recusado:'Site recusado',site_bloqueado:'Site bloqueado',site_liberado:'Site liberado'}
 const planChange=a=>{const x=plans[a.antes?.plano]?.[0],y=plans[a.depois?.plano]?.[0];return !y?'':x&&x!==y?' · Plano: de '+x+' para '+y:' · Plano: '+y}
 function adminCompanyView(){
  const e=caso,mine=e.titular===me.name,run=['approved','active','paused'].includes(e.status),reason=e.motivo_suspensao||e.motivo_encerramento||e.motivo_pausa
@@ -692,6 +700,157 @@ function unitForm(id){
 function planView(){
  return title('Plano',plans[c.plan][0]+(c.pilot?' · piloto gratuito':''),action('Voltar','go','config'))+stack(note(charging()?'A mudança de plano passa pela assinatura. Fale com o suporte.':'No piloto, trocar de plano não gera cobrança.')+prices(id=>c.plan===id?tag('Plano atual'):charging()?'':b('Mudar para '+plans[id][0],'changePlan',id)))
 }
+/* ---------- site da empresa: só o titular, só com a ferramenta Site ligada ---------- */
+const siteHost='.boramaisbrasil.com.br',siteUrl=e=>'https://'+e+siteHost+'/'
+const siteStates={
+ rascunho:['Rascunho','O site ainda não está no ar.'],
+ em_analise:['Em análise','A administração do Altiplano está conferindo. Você recebe um aviso com a resposta. O que você mudar agora fica para a próxima publicação.'],
+ no_ar:['No ar','Qualquer pessoa com o endereço pode abrir, sem conta.'],
+ recusado:['Precisa de ajustes','Corrija o que foi pedido e envie de novo.'],
+ desligado:['Fora do ar','O que você escreveu continua guardado.'],
+ bloqueado:['Tirado do ar','A administração do Altiplano tirou o site do ar. Fale com o suporte.']}
+const siteColors={verde:'Verde',azul:'Azul',vinho:'Vinho',terra:'Terra',roxo:'Roxo',grafite:'Grafite'}
+const siteMin=200
+const slug=v=>normalize(v).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40).replace(/-+$/,'')
+const phone=v=>{const n=String(v||'').replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'');return n.length>9?'('+n.slice(0,2)+') '+n.slice(2,-4)+'-'+n.slice(-4):n}
+const photos=new Map()
+// O mesmo resumo serve para a prévia do titular e para quem avalia.
+const siteText=p=>'<div class="site-top"><strong>'+h(p.nome)+'</strong><small>'+h([p.ramo,p.cidade].filter(Boolean).join(' · '))+'</small></div>'+(p.sobre?'<p class="pre">'+h(p.sobre)+'</p>':'<p>Falta o texto sobre a empresa.</p>')
+ +(p.servicos?.length?'<h3>Serviços</h3>'+p.servicos.map(x=>'<p><strong>'+h(x.nome||'Serviço sem nome')+'</strong>'+(x.descricao?'<br>'+h(x.descricao):'')+'</p>').join(''):'')
+ +(p.unidades?.length?'<h3>Onde fica</h3>'+p.unidades.map(u=>'<p><strong>'+h(u.nome)+'</strong><br>'+h([u.endereco,u.horarios?.length?hoursText(u.horarios):''].filter(Boolean).join(' · '))+'</p>').join(''):'')
+ +'<h3>Contato</h3><p>'+(h([p.whatsapp&&'WhatsApp '+phone(p.whatsapp),p.telefone&&'Telefone '+phone(p.telefone),p.email,p.instagram&&'Instagram @'+p.instagram.replace(/^@/,'')].filter(Boolean).join(' · '))||'Nenhum contato')+'</p>'
+const siteFace=(p,id='')=>'<div class="site-face c-'+(siteColors[p.cor]?p.cor:'verde')+'"'+(id?' id="'+id+'"':'')+'>'+siteText(p)+'</div>'
+// Busca as fotos guardadas depois de a tela abrir, sem redesenhar o que a pessoa está escrevendo.
+async function fillPhotos(list=[]){
+ await Promise.all(list.map(async({id})=>{
+  try{if(!photos.has(id))photos.set(id,await rpc('site_empresa_foto',{p_id:id}))}catch{return}
+  document.querySelectorAll('img[data-photo="'+CSS.escape(id)+'"]').forEach(x=>{x.src=photos.get(id)})
+ }))
+}
+async function openSite(){site=await rpc('site_empresa_atual');go('site')}
+async function siteCall(name,args={}){
+ try{site=await rpc(name,{...args,p_versao:site.versao})}
+ catch(e){
+  if(e.hint!=='VERSAO')throw e
+  site=await rpc('site_empresa_atual')
+  if(name==='site_empresa_salvar')throw Error('O site mudou em outro aparelho. O que você escreveu continua aqui. Toque em salvar de novo para trocar o que estava lá.')
+  paint(false);throw Error('O site mudou em outro aparelho. Confira como ele está agora.')
+ }
+}
+function siteView(){
+ const s=site,d=s.rascunho,[label,text]=siteStates[s.situacao],fixed=s.endereco_fixo||s.situacao==='em_analise',address=s.endereco||(fixed?'':slug(emp.nome))
+ const can=!['em_analise','bloqueado'].includes(s.situacao)&&(!s.no_ar||s.mudou)
+ const acts=(can?b(!s.endereco_fixo?'Enviar para aprovação':s.no_ar?'Publicar mudanças':'Publicar de novo','sitePublish'):'')
+  +(s.no_ar?'<a class="btn alt" target="_blank" rel="noopener" href="'+h(siteUrl(s.endereco))+'">Abrir o site</a>'+action('Copiar endereço','siteCopy'):'')
+  +(s.situacao==='em_analise'?b(s.no_ar?'Desistir e tirar do ar':'Desistir do pedido','siteOff','','bad'):s.no_ar?b('Tirar do ar','siteOff','','bad'):'')+(s.situacao==='bloqueado'?support:'')
+ const status=card(row(s.endereco?s.endereco+siteHost:'Endereço ainda não escolhido',text,tag(label,s.situacao!=='no_ar'))+(s.motivo?'<div class="notice warm">'+h('Motivo: '+s.motivo)+'</div>':'')
+  +(s.no_ar&&s.mudou&&s.situacao==='no_ar'?note('Há mudanças que ainda não estão no ar. Mudanças em Identidade e Unidades também só aparecem quando você publica.'):'')
+  +(s.faltas.length&&can?'<h3 class="eyebrow">Falta para publicar</h3><div class="stack">'+s.faltas.map(f=>link(f.texto,'siteField',f.campo)).join('')+'</div>':'')
+  +(acts?'<div class="row space site-acts">'+acts+'</div>':''),'Situação')
+ const form=card(pageForm('site','<label>Endereço do site<input name="endereco" value="'+h(address)+'" maxlength="60" autocapitalize="none" spellcheck="false" autocomplete="off" '+(fixed?'readonly':'')+'>'+hint(fixed?'O endereço não muda depois do pedido de publicação.':'Só letras, números e hífen. Depois do pedido de publicação, ele não muda.')+'<small class="hint" id="siteLink"></small></label>'
+  +'<label>Sobre a empresa<textarea name="sobre" rows="8" maxlength="3000">'+h(d.sobre)+'</textarea>'+hint('Conte o que a empresa faz, para quem e como atende. Escreva com as suas palavras: texto igual ao de outra empresa não passa.')+'<small class="hint" id="siteCount"></small></label>'
+  +'<fieldset name="servicos" tabindex="-1"><legend>Serviços</legend>'+hint('Pelo menos um precisa de uma descrição de 40 letras ou mais.')+'<div id="siteServices" class="stack site-gap"></div><div class="row space">'+b('Adicionar serviço','siteAdd','','alt','plus')+'</div></fieldset>'
+  +'<fieldset name="fotos" tabindex="-1"><legend>Fotos, se quiser</legend><div id="sitePhotos" class="site-photos"></div><label>Adicionar foto<input type="file" name="arquivo" accept="image/png,image/jpeg,image/webp" multiple>'+hint('Até 6 fotos. O local e outros dados do celular saem do arquivo. Use só fotos suas e de pessoas que autorizaram.')+'</label></fieldset>'
+  +'<fieldset><legend>Contatos do site</legend>'+hint('Só aparece o que você preencher aqui.')+'<div class="stack site-gap">'+field('WhatsApp com DDD','whatsapp',phone(d.whatsapp),'tel','maxlength="25" autocomplete="off"')+field('Telefone com DDD','telefone',phone(d.telefone),'tel','maxlength="25" autocomplete="off"')+field('E-mail','email',d.email,'email','maxlength="110" autocomplete="off"')+field('Instagram','instagram',d.instagram?'@'+d.instagram:'','text','maxlength="110" autocapitalize="none" autocomplete="off"')+'</div></fieldset>'
+  +'<fieldset><legend>Endereço e horários</legend>'+check('Mostrar o endereço e os horários das unidades','mostrar_unidades',d.mostrar_unidades)+hint('O endereço fica público. Se você atende em casa, pense bem antes de marcar.')+'</fieldset>'
+  +'<fieldset><legend>Cor</legend><div class="checks">'+Object.entries(siteColors).map(([k,t])=>'<label class="choice"><input type="radio" name="cor" value="'+k+'" '+((d.cor||'verde')===k?'checked':'')+'><i class="swatch c-'+k+'" aria-hidden="true"></i><span>'+t+'</span></label>').join('')+'</div></fieldset>'
+  +note('Este texto é público. Não escreva dados de clientes nem informação de saúde de ninguém.')+btn('Salvar rascunho')),'Conteúdo')
+ const google=card('<p>Depois de publicado, o Google pode levar dias ou semanas para mostrar o site, e não garante que vai mostrar. O Altiplano ainda não recebe essa resposta do Google.</p>'+(s.no_ar?'<a class="btn alt" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent('site:'+s.endereco+siteHost)+'">Ver se já aparece</a>':''),'No Google')
+ return title('Site','A página pública da sua empresa.',action('Voltar','go','config'))+grid(stack(status+form)+stack(card(siteFace(s.previa,'sitePreview')+hint('Mostra o conteúdo, não o desenho final. As fotos aparecem no formulário.')+'<div class="stack space">'+link('Nome, cidade e logotipo','go','identity','Vêm de Identidade')+link('Endereços e horários','go','units','Vêm de Unidades')+'</div>','Prévia')+google),'cols')
+}
+let siteForm=null
+pageForms.site=f=>{
+ const el=f.elements,services=(site.rascunho.servicos||[]).map(x=>({...x})),pics=(site.rascunho.fotos||[]).map(x=>({...x}))
+ if(!services.length)services.push({nome:'',descricao:''})
+ const read=()=>{
+  services.forEach((x,i)=>{x.nome=el['servico_nome_'+i].value.trim();x.descricao=el['servico_texto_'+i].value.trim()})
+  pics.forEach((x,i)=>{x.legenda=el['legenda_'+i].value.trim()})
+ }
+ const values=()=>{
+  read()
+  const v=n=>el[n].value.trim()
+  return {sobre:v('sobre'),servicos:services.filter(x=>x.nome||x.descricao),fotos:pics.map(x=>({id:x.id,legenda:x.legenda})),whatsapp:v('whatsapp'),telefone:v('telefone'),email:v('email'),instagram:v('instagram'),cor:v('cor')||'verde',mostrar_unidades:el.mostrar_unidades.checked}
+ }
+ const live=()=>{
+  const v=values(),n=v.sobre.length,e=site.endereco_fixo?site.endereco:slug(el.endereco.value),box=$('sitePreview')
+  $('siteLink').textContent=e?'Fica assim: '+siteUrl(e):''
+  $('siteCount').textContent=n<siteMin?n+' de '+siteMin+' letras, no mínimo.':n+' letras. O máximo é 3.000.'
+  box.className='site-face c-'+v.cor
+  draw(box,siteText({...site.previa,sobre:'',servicos:[],unidades:[],whatsapp:'',telefone:'',email:'',instagram:'',...v,unidades:v.mostrar_unidades?c.units.filter(u=>u.address||u.hours?.length).map(u=>({nome:u.name,endereco:u.address,horarios:u.hours})):[]}))
+ }
+ const drawServices=()=>draw($('siteServices'),services.map((x,i)=>'<div class="site-item">'+field('Serviço '+(i+1),'servico_nome_'+i,x.nome,'text','maxlength="80"','Exemplo: Pilates em grupo')+area('Descrição','servico_texto_'+i,x.descricao,'maxlength="500" aria-label="Descrição do serviço '+(i+1)+'"')+'<button type="button" class="ghost" data-a="siteDrop" data-id="'+i+'" aria-label="Tirar o serviço '+(i+1)+'">'+icon('close')+'Tirar</button></div>').join(''))
+ const drawPhotos=()=>{
+  draw($('sitePhotos'),pics.map((x,i)=>'<div class="site-item"><img alt="'+h(x.legenda||'Foto '+(i+1))+'" data-photo="'+h(x.id)+'">'+field('Legenda, se quiser','legenda_'+i,x.legenda,'text','maxlength="120" aria-label="Legenda da foto '+(i+1)+'"')+'<button type="button" class="ghost" data-a="sitePhotoDrop" data-id="'+i+'" aria-label="Tirar a foto '+(i+1)+'">'+icon('close')+'Tirar</button></div>').join(''))
+  fillPhotos(pics)
+ }
+ siteForm={
+  add(){read();if(services.length>=20)throw Error('Use até 20 serviços.');services.push({nome:'',descricao:''});drawServices();dirty=true;el['servico_nome_'+(services.length-1)].focus()},
+  async drop(i){
+   read();if(services[i].descricao&&await ask('Tirar este serviço?',services[i].nome||'O texto dele some do rascunho.',[['yes','Tirar','bad'],['no','Voltar','alt']])!=='yes')return
+   services.splice(i,1);if(!services.length)services.push({nome:'',descricao:''});drawServices();dirty=true;live();el.servicos.focus()
+  },
+  photoDrop(i){read();pics.splice(i,1);drawPhotos();dirty=true;live();el.fotos.focus()}
+ }
+ const save=async()=>{
+  await siteCall('site_empresa_salvar',{p_dados:values(),p_endereco:site.endereco_fixo?site.endereco:slug(el.endereco.value)||null})
+  dirty=false;paint(false);toast(site.no_ar?'Rascunho salvo. Falta publicar as mudanças':'Rascunho salvo')
+ }
+ drawServices();drawPhotos();live();openForm(save,'Salvar rascunho')
+ f.oninput=e=>{if(e.target.name==='arquivo')return;dirty=true;live()}
+ el.arquivo.onchange=e=>{const files=[...e.target.files];if(files.length)run(async()=>{
+  try{
+   for(const file of files){
+    if(pics.length>=6)throw Object.assign(Error('Use até 6 fotos.'),{hint:'CAMPO:fotos'})
+    const image=await sitePhoto(file),id=await rpc('site_empresa_foto_enviar',{p_imagem:image})
+    read();photos.set(id,image);pics.push({id,legenda:''});dirty=true;drawPhotos();live()
+   }
+  }finally{e.target.value=''}
+ })}
+ f.onsubmit=e=>{e.preventDefault();run(save)}
+}
+// Redesenhar a foto tira o local e os outros dados que o celular grava no arquivo.
+async function sitePhoto(file){
+ const bad=t=>Object.assign(Error(t),{hint:'CAMPO:fotos'})
+ if(file.size>20*1024*1024||!['image/png','image/jpeg','image/webp'].includes(file.type))throw bad('Use PNG, JPG ou WebP de até 20 MB.')
+ const bitmap=await createImageBitmap(file).catch(()=>{throw bad('Não foi possível abrir esta foto. Tente outra.')}),canvas=document.createElement('canvas')
+ let out=''
+ for(const [side,quality] of [[1600,.82],[1600,.7],[1280,.7],[1000,.65],[800,.6]]){
+  const k=Math.min(1,side/Math.max(bitmap.width,bitmap.height))
+  canvas.width=Math.max(1,Math.round(bitmap.width*k));canvas.height=Math.max(1,Math.round(bitmap.height*k))
+  const g=canvas.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,canvas.width,canvas.height);g.drawImage(bitmap,0,0,canvas.width,canvas.height)
+  out=canvas.toDataURL('image/jpeg',quality)
+  if(out.length<=530000)break
+ }
+ bitmap.close()
+ if(out.length>530000)throw bad('Esta foto ficou grande demais. Tente outra.')
+ return out
+}
+async function sitePublish(){
+ const f=$('pageForm')
+ if(dirty||!site.endereco){if(!f.reportValidity())return;await formSave()}
+ if(site.faltas.length){const x=site.faltas[0];throw Object.assign(Error(x.texto),{hint:'CAMPO:'+x.campo})}
+ const first=!site.endereco_fixo
+ if(await ask(first?'Enviar o site para aprovação?':'Publicar agora?','O texto, as fotos, os contatos'+(site.rascunho.mostrar_unidades?', o endereço e os horários':'')+' ficam públicos em '+site.endereco+siteHost+' e podem aparecer no Google. '+(first?'Antes, a administração do Altiplano confere. O endereço não muda depois.':'Se o nome da empresa mudou, a administração confere antes.'),[['yes',first?'Enviar':'Publicar'],['no','Voltar','alt']])!=='yes')return
+ await siteCall('site_empresa_publicar')
+ paint();toast(site.situacao==='em_analise'?'Enviado para aprovação':'Site publicado')
+}
+async function siteOff(){
+ const wait=site.situacao==='em_analise'
+ if(await ask(site.no_ar?'Tirar o site do ar?':'Desistir do pedido?',(site.no_ar?'A página deixa de abrir. O Google pode levar alguns dias para esquecer. ':'')+'O que você escreveu continua guardado.'+(dirty?' O que ainda não foi salvo se perde.':''),[['yes',site.no_ar?'Tirar do ar':'Desistir do pedido','bad'],['no','Voltar','alt']])!=='yes')return
+ await siteCall('site_empresa_desligar');paint();toast(wait?'Pedido retirado':'Site fora do ar')
+}
+
+/* ---------- sites, na administração ---------- */
+const siteRow=v=>row(v.nome,[v.endereco+siteHost,v.pedido_em?(v.primeira?'Primeira publicação':'Mudou de nome')+' · pedido em '+when(v.pedido_em):''].filter(Boolean).join('\n'),tag(v.motivo_bloqueio?'Tirado do ar':v.pedido_em?'Para aprovar':v.no_ar?'No ar':'Desligado',!v.no_ar||!!v.pedido_em)+action(v.pedido_em?'Analisar':'Abrir','siteReview',v.id))
+function siteReviewView(){
+ const v=siteCaso,p=v.pedido
+ const decide=p&&!v.proprio?card((v.primeira?'<p>Antes de aprovar, cadastre o endereço no Netlify, em Domain management, no projeto dos sites. Sem isso, a página não abre.</p>':'')+'<div class="row site-acts">'+b('Aprovar','siteApprove')+b('Recusar','siteRefuse','','bad')+'</div>','Resposta'):''
+ const place=v.proprio?note('Este site é da sua empresa. Outra pessoa da administração precisa avaliar.'):card(v.motivo_bloqueio?row('Motivo',v.motivo_bloqueio)+'<div class="row">'+b('Liberar o site','siteFree')+'</div>':'<p>Use quando o conteúdo engana, copia ou expõe alguém. O titular vê o motivo.</p>'+b('Tirar do ar e bloquear','siteBlock','','bad'),'Bloqueio')
+ return title(v.nome,v.endereco+siteHost,action('Voltar à lista','queueTab','sites'))+grid(stack(p?card(siteFace(p)+(p.fotos?.length?'<div class="site-photos space">'+p.fotos.map((x,i)=>'<div class="site-item"><img alt="'+h(x.legenda||'Foto '+(i+1))+'" data-photo="'+h(x.id)+'">'+(x.legenda?'<small>'+h(x.legenda)+'</small>':'')+'</div>').join('')+'</div>':''),'O que vai ao ar'):note(v.no_ar?'Nenhum pedido novo. O site está no ar.':'Nenhum pedido novo. O site está fora do ar.')+(v.no_ar?'<div class="row"><a class="btn alt" target="_blank" rel="noopener" href="'+h(siteUrl(v.endereco))+'">Abrir o site</a></div>':''))
+  +stack((p&&v.servicos_iguais?'<div class="notice warm">'+h(v.servicos_iguais===1?'Um serviço tem descrição igual à de outra empresa.':v.servicos_iguais+' serviços têm descrição igual à de outra empresa.')+'</div>':'')+decide+place),'cols')
+}
+const siteDecision=async(name,args,msg)=>{await rpc(name,{p_empresa_id:siteCaso.id,...args});await openQueue('sites');toast(msg)}
+
 const kindLink=m=>link(m,'kind',m,c.orders.filter(o=>current(o)&&o.kind===m&&o.stage!=='Concluído').length+' em aberto')
 const noticesLink=()=>link('Avisos','go','notices',unread().length+(unread().length===1?' novo':' novos'))
 const tasksLink=()=>link('Tarefas','go','tasks',c.tasks.filter(t=>current(t)&&t.state!=='Concluída').length+' em aberto')
@@ -880,7 +1039,7 @@ function config(){
  if(!owner())return title('Configurações',c.name)+grid(stack(look+account)+card((c.units||[]).map(u=>row(u.name,[u.address,hoursText(u.hours)].filter(Boolean).join('\n'))).join(''),'Onde fica'))
  const state2=c.status==='paused'?row('Empresa pausada','Motivo: '+(emp.motivo_pausa||'não informado'),b('Reativar','unpause')):c.status==='active'?row('Pausar','Os clientes não fazem reservas novas. Nada é apagado.',action('Pausar empresa','pause')):''
  const tools=card('<p>Agenda, Clientes e Atendimento já vêm em todas as empresas. Ferramentas desligadas não aparecem no menu.</p>'+toolGroups.map(([t,list])=>'<h3 class="eyebrow">'+h(t)+'</h3>'+list.map(toolRow).join('')).join('')+'<div class="space">'+(c.changeRequest?note('Pedido em análise: '+c.changeRequest.text):action('Pedir ferramenta','tools')+hint('A administração do Altiplano liga e desliga as ferramentas.'))+'</div>','Ferramentas')
- return title('Configurações',c.name)+grid(stack(grupo('Empresa',[link('Identidade','go','identity','Nome, logotipo e canal público'),link('Unidades','go','units',c.units.length===1?c.units[0].name:c.units.length+' unidades'),link('Plano','go','plan',plans[c.plan][0]+(c.pilot?' · piloto gratuito':''))])
+ return title('Configurações',c.name)+grid(stack(grupo('Empresa',[link('Identidade','go','identity','Nome, logotipo e canal público'),...(has('Site')?[link('Site','go','site','Página pública da empresa')]:[]),link('Unidades','go','units',c.units.length===1?c.units[0].name:c.units.length+' unidades'),link('Plano','go','plan',plans[c.plan][0]+(c.pilot?' · piloto gratuito':''))])
    +grupo('Equipe',[link('Equipe e acesso','go','team',(1+c.team.filter(m=>m.active).length)+' com o titular')])+look+account)
   +stack(tools+card(state2+'<div class="row space">'+away('Passar para outra pessoa','titular/transferir')+away('Encerrar empresa','titular/encerrar','bad')+'</div>','Funcionamento e titularidade')))
 }
@@ -896,21 +1055,22 @@ async function refresh(){
  if(state.page==='queue')return openQueue()
  if(state.page==='news')return openNews()
  if(state.page==='acompanhar')return follow()
- if(['review','adminCompany','pedido'].includes(state.page))return
+ if(['review','adminCompany','siteReview','pedido'].includes(state.page))return
  if(!c)return spaces()
  const role=c.role
  await reload();if(c.role!==role)return spaces()
+ if(state.page==='site'&&has('Site'))site=await rpc('site_empresa_atual')
  paint(false);toast('Atualizado')
 }
 // Ações que saem da tela atual: antes delas, pergunta sobre o que não foi salvo.
-const exits=['go','agendaTool','kind','close','refresh','spaces','switcher','open','request','follow','news','queue','queueTab','review','adminCompany','toPersonal','toPanel','step1','step2','theme']
+const exits=['go','agendaTool','kind','close','refresh','spaces','switcher','open','request','follow','news','queue','queueTab','siteReview','review','adminCompany','toPersonal','toPanel','step1','step2','theme']
 async function handle(a,id){
  if(dirty&&(exits.includes(a)||a==='more'&&(!wide.matches||isTeam()))&&!(state.page==='pedido'&&['step1','step2'].includes(a)))return leave(()=>act(a,id))
  return act(a,id)
 }
 async function act(a,id){
  switch(a){
- case 'go':return go(id)
+ case 'go':return id==='site'?openSite():go(id)
  case 'close':return settled()
  case 'restart':return start()
  case 'refresh':return refresh()
@@ -929,6 +1089,18 @@ async function act(a,id){
  case 'queue':return openQueue()
  case 'queueTab':return openQueue(id)
  case 'moreQueue':return moreQueue()
+ case 'siteReview':siteCaso=byId(fila.itens,id);settled();show('siteReview',{id});return fillPhotos(siteCaso.pedido?.fotos)
+ case 'siteApprove':if(await ask('Aprovar o site de '+siteCaso.nome+'?','Ele fica público em '+siteCaso.endereco+siteHost+', e o titular recebe um aviso.'+(siteCaso.primeira?' O endereço já está cadastrado no Netlify?':''),[['yes',siteCaso.primeira?'Já cadastrei, aprovar':'Aprovar'],['no','Voltar','alt']])!=='yes')return;return siteDecision('site_empresa_admin_aprovar',{p_pedido_em:siteCaso.pedido_em},'Site aprovado')
+ case 'siteRefuse':return popup('Recusar o site',area('O que precisa mudar?','motivo','','required minlength="3" maxlength="300"')+hint('O titular lê este texto.'),d=>siteDecision('site_empresa_admin_recusar',{p_motivo:d.motivo},'Site recusado'),'Recusar site')
+ case 'siteBlock':return popup('Tirar do ar e bloquear',note('A página deixa de abrir, e o titular não consegue publicar até você liberar.')+area('Motivo','motivo','','required minlength="3" maxlength="300"')+hint('O titular lê este texto.'),d=>siteDecision('site_empresa_admin_bloquear',{p_motivo:d.motivo},'Site bloqueado'),'Bloquear site')
+ case 'siteFree':return confirmAction('Liberar o site','Se ele estava ligado, volta ao ar agora. O titular recebe um aviso.',()=>siteDecision('site_empresa_admin_bloquear',{p_motivo:null},'Site liberado'),'Liberar site')
+ case 'sitePublish':return sitePublish()
+ case 'siteOff':return siteOff()
+ case 'siteAdd':return siteForm.add()
+ case 'siteDrop':return siteForm.drop(Number(id))
+ case 'sitePhotoDrop':return siteForm.photoDrop(Number(id))
+ case 'siteField':{const x=site.faltas.find(f=>f.campo===id);return void(fieldError(id,x.texto)||toast(x.texto))}
+ case 'siteCopy':{const url=siteUrl(site.endereco);try{await navigator.clipboard.writeText(url);toast('Endereço copiado')}catch{toast(url)}return}
  case 'review':caso=byId(fila.itens,id);settled();return show('review',{id})
  case 'adminCompany':return openAdminCompany(id)
  case 'adjust':{const d=caso.dados;return popup('Corrigir dados',note('A correção fica registrada no histórico.')+field('Nome da empresa','nome',d.nome,'text','required maxlength="64"')+field('Cidade ou região','cidade',d.cidade,'text','required maxlength="70"')+area('O que faz','descricao',d.descricao)+field('Contato profissional','contato_analise',d.contato_analise,'text','required maxlength="110"')+field('Canal público','contato_publico',d.contato_publico,'text','maxlength="110"'),async v=>{caso={...caso,...await rpc('empresa_solicitacao_ajustar',{p_solicitacao_id:caso.id,p_dados:v,p_versao:caso.versao})};settled();paint(false);toast('Dados corrigidos')},'Salvar correção')}
