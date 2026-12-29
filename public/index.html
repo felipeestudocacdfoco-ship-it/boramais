@@ -7527,7 +7527,7 @@ async function paginaConquistas(el) {
     !s.pode && cartaoTrancado('Ganhar mais conquistas', 'O que você já ganhou continua seu.', trancado('badges') || 'Plus'),
     (s.pode || s.publico) && h('section', { class: 'grupo-config' }, h('h2', {}, 'Quem vê'), mostrar),
     Object.keys(GRUPOS_CONQUISTA).map((g) => { const l = s.lista.filter((x) => x.grupo === g), falta = l.find((x) => !x.em); if (!l.length) return null;
-      return h('section', { class: 'cartao' }, h('h2', {}, GRUPOS_CONQUISTA[g][0]), falta && s.pode && h('div', { class: 'mt-1' }, h('p', { class: 'suave' }, `Próxima: ${falta.nome}. Você tem ${quanto(g, falta.valor)}.`), barra(falta.valor, falta.alvo, falta.nome)),
+      return h('section', { class: 'cartao' }, h('h2', {}, GRUPOS_CONQUISTA[g][0]), falta && s.pode && h('div', { class: 'mt-1' }, h('p', { class: 'suave' }, `Próxima: ${falta.nome}. ${g === 'chama' ? 'Seu recorde é' : 'Você tem'} ${quanto(g, falta.valor)}.`), barra(falta.valor, falta.alvo, falta.nome)),
         h('ul', { class: 'cq-lista' }, l.map((x) => h('li', { class: novas.has(x.id) ? 'ganhou' : null }, emblema(g, !x.em), h('span', {}, x.nome), h('small', { class: 'suave' }, x.em ? (x.antiga ? 'Já tinha' : dataBR(x.em)) : 'Falta'))))); }),
     n > 0 && h('section', { class: 'cartao' }, h('h2', {}, 'Histórico'), datadas.length > 0 && h('ol', { class: 'grid gap-2 mt-2' }, datadas.map((x) => h('li', { class: 'flex justify-between gap-3' }, h('span', {}, x.nome), h('span', { class: 'suave num' }, dataBR(x.em))))),
       antigas > 0 && h('p', { class: 'suave mini mt-2' }, `${plural(antigas, 'conquista veio', 'conquistas vieram')} do que você registrou antes de abrir esta tela. O dia certo não ficou guardado.`)),
