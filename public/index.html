@@ -4170,6 +4170,7 @@ async function navegar() {
 const guardar = (k, v) => { try { v == null ? sessionStorage.removeItem('bmb.' + k) : sessionStorage.setItem('bmb.' + k, v); } catch { /* sem armazenamento */ } };
 const lembrar = (k) => { try { return sessionStorage.getItem('bmb.' + k); } catch { return null; } };
 noAppDaPlay(); // o endereço de origem só vem na abertura: guarda já
+if (new URLSearchParams(location.search).get('w') === '1') { guardar('w', '1'); history.replaceState(history.state, '', location.pathname + location.hash); } // a versão do app que tem o widget de foco abre com ?w=1
 
 /* ---------- anúncios: só o encaixe, desligado ---------- */
 // Não há código do Google aqui. DESENHAR_ANUNCIO fica vazio até a conta ser aprovada, e a chave ads_enabled do banco está desligada:
@@ -7356,8 +7357,27 @@ async function baixarPlanilha(qual, nome) {
   const url = URL.createObjectURL(arquivo), a = h('a', { href: url, download: arquivo.name, hidden: true }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
   aviso(`${plural(d.linhas.length, 'linha baixada', 'linhas baixadas')}.`);
 }
-PARTES_CONFIG.baixar = ['Baixar em planilha', (el) => { const p = trancado('export_csv'); troca(el, p ? cartaoTrancado('Baixar em planilha', 'Seus registros em arquivos que abrem no Excel e no Google Planilhas.', p) : [h('p', { class: 'suave' }, 'Cada arquivo abre no Excel e no Google Planilhas. Traz só o que é seu.'),
+PARTES_CONFIG.baixar = ['Baixar em planilha', async (el) => { await planoVindo; const p = trancado('export_csv'); troca(el, p ? cartaoTrancado('Baixar em planilha', 'Seus registros em arquivos que abrem no Excel e no Google Planilhas.', p) : [h('p', { class: 'suave' }, 'Cada arquivo abre no Excel e no Google Planilhas. Traz só o que é seu.'),
   h('div', { class: 'config' }, [['estudo', 'Sessões de estudo'], ['treino', 'Treinos'], ['corrida', 'Corridas'], ['agenda', 'Compromissos'], ['tarefas', 'Tarefas']].map(([k, n]) => linhaConfig(null, n, () => baixarPlanilha(k, n))))]); }];
+
+/* ---------- widget de foco, no app do Google Play ---------- */
+// O app recebe só um código do aparelho, que dá para ler o tempo do foco e mais nada. Fora do app da loja, a tela segue a de sempre.
+const widgetsDeSempre = PARTES_CONFIG.widgets[1];
+PARTES_CONFIG.widgets = ['Widgets do celular', async (el) => {
+  if (!noAppDaPlay()) return widgetsDeSempre(el);
+  if (lembrar('w') !== '1') return troca(el, h('div', { class: 'cartao' }, h('p', {}, 'Esta versão do app ainda não tem widgets.'), h('p', { class: 'suave mt-1' }, 'Se você acabou de atualizar, feche o app e abra de novo pelo ícone.')));
+  await planoVindo; const nome = 'Tempo de foco na tela inicial', sobre = 'O tempo do Pomodoro e do intervalo, sem abrir o app.', p = trancado('widget_android'); if (p) return troca(el, cartaoTrancado(nome, sobre, p));
+  const depois = h('div', { 'aria-live': 'polite' });
+  troca(el, h('section', { class: 'cartao' }, h('h2', {}, nome), h('p', { class: 'suave mt-1' }, sobre),
+    h('div', { class: 'mt-3' }, botao('Colocar na tela inicial', async () => {
+      const codigo = [...crypto.getRandomValues(new Uint8Array(32))].map((x) => x.toString(16).padStart(2, '0')).join('');
+      await rpc('widget_on', { p_token: codigo, p_nomes: false });
+      // o Android só deixa abrir o app logo depois do toque: se a internet demorou, o segundo toque é neste link
+      const abrir = h('a', { class: 'btn mt-2', href: `intent://widget#Intent;scheme=altiplano;package=${PACOTE_PLAY.split('//')[1]};S.codigo=${codigo};end` }, 'Continuar');
+      troca(depois, h('p', { class: 'mt-3' }, 'Se nada abriu, toque em Continuar.'), abrir); abrir.click();
+    }, 'verde')), depois), h('div', { class: 'cartao' }, h('ul', { class: 'suave list-disc pl-5 grid gap-1' },
+    ['Mostra só o tempo, sem matéria nem nome.', 'A troca de foco para intervalo pode demorar alguns minutos para aparecer.', 'Para desligar, tire o widget da tela inicial ou saia da conta.'].map((t) => h('li', {}, t)))));
+}];
 
 /* ---------- tela Hoje: próximo passo, Pomodoro e matriz de urgente e importante ---------- */
 // Só aparecem quando o banco responde que tem as funções (ferramentas.hoje). Nada aqui guarda dado novo: o Pomodoro é a mesma sessão da tela
