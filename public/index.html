@@ -271,12 +271,6 @@ dialog .comentar{position:sticky;bottom:0}
 @media(min-width:760px){.painel{grid-template-columns:180px minmax(0,1fr);gap:32px}.painel-menu{flex-direction:column;overflow:visible;margin:0;padding:0}}
 .plano .preco{font-size:1.75rem;font-weight:600;margin-top:4px}
 .plano .preco span{font-size:.9375rem;font-weight:400}
-.plano dl{margin:0;border-top:1px solid var(--line)}
-.plano dl>div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.9375rem}
-.plano dl>div:last-child{border-bottom:0;padding-bottom:0}
-.plano dt{color:var(--muted)}
-.plano dd{margin:0;text-align:right;font-weight:500}
-.plano .fora dd{color:var(--muted);font-weight:400}
 .marca:has(+.selo-plano){margin-right:2px}
 .selo-plano{display:flex;align-items:center;min-height:44px;margin-right:auto;padding:0 4px;color:var(--text);font-size:.6875rem;font-weight:600;letter-spacing:.08em;line-height:1;text-transform:uppercase;text-decoration:none;white-space:nowrap}
 .selo-plano span{padding:5px 9px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
@@ -677,7 +671,7 @@ async function paginaConfig(el, parte) {
   const grupo = (titulo, ...linhas) => h('section', { class: 'grupo-config' }, h('h2', {}, titulo), linhas.filter(Boolean));
   telaConfig(el, 'Configurações e atividade', 'perfil', h('div', { class: 'config' },
     eu.mod !== undefined && grupo('Cuidar do Altiplano', linhaConfig('escudo', 'Painel', 'dono', { valor: eu.mod || '' })),
-    grupo('Sua conta', linhaConfig('perfil', 'Editar perfil', editarPerfil), linhaConfig('foto', 'Foto de perfil', () => trocarFoto()), linhaConfig('senha', 'E-mail e senha', 'config/conta'), linhaConfig('plano', 'Planos', 'planos', { valor: 'Em breve' })),
+    grupo('Sua conta', linhaConfig('perfil', 'Editar perfil', editarPerfil), linhaConfig('foto', 'Foto de perfil', () => trocarFoto()), linhaConfig('senha', 'E-mail e senha', 'config/conta'), linhaConfig('plano', 'Planos e assinatura', 'planos', { valor: nomeCurto(planoDaConta()) })),
     m && grupo('Como você usa o Altiplano', linhaConfig('atividade', 'Sua atividade', 'config/atividade'), linhaConfig('sino', 'Notificações', 'config/notificacoes')),
     grupo('Quem pode ver seu conteúdo', linhaConfig('olho', 'Quem vê o quê', 'config/quem-ve'), m && linhaConfig('grupos', 'Compartilhar com grupos', 'config/grupos'), m && aparecer),
     grupo('Como outras pessoas podem interagir com você', bloqueados, linhaConfig('convite', 'Convidar amigos', convidarAmigos)),
@@ -767,53 +761,128 @@ const PARTES_CONFIG = {
 };
 
 /* ---------- planos: Grátis, Plus e Max ---------- */
-// Não vende: o botão Assinar só abre o aviso de manutenção. Não chama o servidor nem muda o que cada conta pode fazer hoje.
-// Nomes e preços: Felipe, 26/12/2026. Limites: proposta dele de 25/12/2026 (parte 19.4). A venda está no ramo `planos`.
+// Preços, venda e assinatura vêm do servidor (subscription_plans e subscription_status). Com a cobrança desligada, ou sem
+// resposta, a tela mostra "Em breve" e nada é cobrado. O pagamento acontece na página do Stripe, pela função "billing".
+// Só o limite de grupos muda entre os planos: o resto do que já existe continua grátis (Felipe, 28/12/2026).
 const PLANOS = [
-  { id: 'gratis', nome: 'Altiplano Grátis', preco: 0, frase: 'O essencial para a sua rotina.' },
-  { id: 'plus', nome: 'Altiplano Plus', preco: 19.9, frase: 'Para quem quer mais espaço e organização.' },
-  { id: 'max', nome: 'Altiplano Max', preco: 97.9, frase: 'O plano mais completo.' },
+  { id: 'gratis', nome: 'Altiplano Grátis', mensal: 0, anual: 0, frase: 'Tudo o que você já usa hoje.', itens: ['Minha Casa, tarefas, agenda, treino e corrida', 'Até 3 grupos'] },
+  { id: 'plus', nome: 'Altiplano Plus', mensal: 1990, anual: 19900, frase: 'Para quem participa de mais grupos.', itens: ['Tudo do Grátis', 'Até 15 grupos'] },
+  { id: 'max', nome: 'Altiplano Max', mensal: 9790, anual: 97900, frase: 'Vai abrir quando a nutricionista com IA estiver pronta.', itens: ['Tudo do Plus', 'Até 50 grupos', 'Nutricionista com IA, em preparação'] },
 ];
-const NAO = 'Não incluído';
-// [recurso, Grátis, Plus, Max]
-const LIMITES_PLANOS = [
-  ['Grupos ativos', 'Até 3', 'Até 15', 'Até 50'],
-  ['Agenda', 'Básica', 'Ampliada', 'Avançada'],
-  ['Widgets', 'Básicos', 'Ampliados', 'Personalização completa'],
-  ['Paisagens', 'Seleção básica', 'Mais opções', 'Catálogo completo'],
-  ['Histórico', 'Essencial', 'Ampliado', 'Avançado'],
-  ['Filtros', 'Básicos', 'Ampliados', 'Avançados'],
-  ['Relatórios', 'Limitados', 'Básicos', 'Avançados'],
-  ['Exportar relatórios', NAO, 'A definir', 'Avançado'],
-  ['Suporte prioritário', NAO, NAO, 'A definir'],
-];
-// O plano da conta vem do servidor (eu.plano). Enquanto a venda não abre ele não vem, e todo mundo é Grátis.
-// Serve só para mostrar: o que cada plano libera é conferido no banco.
-const planoDaConta = () => PLANOS.find((p) => p.id === eu?.plano) || PLANOS[0];
+const PLANO_DO_SERVIDOR = { free: 'gratis', plus: 'plus', max: 'max' };
+let assinatura = null; // última resposta de subscription_status, da conta aberta
+const planoDaConta = () => PLANOS.find((p) => eu && assinatura?.dono === eu.id && p.id === PLANO_DO_SERVIDOR[assinatura.plano]) || PLANOS[0];
 const nomeCurto = (p) => p.nome.replace('Altiplano ', '');
 let voltaPlanos = null; // quem abre pelo selo do topo volta para a tela em que estava
 const seloPlano = (tela) => h('a', { class: 'selo-plano', href: '#/planos', 'data-plano': planoDaConta().id, 'aria-label': `${nomeCurto(planoDaConta())}, seu plano. Ver os planos`, 'aria-current': tela === 'planos' ? 'page' : null,
   onclick: () => { if (tela !== 'planos') voltaPlanos = location.hash.replace(/^#\/?/, '') || inicio(); } }, h('span', {}, nomeCurto(planoDaConta())));
-const reais = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-function compraEmManutencao(p) {
-  const j = janela('Em manutenção', h('div', {},
-    h('p', {}, `A compra do ${p.nome} está em manutenção. Volte mais tarde.`),
-    h('p', { class: 'suave mt-2 mb-5' }, 'Nada foi cobrado, e você continua usando tudo de graça.'),
-    h('button', { class: 'btn verde cheio', type: 'button', onclick: () => j.fechar() }, 'Entendi')));
+const reais = (centavos) => (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const dataLonga = (iso) => new Date(iso).toLocaleDateString('pt-BR');
+const CICLOS = { monthly: ['mensal', 'por mês', 'todo mês'], annual: ['anual', 'por ano', 'todo ano'] };
+async function lerAssinatura() {
+  const dono = eu?.id; if (!dono) return null;
+  const r = await rpc('subscription_status'); if (eu?.id !== dono) return null;
+  assinatura = { ...r, dono }; desenharTopo(); return assinatura;
 }
-function paginaPlanos(el) {
+// O servidor recusou por causa do plano: explica e oferece a tela Planos, em vez de só um aviso de erro.
+let recusaPlano = '';
+function explicarPlano(texto) {
+  recusaPlano = texto; setTimeout(() => { recusaPlano = ''; }, 1500);
+  const j = janela('Limite do seu plano', h('div', {}, h('p', { class: 'suave mb-5' }, texto), h('div', { class: 'flex gap-2 justify-end flex-wrap' },
+    h('button', { class: 'btn', type: 'button', onclick: () => j.fechar() }, 'Agora não'), h('button', { class: 'btn verde', type: 'button', onclick: () => { j.fechar(); ir('planos'); } }, 'Ver planos'))));
+}
+async function cobranca(op, dados = {}) {
+  const dono = sessao?.user?.id, { data } = await sb.auth.getSession(), token = data?.session?.access_token;
+  if (!token) throw new Error('Sua sessão venceu. Entre de novo.');
+  let r, corpo;
+  try {
+    r = await fetch(CONFIG.SUPABASE_URL + '/functions/v1/billing', { method: 'POST', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { apikey: CONFIG.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ op, tipo: 'pessoa', ...dados }) });
+    corpo = await r.json();
+  } catch { throw new Error(semRede()); }
+  if (sessao?.user?.id !== dono) throw new Error('A conta mudou. Abra a tela de novo.');
+  if (!r.ok) throw new Error(typeof corpo?.error === 'string' ? corpo.error : GENERICO);
+  return corpo;
+}
+// Só abre páginas do Stripe.
+function abrirStripe(url) {
+  if (!/^https:\/\/(checkout|billing)\.stripe\.com\//.test(url || '')) throw new Error(GENERICO);
+  location.assign(url);
+}
+async function assinar(p, ciclo) {
+  const valor = p[ciclo === 'annual' ? 'anual' : 'mensal'], [, por, sempre] = CICLOS[ciclo], pedido = { plano: p.id, ciclo };
+  if (assinatura?.assinatura) { // já assina: troca, com o valor na tela antes
+    const { confirmar: c } = await cobranca('checkout', pedido);
+    if (!await confirmar(`Mudar para o ${nomeCurto(p)} ${CICLOS[ciclo][0]}?`, `Você paga ${reais(c.cobrar_agora)} agora, já com o desconto do que não usou. Depois, ${reais(valor)} ${sempre}, até você cancelar.`, `Pagar ${reais(c.cobrar_agora)} e mudar`)) return;
+    await cobranca('checkout', { ...pedido, confirmar: true, calculado_em: c.calculado_em, chave: crypto.randomUUID() });
+    aviso('Plano atualizado.'); return navegar();
+  }
+  if (!await confirmar(`Assinar o ${nomeCurto(p)} ${CICLOS[ciclo][0]}`, h('span', {}, `${reais(valor)} ${por}. A assinatura renova sozinha ${sempre}, até você cancelar.`, h('br'), h('br'), 'Você cancela nesta mesma tela, sem multa, e usa até o fim do período pago. Nos primeiros 7 dias, pode desistir e receber o dinheiro de volta.', h('br'), h('br'), 'O pagamento é feito na página segura do Stripe.'), 'Continuar para o pagamento')) return;
+  abrirStripe((await cobranca('checkout', { ...pedido, chave: crypto.randomUUID() })).url);
+}
+const EVENTOS_ASSINATURA = { 'app.checkout': 'Pedido de assinatura', 'app.cancel': 'Cancelamento pedido', 'app.reactivate': 'Renovação religada', 'checkout.session.completed': 'Assinatura confirmada', 'invoice.paid': 'Pagamento recebido', 'invoice.payment_failed': 'Pagamento não concluído', 'customer.subscription.deleted': 'Assinatura terminada' };
+const FATURA = { paid: 'Paga', open: 'Em aberto', void: 'Anulada', uncollectible: 'Não paga' };
+function cartaoAssinatura(s) {
+  const a = s.assinatura, p = PLANOS.find((x) => x.id === a.plano), portal = async () => abrirStripe((await cobranca('portal')).url);
+  const lista = h('div', { class: 'mt-3', hidden: true });
+  const situacao = a.status === 'past_due' ? `O pagamento não foi concluído. Atualize a forma de pagamento até ${dataLonga(a.regularizar_ate)} para continuar no ${nomeCurto(p)}.`
+    : ['unpaid', 'incomplete', 'paused'].includes(a.status) ? 'O pagamento está pendente. Atualize a forma de pagamento para usar o plano.'
+      : a.cancelada_no_fim ? `Cancelada. Você usa o ${nomeCurto(p)} até ${dataLonga(a.vence_em)}, e nada mais será cobrado.` : `Renova em ${dataLonga(a.vence_em)}.`;
+  return blocoConfig('Sua assinatura',
+    h('p', { class: 'mt-1' }, `${p.nome}, ${CICLOS[a.ciclo][0]}`), h('p', { class: a.status === 'active' ? 'suave' : 'erro', role: a.status === 'active' ? null : 'alert' }, situacao),
+    h('div', { class: 'flex gap-2 flex-wrap mt-4' },
+      a.pode_reativar && botao('Voltar a renovar', async () => { await cobranca('reactivate'); aviso('A assinatura volta a renovar.'); await navegar(); }, 'verde'),
+      botao(a.status === 'active' ? 'Forma de pagamento' : 'Atualizar pagamento', portal, a.status === 'active' ? '' : 'verde'),
+      botao('Faturas e histórico', async (b) => {
+        if (!lista.hidden) { lista.hidden = true; b.setAttribute('aria-expanded', 'false'); return; }
+        const [f, e] = await Promise.all([cobranca('invoices'), rpc('subscription_history')]);
+        troca(lista, h('h3', { class: 'font-semibold' }, 'Faturas'), f.faturas.length ? h('ul', { class: 'list-none p-0 m-0' }, f.faturas.map((x) => h('li', {}, h('a', { class: 'min-h-11 flex items-center justify-between gap-3', href: /^https:\/\/[a-z]+\.stripe\.com\//.test(x.pagina || '') ? x.pagina : null, target: '_blank', rel: 'noopener noreferrer' }, h('span', {}, dataLonga(x.data)), h('span', { class: 'num' }, `${reais(x.valor)} · ${FATURA[x.status] || 'Em processamento'}`))))) : h('p', { class: 'suave' }, 'Nenhuma fatura ainda.'),
+          h('h3', { class: 'font-semibold mt-3' }, 'Histórico'), !e.some((x) => EVENTOS_ASSINATURA[x.tipo]) && h('p', { class: 'suave' }, 'Nenhum registro ainda.'), h('ul', { class: 'suave list-none p-0 m-0 grid gap-1' }, e.filter((x) => EVENTOS_ASSINATURA[x.tipo]).map((x) => h('li', {}, `${dataLonga(x.quando)}: ${EVENTOS_ASSINATURA[x.tipo]}`))));
+        lista.hidden = false; b.setAttribute('aria-expanded', 'true');
+      }),
+      a.pode_cancelar && botao('Cancelar assinatura', async () => {
+        const emDia = a.status === 'active';
+        if (!await confirmar('Cancelar a assinatura?', emDia ? `Você continua no ${nomeCurto(p)} até ${dataLonga(a.vence_em)}, e nada mais será cobrado. Depois, volta para o Grátis.` : 'A assinatura termina agora, e nada mais será cobrado. Você volta para o Grátis.', 'Cancelar assinatura', true)) return;
+        await cobranca('cancel'); aviso('Assinatura cancelada.'); await navegar();
+      }, 'perigo')), lista);
+}
+async function paginaPlanos(el, retorno) {
   const volta = voltaPlanos; voltaPlanos = null;
-  telaConfig(el, 'Planos', eu ? volta || 'config' : 'mural', h('div', { class: 'grid gap-3' },
-    h('section', { class: 'cartao' }, h('h2', {}, 'Hoje é tudo grátis'), h('p', { class: 'suave mt-1' }, 'O Altiplano está grátis para todos, sem os limites abaixo. Os preços e o que entra em cada plano podem mudar até a abertura.')),
-    PLANOS.map((p, i) => h('section', { class: 'cartao plano', 'aria-label': p.nome },
-      h('div', { class: 'flex items-center justify-between gap-3' }, h('h2', {}, p.nome), eu && p === planoDaConta() && h('span', { class: 'selo seu-plano' }, 'Seu plano')),
-      h('p', { class: 'preco num' }, reais(p.preco), p.preco > 0 && h('span', { class: 'suave' }, ' por mês')),
-      h('p', { class: 'suave mb-3' }, p.frase),
-      h('dl', {}, LIMITES_PLANOS.map(([nome, ...v]) => h('div', { class: v[i] === NAO ? 'fora' : '' }, h('dt', {}, nome), h('dd', {}, v[i])))),
-      p.preco > 0 && h('button', { class: 'btn verde cheio mt-4', type: 'button', onclick: () => compraEmManutencao(p) }, 'Assinar ' + nomeCurto(p)))),
-    blocoConfig('Quando abrir', h('ul', { class: 'suave mt-1 pl-5 list-disc grid gap-1' },
-      h('li', {}, 'Ninguém será cobrado sem assinar. Quem não assinar continua no Grátis.'),
-      h('li', {}, 'Vamos avisar aqui no site antes, com as regras completas nos Termos de Uso.')))));
+  let ciclo = 'monthly', venda = null, vivo = true, espera = 0;
+  const corpo = h('div', { class: 'grid gap-3' });
+  telaConfig(el, 'Planos', eu ? volta || 'config' : 'mural', corpo);
+  const desenhar = () => {
+    if (!vivo) return;
+    const s = eu && assinatura?.dono === eu.id ? assinatura : null, a = s?.assinatura, ligada = venda?.cobranca_ligada === true, meu = planoDaConta();
+    const planos = PLANOS.map((p) => { const v = venda?.planos?.find((x) => PLANO_DO_SERVIDOR[x.plano] === p.id); return { ...p, mensal: v?.mensal ?? p.mensal, anual: v?.anual ?? p.anual, aVenda: v?.a_venda === true }; });
+    const opcao = (c, nome) => h('button', { class: 'btn' + (ciclo === c ? ' verde' : ''), type: 'button', 'aria-pressed': String(ciclo === c), onclick: () => { ciclo = c; desenhar(); $(`[aria-pressed="true"]`, corpo)?.focus(); } }, nome);
+    troca(corpo,
+      retorno === 'sucesso' && h('section', { class: 'cartao', role: 'status' }, a ? [h('h2', {}, 'Assinatura ativada'), h('p', { class: 'suave mt-1 mb-4' }, `Boas-vindas ao ${nomeCurto(meu)}.`), h('a', { class: 'btn verde', href: '#/' + inicio() }, 'Voltar ao app')]
+        : [h('h2', {}, 'Confirmando o pagamento'), h('p', { class: 'suave mt-1' }, 'Cartão costuma levar segundos. Pix pode demorar um pouco mais. Você pode sair desta tela: o plano muda sozinho.')]),
+      retorno === 'cancelado' && h('section', { class: 'cartao', role: 'status' }, h('h2', {}, 'Pagamento não concluído'), h('p', { class: 'suave mt-1' }, 'Nada foi cobrado. Você pode assinar quando quiser.')),
+      !ligada && h('section', { class: 'cartao' }, h('h2', {}, 'Hoje é tudo grátis'), h('p', { class: 'suave mt-1' }, 'O Altiplano está grátis para todos, sem os limites abaixo. Os preços e o que entra em cada plano podem mudar até a abertura.')),
+      a && cartaoAssinatura(s),
+      s?.origem === 'empresa' && h('section', { class: 'cartao' }, h('h2', {}, 'Plus pela sua empresa'), h('p', { class: 'suave mt-1' }, 'Sua empresa inclui o Plus enquanto você faz parte da equipe. Ela não vê o que você faz na aba Pessoal.')),
+      ligada && s?.grupos?.limite && h('p', { class: 'suave' }, `Você participa de ${plural(s.grupos.usados, 'grupo', 'grupos')}. O limite do seu plano é ${s.grupos.limite}.${s.grupos.usados > s.grupos.limite ? ' Você mantém todos, mas não entra em novos.' : ''}`),
+      h('div', { class: 'flex gap-2 flex-wrap', role: 'group', 'aria-label': 'Forma de cobrança' }, opcao('monthly', 'Mensal'), opcao('annual', 'Anual, 2 meses grátis')),
+      planos.map((p) => { const valor = ciclo === 'annual' ? p.anual : p.mensal, este = a && a.plano === p.id && a.ciclo === ciclo;
+        return h('section', { class: 'cartao plano', 'aria-label': p.nome },
+          h('div', { class: 'flex items-center justify-between gap-3' }, h('h2', {}, p.nome), eu && p.id === meu.id && h('span', { class: 'selo seu-plano' }, 'Seu plano')),
+          h('p', { class: 'preco num' }, reais(valor), p.mensal > 0 && h('span', { class: 'suave' }, ' ' + CICLOS[ciclo][1])),
+          p.mensal > 0 && ciclo === 'annual' && h('p', { class: 'suave' }, `Equivale a ${reais(Math.floor(p.anual / 12))} por mês. Economize ${reais(p.mensal * 12 - p.anual)} no ano.`),
+          h('p', { class: 'suave mb-3' }, p.frase), h('ul', { class: 'pl-5 list-disc grid gap-1' }, p.itens.map((x) => h('li', {}, x))),
+          p.mensal > 0 && !este && (ligada && p.aVenda ? (eu ? botao(a ? `Mudar para o ${nomeCurto(p)} ${CICLOS[ciclo][0]}` : `Assinar ${nomeCurto(p)} ${CICLOS[ciclo][0]}`, () => assinar(p, ciclo), 'verde cheio mt-4') : h('a', { class: 'btn verde cheio mt-4', href: '#/entrar', onclick: () => guardar('volta', 'planos') }, 'Entrar para assinar'))
+            : h('p', { class: 'mt-4 font-semibold' }, 'Em breve'))); }),
+      !ligada && blocoConfig('Quando abrir', h('ul', { class: 'suave mt-1 pl-5 list-disc grid gap-1' },
+        h('li', {}, 'Ninguém será cobrado sem assinar. Quem não assinar continua no Grátis.'), h('li', {}, 'Vamos avisar aqui no site antes, com as regras completas nos Termos de Uso.'))));
+  };
+  const buscar = async () => { const r = await Promise.allSettled([rpc('subscription_plans'), eu ? lerAssinatura() : null]); if (r[0].status === 'fulfilled') venda = r[0].value; desenhar(); };
+  desenhar(); await buscar();
+  // voltou do pagamento: o aviso do Stripe pode chegar alguns segundos depois
+  const conferir = async (n) => { if (!vivo || assinatura?.assinatura || n > 8) return; await buscar(); espera = setTimeout(() => conferir(n + 1), 2000 + n * 1500); };
+  if (retorno === 'sucesso' && eu) espera = setTimeout(() => conferir(1), 2000);
+  const aoVoltar = () => { if (!document.hidden && eu) buscar(); }; // voltou do navegador ou do portal
+  document.addEventListener('visibilitychange', aoVoltar);
+  return () => { vivo = false; clearTimeout(espera); document.removeEventListener('visibilitychange', aoVoltar); };
 }
 
 /* ---------- paisagem e efeitos ---------- */
@@ -2174,6 +2243,7 @@ const logo = () => h('span', { class: 'nome-app' }, 'Altiplano');
 
 /* ---------- avisos, janelas e botões ---------- */
 function aviso(texto, ruim, dura = ruim ? 6000 : 3500) {
+  if (ruim && texto === recusaPlano) return; // a janela do plano já disse isso
   const caixa = $('#avisos'), cima = [...document.querySelectorAll('dialog[open]')].at(-1) || document.body;
   if (caixa.parentNode !== cima) cima.append(caixa); // janela aberta cobre a página: o aviso vai para dentro dela
   const d = h('div', { class: ruim ? 'ruim' : null, role: ruim ? 'alert' : 'status' }, texto);
@@ -2265,6 +2335,7 @@ async function rpc(nome, args) {
   e.dica = r.error.hint;
   if (e.dica === 'LOGIN' && sessao) await sair(true);
   if (e.dica === 'MANUTENCAO') manutencao = e.message;
+  if (e.dica === 'PLANO') explicarPlano(e.message);
   throw e;
 }
 async function carregarEu() {
@@ -2273,7 +2344,7 @@ async function carregarEu() {
   try { novo = await rpc('get_me'); acertar(novo.agora); } catch (e) { if (e.dica === 'SUSPENSA') aviso(e.message, true); }
   if (sessao?.user?.id !== dono) return; // a conta mudou no caminho: quem entrou carrega a própria
   eu = novo; desenharTopo();
-  if (eu) pintarRecado(eu.recado);
+  if (eu) { pintarRecado(eu.recado); lerAssinatura().catch(() => {}); }
 }
 const limparAparelho = () => { try { for (const k of Object.keys(localStorage)) if (k.startsWith('bmb.mod.')) localStorage.removeItem(k); } catch { /* sem armazenamento */ } };
 async function sair(calado) {
