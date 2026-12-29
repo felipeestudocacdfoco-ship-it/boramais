@@ -3363,9 +3363,9 @@ async function parteContatos(el) {
   if (!temContatos()) return troca(el, h('p', { class: 'cartao suave' }, 'Ainda não está disponível.'));
   const chave = (c) => { const i = h('input', { type: 'checkbox', role: 'switch', checked: c.ligado, 'data-k': 'contato-' + c.slug });
     i.addEventListener('change', async () => { const quer = i.checked; i.disabled = true; try { if (quer && !c.pode) { i.checked = false; return avisarPlano(c.plano); } await ligarContato(c, quer); c.ligado = quer; aviso(`${c.nome} ${quer ? 'ligado' : 'desligado'}.`); } catch (e) { i.checked = !quer; aviso(e.message, true); } finally { i.disabled = false; } });
-    return h('label', { class: 'linha-config' }, rostoContato(c, 36), h('span', { class: 'nome' }, c.nome, h('small', { class: 'suave mini block' }, c.opcional ? 'Um versículo por dia, em Minha Casa. Você pode desativar a qualquer momento.' : c.sobre)), !c.pode && h('span', { class: 'selo' }, c.plano), i); };
+    return h('label', { class: 'linha-config' }, rostoContato(c, 36), h('span', { class: 'nome' }, c.nome, c.opcional && h('small', { class: 'suave mini block' }, 'Você pode desativar a qualquer momento.')), !c.pode && h('span', { class: 'selo' }, c.plano), i); };
   const l = await lerContatos(true);
-  troca(el, h('p', { class: 'suave' }, 'Cada contato traz um texto curto por dia, em Mensagens. São contas automáticas: não leem respostas. As fotos são ilustrativas.'),
+  troca(el, h('p', { class: 'suave' }, 'Contas automáticas, com fotos ilustrativas.'),
     h('div', { class: 'config' }, l.filter((c) => !c.opcional).map(chave)),
     l.some((c) => c.opcional) && h('section', { class: 'grupo-config' }, h('h2', {}, 'Aviso do dia, conteúdo religioso opcional'), l.filter((c) => c.opcional).map(chave)),
     h('p', { class: 'suave mini' }, 'Só você vê quais contatos ligou e o que já leu.'));
