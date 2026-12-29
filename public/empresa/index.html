@@ -498,7 +498,7 @@ async function openNews(){
  if(avisos.novos)rpc('empresa_avisos_ler').then(()=>{if(avisos)avisos.novos=0}).catch(()=>{})
 }
 function newsView(){
- const to=a=>({solicitacao:action('Ver pedido','follow'),fila:!me.dono?'':a.tipo==='site_pedido'?action('Ver sites','queueTab','sites'):action('Ver pedidos','queue'),empresa:ctx.empresa?action('Abrir empresa','open',ctx.empresa.id):'',titularidade:away('Ver convite ou troca','titular'),espaco:[ctx.empresa,...ctx.vinculos].some(x=>x?.id===a.empresa)?action('Abrir','openNotice',a.id):''})[a.destino]||''
+ const to=a=>({solicitacao:action('Ver pedido','follow'),fila:!me.dono?'':['site_pedido','site_denuncia'].includes(a.tipo)?action('Ver sites','queueTab','sites'):action('Ver pedidos','queue'),empresa:ctx.empresa?action('Abrir empresa','open',ctx.empresa.id):'',titularidade:away('Ver convite ou troca','titular'),espaco:[ctx.empresa,...ctx.vinculos].some(x=>x?.id===a.empresa)?action('Abrir','openNotice',a.id):''})[a.destino]||''
  return title('Avisos','Sobre seus pedidos, suas empresas e os horários de que você participa.',action('Meus espaços','spaces'))+card(avisos.itens.map(a=>row(a.titulo,[a.texto,when(a.em)].filter(Boolean).join('\n'),(a.lido?'':tag('Novo'))+to(a))).join('')||empty('Você ainda não tem avisos.'))
 }
 
@@ -608,7 +608,7 @@ pageForms.approve=f=>{
 async function openAdminCompany(id){
  caso=byId(fila.itens,id)||caso;trilha=await rpc('empresa_admin_auditoria',{p_empresa_id:id});settled();show('adminCompany',{id})
 }
-const actions={solicitacao_criada:'Pedido começado',solicitacao_enviada:'Pedido enviado',solicitacao_aprovada:'Pedido aprovado',solicitacao_rejeitada:'Pedido recusado',solicitacao_ajustes_pedidos:'Ajustes pedidos',solicitacao_ajustada:'Dados corrigidos pela administração',solicitacao_retirada:'Pedido retirado',empresa_ativada:'Empresa ativada',empresa_atualizada:'Identidade alterada',empresa_pausada:'Empresa pausada',empresa_reativada:'Empresa reativada',empresa_encerrada:'Empresa encerrada',empresa_suspensa:'Empresa suspensa',empresa_reativada_plataforma:'Reativada pela administração',empresa_ferramentas_pedidas:'Revisão de ferramentas pedida',empresa_configurada:'Ferramentas alteradas',empresa_plano_mudou:'Plano alterado',unidade_criada:'Unidade criada',unidade_editada:'Unidade alterada',unidade_removida:'Unidade removida',titularidade_indicada:'Novo titular indicado',titularidade_confirmada:'Novo titular confirmou',titularidade_aprovada:'Titular trocado',titularidade_recusada:'Troca de titular recusada',titularidade_expirada:'Troca de titular expirou',titular_excluiu_conta:'Titular excluiu a conta',empresa_horarios_cancelados:'Horários futuros cancelados',empresa_dados_apagados:'Dados apagados pelo prazo',startup_convite_criado:'Link de convite criado',startup_convite_cancelado:'Link de convite cancelado',startup_convite_aceito:'Co-fundador entrou pelo link',startup_convite_recusado:'Convite por link recusado',startup_saida:'Co-fundador saiu',site_pedido:'Site enviado para aprovação',site_publicado:'Site publicado',site_desligado:'Site tirado do ar pelo titular',site_aprovado:'Site aprovado',site_recusado:'Site recusado',site_bloqueado:'Site bloqueado',site_liberado:'Site liberado'}
+const actions={solicitacao_criada:'Pedido começado',solicitacao_enviada:'Pedido enviado',solicitacao_aprovada:'Pedido aprovado',solicitacao_rejeitada:'Pedido recusado',solicitacao_ajustes_pedidos:'Ajustes pedidos',solicitacao_ajustada:'Dados corrigidos pela administração',solicitacao_retirada:'Pedido retirado',empresa_ativada:'Empresa ativada',empresa_atualizada:'Identidade alterada',empresa_pausada:'Empresa pausada',empresa_reativada:'Empresa reativada',empresa_encerrada:'Empresa encerrada',empresa_suspensa:'Empresa suspensa',empresa_reativada_plataforma:'Reativada pela administração',empresa_ferramentas_pedidas:'Revisão de ferramentas pedida',empresa_configurada:'Ferramentas alteradas',empresa_plano_mudou:'Plano alterado',unidade_criada:'Unidade criada',unidade_editada:'Unidade alterada',unidade_removida:'Unidade removida',titularidade_indicada:'Novo titular indicado',titularidade_confirmada:'Novo titular confirmou',titularidade_aprovada:'Titular trocado',titularidade_recusada:'Troca de titular recusada',titularidade_expirada:'Troca de titular expirou',titular_excluiu_conta:'Titular excluiu a conta',empresa_horarios_cancelados:'Horários futuros cancelados',empresa_dados_apagados:'Dados apagados pelo prazo',startup_convite_criado:'Link de convite criado',startup_convite_cancelado:'Link de convite cancelado',startup_convite_aceito:'Co-fundador entrou pelo link',startup_convite_recusado:'Convite por link recusado',startup_saida:'Co-fundador saiu',site_pedido:'Site enviado para aprovação',site_publicado:'Site publicado',site_desligado:'Site tirado do ar pelo titular',site_aprovado:'Site aprovado',site_recusado:'Site recusado',site_bloqueado:'Site bloqueado',site_liberado:'Site liberado',site_denuncias_arquivadas:'Denúncias do site arquivadas'}
 const planChange=a=>{const x=plans[a.antes?.plano]?.[0],y=plans[a.depois?.plano]?.[0];return !y?'':x&&x!==y?' · Plano: de '+x+' para '+y:' · Plano: '+y}
 function adminCompanyView(){
  const e=caso,mine=e.titular===me.name,run=['approved','active','paused'].includes(e.status),reason=e.motivo_suspensao||e.motivo_encerramento||e.motivo_pausa
@@ -814,11 +814,13 @@ const siteMin=200
 const slug=v=>normalize(v).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40).replace(/-+$/,'')
 const phone=v=>{const n=String(v||'').replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'');return n.length>9?'('+n.slice(0,2)+') '+n.slice(2,-4)+'-'+n.slice(-4):n}
 const photos=new Map()
+const siteNets={facebook:'Facebook',tiktok:'TikTok',youtube:'YouTube',linkedin:'LinkedIn'}
+const siteReasons={golpe:'Golpe ou propaganda enganosa',falso:'Finge ser outra empresa ou pessoa',ofensivo:'Conteúdo ofensivo, sexual ou ilegal',dados:'Mostra dados ou imagem de alguém',direitos:'Usa texto, foto ou marca de outra pessoa',outro:'Outro motivo'}
 // O mesmo resumo serve para a prévia do titular e para quem avalia.
-const siteText=p=>'<div class="site-top"><strong>'+h(p.nome)+'</strong><small>'+h([p.ramo,p.cidade].filter(Boolean).join(' · '))+'</small></div>'+(p.sobre?'<p class="pre">'+h(p.sobre)+'</p>':'<p>Falta o texto sobre a empresa.</p>')
+const siteText=p=>'<div class="site-top"><strong>'+h(p.nome)+'</strong><small>'+h([p.ramo,p.cidade].filter(Boolean).join(' · '))+'</small>'+(p.slogan?'<p>'+h(p.slogan)+'</p>':'')+'</div>'+(p.sobre?'<p class="pre">'+h(p.sobre)+'</p>':'<p>Falta o texto sobre a empresa.</p>')
  +(p.servicos?.length?'<h3>Serviços</h3>'+p.servicos.map(x=>'<p><strong>'+h(x.nome||'Serviço sem nome')+'</strong>'+(x.descricao?'<br>'+h(x.descricao):'')+'</p>').join(''):'')
  +(p.unidades?.length?'<h3>Onde fica</h3>'+p.unidades.map(u=>'<p><strong>'+h(u.nome)+'</strong><br>'+h([u.endereco,u.horarios?.length?hoursText(u.horarios):''].filter(Boolean).join(' · '))+'</p>').join(''):'')
- +'<h3>Contato</h3><p>'+(h([p.whatsapp&&'WhatsApp '+phone(p.whatsapp),p.telefone&&'Telefone '+phone(p.telefone),p.email,p.instagram&&'Instagram @'+p.instagram.replace(/^@/,'')].filter(Boolean).join(' · '))||'Nenhum contato')+'</p>'
+ +'<h3>Contato</h3><p>'+(h([p.whatsapp&&'WhatsApp '+phone(p.whatsapp),p.telefone&&'Telefone '+phone(p.telefone),p.email,p.instagram&&'Instagram @'+p.instagram.replace(/^@/,''),...Object.entries(siteNets).map(([k,t])=>p[k]&&t+' '+p[k])].filter(Boolean).join(' · '))||'Nenhum contato')+'</p>'+(p.agendar?'<h3>Botão Agendar</h3><p>Leva para '+h(p.agendar)+'</p>':'')
 const siteFace=(p,id='')=>'<div class="site-face c-'+(siteColors[p.cor]?p.cor:'verde')+'"'+(id?' id="'+id+'"':'')+'>'+siteText(p)+'</div>'
 // Busca as fotos guardadas depois de a tela abrir, sem redesenhar o que a pessoa está escrevendo.
 async function fillPhotos(list=[]){
@@ -839,27 +841,30 @@ async function siteCall(name,args={}){
 }
 function siteView(){
  const s=site,d=s.rascunho,[label,text]=siteStates[s.situacao],fixed=s.endereco_fixo||s.situacao==='em_analise',address=s.endereco||(fixed?'':slug(emp.nome))
- const can=!['em_analise','bloqueado'].includes(s.situacao)&&(!s.no_ar||s.mudou)
+ const can=s.plano_ok!==false&&!['em_analise','bloqueado'].includes(s.situacao)&&(!s.no_ar||s.mudou)
  const acts=(can?b(!s.endereco_fixo?'Enviar para aprovação':s.no_ar?'Publicar mudanças':'Publicar de novo','sitePublish'):'')
   +(s.no_ar?'<a class="btn alt" target="_blank" rel="noopener" href="'+h(siteUrl(s.endereco))+'">Abrir o site</a>'+action('Copiar endereço','siteCopy'):'')
   +(s.situacao==='em_analise'?b(s.no_ar?'Desistir e tirar do ar':'Desistir do pedido','siteOff','','bad'):s.no_ar?b('Tirar do ar','siteOff','','bad'):'')+(s.situacao==='bloqueado'?support:'')
- const status=card(row(s.endereco?s.endereco+siteHost:'Endereço ainda não escolhido',text,tag(label,s.situacao!=='no_ar'))+(s.motivo?'<div class="notice warm">'+h('Motivo: '+s.motivo)+'</div>':'')
+ const status=(s.plano_ok===false?'<div class="notice warm">O site da empresa faz parte do plano Empresa Max.'+(s.no_ar?' O seu continua no ar, mas não dá para mudar o conteúdo.':' O que você escreveu continua guardado.')+'</div>':'')+card(row(s.endereco?s.endereco+siteHost:'Endereço ainda não escolhido',text,tag(label,s.situacao!=='no_ar'))+(s.motivo?'<div class="notice warm">'+h('Motivo: '+s.motivo)+'</div>':'')
   +(s.no_ar&&s.mudou&&s.situacao==='no_ar'?note('Há mudanças que ainda não estão no ar. Mudanças em Identidade e Unidades também só aparecem quando você publica.'):'')
   +(s.faltas.length&&can?'<h3 class="eyebrow">Falta para publicar</h3><div class="stack">'+s.faltas.map(f=>link(f.texto,'siteField',f.campo)).join('')+'</div>':'')
   +(acts?'<div class="row space site-acts">'+acts+'</div>':''),'Situação')
  const form=card(pageForm('site','<label>Endereço do site<input name="endereco" value="'+h(address)+'" maxlength="60" autocapitalize="none" spellcheck="false" autocomplete="off" '+(fixed?'readonly':'')+'>'+hint(fixed?'O endereço não muda depois do pedido de publicação.':'Só letras, números e hífen. Depois do pedido de publicação, ele não muda.')+'<small class="hint" id="siteLink"></small></label>'
+  +'<label>Slogan, se quiser<input name="slogan" value="'+h(d.slogan)+'" maxlength="90" autocomplete="off">'+hint('Uma frase curta, que aparece abaixo do nome.')+'</label>'
   +'<label>Sobre a empresa<textarea name="sobre" rows="8" maxlength="3000">'+h(d.sobre)+'</textarea>'+hint('Conte o que a empresa faz, para quem e como atende. Escreva com as suas palavras: texto igual ao de outra empresa não passa.')+'<small class="hint" id="siteCount"></small></label>'
   +'<fieldset name="servicos" tabindex="-1"><legend>Serviços</legend>'+hint('Pelo menos um precisa de uma descrição de 40 letras ou mais.')+'<div id="siteServices" class="stack site-gap"></div><div class="row space">'+b('Adicionar serviço','siteAdd','','alt','plus')+'</div></fieldset>'
   +'<fieldset name="fotos" tabindex="-1"><legend>Fotos, se quiser</legend><div id="sitePhotos" class="site-photos"></div><label>Adicionar foto<input type="file" name="arquivo" accept="image/png,image/jpeg,image/webp" multiple>'+hint('Até 6 fotos. O local e outros dados do celular saem do arquivo. Use só fotos suas e de pessoas que autorizaram.')+'</label></fieldset>'
-  +'<fieldset><legend>Contatos do site</legend>'+hint('Só aparece o que você preencher aqui.')+'<div class="stack site-gap">'+field('WhatsApp com DDD','whatsapp',phone(d.whatsapp),'tel','maxlength="25" autocomplete="off"')+field('Telefone com DDD','telefone',phone(d.telefone),'tel','maxlength="25" autocomplete="off"')+field('E-mail','email',d.email,'email','maxlength="110" autocomplete="off"')+field('Instagram','instagram',d.instagram?'@'+d.instagram:'','text','maxlength="110" autocapitalize="none" autocomplete="off"')+'</div></fieldset>'
+  +'<fieldset><legend>Contatos do site</legend>'+hint('Só aparece o que você preencher aqui.')+'<div class="stack site-gap">'+field('WhatsApp com DDD','whatsapp',phone(d.whatsapp),'tel','maxlength="25" autocomplete="off"')+field('Telefone com DDD','telefone',phone(d.telefone),'tel','maxlength="25" autocomplete="off"')+field('E-mail','email',d.email,'email','maxlength="110" autocomplete="off"')+field('Instagram','instagram',d.instagram?'@'+d.instagram:'','text','maxlength="110" autocapitalize="none" autocomplete="off"')+Object.entries(siteNets).map(([k,t])=>field(t,k,d[k],'text','maxlength="200" autocapitalize="none" autocomplete="off"')).join('')+hint('Nas redes, vale o nome do perfil ou o link copiado de lá.')+'</div></fieldset>'
+  +'<label>Link para agendar, se tiver<input name="agendar" type="url" value="'+h(d.agendar)+'" maxlength="300" autocomplete="off" placeholder="https://">'+hint('Mostra o botão Agendar no topo da página. Trocar este link depois de publicado pede nova aprovação.')+'</label>'
   +'<fieldset><legend>Endereço e horários</legend>'+check('Mostrar o endereço e os horários das unidades','mostrar_unidades',d.mostrar_unidades)+hint('O endereço fica público. Se você atende em casa, pense bem antes de marcar.')+'</fieldset>'
   +'<fieldset><legend>Cor</legend><div class="checks">'+Object.entries(siteColors).map(([k,t])=>'<label class="choice"><input type="radio" name="cor" value="'+k+'" '+((d.cor||'verde')===k?'checked':'')+'><i class="swatch c-'+k+'" aria-hidden="true"></i><span>'+t+'</span></label>').join('')+'</div></fieldset>'
   +note('Este texto é público. Não escreva dados de clientes nem informação de saúde de ninguém.')+btn('Salvar rascunho')),'Conteúdo')
  const google=card('<p>Depois de publicado, o Google pode levar dias ou semanas para mostrar o site, e não garante que vai mostrar. O Altiplano ainda não recebe essa resposta do Google.</p>'+(s.no_ar?'<a class="btn alt" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent('site:'+s.endereco+siteHost)+'">Ver se já aparece</a>':''),'No Google')
  return title('Site','A página pública da sua empresa.',action('Voltar','go','config'))+grid(stack(status+form)+stack(card(siteFace(s.previa,'sitePreview')+hint('Mostra o conteúdo, não o desenho final. As fotos aparecem no formulário.')+'<div class="stack space">'+link('Nome, cidade e logotipo','go','identity','Vêm de Identidade')+link('Endereços e horários','go','units','Vêm de Unidades')+'</div>','Prévia')+google),'cols')
 }
-let siteForm=null
+let siteForm=null,siteCover=''
 pageForms.site=f=>{
+ siteCover=site.rascunho.capa||''
  const el=f.elements,services=(site.rascunho.servicos||[]).map(x=>({...x})),pics=(site.rascunho.fotos||[]).map(x=>({...x}))
  if(!services.length)services.push({nome:'',descricao:''})
  const read=()=>{
@@ -869,18 +874,18 @@ pageForms.site=f=>{
  const values=()=>{
   read()
   const v=n=>el[n].value.trim()
-  return {sobre:v('sobre'),servicos:services.filter(x=>x.nome||x.descricao),fotos:pics.map(x=>({id:x.id,legenda:x.legenda})),whatsapp:v('whatsapp'),telefone:v('telefone'),email:v('email'),instagram:v('instagram'),cor:v('cor')||'verde',mostrar_unidades:el.mostrar_unidades.checked}
+  return {slogan:v('slogan'),capa:pics.some(x=>x.id===siteCover)?siteCover:'',agendar:v('agendar'),...Object.fromEntries(Object.keys(siteNets).map(k=>[k,v(k)])),sobre:v('sobre'),servicos:services.filter(x=>x.nome||x.descricao),fotos:pics.map(x=>({id:x.id,legenda:x.legenda})),whatsapp:v('whatsapp'),telefone:v('telefone'),email:v('email'),instagram:v('instagram'),cor:v('cor')||'verde',mostrar_unidades:el.mostrar_unidades.checked}
  }
  const live=()=>{
   const v=values(),n=v.sobre.length,e=site.endereco_fixo?site.endereco:slug(el.endereco.value),box=$('sitePreview')
   $('siteLink').textContent=e?'Fica assim: '+siteUrl(e):''
   $('siteCount').textContent=n<siteMin?n+' de '+siteMin+' letras, no mínimo.':n+' letras. O máximo é 3.000.'
   box.className='site-face c-'+v.cor
-  draw(box,siteText({...site.previa,sobre:'',servicos:[],unidades:[],whatsapp:'',telefone:'',email:'',instagram:'',...v,unidades:v.mostrar_unidades?c.units.filter(u=>u.address||u.hours?.length).map(u=>({nome:u.name,endereco:u.address,horarios:u.hours})):[]}))
+  draw(box,siteText({...site.previa,slogan:'',agendar:'',facebook:'',tiktok:'',youtube:'',linkedin:'',sobre:'',servicos:[],unidades:[],whatsapp:'',telefone:'',email:'',instagram:'',...v,unidades:v.mostrar_unidades?c.units.filter(u=>u.address||u.hours?.length).map(u=>({nome:u.name,endereco:u.address,horarios:u.hours})):[]}))
  }
  const drawServices=()=>draw($('siteServices'),services.map((x,i)=>'<div class="site-item">'+field('Serviço '+(i+1),'servico_nome_'+i,x.nome,'text','maxlength="80"','Exemplo: Pilates em grupo')+area('Descrição','servico_texto_'+i,x.descricao,'maxlength="500" aria-label="Descrição do serviço '+(i+1)+'"')+'<button type="button" class="ghost" data-a="siteDrop" data-id="'+i+'" aria-label="Tirar o serviço '+(i+1)+'">'+icon('close')+'Tirar</button></div>').join(''))
  const drawPhotos=()=>{
-  draw($('sitePhotos'),pics.map((x,i)=>'<div class="site-item"><img alt="'+h(x.legenda||'Foto '+(i+1))+'" data-photo="'+h(x.id)+'">'+field('Legenda, se quiser','legenda_'+i,x.legenda,'text','maxlength="120" aria-label="Legenda da foto '+(i+1)+'"')+'<button type="button" class="ghost" data-a="sitePhotoDrop" data-id="'+i+'" aria-label="Tirar a foto '+(i+1)+'">'+icon('close')+'Tirar</button></div>').join(''))
+  draw($('sitePhotos'),pics.map((x,i)=>'<div class="site-item"><img alt="'+h(x.legenda||'Foto '+(i+1))+'" data-photo="'+h(x.id)+'">'+field('Legenda, se quiser','legenda_'+i,x.legenda,'text','maxlength="120" aria-label="Legenda da foto '+(i+1)+'"')+'<label class="check"><input type="checkbox" name="capa_'+i+'" data-cover="'+h(x.id)+'" '+(siteCover===x.id?'checked':'')+' aria-label="Usar a foto '+(i+1)+' como capa"><span>Usar como capa</span></label><button type="button" class="ghost" data-a="sitePhotoDrop" data-id="'+i+'" aria-label="Tirar a foto '+(i+1)+'">'+icon('close')+'Tirar</button></div>').join(''))
   fillPhotos(pics)
  }
  siteForm={
@@ -896,7 +901,7 @@ pageForms.site=f=>{
   dirty=false;paint(false);toast(site.no_ar?'Rascunho salvo. Falta publicar as mudanças':'Rascunho salvo')
  }
  drawServices();drawPhotos();live();openForm(save,'Salvar rascunho')
- f.oninput=e=>{if(e.target.name==='arquivo')return;dirty=true;live()}
+ f.oninput=e=>{if(e.target.name==='arquivo')return;if(e.target.dataset.cover){siteCover=e.target.checked?e.target.dataset.cover:'';f.querySelectorAll('[data-cover]').forEach(x=>{x.checked=x.dataset.cover===siteCover})}dirty=true;live()}
  el.arquivo.onchange=e=>{const files=[...e.target.files];if(files.length)run(async()=>{
   try{
    for(const file of files){
@@ -930,7 +935,7 @@ async function sitePublish(){
  if(dirty||!site.endereco){if(!f.reportValidity())return;await formSave()}
  if(site.faltas.length){const x=site.faltas[0];throw Object.assign(Error(x.texto),{hint:'CAMPO:'+x.campo})}
  const first=!site.endereco_fixo
- if(await ask(first?'Enviar o site para aprovação?':'Publicar agora?','O texto, as fotos, os contatos'+(site.rascunho.mostrar_unidades?', o endereço e os horários':'')+' ficam públicos em '+site.endereco+siteHost+' e podem aparecer no Google. '+(first?'Antes, a administração do Altiplano confere. O endereço não muda depois.':'Se o nome da empresa mudou, a administração confere antes.'),[['yes',first?'Enviar':'Publicar'],['no','Voltar','alt']])!=='yes')return
+ if(await ask(first?'Enviar o site para aprovação?':'Publicar agora?','O texto, as fotos, os contatos'+(site.rascunho.mostrar_unidades?', o endereço e os horários':'')+' ficam públicos em '+site.endereco+siteHost+' e podem aparecer no Google. '+(first?'Antes, a administração do Altiplano confere. O endereço não muda depois.':'Se o nome da empresa ou o link para agendar mudou, a administração confere antes.'),[['yes',first?'Enviar':'Publicar'],['no','Voltar','alt']])!=='yes')return
  await siteCall('site_empresa_publicar')
  paint();toast(site.situacao==='em_analise'?'Enviado para aprovação':'Site publicado')
 }
@@ -941,13 +946,14 @@ async function siteOff(){
 }
 
 /* ---------- sites, na administração ---------- */
-const siteRow=v=>row(v.nome,[v.endereco+siteHost,v.pedido_em?(v.primeira?'Primeira publicação':'Mudou de nome')+' · pedido em '+when(v.pedido_em):''].filter(Boolean).join('\n'),tag(v.motivo_bloqueio?'Tirado do ar':v.pedido_em?'Para aprovar':v.no_ar?'No ar':'Desligado',!v.no_ar||!!v.pedido_em)+action(v.pedido_em?'Analisar':'Abrir','siteReview',v.id))
+const siteRow=v=>row(v.nome,[v.endereco+siteHost,v.pedido_em?(v.primeira?'Primeira publicação':'Mudou o nome ou o link para agendar')+' · pedido em '+when(v.pedido_em):'',v.denuncias?.length?(v.denuncias.length===1?'1 denúncia':v.denuncias.length+' denúncias')+' para conferir':''].filter(Boolean).join('\n'),tag(v.denuncias?.length&&!v.motivo_bloqueio?'Denunciado':v.motivo_bloqueio?'Tirado do ar':v.pedido_em?'Para aprovar':v.no_ar?'No ar':'Desligado',!v.no_ar||!!v.pedido_em||!!v.denuncias?.length)+action(v.pedido_em?'Analisar':'Abrir','siteReview',v.id))
 function siteReviewView(){
  const v=siteCaso,p=v.pedido
  const decide=p&&!v.proprio?card((v.primeira?'<p>Antes de aprovar, cadastre o endereço no Netlify, em Domain management, no projeto dos sites. Sem isso, a página não abre.</p>':'')+'<div class="row site-acts">'+b('Aprovar','siteApprove')+b('Recusar','siteRefuse','','bad')+'</div>','Resposta'):''
  const place=v.proprio?note('Este site é da sua empresa. Outra pessoa da administração precisa avaliar.'):card(v.motivo_bloqueio?row('Motivo',v.motivo_bloqueio)+'<div class="row">'+b('Liberar o site','siteFree')+'</div>':'<p>Use quando o conteúdo engana, copia ou expõe alguém. O titular vê o motivo.</p>'+b('Tirar do ar e bloquear','siteBlock','','bad'),'Bloqueio')
+ const reports=v.denuncias?.length?card('<div class="stack">'+v.denuncias.map(x=>row(siteReasons[x.motivo],[x.detalhes,when(x.em)].filter(Boolean).join('\n'))).join('')+'</div>'+(v.proprio?'':hint('A página continua no ar até você decidir. Se houver problema, use Tirar do ar e bloquear.')+'<div class="space"></div><div class="row site-acts">'+b('Arquivar denúncias','siteArchive','','alt')+'</div>'),'Denúncias'):''
  return title(v.nome,v.endereco+siteHost,action('Voltar à lista','queueTab','sites'))+grid(stack(p?card(siteFace(p)+(p.fotos?.length?'<div class="site-photos space">'+p.fotos.map((x,i)=>'<div class="site-item"><img alt="'+h(x.legenda||'Foto '+(i+1))+'" data-photo="'+h(x.id)+'">'+(x.legenda?'<small>'+h(x.legenda)+'</small>':'')+'</div>').join('')+'</div>':''),'O que vai ao ar'):note(v.no_ar?'Nenhum pedido novo. O site está no ar.':'Nenhum pedido novo. O site está fora do ar.')+(v.no_ar?'<div class="row"><a class="btn alt" target="_blank" rel="noopener" href="'+h(siteUrl(v.endereco))+'">Abrir o site</a></div>':''))
-  +stack((p&&v.servicos_iguais?'<div class="notice warm">'+h(v.servicos_iguais===1?'Um serviço tem descrição igual à de outra empresa.':v.servicos_iguais+' serviços têm descrição igual à de outra empresa.')+'</div>':'')+decide+place),'cols')
+  +stack((p&&v.servicos_iguais?'<div class="notice warm">'+h(v.servicos_iguais===1?'Um serviço tem descrição igual à de outra empresa.':v.servicos_iguais+' serviços têm descrição igual à de outra empresa.')+'</div>':'')+reports+decide+place),'cols')
 }
 const siteDecision=async(name,args,msg)=>{await rpc(name,{p_empresa_id:siteCaso.id,...args});await openQueue('sites');toast(msg)}
 
@@ -1323,7 +1329,8 @@ async function act(a,id){
  case 'siteApprove':if(await ask('Aprovar o site de '+siteCaso.nome+'?','Ele fica público em '+siteCaso.endereco+siteHost+', e o titular recebe um aviso.'+(siteCaso.primeira?' O endereço já está cadastrado no Netlify?':''),[['yes',siteCaso.primeira?'Já cadastrei, aprovar':'Aprovar'],['no','Voltar','alt']])!=='yes')return;return siteDecision('site_empresa_admin_aprovar',{p_pedido_em:siteCaso.pedido_em},'Site aprovado')
  case 'siteRefuse':return popup('Recusar o site',area('O que precisa mudar?','motivo','','required minlength="3" maxlength="300"')+hint('O titular lê este texto.'),d=>siteDecision('site_empresa_admin_recusar',{p_motivo:d.motivo},'Site recusado'),'Recusar site')
  case 'siteBlock':return popup('Tirar do ar e bloquear',note('A página deixa de abrir, e o titular não consegue publicar até você liberar.')+area('Motivo','motivo','','required minlength="3" maxlength="300"')+hint('O titular lê este texto.'),d=>siteDecision('site_empresa_admin_bloquear',{p_motivo:d.motivo},'Site bloqueado'),'Bloquear site')
- case 'siteFree':return confirmAction('Liberar o site','Se ele estava ligado, volta ao ar agora. O titular recebe um aviso.',()=>siteDecision('site_empresa_admin_bloquear',{p_motivo:null},'Site liberado'),'Liberar site')
+ case 'siteArchive':return confirmAction('Arquivar as denúncias','Você conferiu e está tudo certo. O site continua no ar.',()=>siteDecision('site_empresa_admin_arquivar',{},'Denúncias arquivadas'),'Arquivar')
+  case 'siteFree':return confirmAction('Liberar o site','Se ele estava ligado, volta ao ar agora. O titular recebe um aviso.',()=>siteDecision('site_empresa_admin_bloquear',{p_motivo:null},'Site liberado'),'Liberar site')
  case 'sitePublish':return sitePublish()
  case 'siteOff':return siteOff()
  case 'siteAdd':return siteForm.add()
