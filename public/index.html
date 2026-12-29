@@ -792,6 +792,7 @@ function explicarPlano(texto) {
     h('button', { class: 'btn', type: 'button', onclick: () => j.fechar() }, 'Agora não'), h('button', { class: 'btn verde', type: 'button', onclick: () => { j.fechar(); ir('planos'); } }, 'Ver planos'))));
 }
 async function cobranca(op, dados = {}) {
+  if (noApp() && !['cancel', 'invoices'].includes(op)) throw new Error('Assinaturas não estão disponíveis neste aplicativo.');
   const dono = sessao?.user?.id, { data } = await sb.auth.getSession(), token = data?.session?.access_token;
   if (!token) throw new Error('Sua sessão venceu. Entre de novo.');
   let r, corpo;
@@ -830,8 +831,8 @@ function cartaoAssinatura(s) {
   return blocoConfig('Sua assinatura',
     h('p', { class: 'mt-1' }, `${p.nome}, ${CICLOS[a.ciclo][0]}`), h('p', { class: a.status === 'active' ? 'suave' : 'erro', role: a.status === 'active' ? null : 'alert' }, situacao),
     h('div', { class: 'flex gap-2 flex-wrap mt-4' },
-      a.pode_reativar && botao('Voltar a renovar', async () => { await cobranca('reactivate'); aviso('A assinatura volta a renovar.'); await navegar(); }, 'verde'),
-      botao(a.status === 'active' ? 'Forma de pagamento' : 'Atualizar pagamento', portal, a.status === 'active' ? '' : 'verde'),
+      a.pode_reativar && !noApp() && botao('Voltar a renovar', async () => { await cobranca('reactivate'); aviso('A assinatura volta a renovar.'); await navegar(); }, 'verde'),
+      !noApp() && botao(a.status === 'active' ? 'Forma de pagamento' : 'Atualizar pagamento', portal, a.status === 'active' ? '' : 'verde'),
       botao('Faturas e histórico', async (b) => {
         if (!lista.hidden) { lista.hidden = true; b.setAttribute('aria-expanded', 'false'); return; }
         const [f, e] = await Promise.all([cobranca('invoices'), rpc('subscription_history')]);
@@ -870,7 +871,7 @@ async function paginaPlanos(el, retorno) {
           h('p', { class: 'preco num' }, reais(valor), p.mensal > 0 && h('span', { class: 'suave' }, ' ' + CICLOS[ciclo][1])),
           p.mensal > 0 && ciclo === 'annual' && h('p', { class: 'suave' }, `Equivale a ${reais(Math.floor(p.anual / 12))} por mês. Economize ${reais(p.mensal * 12 - p.anual)} no ano.`),
           h('p', { class: 'suave mb-3' }, p.frase), h('ul', { class: 'pl-5 list-disc grid gap-1' }, p.itens.map((x) => h('li', {}, x))),
-          p.mensal > 0 && !este && (ligada && p.aVenda ? (eu ? botao(a ? `Mudar para o ${nomeCurto(p)} ${CICLOS[ciclo][0]}` : `Assinar ${nomeCurto(p)} ${CICLOS[ciclo][0]}`, () => assinar(p, ciclo), 'verde cheio mt-4') : h('a', { class: 'btn verde cheio mt-4', href: '#/entrar', onclick: () => guardar('volta', 'planos') }, 'Entrar para assinar'))
+          p.mensal > 0 && !este && (ligada && p.aVenda && noApp() ? h('p', { class: 'mt-4 suave' }, 'Assinaturas não estão disponíveis neste aplicativo.') : ligada && p.aVenda ? (eu ? botao(a ? `Mudar para o ${nomeCurto(p)} ${CICLOS[ciclo][0]}` : `Assinar ${nomeCurto(p)} ${CICLOS[ciclo][0]}`, () => assinar(p, ciclo), 'verde cheio mt-4') : h('a', { class: 'btn verde cheio mt-4', href: '#/entrar', onclick: () => guardar('volta', 'planos') }, 'Entrar para assinar'))
             : h('p', { class: 'mt-4 font-semibold' }, 'Em breve'))); }),
       !ligada && blocoConfig('Quando abrir', h('ul', { class: 'suave mt-1 pl-5 list-disc grid gap-1' },
         h('li', {}, 'Ninguém será cobrado sem assinar. Quem não assinar continua no Grátis.'), h('li', {}, 'Vamos avisar aqui no site antes, com as regras completas nos Termos de Uso.'))));
@@ -2469,6 +2470,10 @@ async function navegar() {
 }
 const guardar = (k, v) => { try { v == null ? sessionStorage.removeItem('bmb.' + k) : sessionStorage.setItem('bmb.' + k, v); } catch { /* sem armazenamento */ } };
 const lembrar = (k) => { try { return sessionStorage.getItem('bmb.' + k); } catch { return null; } };
+// O app da Play Store não vende assinatura: lá, a tela só mostra os planos e deixa cancelar. O endereço de origem só vem na
+// primeira abertura, por isso fica guardado. Conferir com o nome do pacote do app antes de ligar a cobrança.
+if (window.BmbNativo || /^android-app:\/\/br\.com\.boramaisbrasil\b/.test(document.referrer)) guardar('app', '1');
+const noApp = () => lembrar('app') === '1';
 
 /* ---------- textos legais ---------- */
 function abrirLegal(qual, daRota) {
