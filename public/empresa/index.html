@@ -21,7 +21,3893 @@
 (function(e,t){typeof exports==`object`&&typeof module<`u`?module.exports=t():typeof define==`function`&&define.amd?define([],t):(e=typeof globalThis<`u`?globalThis:e||self,e.DOMPurify=t())})(this,function(){"use strict";function e(e,t){this.v=e,this.k=t}function t(e,t){(t==null||t>e.length)&&(t=e.length);for(var n=0,r=Array(t);n<t;n++)r[n]=e[n];return r}function n(e,t){var n=e==null?null:typeof Symbol<`u`&&e[Symbol.iterator]||e[`@@iterator`];if(Array.isArray(e)&&(n==null||n===(typeof Symbol<`u`&&[][Symbol.iterator])||n===[][`@@iterator`]))return e;if(n!=null){var r,i,a,o,s=[],c=!0,l=!1;try{if(a=(n=n.call(e)).next,t===0){if(Object(n)!==n)return;c=!1}else for(;!(c=(r=a.call(n)).done)&&(s.push(r.value),s.length!==t);c=!0);}catch(e){l=!0,i=e}finally{try{if(!c&&(o=n.return)!=null&&(o=o.call(n),Object(o)!==o))return}finally{if(l)throw i}}return s}}
 /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */
 function r(e,t){return n(e,t)||i(e,t)||function(){throw TypeError(`Invalid attempt to destructure non-iterable instance.
-In order to be iterable, non-array objects must have a [Symbol.iterator]() method.`)}()}function i(e,n){if(e){if(typeof e==`string`)return t(e,n);var r={}.toString.call(e).slice(8,-1);return r===`Object`&&e.constructor&&(r=e.constructor.name),r===`Map`||r===`Set`?Array.from(e):r===`Arguments`||/^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(r)?t(e,n):void 0}}function a(t){var n,r;function i(n,r){try{var o=t[n](r),s=o.value,c=s instanceof e;Promise.resolve(c?s.v:s).then(function(e){if(c){var r=n===`return`&&s.k?n:`next`;if(!s.k||e.done)return i(r,e);e=t[r](e).value}a(!!o.done,e)},function(e){i(`throw`,e)})}catch(e){a(2,e)}}function a(e,t){e===2?n.reject(t):n.resolve({value:t,done:e}),(n=n.next)?i(n.key,n.arg):r=null}this._invoke=function(e,t){return new Promise(function(a,o){var s={key:e,arg:t,resolve:a,reject:o,next:null};r?r=r.next=s:(n=r=s,i(e,t))})},typeof t.return!=`function`&&(this.return=void 0)}a.prototype[typeof Symbol==`function`&&Symbol.asyncIterator||`@@asyncIterator`]=function(){return this},a.prototype.next=function(e){return this._invoke(`next`,e)},a.prototype.throw=function(e){return this._invoke(`throw`,e)},a.prototype.return=function(e){return this._invoke(`return`,e)};let o=Object.entries,s=Object.keys,c=Object.setPrototypeOf,l=Object.getPrototypeOf,u=Object.getOwnPropertyDescriptor,d=Object.freeze,f=Object.seal,p=Object.create,m=Reflect.apply,ee=Reflect.construct,h={element:1,text:3,processingInstruction:7,comment:8,document:9,documentFragment:11},g=A(Array.prototype.forEach),te=A(Array.prototype.lastIndexOf),ne=A(Array.prototype.pop),_=A(Array.prototype.push),re=A(Array.prototype.slice),ie=A(Array.prototype.splice),v=Array.isArray,ae=j(Set),oe=A(Set.prototype.add),se=A(Set.prototype.has),ce=A(Set.prototype.delete),le=j(Map),ue=A(Map.prototype.get),y=A(Map.prototype.set),b=A(String.prototype.toLowerCase),de=A(String.prototype.toString),et=A(String.prototype.match),x=A(String.prototype.replace),S=A(String.prototype.indexOf),tt=A(String.prototype.trim),C=A(Number.prototype.toString),nt=A(Boolean.prototype.toString),w=typeof BigInt>`u`?null:A(BigInt.prototype.toString),T=typeof Symbol>`u`?null:A(Symbol.prototype.toString),E=A(Object.prototype.hasOwnProperty),D=A(Object.prototype.toString),rt=RegExp.prototype.test,O=function(e,t){return e instanceof RegExp&&(e.lastIndex=0),m(rt,e,[t])},k=j(TypeError);function A(e){return function(t){var n=[...arguments].slice(1);return m(e,t,n)}}function j(e){return function(){return ee(e,[...arguments])}}function M(e,t){let n=arguments.length>2&&arguments[2]!==void 0?arguments[2]:b;if(c(e,null),!v(t))return e;let r=t.length;for(;r--;){let i=t[r];e[typeof i==`string`?n(i):i]=!0}return e}function it(e){let t=[];for(let n=0;n<e.length;n++)t[n]=E(e,n)?e[n]:null;return t}function at(e){let t=p(null);for(let i of o(e)){var n=r(i,2);let e=n[0],a=n[1];t[e]=v(a)?it(a):a&&typeof a==`object`&&a.constructor===Object?at(a):a}return t}function ot(e){let t=p(null),n=s(e),r=n.length;for(;r--;)t[n[r]]=e[n[r]];return t}function st(e){switch(typeof e){case`string`:return e;case`number`:return C(e);case`boolean`:return nt(e);case`bigint`:return w?w(e):`0`;case`symbol`:return T?T(e):`Symbol()`;case`undefined`:return D(e);case`function`:case`object`:{if(e===null)return D(e);let t=e,n=N(t,`toString`);if(typeof n==`function`){let e=n(t);return typeof e==`string`?e:D(e)}return D(e)}default:return D(e)}}function N(e,t){for(;e!==null;){let n=u(e,t);if(n){if(n.get)return A(n.get);if(typeof n.value==`function`)return A(n.value)}e=l(e)}return function(){return null}}function ct(e,t){for(;e!==null;){let n=u(e,t);if(n)return n.get?A(n.get):null;e=l(e)}return null}function lt(e){if(!e)return!1;try{return O(e,``),!0}catch(e){return!1}}let ut=d(/* @__PURE__ */ `a.abbr.acronym.address.area.article.aside.audio.b.bdi.bdo.big.blink.blockquote.body.br.button.canvas.caption.center.cite.code.col.colgroup.content.data.datalist.dd.decorator.del.details.dfn.dialog.dir.div.dl.dt.element.em.fieldset.figcaption.figure.font.footer.form.h1.h2.h3.h4.h5.h6.head.header.hgroup.hr.html.i.img.input.ins.kbd.label.legend.li.main.map.mark.marquee.menu.menuitem.meter.nav.nobr.ol.optgroup.option.output.p.picture.pre.progress.q.rp.rt.ruby.s.samp.search.section.select.shadow.slot.small.source.spacer.span.strike.strong.style.sub.summary.sup.table.tbody.td.template.textarea.tfoot.th.thead.time.tr.track.tt.u.ul.var.video.wbr`.split(`.`)),dt=d(/* @__PURE__ */ `svg.a.altglyph.altglyphdef.altglyphitem.animatecolor.animatemotion.animatetransform.circle.clippath.defs.desc.ellipse.filter.font.g.glyph.glyphref.hkern.image.line.lineargradient.marker.mask.metadata.mpath.path.pattern.polygon.polyline.radialgradient.rect.stop.style.switch.symbol.text.textpath.title.tref.tspan.view.vkern`.split(`.`)),en=d([`feBlend`,`feColorMatrix`,`feComponentTransfer`,`feComposite`,`feConvolveMatrix`,`feDiffuseLighting`,`feDisplacementMap`,`feDistantLight`,`feDropShadow`,`feFlood`,`feFuncA`,`feFuncB`,`feFuncG`,`feFuncR`,`feGaussianBlur`,`feImage`,`feMerge`,`feMergeNode`,`feMorphology`,`feOffset`,`fePointLight`,`feSpecularLighting`,`feSpotLight`,`feTile`,`feTurbulence`]),tn=d([`animate`,`color-profile`,`cursor`,`discard`,`font-face`,`font-face-format`,`font-face-name`,`font-face-src`,`font-face-uri`,`foreignobject`,`hatch`,`hatchpath`,`mesh`,`meshgradient`,`meshpatch`,`meshrow`,`missing-glyph`,`script`,`set`,`solidcolor`,`unknown`,`use`]),nn=d(/* @__PURE__ */ `math.menclose.merror.mfenced.mfrac.mglyph.mi.mlabeledtr.mmultiscripts.mn.mo.mover.mpadded.mphantom.mroot.mrow.ms.mspace.msqrt.mstyle.msub.msup.msubsup.mtable.mtd.mtext.mtr.munder.munderover.mprescripts`.split(`.`)),rn=d([`maction`,`maligngroup`,`malignmark`,`mlongdiv`,`mscarries`,`mscarry`,`msgroup`,`mstack`,`msline`,`msrow`,`semantics`,`annotation`,`annotation-xml`,`none`]),an=d([`#text`]),on=d(/* @__PURE__ */ `accept.action.align.alt.autocapitalize.autocomplete.autopictureinpicture.autoplay.background.bgcolor.border.capture.cellpadding.cellspacing.checked.cite.class.clear.color.cols.colspan.command.commandfor.controls.controlslist.coords.crossorigin.datetime.decoding.default.dir.disabled.disablepictureinpicture.disableremoteplayback.download.draggable.enctype.enterkeyhint.exportparts.face.for.headers.height.hidden.high.href.hreflang.id.inert.inputmode.integrity.ismap.kind.label.lang.list.loading.loop.low.max.maxlength.media.method.min.minlength.multiple.muted.name.nonce.noshade.novalidate.nowrap.open.optimum.part.pattern.placeholder.playsinline.popover.popovertarget.popovertargetaction.poster.preload.pubdate.radiogroup.readonly.rel.required.rev.reversed.role.rows.rowspan.spellcheck.scope.selected.shape.size.sizes.slot.span.srclang.start.src.srcset.step.style.summary.tabindex.title.translate.type.usemap.valign.value.width.wrap.xmlns`.split(`.`)),sn=d(/* @__PURE__ */ `accent-height.accumulate.additive.alignment-baseline.amplitude.ascent.attributename.attributetype.azimuth.basefrequency.baseline-shift.begin.bias.by.class.clip.clippathunits.clip-path.clip-rule.color.color-interpolation.color-interpolation-filters.color-profile.color-rendering.cx.cy.d.dx.dy.diffuseconstant.direction.display.divisor.dominant-baseline.dur.edgemode.elevation.end.exponent.fill.fill-opacity.fill-rule.filter.filterunits.flood-color.flood-opacity.font-family.font-size.font-size-adjust.font-stretch.font-style.font-variant.font-weight.fx.fy.g1.g2.glyph-name.glyphref.gradientunits.gradienttransform.height.href.id.image-rendering.in.in2.intercept.k.k1.k2.k3.k4.kerning.keypoints.keysplines.keytimes.lang.lengthadjust.letter-spacing.kernelmatrix.kernelunitlength.lighting-color.local.marker-end.marker-mid.marker-start.markerheight.markerunits.markerwidth.maskcontentunits.maskunits.max.mask.mask-type.media.method.mode.min.name.numoctaves.offset.operator.opacity.order.orient.orientation.origin.overflow.paint-order.path.pathlength.patterncontentunits.patterntransform.patternunits.pointer-events.points.preservealpha.preserveaspectratio.primitiveunits.r.rx.ry.radius.refx.refy.repeatcount.repeatdur.restart.result.rotate.scale.seed.shape-rendering.slope.specularconstant.specularexponent.spreadmethod.startoffset.stddeviation.stitchtiles.stop-color.stop-opacity.stroke-dasharray.stroke-dashoffset.stroke-linecap.stroke-linejoin.stroke-miterlimit.stroke-opacity.stroke.stroke-width.style.surfacescale.systemlanguage.tabindex.tablevalues.targetx.targety.transform.transform-origin.text-anchor.text-decoration.text-orientation.text-rendering.textlength.type.u1.u2.unicode.values.vector-effect.viewbox.visibility.version.vert-adv-y.vert-origin-x.vert-origin-y.width.word-spacing.wrap.writing-mode.xchannelselector.ychannelselector.x.x1.x2.xmlns.y.y1.y2.z.zoomandpan`.split(`.`)),cn=d(/* @__PURE__ */ `accent.accentunder.align.bevelled.close.columnalign.columnlines.columnspacing.columnspan.denomalign.depth.dir.display.displaystyle.encoding.fence.frame.height.href.id.largeop.length.linethickness.lquote.lspace.mathbackground.mathcolor.mathsize.mathvariant.maxsize.minsize.movablelimits.notation.numalign.open.rowalign.rowlines.rowspacing.rowspan.rspace.rquote.scriptlevel.scriptminsize.scriptsizemultiplier.selection.separator.separators.stretchy.subscriptshift.supscriptshift.symmetric.voffset.width.xmlns`.split(`.`)),ln=d([`xlink:href`,`xml:id`,`xlink:title`,`xml:space`,`xmlns:xlink`]),un=f(/{{[\w\W]*|^[\w\W]*}}/g),dn=f(/<%[\w\W]*|^[\w\W]*%>/g),er=f(/\${[\w\W]*/g),tr=f(/{{|}}|\${|<%|%>/),nr=f(/[{}%$<]+$/g),rr=f(/[^\t\n\f\r ]/),ir=f(/\u0000/g),ar=f(/^data-[\-\w.\u00B7-\uFFFF]+$/),or=f(/^aria-[\-\w]+$/),sr=f(/^(?:(?:(?:f|ht)tps?|mailto|tel|callto|sms|cid|xmpp|matrix):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i),cr=f(/^(?:\w+script|data):/i),lr=f(/[\u0000-\u0020\u00A0\u1680\u180E\u2000-\u2029\u205F\u3000]/g),ur=f(/^html$/i),dr=f(/^[a-z][.\w]*(-[.\w]+)+$/i),ei=f(/<[/\w!]/g),ti=f(/<[/\w]/g),ni=f(/<[/\w]|^-?>|--!?>|<!-$/g),ri=f(/<\/no(script|embed|frames)/i),ii=f(/\/>/i),ai=f(/((--!?|])>)|<\/(style|script|title|xmp|textarea|noscript|iframe|noembed|noframes)/i),oi=f(/^[\r\n\t ]+/);function si(e){let t=e.getAttributes,n=e.getChildNodes,r=e.getParentNode,i=e.getShadowRoot,a=e.removeChild,o=e.MutationObserver,s=e.readNodeType,c=e.readNodeName,l=e.isDocumentFragment,u=e.stripAttributeNode,d=e.isPatchLinkageAttribute,f=e.transformCase,p=e.isAllowedAttribute,m=e.isSafeForXml,ee=e.getRemoved,te=e.createNodeIterator,ne=e.sanitizeNode,ie=e.runShadowNodeHooks,v=null,b=null,de=function(){return{visitedNodes:v,returnCounts:b}},et=function(){v=ae(),b=le()},x=function(e){v=e.visitedNodes,b=e.returnCounts},S=function(e,t){let r=arguments.length>2&&arguments[2]!==void 0&&arguments[2],a=[e];for(;a.length>0;){let e=a.pop();if(t(e)===!1)continue;if(r&&s(e)===h.element){let t=i(e);l(t)&&a.push(t)}let o=n(e);if(o)for(let e=o.length-1;e>=0;--e)a.push(o[e])}},tt=function(e,n){let r=t(e);if(r)for(let t=r.length-1;t>=0;--t){let i=r[t],a=i&&i.name;typeof a==`string`&&!(n&&p(a))&&u(e,i,a)}},C=function(e){S(e,e=>{s(e)===h.element&&tt(e,!0)})},nt=function(e){C(e);let t=n(e);t&&g(re(t),t=>{try{a(e,t)}catch(e){}}),s(e)===h.element&&tt(e,!1)},w=function(e){let t=[];return S(e,e=>{t.push(e)},!0),t},T=function(e){let t=null;return o&&g(e,e=>{s(e)===h.element&&f(c(e))===`selectedcontent`&&(t=t||new o(()=>void 0),t.observe(e,{childList:!0}))}),t},E=function(e){g(e.takeRecords(),e=>{g(e.addedNodes,C),g(e.removedNodes,C)}),e.disconnect()},D=function(e,t){let n=ae();g(w(e),e=>{s(e)===h.element&&oe(n,e)}),g(t,e=>{s(e)===h.element&&!se(n,e)&&tt(e,!0)})},rt=function(e,t){let n=!1;return g(ee(),t=>{t.element&&(n=n||t.element===e,C(t.element))}),D(e,t),n},A=function(e,t){nt(e),rt(e,t)},j=`the tree kept changing during in-place sanitization; refusing to return it`,M=function(e){if(!v)return;oe(v,e);let t=ue(b,e);if(t!==void 0){if(t>=8)throw k(j);y(b,e,t+1)}},it=function(e){v&&(ce(v,e),ue(b,e)===void 0&&y(b,e,0))},at=function(e,t,n,r){let i=te(e),a;for(;a=i.nextNode();)se(r,a)&&!se(v,a)&&(t&&ie(a),ne(a,n))};return{saveTracking:de,startTracking:et,restoreTracking:x,markVisited:M,unmarkVisited:it,neutralizeSubtree:C,neutralizePatchLinkage:function(e){m()&&S(e,t=>{let n=s(t);if(n===h.processingInstruction||n===h.comment&&O(ti,t.data)){let n=t===e?null:r(t);return n&&(_(ee(),{element:t}),a(n,t)),!1}if(n===h.element){let e=t,n=f(c(t));try{e.hasAttribute&&e.hasAttribute(`patchsrc`)&&e.removeAttribute(`patchsrc`),e.hasAttribute&&e.hasAttribute(`for`)&&d(`for`,n)&&e.removeAttribute(`for`)}catch(e){}}return!0})},collectLiveNodes:w,observeMirrorTargets:T,neutralizeMirrorCopies:E,sanitizeUnvisitedNodes:function(e,t){let n=v,r=null,i=()=>(r||(r=ae(),g(t,e=>{oe(r,e)})),r);for(let t=0;;t++){let r=w(e),a=[e],o=!1;if(g(r,e=>{s(e)===h.documentFragment?_(a,e):!o&&!se(n,e)&&(o=se(i(),e))}),!o)return;if(t>=8)throw k(j);g(a,(t,n)=>{at(t,n>0,e,i())})}},neutralizeDiscarded:rt,failClosed:A}}let ci=d(M({},[`style`,`script`,`xmp`,`iframe`,`noembed`,`noframes`,`plaintext`,`noscript`])),li=d(M({},[`textarea`,`title`])),ui=d(M({},[`area`,`base`,`basefont`,`bgsound`,`br`,`col`,`embed`,`frame`,`hr`,`img`,`input`,`keygen`,`link`,`meta`,`param`,`source`,`track`,`wbr`])),di=function(){return typeof window>`u`?null:window},ea=function(e,t){if(typeof e!=`object`||typeof e.createPolicy!=`function`)return null;let n=null,r=`data-tt-policy-suffix`;t&&t.hasAttribute(r)&&(n=t.getAttribute(r));let i=`dompurify`+(n?`#`+n:``);try{return e.createPolicy(i,{createHTML(e){return e},createScriptURL(e){return e}})}catch(e){return console.warn(`TrustedTypes policy `+i+` could not be created.`),null}},ta=function(){return{afterSanitizeAttributes:[],afterSanitizeElements:[],afterSanitizeShadowDOM:[],beforeSanitizeAttributes:[],beforeSanitizeElements:[],beforeSanitizeShadowDOM:[],uponSanitizeAttribute:[],uponSanitizeElement:[],uponSanitizeShadowNode:[]}},P=function(e,t,n,r){return E(e,t)&&v(e[t])?M(r.base?ot(r.base):{},e[t],r.transform):n},na=function(e,t,n){let r=E(e,t)?e[t]:void 0;return r&&typeof r==`object`?at(r):n};function ra(){let e=arguments.length>0&&arguments[0]!==void 0?arguments[0]:di(),t=e=>ra(e);if(t.version=`3.5.2`,t.removed=[],!e||!e.document||e.document.nodeType!==h.document||!e.Element)return t.isSupported=!1,t;let n=e.document,r=n,i=e.HTMLTemplateElement,a=e.Node,o=e.Element,s=e.NodeFilter,c=e.DOMParser,l=e.MutationObserver,u=e.trustedTypes,m=o.prototype,ee=N(m,`removeChild`),ce=N(m,`removeAttributeNode`),le=N(m,`nextSibling`),ue=N(m,`closest`),y=N(m,`childNodes`),C=N(m,`parentNode`),nt=N(m,`shadowRoot`),w=N(m,`attributes`),T=a&&a.prototype?N(a.prototype,`nodeType`):null,D=a&&a.prototype?N(a.prototype,`nodeName`):null,rt=a&&a.prototype?N(a.prototype,`ownerDocument`):null,A=function(e){return T?T(e):e.nodeType},j=function(e){return D?D(e):e.nodeName},it=r.currentScript,ti=it&&D&&b(D(it))===`script`?it:null,ia=ct(m,`namespaceURI`),aa=function(e){return ia?ia(e):e.namespaceURI},oa=function(e){return A(e)===h.element?w(e):null};if(typeof i==`function`){let e=n.createElement(`template`);e.content&&e.content.ownerDocument&&(n=e.content.ownerDocument)}let F,I=``,sa,ca=!1,la=0,ua=function(){if(la>0)throw k(`A configured TRUSTED_TYPES_POLICY callback (createHTML or createScriptURL) must not call DOMPurify.sanitize, as that causes infinite recursion. Do not pass a policy whose callbacks wrap DOMPurify as TRUSTED_TYPES_POLICY; see the "DOMPurify and Trusted Types" section of the README.`)},da=function(e,t){ua(),la++;try{return F[e](t)}finally{la--}},eo=function(e){return da(`createHTML`,e)},to=function(e){return da(`createScriptURL`,e)},no=function(e){return F&&dc?eo(e):e},ro=function(){return ca||(sa=ea(u,ti),ca=!0),sa},io=n,ao=io.implementation,oo=io.createNodeIterator,so=io.createDocumentFragment,co=io.getElementsByTagName,lo=r.importNode,L=ta();t.isSupported=!!ao&&typeof ao.createDocument==`function`;let uo=un,es=dn,ts=er,ns=ar,rs=or,is=cr,as=lr,os=dr,ss=sr,R=null,cs=M({},[...ut,...dt,...en,...nn,...an]),z=null,ls=M({},[...on,...sn,...cn,...ln]),B=null,us=null,ds=null,ec=null,tc=null,nc=!0,rc=!0,ic=!1,ac=!0,V=!1,H=!0,U=!1,oc=!1,sc=null,cc=null,lc=!1,W=!1,uc=!1,dc=!1,el=!0,tl=!1,nl=`user-content-`,rl=!0,il=!1,G=null,al=!1,K=null,ol=M({},/* @__PURE__ */ `annotation-xml.audio.colgroup.desc.foreignobject.head.iframe.math.mi.mn.mo.ms.mtext.noembed.noframes.noscript.plaintext.script.selectedcontent.style.svg.template.thead.title.video.xmp`.split(`.`)),sl=null,cl=M({},[`audio`,`video`,`img`,`source`,`image`,`track`]),ll=null,ul=M({},[`alt`,`class`,`for`,`id`,`label`,`name`,`pattern`,`placeholder`,`role`,`summary`,`title`,`value`,`style`,`xmlns`]),dl=`http://www.w3.org/1998/Math/MathML`,eu=`http://www.w3.org/2000/svg`,q=`http://www.w3.org/1999/xhtml`,tu=q,nu=null,ru=M({},[dl,eu,q],de),iu=d(M({},[`mi`,`mo`,`mn`,`ms`,`mtext`])),au=null,ou=d(M({},[`annotation-xml`])),su=null,cu=d(p(null)),lu=M({},[`title`,`style`,`font`,`a`,`script`]),J=null,uu=[`application/xhtml+xml`,`text/html`],Y=null,du=null,ed=null,td=n.createElement(`form`),nd=function(e){return e instanceof RegExp||e instanceof Function},rd=function(){let e=arguments.length>0&&arguments[0]!==void 0?arguments[0]:{};e&&typeof e==`object`||(e={}),e=at(e),J=uu.indexOf(e.PARSER_MEDIA_TYPE)===-1?`text/html`:e.PARSER_MEDIA_TYPE,Y=J===`application/xhtml+xml`?de:b,R=P(e,`ALLOWED_TAGS`,cs,{transform:Y}),z=P(e,`ALLOWED_ATTR`,ls,{transform:Y}),nu=P(e,`ALLOWED_NAMESPACES`,ru,{transform:de}),ll=P(e,`ADD_URI_SAFE_ATTR`,ul,{transform:Y,base:ul}),sl=P(e,`ADD_DATA_URI_TAGS`,cl,{transform:Y,base:cl}),K=P(e,`FORBID_CONTENTS`,ol,{transform:Y}),us=P(e,`FORBID_TAGS`,p(null),{transform:Y}),ds=P(e,`FORBID_ATTR`,p(null),{transform:Y}),al=E(e,`USE_PROFILES`)?e.USE_PROFILES&&typeof e.USE_PROFILES==`object`?at(e.USE_PROFILES):e.USE_PROFILES:!1,nc=e.ALLOW_ARIA_ATTR!==!1,rc=e.ALLOW_DATA_ATTR!==!1,ic=e.ALLOW_UNKNOWN_PROTOCOLS||!1,ac=e.ALLOW_SELF_CLOSE_IN_ATTR!==!1,V=e.SAFE_FOR_TEMPLATES||!1,H=e.SAFE_FOR_XML!==!1,U=e.WHOLE_DOCUMENT||!1,W=e.RETURN_DOM||!1,uc=e.RETURN_DOM_FRAGMENT||!1,dc=e.RETURN_TRUSTED_TYPE||!1,lc=e.FORCE_BODY||!1,el=e.SANITIZE_DOM!==!1,tl=e.SANITIZE_NAMED_PROPS||!1,rl=e.KEEP_CONTENT!==!1,il=e.IN_PLACE||!1,ss=lt(e.ALLOWED_URI_REGEXP)?e.ALLOWED_URI_REGEXP:sr,tu=typeof e.NAMESPACE==`string`?e.NAMESPACE:q,au=na(e,`MATHML_TEXT_INTEGRATION_POINTS`,iu),su=na(e,`HTML_INTEGRATION_POINTS`,ou);let t=na(e,`CUSTOM_ELEMENT_HANDLING`,cu);if(B=p(null),E(t,`tagNameCheck`)&&nd(t.tagNameCheck)&&(B.tagNameCheck=t.tagNameCheck),E(t,`attributeNameCheck`)&&nd(t.attributeNameCheck)&&(B.attributeNameCheck=t.attributeNameCheck),E(t,`allowCustomizedBuiltInElements`)&&typeof t.allowCustomizedBuiltInElements==`boolean`&&(B.allowCustomizedBuiltInElements=t.allowCustomizedBuiltInElements),f(B),V&&(rc=!1),uc&&(W=!0),al&&((E(e,`ALLOWED_TAGS`)||E(e,`ALLOWED_ATTR`))&&typeof console<`u`&&typeof console.warn==`function`&&console.warn(`DOMPurify: USE_PROFILES overrides ALLOWED_TAGS and ALLOWED_ATTR. Do not use these options together.`),R=M({},an),z=p(null),al.html===!0&&(M(R,ut),M(z,on)),al.svg===!0&&(M(R,dt),M(z,sn),M(z,ln)),al.svgFilters===!0&&(M(R,en),M(z,sn),M(z,ln)),al.mathMl===!0&&(M(R,nn),M(z,cn),M(z,ln))),ec=null,tc=null,E(e,`ADD_TAGS`)&&(typeof e.ADD_TAGS==`function`?ec=e.ADD_TAGS:v(e.ADD_TAGS)&&(R===cs&&(R=ot(R)),M(R,e.ADD_TAGS,Y))),E(e,`ADD_ATTR`)&&(typeof e.ADD_ATTR==`function`?tc=e.ADD_ATTR:v(e.ADD_ATTR)&&(z===ls&&(z=ot(z)),M(z,e.ADD_ATTR,Y))),E(e,`ADD_FORBID_CONTENTS`)&&v(e.ADD_FORBID_CONTENTS)&&(K===ol&&(K=ot(K)),M(K,e.ADD_FORBID_CONTENTS,Y)),rl&&(R[`#text`]=!0),U&&M(R,[`html`,`head`,`body`]),R.table&&(R.tbody=!0,delete us.tbody),e.TRUSTED_TYPES_POLICY){if(typeof e.TRUSTED_TYPES_POLICY.createHTML!=`function`)throw k(`TRUSTED_TYPES_POLICY configuration option must provide a "createHTML" hook.`);if(typeof e.TRUSTED_TYPES_POLICY.createScriptURL!=`function`)throw k(`TRUSTED_TYPES_POLICY configuration option must provide a "createScriptURL" hook.`);let t=F;F=e.TRUSTED_TYPES_POLICY;try{I=eo(``)}catch(e){throw F=t,e}}else e.TRUSTED_TYPES_POLICY===null?(F=void 0,I=``):(F===void 0&&(F=ro()),F&&typeof I==`string`&&(I=eo(``)));du=d(e)},id=M({},[...dt,...en,...tn]),ad=M({},[...nn,...rn]),od=function(e,t,n){return t===q?e===`svg`:t===dl?e===`svg`&&(n===`annotation-xml`||au[n]):!!id[e]},sd=function(e,t,n){return t===q?e===`math`:t===eu?e===`math`&&su[n]:!!ad[e]},cd=function(e,t,n){return t===eu&&!su[n]||t===dl&&!au[n]?!1:!ad[e]&&(lu[e]||!id[e])},ld=function(e){let t=aa(e),n=b(j(e)),r=C(e),i=tu,a=`template`;return r&&A(r)===h.element&&(i=aa(r),a=b(j(r))),nu[t]?t===eu?od(n,i,a):t===dl?sd(n,i,a):t===q?cd(n,i,a):J===`application/xhtml+xml`:!1},X=function(e){_(t.removed,{element:e}),Q.unmarkVisited(e);let n=e?C(e):null;if(!n)throw k(`a node selected for removal could not be detached from its tree and cannot be safely returned; refusing to sanitize in place`);ee(n,e)},ud=function(e,t,n){try{ce(e,t)}catch(t){try{e.removeAttribute(n)}catch(e){}}},Z=function(e,n,r){if(!r)try{r=n.getAttributeNode(e)}catch(e){r=null}if(_(t.removed,{attribute:r||null,from:n}),r)ud(n,r,e);else try{n.removeAttribute(e)}catch(e){}if(e===`is`){if(W||uc)try{X(n)}catch(e){}else try{n.setAttribute(e,``)}catch(e){}}},dd=function(e,t){return H?e===`patchsrc`||e===`for`&&t!==`label`&&t!==`output`:!1},Q=si({getAttributes:w,getChildNodes:y,getParentNode:C,getShadowRoot:nt,removeChild:ee,MutationObserver:l,readNodeType:A,readNodeName:j,isDocumentFragment:e=>tp(e),stripAttributeNode:ud,isPatchLinkageAttribute:dd,transformCase:e=>Y(e),isAllowedAttribute:e=>!!z[Y(e)],isSafeForXml:()=>H,getRemoved:()=>t.removed,createNodeIterator:e=>nf(e),sanitizeNode(e,t){am(e,t)},runShadowNodeHooks(e){$(L.uponSanitizeShadowNode,e,null)}}),ef=function(e){let t=y(e)[0];t&&b(j(t))===`remove`&&X(t)},tf=function(e){let t=null,r=null;if(lc)e=`<remove></remove>`+e;else{let t=et(e,oi);r=t&&t[0]}J===`application/xhtml+xml`&&tu===q&&(e=`<html xmlns="http://www.w3.org/1999/xhtml"><head></head><body>`+e+`</body></html>`);let i=F?eo(e):e;if(tu===q)try{t=new c().parseFromString(i,J)}catch(e){}if(!t||!t.documentElement){t=ao.createDocument(tu,`template`,null);try{t.documentElement.innerHTML=i}catch(e){}}let a=t.body||t.documentElement;return lc&&ef(a),e&&r&&a.insertBefore(n.createTextNode(r),a.childNodes[0]||null),tu===q?co.call(t,U?`html`:`body`)[0]:U?t.documentElement:a},nf=function(e){let t=arguments.length>1&&arguments[1]!==void 0&&arguments[1],n=rt?rt(e):e.ownerDocument;return oo.call(n||e,e,(t?0:s.SHOW_ELEMENT)|s.SHOW_COMMENT|s.SHOW_TEXT|s.SHOW_PROCESSING_INSTRUCTION|s.SHOW_CDATA_SECTION,null)},rf=function(e){return e=x(e,uo,` `),e=x(e,es,` `),e=x(e,ts,` `)},af=function(e){var t;uf(e);let n=(t=e.querySelectorAll)==null?void 0:t.call(e,`template`);n&&g(n,e=>{tp(e.content)&&af(e.content)})},of=M({},[`caption`,`colgroup`,`col`,`thead`,`tbody`,`tfoot`,`tr`,`td`,`th`,`style`,`script`,`template`]),sf=function(e){var t;if(J===`application/xhtml+xml`)return;let n=(t=e.querySelectorAll)==null?void 0:t.call(e,`table,tbody,thead,tfoot,tr,colgroup`);n&&n.length!==0&&g(n,t=>{g(re(y(t)),n=>{let r=A(n);if(!(r===h.text?O(rr,n.data):r===h.element&&!of[b(j(n))]))return;let i=t;for(;i&&b(j(i))!==`table`;)i=i===e?null:C(i);let a=i&&i!==e?C(i):null;if(a)try{a.insertBefore(n,i)}catch(e){}})})},cf=function(e){var t;if(J===`application/xhtml+xml`)return!1;let n=(t=e.querySelectorAll)==null?void 0:t.call(e,`caption caption,caption col,caption colgroup,caption tbody,caption td,caption tfoot,caption th,caption thead,caption tr,td caption,td col,td colgroup,td tbody,td td,td tfoot,td th,td thead,td tr,th caption,th col,th colgroup,th tbody,th td,th tfoot,th th,th thead,th tr`);if(!n||n.length===0)return!1;let r=!1;return g(n,e=>{if(r)return;let t=C(e),n=t&&A(t)===h.element?ue(t,`table,caption,td,th`):null;n&&b(j(n))!==`table`&&(r=!0)}),r},lf=function(e,t){return S(e,`{`)!==-1&&S(t,`{`)!==-1||S(e,`}`)!==-1&&S(t,`}`)!==-1||S(e,`$`)!==-1&&S(t,`{`)!==-1||S(e,`<`)!==-1&&S(t,`%`)!==-1||S(e,`%`)!==-1&&S(t,`>`)!==-1},uf=function(e){sf(e),e.normalize();let t=nf(e,!0),n=null,r=[],i=``,a=``,o=t.nextNode();for(;o;){let e=o.data;if(O(ir,e)&&(e=x(e,ir,``),o.data=e),O(tr,e)&&(e=rf(e),o.data=e),e&&A(o)===h.text){let t=e[0],s=e.slice(-1);if(S(`{}%$<`,s)!==-1&&(i+=s,_(r,o)),S(`{}%>`,t)!==-1&&(a+=t),n){let t=n.data,r=t[t.length-1]+e[0];O(tr,r)&&(n.data=rf(t+e[0]))}n=o}o=t.nextNode()}lf(i,a)&&cf(e)&&g(r,e=>{e.data=x(e.data,nr,``)})},df=function(e){let t=D?D(e):null;return typeof t!=`string`||Y(t)!==`form`?!1:typeof e.nodeName!=`string`||typeof e.textContent!=`string`||typeof e.removeChild!=`function`||e.attributes!==w(e)||typeof e.removeAttribute!=`function`||typeof e.removeAttributeNode!=`function`||typeof e.getAttributeNode!=`function`||typeof e.setAttribute!=`function`||typeof e.namespaceURI!=`string`||typeof e.insertBefore!=`function`||typeof e.hasChildNodes!=`function`||e.nodeType!==T(e)||e.childNodes!==y(e)},ep=function(e){if(!T||typeof e!=`object`||!e)return null;try{let t=T(e);return typeof t==`number`?t:null}catch(e){return null}},tp=function(e){return ep(e)===h.documentFragment},np=function(e){return ep(e)!==null};function $(e,n,r){e.length!==0&&g(e,e=>{e.call(t,n,r,du)})}let rp=function(e,t){let n=!!ui[t],r=!!ci[t];return!n&&!r&&!li[t]||aa(e)!==q?!1:n?e.hasChildNodes():np(e.firstElementChild)?!0:r&&typeof e.textContent==`string`&&O(ei,e.textContent)},ip=function(e,t,n,r){return!!(H&&n===h.element&&(t!==`body`||C(e)!==r)&&e.hasChildNodes()&&!np(e.firstElementChild)&&O(ei,e.textContent)&&O(ei,e.innerHTML)||H&&n===h.element&&rp(e,t)||n===h.processingInstruction||H&&n===h.comment&&O(ni,e.data))},ap=function(e,t){return e instanceof RegExp?O(e,t):e instanceof Function&&!!e(t,...[...arguments].slice(2))},op=function(e,t,n){if(!us[t]&&em(t)&&ap(B.tagNameCheck,t))return!1;if(rl&&!K[t]&&!K[b(t)]){let t=C(e),r=y(e);if(r&&t&&e!==n){let n=r.length;for(let i=n-1;i>=0;--i)t.insertBefore(r[i],le(e))}}return X(e),!0},sp=function(e,t,n,r){return e.length===0?t:t===n||t===r?ot(t):t},cp=function(e,t){return e===t||C(e)!==null?!1:(il&&Q.neutralizeSubtree(e),Q.unmarkVisited(e),!0)},lp=function(e,n){if(Q.markVisited(e),$(L.beforeSanitizeElements,e,null),cp(e,n))return!0;if(df(e))return X(e),!0;let r=Y(j(e)),i=A(e);if(R=sp(L.uponSanitizeElement,R,cs,sc),$(L.uponSanitizeElement,e,{tagName:r,allowedTags:R}),cp(e,n))return!0;if(ip(e,r,i,n))return X(e),!0;if((us[r]||!R[r]&&!(ec&&ec(r)))&&op(e,r,n))return!0;if(i===h.element&&!ld(e)||(r===`noscript`||r===`noembed`||r===`noframes`)&&O(ri,e.innerHTML))return X(e),!0;if(V&&i===h.text){let n=e.textContent,r=rf(n);n!==r&&(_(t.removed,{element:e.cloneNode()}),e.textContent=r)}return $(L.afterSanitizeElements,e,null),cp(e,n)},up=function(e,t,r){if(ds[t]||dd(t,e)||el&&(t===`id`||t===`name`)&&(r in n||r in td))return!1;if(rc&&O(ns,t)||nc&&O(rs,t))return!0;if(!(z[t]||tc&&tc(t,e)))return em(e)&&ap(B.tagNameCheck,e)&&ap(B.attributeNameCheck,t,e)||t===`is`&&B.allowCustomizedBuiltInElements&&ap(B.tagNameCheck,r);if(ll[t])return!0;let i=x(r,as,``);return O(ss,i)||(t===`src`||t===`xlink:href`||t===`href`)&&e!==`script`&&S(r,`data:`)===0&&sl[e]||ic&&!O(is,i)?!0:!r},dp=M({},[`annotation-xml`,`color-profile`,`font-face`,`font-face-format`,`font-face-name`,`font-face-src`,`font-face-uri`,`missing-glyph`]),em=function(e){return!dp[b(e)]&&O(os,e)},tm=function(e,t,n,r){if(F&&typeof u==`object`&&typeof u.getAttributeType==`function`&&!n)switch(u.getAttributeType(e,t)){case`TrustedHTML`:return eo(r);case`TrustedScriptURL`:return to(r)}return r},nm=function(e,t,n,r){try{return n?e.setAttributeNS(n,t,r):e.setAttribute(t,r),!df(e)||(X(e),!1)}catch(n){return Z(t,e),!1}},rm=function(e,t){return H&&O(ai,t)?!0:b(e)===`attributename`&&S(t,`href`)!==-1},im=function(e,n){if($(L.beforeSanitizeAttributes,e,null),cp(e,n))return;let r=oa(e);if(!r||df(e))return;z=sp(L.uponSanitizeAttribute,z,ls,cc);let i={attrName:``,attrValue:``,keepAttr:!0,allowedAttributes:z,forceKeepAttr:void 0},a=r.length,o=Y(j(e));for(;a--;){let n=r[a];if(!n)continue;let s=n.name,c=n.namespaceURI,l=n.value,u=Y(s),d=l,f=s===`value`?d:tt(d),p=!1;i.attrName=u,i.attrValue=f,i.keepAttr=!0,i.forceKeepAttr=void 0,$(L.uponSanitizeAttribute,e,i),f=i.attrValue,tl&&(u===`id`||u===`name`)&&S(f,nl)!==0&&(Z(s,e,n),f=nl+f,p=!0),rm(s,f)?Z(s,e,n):i.forceKeepAttr||(i.keepAttr?!ac&&O(ii,f)?Z(s,e,n):(V&&(f=rf(f)),up(o,u,f)?(f=tm(o,u,c,f))!==d&&nm(e,s,c,f)&&p&&ne(t.removed):Z(s,e,n)):Z(s,e,n))}$(L.afterSanitizeAttributes,e,null),cp(e,n)},am=function(e,t){lp(e,t),im(e,t),tp(e.content)&&cm(e.content)},om=function(e){var t;if(!R.selectedcontent&&!ec)return;let n=(t=e.querySelectorAll)==null?void 0:t.call(e,`selectedcontent`);n&&n.length!==0&&g(re(n),e=>{let t=nf(e),n=t.nextNode();for(;n=t.nextNode();)am(n,e)})},sm=function(e){return G!==null&&se(G,e)},cm=function(e){G&&oe(G,e);let t=null,n=nf(e);for($(L.beforeSanitizeShadowDOM,e,null);t=n.nextNode();)if($(L.uponSanitizeShadowNode,t,null),am(t,e),A(t)===h.element){let e=nt(t);tp(e)&&!sm(e)&&(lm(e),cm(e))}om(e),V&&uf(e),$(L.afterSanitizeShadowDOM,e,null)},lm=function(e){let t=[{node:e,shadow:null}];for(;t.length>0;){let e=t.pop();if(e.shadow){sm(e.shadow)||cm(e.shadow);continue}let n=e.node,r=A(n)===h.element,i=y(n);if(i)for(let e=i.length-1;e>=0;--e)t.push({node:i[e],shadow:null});if(r){let e=D?D(n):null;if(typeof e==`string`&&Y(e)===`template`){let e=n.content;tp(e)&&t.push({node:e,shadow:null})}}if(r){let e=nt(n);tp(e)&&t.push({node:null,shadow:e},{node:e,shadow:null})}}},um=function(e){let n=arguments.length>1&&arguments[1]!==void 0?arguments[1]:{},i=null,a=null,o=null,s=null;if(e||(e=``),typeof e!=`string`&&!np(e)&&typeof(e=st(e))!=`string`)throw k(`dirty is not a string, aborting`);if(!t.isSupported)return e;oc?(R=sc,z=cc):rd(n),ed=du,t.removed=[];let c=il&&typeof e!=`string`&&np(e),l=[],u=Q.saveTracking();if(G=np(e)?ae():null,c){Q.neutralizePatchLinkage(e),l=Q.collectLiveNodes(e);let t=j(e);if(typeof t==`string`){let n=Y(t);if(!R[n]||us[n])throw Q.failClosed(e,l),k(`root node is forbidden and cannot be sanitized in-place`)}if(df(e))throw Q.failClosed(e,l),k(`root node is clobbered and cannot be sanitized in-place`);Q.startTracking()}else if(np(e)){i=tf(`<!---->`);let t=i.ownerDocument;a=t.importNode(e,!0);let n=a.nodeType===h.element&&aa(a)===q;n&&t.body&&a.nodeName===`BODY`?(t.documentElement.replaceChild(a,t.body),i=a):n&&a.nodeName===`HTML`?(t.replaceChild(a,t.documentElement),i=a):i.appendChild(a),lm(i)}else{if(!W&&!V&&!U&&e.indexOf(`<`)===-1)return no(e);if(!(i=tf(e)))return W?null:dc?I:``}let d=c?e:i,f=null;try{c&&(f=Q.observeMirrorTargets(l),lm(e));let t=nf(d);for(;o=t.nextNode();)am(o,d);c?Q.sanitizeUnvisitedNodes(e,l):om(i)}catch(t){throw c&&Q.failClosed(e,l),t}finally{f&&Q.neutralizeMirrorCopies(f),Q.restoreTracking(u)}if(c){if(Q.neutralizeDiscarded(e,l))throw k(`a node selected for removal could not be safely returned; refusing to sanitize in place`);return V&&af(e),e}if(W){if(V&&af(i),uc)for(s=so.call(i.ownerDocument);i.firstChild;)s.appendChild(i.firstChild);else s=i;return(z.shadowroot||z.shadowrootmode)&&(s=lo.call(r,s,!0)),s}V&&uf(i);let p=U?i.outerHTML:i.innerHTML;return U&&R[`!doctype`]&&i.ownerDocument&&i.ownerDocument.doctype&&i.ownerDocument.doctype.name&&O(ur,i.ownerDocument.doctype.name)&&(p=`<!DOCTYPE `+i.ownerDocument.doctype.name+`>
+In order to be iterable,
+ non-array objects must have a [Symbol.iterator](
+)
+ method.`)
+}
+(
+)
+}
+function i(
+e,
+n)
+{
+if(
+e)
+{
+if(
+typeof e==`string`)
+return t(
+e,
+n)
+;
+var r={
+}
+.toString.call(
+e)
+.slice(
+8,
+-1)
+;
+return r===`Object`&&e.constructor&&(
+r=e.constructor.name)
+,
+r===`Map`||r===`Set`?Array.from(
+e)
+:r===`Arguments`||/^(
+?:Ui|I)
+nt(
+?:8|16|32)
+(
+?:Clamped)
+?Array$/.test(
+r)
+?t(
+e,
+n)
+:void 0}
+}
+function a(
+t)
+{
+var n,
+r;
+function i(
+n,
+r)
+{
+try{
+var o=t[n](
+r)
+,
+s=o.value,
+c=s instanceof e;
+Promise.resolve(
+c?s.v:s)
+.then(
+function(
+e)
+{
+if(
+c)
+{
+var r=n===`return`&&s.k?n:`next`;
+if(
+!s.k||e.done)
+return i(
+r,
+e)
+;
+e=t[r](
+e)
+.value}
+a(
+!!o.done,
+e)
+}
+,
+function(
+e)
+{
+i(
+`throw`,
+e)
+}
+)
+}
+catch(
+e)
+{
+a(
+2,
+e)
+}
+}
+function a(
+e,
+t)
+{
+e===2?n.reject(
+t)
+:n.resolve(
+{
+value:t,
+done:e}
+)
+,
+(
+n=n.next)
+?i(
+n.key,
+n.arg)
+:r=null}
+this._invoke=function(
+e,
+t)
+{
+return new Promise(
+function(
+a,
+o)
+{
+var s={
+key:e,
+arg:t,
+resolve:a,
+reject:o,
+next:null}
+;
+r?r=r.next=s:(
+n=r=s,
+i(
+e,
+t)
+)
+}
+)
+}
+,
+typeof t.return!=`function`&&(
+this.return=void 0)
+}
+a.prototype[typeof Symbol==`function`&&Symbol.asyncIterator||`@@asyncIterator`]=function(
+)
+{
+return this}
+,
+a.prototype.next=function(
+e)
+{
+return this._invoke(
+`next`,
+e)
+}
+,
+a.prototype.throw=function(
+e)
+{
+return this._invoke(
+`throw`,
+e)
+}
+,
+a.prototype.return=function(
+e)
+{
+return this._invoke(
+`return`,
+e)
+}
+;
+let o=Object.entries,
+s=Object.keys,
+c=Object.setPrototypeOf,
+l=Object.getPrototypeOf,
+u=Object.getOwnPropertyDescriptor,
+d=Object.freeze,
+f=Object.seal,
+p=Object.create,
+m=Reflect.apply,
+ee=Reflect.construct,
+h={
+element:1,
+text:3,
+processingInstruction:7,
+comment:8,
+document:9,
+documentFragment:11}
+,
+g=A(
+Array.prototype.forEach)
+,
+te=A(
+Array.prototype.lastIndexOf)
+,
+ne=A(
+Array.prototype.pop)
+,
+_=A(
+Array.prototype.push)
+,
+re=A(
+Array.prototype.slice)
+,
+ie=A(
+Array.prototype.splice)
+,
+v=Array.isArray,
+ae=j(
+Set)
+,
+oe=A(
+Set.prototype.add)
+,
+se=A(
+Set.prototype.has)
+,
+ce=A(
+Set.prototype.delete)
+,
+le=j(
+Map)
+,
+ue=A(
+Map.prototype.get)
+,
+y=A(
+Map.prototype.set)
+,
+b=A(
+String.prototype.toLowerCase)
+,
+de=A(
+String.prototype.toString)
+,
+et=A(
+String.prototype.match)
+,
+x=A(
+String.prototype.replace)
+,
+S=A(
+String.prototype.indexOf)
+,
+tt=A(
+String.prototype.trim)
+,
+C=A(
+Number.prototype.toString)
+,
+nt=A(
+Boolean.prototype.toString)
+,
+w=typeof BigInt>`u`?null:A(
+BigInt.prototype.toString)
+,
+T=typeof Symbol>`u`?null:A(
+Symbol.prototype.toString)
+,
+E=A(
+Object.prototype.hasOwnProperty)
+,
+D=A(
+Object.prototype.toString)
+,
+rt=RegExp.prototype.test,
+O=function(
+e,
+t)
+{
+return e instanceof RegExp&&(
+e.lastIndex=0)
+,
+m(
+rt,
+e,
+[t])
+}
+,
+k=j(
+TypeError)
+;
+function A(
+e)
+{
+return function(
+t)
+{
+var n=[...arguments].slice(
+1)
+;
+return m(
+e,
+t,
+n)
+}
+}
+function j(
+e)
+{
+return function(
+)
+{
+return ee(
+e,
+[...arguments])
+}
+}
+function M(
+e,
+t)
+{
+let n=arguments.length>2&&arguments[2]!==void 0?arguments[2]:b;
+if(
+c(
+e,
+null)
+,
+!v(
+t)
+)
+return e;
+let r=t.length;
+for(
+;
+r--;
+)
+{
+let i=t[r];
+e[typeof i==`string`?n(
+i)
+:i]=!0}
+return e}
+function it(
+e)
+{
+let t=[];
+for(
+let n=0;
+n<e.length;
+n++)
+t[n]=E(
+e,
+n)
+?e[n]:null;
+return t}
+function at(
+e)
+{
+let t=p(
+null)
+;
+for(
+let i of o(
+e)
+)
+{
+var n=r(
+i,
+2)
+;
+let e=n[0],
+a=n[1];
+t[e]=v(
+a)
+?it(
+a)
+:a&&typeof a==`object`&&a.constructor===Object?at(
+a)
+:a}
+return t}
+function ot(
+e)
+{
+let t=p(
+null)
+,
+n=s(
+e)
+,
+r=n.length;
+for(
+;
+r--;
+)
+t[n[r]]=e[n[r]];
+return t}
+function st(
+e)
+{
+switch(
+typeof e)
+{
+case`string`:return e;
+case`number`:return C(
+e)
+;
+case`boolean`:return nt(
+e)
+;
+case`bigint`:return w?w(
+e)
+:`0`;
+case`symbol`:return T?T(
+e)
+:`Symbol(
+)
+`;
+case`undefined`:return D(
+e)
+;
+case`function`:case`object`:{
+if(
+e===null)
+return D(
+e)
+;
+let t=e,
+n=N(
+t,
+`toString`)
+;
+if(
+typeof n==`function`)
+{
+let e=n(
+t)
+;
+return typeof e==`string`?e:D(
+e)
+}
+return D(
+e)
+}
+default:return D(
+e)
+}
+}
+function N(
+e,
+t)
+{
+for(
+;
+e!==null;
+)
+{
+let n=u(
+e,
+t)
+;
+if(
+n)
+{
+if(
+n.get)
+return A(
+n.get)
+;
+if(
+typeof n.value==`function`)
+return A(
+n.value)
+}
+e=l(
+e)
+}
+return function(
+)
+{
+return null}
+}
+function ct(
+e,
+t)
+{
+for(
+;
+e!==null;
+)
+{
+let n=u(
+e,
+t)
+;
+if(
+n)
+return n.get?A(
+n.get)
+:null;
+e=l(
+e)
+}
+return null}
+function lt(
+e)
+{
+if(
+!e)
+return!1;
+try{
+return O(
+e,
+``)
+,
+!0}
+catch(
+e)
+{
+return!1}
+}
+let ut=d(
+/* @__PURE__ */ `a.abbr.acronym.address.area.article.aside.audio.b.bdi.bdo.big.blink.blockquote.body.br.button.canvas.caption.center.cite.code.col.colgroup.content.data.datalist.dd.decorator.del.details.dfn.dialog.dir.div.dl.dt.element.em.fieldset.figcaption.figure.font.footer.form.h1.h2.h3.h4.h5.h6.head.header.hgroup.hr.html.i.img.input.ins.kbd.label.legend.li.main.map.mark.marquee.menu.menuitem.meter.nav.nobr.ol.optgroup.option.output.p.picture.pre.progress.q.rp.rt.ruby.s.samp.search.section.select.shadow.slot.small.source.spacer.span.strike.strong.style.sub.summary.sup.table.tbody.td.template.textarea.tfoot.th.thead.time.tr.track.tt.u.ul.var.video.wbr`.split(
+`.`)
+)
+,
+dt=d(
+/* @__PURE__ */ `svg.a.altglyph.altglyphdef.altglyphitem.animatecolor.animatemotion.animatetransform.circle.clippath.defs.desc.ellipse.filter.font.g.glyph.glyphref.hkern.image.line.lineargradient.marker.mask.metadata.mpath.path.pattern.polygon.polyline.radialgradient.rect.stop.style.switch.symbol.text.textpath.title.tref.tspan.view.vkern`.split(
+`.`)
+)
+,
+en=d(
+[`feBlend`,
+`feColorMatrix`,
+`feComponentTransfer`,
+`feComposite`,
+`feConvolveMatrix`,
+`feDiffuseLighting`,
+`feDisplacementMap`,
+`feDistantLight`,
+`feDropShadow`,
+`feFlood`,
+`feFuncA`,
+`feFuncB`,
+`feFuncG`,
+`feFuncR`,
+`feGaussianBlur`,
+`feImage`,
+`feMerge`,
+`feMergeNode`,
+`feMorphology`,
+`feOffset`,
+`fePointLight`,
+`feSpecularLighting`,
+`feSpotLight`,
+`feTile`,
+`feTurbulence`])
+,
+tn=d(
+[`animate`,
+`color-profile`,
+`cursor`,
+`discard`,
+`font-face`,
+`font-face-format`,
+`font-face-name`,
+`font-face-src`,
+`font-face-uri`,
+`foreignobject`,
+`hatch`,
+`hatchpath`,
+`mesh`,
+`meshgradient`,
+`meshpatch`,
+`meshrow`,
+`missing-glyph`,
+`script`,
+`set`,
+`solidcolor`,
+`unknown`,
+`use`])
+,
+nn=d(
+/* @__PURE__ */ `math.menclose.merror.mfenced.mfrac.mglyph.mi.mlabeledtr.mmultiscripts.mn.mo.mover.mpadded.mphantom.mroot.mrow.ms.mspace.msqrt.mstyle.msub.msup.msubsup.mtable.mtd.mtext.mtr.munder.munderover.mprescripts`.split(
+`.`)
+)
+,
+rn=d(
+[`maction`,
+`maligngroup`,
+`malignmark`,
+`mlongdiv`,
+`mscarries`,
+`mscarry`,
+`msgroup`,
+`mstack`,
+`msline`,
+`msrow`,
+`semantics`,
+`annotation`,
+`annotation-xml`,
+`none`])
+,
+an=d(
+[`#text`])
+,
+on=d(
+/* @__PURE__ */ `accept.action.align.alt.autocapitalize.autocomplete.autopictureinpicture.autoplay.background.bgcolor.border.capture.cellpadding.cellspacing.checked.cite.class.clear.color.cols.colspan.command.commandfor.controls.controlslist.coords.crossorigin.datetime.decoding.default.dir.disabled.disablepictureinpicture.disableremoteplayback.download.draggable.enctype.enterkeyhint.exportparts.face.for.headers.height.hidden.high.href.hreflang.id.inert.inputmode.integrity.ismap.kind.label.lang.list.loading.loop.low.max.maxlength.media.method.min.minlength.multiple.muted.name.nonce.noshade.novalidate.nowrap.open.optimum.part.pattern.placeholder.playsinline.popover.popovertarget.popovertargetaction.poster.preload.pubdate.radiogroup.readonly.rel.required.rev.reversed.role.rows.rowspan.spellcheck.scope.selected.shape.size.sizes.slot.span.srclang.start.src.srcset.step.style.summary.tabindex.title.translate.type.usemap.valign.value.width.wrap.xmlns`.split(
+`.`)
+)
+,
+sn=d(
+/* @__PURE__ */ `accent-height.accumulate.additive.alignment-baseline.amplitude.ascent.attributename.attributetype.azimuth.basefrequency.baseline-shift.begin.bias.by.class.clip.clippathunits.clip-path.clip-rule.color.color-interpolation.color-interpolation-filters.color-profile.color-rendering.cx.cy.d.dx.dy.diffuseconstant.direction.display.divisor.dominant-baseline.dur.edgemode.elevation.end.exponent.fill.fill-opacity.fill-rule.filter.filterunits.flood-color.flood-opacity.font-family.font-size.font-size-adjust.font-stretch.font-style.font-variant.font-weight.fx.fy.g1.g2.glyph-name.glyphref.gradientunits.gradienttransform.height.href.id.image-rendering.in.in2.intercept.k.k1.k2.k3.k4.kerning.keypoints.keysplines.keytimes.lang.lengthadjust.letter-spacing.kernelmatrix.kernelunitlength.lighting-color.local.marker-end.marker-mid.marker-start.markerheight.markerunits.markerwidth.maskcontentunits.maskunits.max.mask.mask-type.media.method.mode.min.name.numoctaves.offset.operator.opacity.order.orient.orientation.origin.overflow.paint-order.path.pathlength.patterncontentunits.patterntransform.patternunits.pointer-events.points.preservealpha.preserveaspectratio.primitiveunits.r.rx.ry.radius.refx.refy.repeatcount.repeatdur.restart.result.rotate.scale.seed.shape-rendering.slope.specularconstant.specularexponent.spreadmethod.startoffset.stddeviation.stitchtiles.stop-color.stop-opacity.stroke-dasharray.stroke-dashoffset.stroke-linecap.stroke-linejoin.stroke-miterlimit.stroke-opacity.stroke.stroke-width.style.surfacescale.systemlanguage.tabindex.tablevalues.targetx.targety.transform.transform-origin.text-anchor.text-decoration.text-orientation.text-rendering.textlength.type.u1.u2.unicode.values.vector-effect.viewbox.visibility.version.vert-adv-y.vert-origin-x.vert-origin-y.width.word-spacing.wrap.writing-mode.xchannelselector.ychannelselector.x.x1.x2.xmlns.y.y1.y2.z.zoomandpan`.split(
+`.`)
+)
+,
+cn=d(
+/* @__PURE__ */ `accent.accentunder.align.bevelled.close.columnalign.columnlines.columnspacing.columnspan.denomalign.depth.dir.display.displaystyle.encoding.fence.frame.height.href.id.largeop.length.linethickness.lquote.lspace.mathbackground.mathcolor.mathsize.mathvariant.maxsize.minsize.movablelimits.notation.numalign.open.rowalign.rowlines.rowspacing.rowspan.rspace.rquote.scriptlevel.scriptminsize.scriptsizemultiplier.selection.separator.separators.stretchy.subscriptshift.supscriptshift.symmetric.voffset.width.xmlns`.split(
+`.`)
+)
+,
+ln=d(
+[`xlink:href`,
+`xml:id`,
+`xlink:title`,
+`xml:space`,
+`xmlns:xlink`])
+,
+un=f(
+/{
+{
+[\w\W]*|^[\w\W]*}
+}
+/g)
+,
+dn=f(
+/<%[\w\W]*|^[\w\W]*%>/g)
+,
+er=f(
+/\${
+[\w\W]*/g)
+,
+tr=f(
+/{
+{
+|}
+}
+|\${
+|<%|%>/)
+,
+nr=f(
+/[{
+}
+%$<]+$/g)
+,
+rr=f(
+/[^\t\n\f\r ]/)
+,
+ir=f(
+/\u0000/g)
+,
+ar=f(
+/^data-[\-\w.\u00B7-\uFFFF]+$/)
+,
+or=f(
+/^aria-[\-\w]+$/)
+,
+sr=f(
+/^(
+?:(
+?:(
+?:f|ht)
+tps?|mailto|tel|callto|sms|cid|xmpp|matrix)
+:|[^a-z]|[a-z+.\-]+(
+?:[^a-z+.\-:]|$)
+)
+/i)
+,
+cr=f(
+/^(
+?:\w+script|data)
+:/i)
+,
+lr=f(
+/[\u0000-\u0020\u00A0\u1680\u180E\u2000-\u2029\u205F\u3000]/g)
+,
+ur=f(
+/^html$/i)
+,
+dr=f(
+/^[a-z][.\w]*(
+-[.\w]+)
++$/i)
+,
+ei=f(
+/<[/\w!]/g)
+,
+ti=f(
+/<[/\w]/g)
+,
+ni=f(
+/<[/\w]|^-?>|--!?>|<!-$/g)
+,
+ri=f(
+/<\/no(
+script|embed|frames)
+/i)
+,
+ii=f(
+/\/>/i)
+,
+ai=f(
+/(
+(
+--!?|])
+>)
+|<\/(
+style|script|title|xmp|textarea|noscript|iframe|noembed|noframes)
+/i)
+,
+oi=f(
+/^[\r\n\t ]+/)
+;
+function si(
+e)
+{
+let t=e.getAttributes,
+n=e.getChildNodes,
+r=e.getParentNode,
+i=e.getShadowRoot,
+a=e.removeChild,
+o=e.MutationObserver,
+s=e.readNodeType,
+c=e.readNodeName,
+l=e.isDocumentFragment,
+u=e.stripAttributeNode,
+d=e.isPatchLinkageAttribute,
+f=e.transformCase,
+p=e.isAllowedAttribute,
+m=e.isSafeForXml,
+ee=e.getRemoved,
+te=e.createNodeIterator,
+ne=e.sanitizeNode,
+ie=e.runShadowNodeHooks,
+v=null,
+b=null,
+de=function(
+)
+{
+return{
+visitedNodes:v,
+returnCounts:b}
+}
+,
+et=function(
+)
+{
+v=ae(
+)
+,
+b=le(
+)
+}
+,
+x=function(
+e)
+{
+v=e.visitedNodes,
+b=e.returnCounts}
+,
+S=function(
+e,
+t)
+{
+let r=arguments.length>2&&arguments[2]!==void 0&&arguments[2],
+a=[e];
+for(
+;
+a.length>0;
+)
+{
+let e=a.pop(
+)
+;
+if(
+t(
+e)
+===!1)
+continue;
+if(
+r&&s(
+e)
+===h.element)
+{
+let t=i(
+e)
+;
+l(
+t)
+&&a.push(
+t)
+}
+let o=n(
+e)
+;
+if(
+o)
+for(
+let e=o.length-1;
+e>=0;
+--e)
+a.push(
+o[e])
+}
+}
+,
+tt=function(
+e,
+n)
+{
+let r=t(
+e)
+;
+if(
+r)
+for(
+let t=r.length-1;
+t>=0;
+--t)
+{
+let i=r[t],
+a=i&&i.name;
+typeof a==`string`&&!(
+n&&p(
+a)
+)
+&&u(
+e,
+i,
+a)
+}
+}
+,
+C=function(
+e)
+{
+S(
+e,
+e=>{
+s(
+e)
+===h.element&&tt(
+e,
+!0)
+}
+)
+}
+,
+nt=function(
+e)
+{
+C(
+e)
+;
+let t=n(
+e)
+;
+t&&g(
+re(
+t)
+,
+t=>{
+try{
+a(
+e,
+t)
+}
+catch(
+e)
+{
+}
+}
+)
+,
+s(
+e)
+===h.element&&tt(
+e,
+!1)
+}
+,
+w=function(
+e)
+{
+let t=[];
+return S(
+e,
+e=>{
+t.push(
+e)
+}
+,
+!0)
+,
+t}
+,
+T=function(
+e)
+{
+let t=null;
+return o&&g(
+e,
+e=>{
+s(
+e)
+===h.element&&f(
+c(
+e)
+)
+===`selectedcontent`&&(
+t=t||new o(
+(
+)
+=>void 0)
+,
+t.observe(
+e,
+{
+childList:!0}
+)
+)
+}
+)
+,
+t}
+,
+E=function(
+e)
+{
+g(
+e.takeRecords(
+)
+,
+e=>{
+g(
+e.addedNodes,
+C)
+,
+g(
+e.removedNodes,
+C)
+}
+)
+,
+e.disconnect(
+)
+}
+,
+D=function(
+e,
+t)
+{
+let n=ae(
+)
+;
+g(
+w(
+e)
+,
+e=>{
+s(
+e)
+===h.element&&oe(
+n,
+e)
+}
+)
+,
+g(
+t,
+e=>{
+s(
+e)
+===h.element&&!se(
+n,
+e)
+&&tt(
+e,
+!0)
+}
+)
+}
+,
+rt=function(
+e,
+t)
+{
+let n=!1;
+return g(
+ee(
+)
+,
+t=>{
+t.element&&(
+n=n||t.element===e,
+C(
+t.element)
+)
+}
+)
+,
+D(
+e,
+t)
+,
+n}
+,
+A=function(
+e,
+t)
+{
+nt(
+e)
+,
+rt(
+e,
+t)
+}
+,
+j=`the tree kept changing during in-place sanitization;
+ refusing to return it`,
+M=function(
+e)
+{
+if(
+!v)
+return;
+oe(
+v,
+e)
+;
+let t=ue(
+b,
+e)
+;
+if(
+t!==void 0)
+{
+if(
+t>=8)
+throw k(
+j)
+;
+y(
+b,
+e,
+t+1)
+}
+}
+,
+it=function(
+e)
+{
+v&&(
+ce(
+v,
+e)
+,
+ue(
+b,
+e)
+===void 0&&y(
+b,
+e,
+0)
+)
+}
+,
+at=function(
+e,
+t,
+n,
+r)
+{
+let i=te(
+e)
+,
+a;
+for(
+;
+a=i.nextNode(
+)
+;
+)
+se(
+r,
+a)
+&&!se(
+v,
+a)
+&&(
+t&&ie(
+a)
+,
+ne(
+a,
+n)
+)
+}
+;
+return{
+saveTracking:de,
+startTracking:et,
+restoreTracking:x,
+markVisited:M,
+unmarkVisited:it,
+neutralizeSubtree:C,
+neutralizePatchLinkage:function(
+e)
+{
+m(
+)
+&&S(
+e,
+t=>{
+let n=s(
+t)
+;
+if(
+n===h.processingInstruction||n===h.comment&&O(
+ti,
+t.data)
+)
+{
+let n=t===e?null:r(
+t)
+;
+return n&&(
+_(
+ee(
+)
+,
+{
+element:t}
+)
+,
+a(
+n,
+t)
+)
+,
+!1}
+if(
+n===h.element)
+{
+let e=t,
+n=f(
+c(
+t)
+)
+;
+try{
+e.hasAttribute&&e.hasAttribute(
+`patchsrc`)
+&&e.removeAttribute(
+`patchsrc`)
+,
+e.hasAttribute&&e.hasAttribute(
+`for`)
+&&d(
+`for`,
+n)
+&&e.removeAttribute(
+`for`)
+}
+catch(
+e)
+{
+}
+}
+return!0}
+)
+}
+,
+collectLiveNodes:w,
+observeMirrorTargets:T,
+neutralizeMirrorCopies:E,
+sanitizeUnvisitedNodes:function(
+e,
+t)
+{
+let n=v,
+r=null,
+i=(
+)
+=>(
+r||(
+r=ae(
+)
+,
+g(
+t,
+e=>{
+oe(
+r,
+e)
+}
+)
+)
+,
+r)
+;
+for(
+let t=0;
+;
+t++)
+{
+let r=w(
+e)
+,
+a=[e],
+o=!1;
+if(
+g(
+r,
+e=>{
+s(
+e)
+===h.documentFragment?_(
+a,
+e)
+:!o&&!se(
+n,
+e)
+&&(
+o=se(
+i(
+)
+,
+e)
+)
+}
+)
+,
+!o)
+return;
+if(
+t>=8)
+throw k(
+j)
+;
+g(
+a,
+(
+t,
+n)
+=>{
+at(
+t,
+n>0,
+e,
+i(
+)
+)
+}
+)
+}
+}
+,
+neutralizeDiscarded:rt,
+failClosed:A}
+}
+let ci=d(
+M(
+{
+}
+,
+[`style`,
+`script`,
+`xmp`,
+`iframe`,
+`noembed`,
+`noframes`,
+`plaintext`,
+`noscript`])
+)
+,
+li=d(
+M(
+{
+}
+,
+[`textarea`,
+`title`])
+)
+,
+ui=d(
+M(
+{
+}
+,
+[`area`,
+`base`,
+`basefont`,
+`bgsound`,
+`br`,
+`col`,
+`embed`,
+`frame`,
+`hr`,
+`img`,
+`input`,
+`keygen`,
+`link`,
+`meta`,
+`param`,
+`source`,
+`track`,
+`wbr`])
+)
+,
+di=function(
+)
+{
+return typeof window>`u`?null:window}
+,
+ea=function(
+e,
+t)
+{
+if(
+typeof e!=`object`||typeof e.createPolicy!=`function`)
+return null;
+let n=null,
+r=`data-tt-policy-suffix`;
+t&&t.hasAttribute(
+r)
+&&(
+n=t.getAttribute(
+r)
+)
+;
+let i=`dompurify`+(
+n?`#`+n:``)
+;
+try{
+return e.createPolicy(
+i,
+{
+createHTML(
+e)
+{
+return e}
+,
+createScriptURL(
+e)
+{
+return e}
+}
+)
+}
+catch(
+e)
+{
+return console.warn(
+`TrustedTypes policy `+i+` could not be created.`)
+,
+null}
+}
+,
+ta=function(
+)
+{
+return{
+afterSanitizeAttributes:[],
+afterSanitizeElements:[],
+afterSanitizeShadowDOM:[],
+beforeSanitizeAttributes:[],
+beforeSanitizeElements:[],
+beforeSanitizeShadowDOM:[],
+uponSanitizeAttribute:[],
+uponSanitizeElement:[],
+uponSanitizeShadowNode:[]}
+}
+,
+P=function(
+e,
+t,
+n,
+r)
+{
+return E(
+e,
+t)
+&&v(
+e[t])
+?M(
+r.base?ot(
+r.base)
+:{
+}
+,
+e[t],
+r.transform)
+:n}
+,
+na=function(
+e,
+t,
+n)
+{
+let r=E(
+e,
+t)
+?e[t]:void 0;
+return r&&typeof r==`object`?at(
+r)
+:n}
+;
+function ra(
+)
+{
+let e=arguments.length>0&&arguments[0]!==void 0?arguments[0]:di(
+)
+,
+t=e=>ra(
+e)
+;
+if(
+t.version=`3.5.2`,
+t.removed=[],
+!e||!e.document||e.document.nodeType!==h.document||!e.Element)
+return t.isSupported=!1,
+t;
+let n=e.document,
+r=n,
+i=e.HTMLTemplateElement,
+a=e.Node,
+o=e.Element,
+s=e.NodeFilter,
+c=e.DOMParser,
+l=e.MutationObserver,
+u=e.trustedTypes,
+m=o.prototype,
+ee=N(
+m,
+`removeChild`)
+,
+ce=N(
+m,
+`removeAttributeNode`)
+,
+le=N(
+m,
+`nextSibling`)
+,
+ue=N(
+m,
+`closest`)
+,
+y=N(
+m,
+`childNodes`)
+,
+C=N(
+m,
+`parentNode`)
+,
+nt=N(
+m,
+`shadowRoot`)
+,
+w=N(
+m,
+`attributes`)
+,
+T=a&&a.prototype?N(
+a.prototype,
+`nodeType`)
+:null,
+D=a&&a.prototype?N(
+a.prototype,
+`nodeName`)
+:null,
+rt=a&&a.prototype?N(
+a.prototype,
+`ownerDocument`)
+:null,
+A=function(
+e)
+{
+return T?T(
+e)
+:e.nodeType}
+,
+j=function(
+e)
+{
+return D?D(
+e)
+:e.nodeName}
+,
+it=r.currentScript,
+ti=it&&D&&b(
+D(
+it)
+)
+===`script`?it:null,
+ia=ct(
+m,
+`namespaceURI`)
+,
+aa=function(
+e)
+{
+return ia?ia(
+e)
+:e.namespaceURI}
+,
+oa=function(
+e)
+{
+return A(
+e)
+===h.element?w(
+e)
+:null}
+;
+if(
+typeof i==`function`)
+{
+let e=n.createElement(
+`template`)
+;
+e.content&&e.content.ownerDocument&&(
+n=e.content.ownerDocument)
+}
+let F,
+I=``,
+sa,
+ca=!1,
+la=0,
+ua=function(
+)
+{
+if(
+la>0)
+throw k(
+`A configured TRUSTED_TYPES_POLICY callback (
+createHTML or createScriptURL)
+ must not call DOMPurify.sanitize,
+ as that causes infinite recursion. Do not pass a policy whose callbacks wrap DOMPurify as TRUSTED_TYPES_POLICY;
+ see the "DOMPurify and Trusted Types" section of the README.`)
+}
+,
+da=function(
+e,
+t)
+{
+ua(
+)
+,
+la++;
+try{
+return F[e](
+t)
+}
+finally{
+la--}
+}
+,
+eo=function(
+e)
+{
+return da(
+`createHTML`,
+e)
+}
+,
+to=function(
+e)
+{
+return da(
+`createScriptURL`,
+e)
+}
+,
+no=function(
+e)
+{
+return F&&dc?eo(
+e)
+:e}
+,
+ro=function(
+)
+{
+return ca||(
+sa=ea(
+u,
+ti)
+,
+ca=!0)
+,
+sa}
+,
+io=n,
+ao=io.implementation,
+oo=io.createNodeIterator,
+so=io.createDocumentFragment,
+co=io.getElementsByTagName,
+lo=r.importNode,
+L=ta(
+)
+;
+t.isSupported=!!ao&&typeof ao.createDocument==`function`;
+let uo=un,
+es=dn,
+ts=er,
+ns=ar,
+rs=or,
+is=cr,
+as=lr,
+os=dr,
+ss=sr,
+R=null,
+cs=M(
+{
+}
+,
+[...ut,
+...dt,
+...en,
+...nn,
+...an])
+,
+z=null,
+ls=M(
+{
+}
+,
+[...on,
+...sn,
+...cn,
+...ln])
+,
+B=null,
+us=null,
+ds=null,
+ec=null,
+tc=null,
+nc=!0,
+rc=!0,
+ic=!1,
+ac=!0,
+V=!1,
+H=!0,
+U=!1,
+oc=!1,
+sc=null,
+cc=null,
+lc=!1,
+W=!1,
+uc=!1,
+dc=!1,
+el=!0,
+tl=!1,
+nl=`user-content-`,
+rl=!0,
+il=!1,
+G=null,
+al=!1,
+K=null,
+ol=M(
+{
+}
+,
+/* @__PURE__ */ `annotation-xml.audio.colgroup.desc.foreignobject.head.iframe.math.mi.mn.mo.ms.mtext.noembed.noframes.noscript.plaintext.script.selectedcontent.style.svg.template.thead.title.video.xmp`.split(
+`.`)
+)
+,
+sl=null,
+cl=M(
+{
+}
+,
+[`audio`,
+`video`,
+`img`,
+`source`,
+`image`,
+`track`])
+,
+ll=null,
+ul=M(
+{
+}
+,
+[`alt`,
+`class`,
+`for`,
+`id`,
+`label`,
+`name`,
+`pattern`,
+`placeholder`,
+`role`,
+`summary`,
+`title`,
+`value`,
+`style`,
+`xmlns`])
+,
+dl=`http://www.w3.org/1998/Math/MathML`,
+eu=`http://www.w3.org/2000/svg`,
+q=`http://www.w3.org/1999/xhtml`,
+tu=q,
+nu=null,
+ru=M(
+{
+}
+,
+[dl,
+eu,
+q],
+de)
+,
+iu=d(
+M(
+{
+}
+,
+[`mi`,
+`mo`,
+`mn`,
+`ms`,
+`mtext`])
+)
+,
+au=null,
+ou=d(
+M(
+{
+}
+,
+[`annotation-xml`])
+)
+,
+su=null,
+cu=d(
+p(
+null)
+)
+,
+lu=M(
+{
+}
+,
+[`title`,
+`style`,
+`font`,
+`a`,
+`script`])
+,
+J=null,
+uu=[`application/xhtml+xml`,
+`text/html`],
+Y=null,
+du=null,
+ed=null,
+td=n.createElement(
+`form`)
+,
+nd=function(
+e)
+{
+return e instanceof RegExp||e instanceof Function}
+,
+rd=function(
+)
+{
+let e=arguments.length>0&&arguments[0]!==void 0?arguments[0]:{
+}
+;
+e&&typeof e==`object`||(
+e={
+}
+)
+,
+e=at(
+e)
+,
+J=uu.indexOf(
+e.PARSER_MEDIA_TYPE)
+===-1?`text/html`:e.PARSER_MEDIA_TYPE,
+Y=J===`application/xhtml+xml`?de:b,
+R=P(
+e,
+`ALLOWED_TAGS`,
+cs,
+{
+transform:Y}
+)
+,
+z=P(
+e,
+`ALLOWED_ATTR`,
+ls,
+{
+transform:Y}
+)
+,
+nu=P(
+e,
+`ALLOWED_NAMESPACES`,
+ru,
+{
+transform:de}
+)
+,
+ll=P(
+e,
+`ADD_URI_SAFE_ATTR`,
+ul,
+{
+transform:Y,
+base:ul}
+)
+,
+sl=P(
+e,
+`ADD_DATA_URI_TAGS`,
+cl,
+{
+transform:Y,
+base:cl}
+)
+,
+K=P(
+e,
+`FORBID_CONTENTS`,
+ol,
+{
+transform:Y}
+)
+,
+us=P(
+e,
+`FORBID_TAGS`,
+p(
+null)
+,
+{
+transform:Y}
+)
+,
+ds=P(
+e,
+`FORBID_ATTR`,
+p(
+null)
+,
+{
+transform:Y}
+)
+,
+al=E(
+e,
+`USE_PROFILES`)
+?e.USE_PROFILES&&typeof e.USE_PROFILES==`object`?at(
+e.USE_PROFILES)
+:e.USE_PROFILES:!1,
+nc=e.ALLOW_ARIA_ATTR!==!1,
+rc=e.ALLOW_DATA_ATTR!==!1,
+ic=e.ALLOW_UNKNOWN_PROTOCOLS||!1,
+ac=e.ALLOW_SELF_CLOSE_IN_ATTR!==!1,
+V=e.SAFE_FOR_TEMPLATES||!1,
+H=e.SAFE_FOR_XML!==!1,
+U=e.WHOLE_DOCUMENT||!1,
+W=e.RETURN_DOM||!1,
+uc=e.RETURN_DOM_FRAGMENT||!1,
+dc=e.RETURN_TRUSTED_TYPE||!1,
+lc=e.FORCE_BODY||!1,
+el=e.SANITIZE_DOM!==!1,
+tl=e.SANITIZE_NAMED_PROPS||!1,
+rl=e.KEEP_CONTENT!==!1,
+il=e.IN_PLACE||!1,
+ss=lt(
+e.ALLOWED_URI_REGEXP)
+?e.ALLOWED_URI_REGEXP:sr,
+tu=typeof e.NAMESPACE==`string`?e.NAMESPACE:q,
+au=na(
+e,
+`MATHML_TEXT_INTEGRATION_POINTS`,
+iu)
+,
+su=na(
+e,
+`HTML_INTEGRATION_POINTS`,
+ou)
+;
+let t=na(
+e,
+`CUSTOM_ELEMENT_HANDLING`,
+cu)
+;
+if(
+B=p(
+null)
+,
+E(
+t,
+`tagNameCheck`)
+&&nd(
+t.tagNameCheck)
+&&(
+B.tagNameCheck=t.tagNameCheck)
+,
+E(
+t,
+`attributeNameCheck`)
+&&nd(
+t.attributeNameCheck)
+&&(
+B.attributeNameCheck=t.attributeNameCheck)
+,
+E(
+t,
+`allowCustomizedBuiltInElements`)
+&&typeof t.allowCustomizedBuiltInElements==`boolean`&&(
+B.allowCustomizedBuiltInElements=t.allowCustomizedBuiltInElements)
+,
+f(
+B)
+,
+V&&(
+rc=!1)
+,
+uc&&(
+W=!0)
+,
+al&&(
+(
+E(
+e,
+`ALLOWED_TAGS`)
+||E(
+e,
+`ALLOWED_ATTR`)
+)
+&&typeof console<`u`&&typeof console.warn==`function`&&console.warn(
+`DOMPurify: USE_PROFILES overrides ALLOWED_TAGS and ALLOWED_ATTR. Do not use these options together.`)
+,
+R=M(
+{
+}
+,
+an)
+,
+z=p(
+null)
+,
+al.html===!0&&(
+M(
+R,
+ut)
+,
+M(
+z,
+on)
+)
+,
+al.svg===!0&&(
+M(
+R,
+dt)
+,
+M(
+z,
+sn)
+,
+M(
+z,
+ln)
+)
+,
+al.svgFilters===!0&&(
+M(
+R,
+en)
+,
+M(
+z,
+sn)
+,
+M(
+z,
+ln)
+)
+,
+al.mathMl===!0&&(
+M(
+R,
+nn)
+,
+M(
+z,
+cn)
+,
+M(
+z,
+ln)
+)
+)
+,
+ec=null,
+tc=null,
+E(
+e,
+`ADD_TAGS`)
+&&(
+typeof e.ADD_TAGS==`function`?ec=e.ADD_TAGS:v(
+e.ADD_TAGS)
+&&(
+R===cs&&(
+R=ot(
+R)
+)
+,
+M(
+R,
+e.ADD_TAGS,
+Y)
+)
+)
+,
+E(
+e,
+`ADD_ATTR`)
+&&(
+typeof e.ADD_ATTR==`function`?tc=e.ADD_ATTR:v(
+e.ADD_ATTR)
+&&(
+z===ls&&(
+z=ot(
+z)
+)
+,
+M(
+z,
+e.ADD_ATTR,
+Y)
+)
+)
+,
+E(
+e,
+`ADD_FORBID_CONTENTS`)
+&&v(
+e.ADD_FORBID_CONTENTS)
+&&(
+K===ol&&(
+K=ot(
+K)
+)
+,
+M(
+K,
+e.ADD_FORBID_CONTENTS,
+Y)
+)
+,
+rl&&(
+R[`#text`]=!0)
+,
+U&&M(
+R,
+[`html`,
+`head`,
+`body`])
+,
+R.table&&(
+R.tbody=!0,
+delete us.tbody)
+,
+e.TRUSTED_TYPES_POLICY)
+{
+if(
+typeof e.TRUSTED_TYPES_POLICY.createHTML!=`function`)
+throw k(
+`TRUSTED_TYPES_POLICY configuration option must provide a "createHTML" hook.`)
+;
+if(
+typeof e.TRUSTED_TYPES_POLICY.createScriptURL!=`function`)
+throw k(
+`TRUSTED_TYPES_POLICY configuration option must provide a "createScriptURL" hook.`)
+;
+let t=F;
+F=e.TRUSTED_TYPES_POLICY;
+try{
+I=eo(
+``)
+}
+catch(
+e)
+{
+throw F=t,
+e}
+}
+else e.TRUSTED_TYPES_POLICY===null?(
+F=void 0,
+I=``)
+:(
+F===void 0&&(
+F=ro(
+)
+)
+,
+F&&typeof I==`string`&&(
+I=eo(
+``)
+)
+)
+;
+du=d(
+e)
+}
+,
+id=M(
+{
+}
+,
+[...dt,
+...en,
+...tn])
+,
+ad=M(
+{
+}
+,
+[...nn,
+...rn])
+,
+od=function(
+e,
+t,
+n)
+{
+return t===q?e===`svg`:t===dl?e===`svg`&&(
+n===`annotation-xml`||au[n])
+:!!id[e]}
+,
+sd=function(
+e,
+t,
+n)
+{
+return t===q?e===`math`:t===eu?e===`math`&&su[n]:!!ad[e]}
+,
+cd=function(
+e,
+t,
+n)
+{
+return t===eu&&!su[n]||t===dl&&!au[n]?!1:!ad[e]&&(
+lu[e]||!id[e])
+}
+,
+ld=function(
+e)
+{
+let t=aa(
+e)
+,
+n=b(
+j(
+e)
+)
+,
+r=C(
+e)
+,
+i=tu,
+a=`template`;
+return r&&A(
+r)
+===h.element&&(
+i=aa(
+r)
+,
+a=b(
+j(
+r)
+)
+)
+,
+nu[t]?t===eu?od(
+n,
+i,
+a)
+:t===dl?sd(
+n,
+i,
+a)
+:t===q?cd(
+n,
+i,
+a)
+:J===`application/xhtml+xml`:!1}
+,
+X=function(
+e)
+{
+_(
+t.removed,
+{
+element:e}
+)
+,
+Q.unmarkVisited(
+e)
+;
+let n=e?C(
+e)
+:null;
+if(
+!n)
+throw k(
+`a node selected for removal could not be detached from its tree and cannot be safely returned;
+ refusing to sanitize in place`)
+;
+ee(
+n,
+e)
+}
+,
+ud=function(
+e,
+t,
+n)
+{
+try{
+ce(
+e,
+t)
+}
+catch(
+t)
+{
+try{
+e.removeAttribute(
+n)
+}
+catch(
+e)
+{
+}
+}
+}
+,
+Z=function(
+e,
+n,
+r)
+{
+if(
+!r)
+try{
+r=n.getAttributeNode(
+e)
+}
+catch(
+e)
+{
+r=null}
+if(
+_(
+t.removed,
+{
+attribute:r||null,
+from:n}
+)
+,
+r)
+ud(
+n,
+r,
+e)
+;
+else try{
+n.removeAttribute(
+e)
+}
+catch(
+e)
+{
+}
+if(
+e===`is`)
+{
+if(
+W||uc)
+try{
+X(
+n)
+}
+catch(
+e)
+{
+}
+else try{
+n.setAttribute(
+e,
+``)
+}
+catch(
+e)
+{
+}
+}
+}
+,
+dd=function(
+e,
+t)
+{
+return H?e===`patchsrc`||e===`for`&&t!==`label`&&t!==`output`:!1}
+,
+Q=si(
+{
+getAttributes:w,
+getChildNodes:y,
+getParentNode:C,
+getShadowRoot:nt,
+removeChild:ee,
+MutationObserver:l,
+readNodeType:A,
+readNodeName:j,
+isDocumentFragment:e=>tp(
+e)
+,
+stripAttributeNode:ud,
+isPatchLinkageAttribute:dd,
+transformCase:e=>Y(
+e)
+,
+isAllowedAttribute:e=>!!z[Y(
+e)
+],
+isSafeForXml:(
+)
+=>H,
+getRemoved:(
+)
+=>t.removed,
+createNodeIterator:e=>nf(
+e)
+,
+sanitizeNode(
+e,
+t)
+{
+am(
+e,
+t)
+}
+,
+runShadowNodeHooks(
+e)
+{
+$(
+L.uponSanitizeShadowNode,
+e,
+null)
+}
+}
+)
+,
+ef=function(
+e)
+{
+let t=y(
+e)
+[0];
+t&&b(
+j(
+t)
+)
+===`remove`&&X(
+t)
+}
+,
+tf=function(
+e)
+{
+let t=null,
+r=null;
+if(
+lc)
+e=`<remove></remove>`+e;
+else{
+let t=et(
+e,
+oi)
+;
+r=t&&t[0]}
+J===`application/xhtml+xml`&&tu===q&&(
+e=`<html xmlns="http://www.w3.org/1999/xhtml"><head></head><body>`+e+`</body></html>`)
+;
+let i=F?eo(
+e)
+:e;
+if(
+tu===q)
+try{
+t=new c(
+)
+.parseFromString(
+i,
+J)
+}
+catch(
+e)
+{
+}
+if(
+!t||!t.documentElement)
+{
+t=ao.createDocument(
+tu,
+`template`,
+null)
+;
+try{
+t.documentElement.innerHTML=i}
+catch(
+e)
+{
+}
+}
+let a=t.body||t.documentElement;
+return lc&&ef(
+a)
+,
+e&&r&&a.insertBefore(
+n.createTextNode(
+r)
+,
+a.childNodes[0]||null)
+,
+tu===q?co.call(
+t,
+U?`html`:`body`)
+[0]:U?t.documentElement:a}
+,
+nf=function(
+e)
+{
+let t=arguments.length>1&&arguments[1]!==void 0&&arguments[1],
+n=rt?rt(
+e)
+:e.ownerDocument;
+return oo.call(
+n||e,
+e,
+(
+t?0:s.SHOW_ELEMENT)
+|s.SHOW_COMMENT|s.SHOW_TEXT|s.SHOW_PROCESSING_INSTRUCTION|s.SHOW_CDATA_SECTION,
+null)
+}
+,
+rf=function(
+e)
+{
+return e=x(
+e,
+uo,
+` `)
+,
+e=x(
+e,
+es,
+` `)
+,
+e=x(
+e,
+ts,
+` `)
+}
+,
+af=function(
+e)
+{
+var t;
+uf(
+e)
+;
+let n=(
+t=e.querySelectorAll)
+==null?void 0:t.call(
+e,
+`template`)
+;
+n&&g(
+n,
+e=>{
+tp(
+e.content)
+&&af(
+e.content)
+}
+)
+}
+,
+of=M(
+{
+}
+,
+[`caption`,
+`colgroup`,
+`col`,
+`thead`,
+`tbody`,
+`tfoot`,
+`tr`,
+`td`,
+`th`,
+`style`,
+`script`,
+`template`])
+,
+sf=function(
+e)
+{
+var t;
+if(
+J===`application/xhtml+xml`)
+return;
+let n=(
+t=e.querySelectorAll)
+==null?void 0:t.call(
+e,
+`table,
+tbody,
+thead,
+tfoot,
+tr,
+colgroup`)
+;
+n&&n.length!==0&&g(
+n,
+t=>{
+g(
+re(
+y(
+t)
+)
+,
+n=>{
+let r=A(
+n)
+;
+if(
+!(
+r===h.text?O(
+rr,
+n.data)
+:r===h.element&&!of[b(
+j(
+n)
+)
+])
+)
+return;
+let i=t;
+for(
+;
+i&&b(
+j(
+i)
+)
+!==`table`;
+)
+i=i===e?null:C(
+i)
+;
+let a=i&&i!==e?C(
+i)
+:null;
+if(
+a)
+try{
+a.insertBefore(
+n,
+i)
+}
+catch(
+e)
+{
+}
+}
+)
+}
+)
+}
+,
+cf=function(
+e)
+{
+var t;
+if(
+J===`application/xhtml+xml`)
+return!1;
+let n=(
+t=e.querySelectorAll)
+==null?void 0:t.call(
+e,
+`caption caption,
+caption col,
+caption colgroup,
+caption tbody,
+caption td,
+caption tfoot,
+caption th,
+caption thead,
+caption tr,
+td caption,
+td col,
+td colgroup,
+td tbody,
+td td,
+td tfoot,
+td th,
+td thead,
+td tr,
+th caption,
+th col,
+th colgroup,
+th tbody,
+th td,
+th tfoot,
+th th,
+th thead,
+th tr`)
+;
+if(
+!n||n.length===0)
+return!1;
+let r=!1;
+return g(
+n,
+e=>{
+if(
+r)
+return;
+let t=C(
+e)
+,
+n=t&&A(
+t)
+===h.element?ue(
+t,
+`table,
+caption,
+td,
+th`)
+:null;
+n&&b(
+j(
+n)
+)
+!==`table`&&(
+r=!0)
+}
+)
+,
+r}
+,
+lf=function(
+e,
+t)
+{
+return S(
+e,
+`{
+`)
+!==-1&&S(
+t,
+`{
+`)
+!==-1||S(
+e,
+`}
+`)
+!==-1&&S(
+t,
+`}
+`)
+!==-1||S(
+e,
+`$`)
+!==-1&&S(
+t,
+`{
+`)
+!==-1||S(
+e,
+`<`)
+!==-1&&S(
+t,
+`%`)
+!==-1||S(
+e,
+`%`)
+!==-1&&S(
+t,
+`>`)
+!==-1}
+,
+uf=function(
+e)
+{
+sf(
+e)
+,
+e.normalize(
+)
+;
+let t=nf(
+e,
+!0)
+,
+n=null,
+r=[],
+i=``,
+a=``,
+o=t.nextNode(
+)
+;
+for(
+;
+o;
+)
+{
+let e=o.data;
+if(
+O(
+ir,
+e)
+&&(
+e=x(
+e,
+ir,
+``)
+,
+o.data=e)
+,
+O(
+tr,
+e)
+&&(
+e=rf(
+e)
+,
+o.data=e)
+,
+e&&A(
+o)
+===h.text)
+{
+let t=e[0],
+s=e.slice(
+-1)
+;
+if(
+S(
+`{
+}
+%$<`,
+s)
+!==-1&&(
+i+=s,
+_(
+r,
+o)
+)
+,
+S(
+`{
+}
+%>`,
+t)
+!==-1&&(
+a+=t)
+,
+n)
+{
+let t=n.data,
+r=t[t.length-1]+e[0];
+O(
+tr,
+r)
+&&(
+n.data=rf(
+t+e[0])
+)
+}
+n=o}
+o=t.nextNode(
+)
+}
+lf(
+i,
+a)
+&&cf(
+e)
+&&g(
+r,
+e=>{
+e.data=x(
+e.data,
+nr,
+``)
+}
+)
+}
+,
+df=function(
+e)
+{
+let t=D?D(
+e)
+:null;
+return typeof t!=`string`||Y(
+t)
+!==`form`?!1:typeof e.nodeName!=`string`||typeof e.textContent!=`string`||typeof e.removeChild!=`function`||e.attributes!==w(
+e)
+||typeof e.removeAttribute!=`function`||typeof e.removeAttributeNode!=`function`||typeof e.getAttributeNode!=`function`||typeof e.setAttribute!=`function`||typeof e.namespaceURI!=`string`||typeof e.insertBefore!=`function`||typeof e.hasChildNodes!=`function`||e.nodeType!==T(
+e)
+||e.childNodes!==y(
+e)
+}
+,
+ep=function(
+e)
+{
+if(
+!T||typeof e!=`object`||!e)
+return null;
+try{
+let t=T(
+e)
+;
+return typeof t==`number`?t:null}
+catch(
+e)
+{
+return null}
+}
+,
+tp=function(
+e)
+{
+return ep(
+e)
+===h.documentFragment}
+,
+np=function(
+e)
+{
+return ep(
+e)
+!==null}
+;
+function $(
+e,
+n,
+r)
+{
+e.length!==0&&g(
+e,
+e=>{
+e.call(
+t,
+n,
+r,
+du)
+}
+)
+}
+let rp=function(
+e,
+t)
+{
+let n=!!ui[t],
+r=!!ci[t];
+return!n&&!r&&!li[t]||aa(
+e)
+!==q?!1:n?e.hasChildNodes(
+)
+:np(
+e.firstElementChild)
+?!0:r&&typeof e.textContent==`string`&&O(
+ei,
+e.textContent)
+}
+,
+ip=function(
+e,
+t,
+n,
+r)
+{
+return!!(
+H&&n===h.element&&(
+t!==`body`||C(
+e)
+!==r)
+&&e.hasChildNodes(
+)
+&&!np(
+e.firstElementChild)
+&&O(
+ei,
+e.textContent)
+&&O(
+ei,
+e.innerHTML)
+||H&&n===h.element&&rp(
+e,
+t)
+||n===h.processingInstruction||H&&n===h.comment&&O(
+ni,
+e.data)
+)
+}
+,
+ap=function(
+e,
+t)
+{
+return e instanceof RegExp?O(
+e,
+t)
+:e instanceof Function&&!!e(
+t,
+...[...arguments].slice(
+2)
+)
+}
+,
+op=function(
+e,
+t,
+n)
+{
+if(
+!us[t]&&em(
+t)
+&&ap(
+B.tagNameCheck,
+t)
+)
+return!1;
+if(
+rl&&!K[t]&&!K[b(
+t)
+])
+{
+let t=C(
+e)
+,
+r=y(
+e)
+;
+if(
+r&&t&&e!==n)
+{
+let n=r.length;
+for(
+let i=n-1;
+i>=0;
+--i)
+t.insertBefore(
+r[i],
+le(
+e)
+)
+}
+}
+return X(
+e)
+,
+!0}
+,
+sp=function(
+e,
+t,
+n,
+r)
+{
+return e.length===0?t:t===n||t===r?ot(
+t)
+:t}
+,
+cp=function(
+e,
+t)
+{
+return e===t||C(
+e)
+!==null?!1:(
+il&&Q.neutralizeSubtree(
+e)
+,
+Q.unmarkVisited(
+e)
+,
+!0)
+}
+,
+lp=function(
+e,
+n)
+{
+if(
+Q.markVisited(
+e)
+,
+$(
+L.beforeSanitizeElements,
+e,
+null)
+,
+cp(
+e,
+n)
+)
+return!0;
+if(
+df(
+e)
+)
+return X(
+e)
+,
+!0;
+let r=Y(
+j(
+e)
+)
+,
+i=A(
+e)
+;
+if(
+R=sp(
+L.uponSanitizeElement,
+R,
+cs,
+sc)
+,
+$(
+L.uponSanitizeElement,
+e,
+{
+tagName:r,
+allowedTags:R}
+)
+,
+cp(
+e,
+n)
+)
+return!0;
+if(
+ip(
+e,
+r,
+i,
+n)
+)
+return X(
+e)
+,
+!0;
+if(
+(
+us[r]||!R[r]&&!(
+ec&&ec(
+r)
+)
+)
+&&op(
+e,
+r,
+n)
+)
+return!0;
+if(
+i===h.element&&!ld(
+e)
+||(
+r===`noscript`||r===`noembed`||r===`noframes`)
+&&O(
+ri,
+e.innerHTML)
+)
+return X(
+e)
+,
+!0;
+if(
+V&&i===h.text)
+{
+let n=e.textContent,
+r=rf(
+n)
+;
+n!==r&&(
+_(
+t.removed,
+{
+element:e.cloneNode(
+)
+}
+)
+,
+e.textContent=r)
+}
+return $(
+L.afterSanitizeElements,
+e,
+null)
+,
+cp(
+e,
+n)
+}
+,
+up=function(
+e,
+t,
+r)
+{
+if(
+ds[t]||dd(
+t,
+e)
+||el&&(
+t===`id`||t===`name`)
+&&(
+r in n||r in td)
+)
+return!1;
+if(
+rc&&O(
+ns,
+t)
+||nc&&O(
+rs,
+t)
+)
+return!0;
+if(
+!(
+z[t]||tc&&tc(
+t,
+e)
+)
+)
+return em(
+e)
+&&ap(
+B.tagNameCheck,
+e)
+&&ap(
+B.attributeNameCheck,
+t,
+e)
+||t===`is`&&B.allowCustomizedBuiltInElements&&ap(
+B.tagNameCheck,
+r)
+;
+if(
+ll[t])
+return!0;
+let i=x(
+r,
+as,
+``)
+;
+return O(
+ss,
+i)
+||(
+t===`src`||t===`xlink:href`||t===`href`)
+&&e!==`script`&&S(
+r,
+`data:`)
+===0&&sl[e]||ic&&!O(
+is,
+i)
+?!0:!r}
+,
+dp=M(
+{
+}
+,
+[`annotation-xml`,
+`color-profile`,
+`font-face`,
+`font-face-format`,
+`font-face-name`,
+`font-face-src`,
+`font-face-uri`,
+`missing-glyph`])
+,
+em=function(
+e)
+{
+return!dp[b(
+e)
+]&&O(
+os,
+e)
+}
+,
+tm=function(
+e,
+t,
+n,
+r)
+{
+if(
+F&&typeof u==`object`&&typeof u.getAttributeType==`function`&&!n)
+switch(
+u.getAttributeType(
+e,
+t)
+)
+{
+case`TrustedHTML`:return eo(
+r)
+;
+case`TrustedScriptURL`:return to(
+r)
+}
+return r}
+,
+nm=function(
+e,
+t,
+n,
+r)
+{
+try{
+return n?e.setAttributeNS(
+n,
+t,
+r)
+:e.setAttribute(
+t,
+r)
+,
+!df(
+e)
+||(
+X(
+e)
+,
+!1)
+}
+catch(
+n)
+{
+return Z(
+t,
+e)
+,
+!1}
+}
+,
+rm=function(
+e,
+t)
+{
+return H&&O(
+ai,
+t)
+?!0:b(
+e)
+===`attributename`&&S(
+t,
+`href`)
+!==-1}
+,
+im=function(
+e,
+n)
+{
+if(
+$(
+L.beforeSanitizeAttributes,
+e,
+null)
+,
+cp(
+e,
+n)
+)
+return;
+let r=oa(
+e)
+;
+if(
+!r||df(
+e)
+)
+return;
+z=sp(
+L.uponSanitizeAttribute,
+z,
+ls,
+cc)
+;
+let i={
+attrName:``,
+attrValue:``,
+keepAttr:!0,
+allowedAttributes:z,
+forceKeepAttr:void 0}
+,
+a=r.length,
+o=Y(
+j(
+e)
+)
+;
+for(
+;
+a--;
+)
+{
+let n=r[a];
+if(
+!n)
+continue;
+let s=n.name,
+c=n.namespaceURI,
+l=n.value,
+u=Y(
+s)
+,
+d=l,
+f=s===`value`?d:tt(
+d)
+,
+p=!1;
+i.attrName=u,
+i.attrValue=f,
+i.keepAttr=!0,
+i.forceKeepAttr=void 0,
+$(
+L.uponSanitizeAttribute,
+e,
+i)
+,
+f=i.attrValue,
+tl&&(
+u===`id`||u===`name`)
+&&S(
+f,
+nl)
+!==0&&(
+Z(
+s,
+e,
+n)
+,
+f=nl+f,
+p=!0)
+,
+rm(
+s,
+f)
+?Z(
+s,
+e,
+n)
+:i.forceKeepAttr||(
+i.keepAttr?!ac&&O(
+ii,
+f)
+?Z(
+s,
+e,
+n)
+:(
+V&&(
+f=rf(
+f)
+)
+,
+up(
+o,
+u,
+f)
+?(
+f=tm(
+o,
+u,
+c,
+f)
+)
+!==d&&nm(
+e,
+s,
+c,
+f)
+&&p&&ne(
+t.removed)
+:Z(
+s,
+e,
+n)
+)
+:Z(
+s,
+e,
+n)
+)
+}
+$(
+L.afterSanitizeAttributes,
+e,
+null)
+,
+cp(
+e,
+n)
+}
+,
+am=function(
+e,
+t)
+{
+lp(
+e,
+t)
+,
+im(
+e,
+t)
+,
+tp(
+e.content)
+&&cm(
+e.content)
+}
+,
+om=function(
+e)
+{
+var t;
+if(
+!R.selectedcontent&&!ec)
+return;
+let n=(
+t=e.querySelectorAll)
+==null?void 0:t.call(
+e,
+`selectedcontent`)
+;
+n&&n.length!==0&&g(
+re(
+n)
+,
+e=>{
+let t=nf(
+e)
+,
+n=t.nextNode(
+)
+;
+for(
+;
+n=t.nextNode(
+)
+;
+)
+am(
+n,
+e)
+}
+)
+}
+,
+sm=function(
+e)
+{
+return G!==null&&se(
+G,
+e)
+}
+,
+cm=function(
+e)
+{
+G&&oe(
+G,
+e)
+;
+let t=null,
+n=nf(
+e)
+;
+for(
+$(
+L.beforeSanitizeShadowDOM,
+e,
+null)
+;
+t=n.nextNode(
+)
+;
+)
+if(
+$(
+L.uponSanitizeShadowNode,
+t,
+null)
+,
+am(
+t,
+e)
+,
+A(
+t)
+===h.element)
+{
+let e=nt(
+t)
+;
+tp(
+e)
+&&!sm(
+e)
+&&(
+lm(
+e)
+,
+cm(
+e)
+)
+}
+om(
+e)
+,
+V&&uf(
+e)
+,
+$(
+L.afterSanitizeShadowDOM,
+e,
+null)
+}
+,
+lm=function(
+e)
+{
+let t=[{
+node:e,
+shadow:null}
+];
+for(
+;
+t.length>0;
+)
+{
+let e=t.pop(
+)
+;
+if(
+e.shadow)
+{
+sm(
+e.shadow)
+||cm(
+e.shadow)
+;
+continue}
+let n=e.node,
+r=A(
+n)
+===h.element,
+i=y(
+n)
+;
+if(
+i)
+for(
+let e=i.length-1;
+e>=0;
+--e)
+t.push(
+{
+node:i[e],
+shadow:null}
+)
+;
+if(
+r)
+{
+let e=D?D(
+n)
+:null;
+if(
+typeof e==`string`&&Y(
+e)
+===`template`)
+{
+let e=n.content;
+tp(
+e)
+&&t.push(
+{
+node:e,
+shadow:null}
+)
+}
+}
+if(
+r)
+{
+let e=nt(
+n)
+;
+tp(
+e)
+&&t.push(
+{
+node:null,
+shadow:e}
+,
+{
+node:e,
+shadow:null}
+)
+}
+}
+}
+,
+um=function(
+e)
+{
+let n=arguments.length>1&&arguments[1]!==void 0?arguments[1]:{
+}
+,
+i=null,
+a=null,
+o=null,
+s=null;
+if(
+e||(
+e=``)
+,
+typeof e!=`string`&&!np(
+e)
+&&typeof(
+e=st(
+e)
+)
+!=`string`)
+throw k(
+`dirty is not a string,
+ aborting`)
+;
+if(
+!t.isSupported)
+return e;
+oc?(
+R=sc,
+z=cc)
+:rd(
+n)
+,
+ed=du,
+t.removed=[];
+let c=il&&typeof e!=`string`&&np(
+e)
+,
+l=[],
+u=Q.saveTracking(
+)
+;
+if(
+G=np(
+e)
+?ae(
+)
+:null,
+c)
+{
+Q.neutralizePatchLinkage(
+e)
+,
+l=Q.collectLiveNodes(
+e)
+;
+let t=j(
+e)
+;
+if(
+typeof t==`string`)
+{
+let n=Y(
+t)
+;
+if(
+!R[n]||us[n])
+throw Q.failClosed(
+e,
+l)
+,
+k(
+`root node is forbidden and cannot be sanitized in-place`)
+}
+if(
+df(
+e)
+)
+throw Q.failClosed(
+e,
+l)
+,
+k(
+`root node is clobbered and cannot be sanitized in-place`)
+;
+Q.startTracking(
+)
+}
+else if(
+np(
+e)
+)
+{
+i=tf(
+`<!---->`)
+;
+let t=i.ownerDocument;
+a=t.importNode(
+e,
+!0)
+;
+let n=a.nodeType===h.element&&aa(
+a)
+===q;
+n&&t.body&&a.nodeName===`BODY`?(
+t.documentElement.replaceChild(
+a,
+t.body)
+,
+i=a)
+:n&&a.nodeName===`HTML`?(
+t.replaceChild(
+a,
+t.documentElement)
+,
+i=a)
+:i.appendChild(
+a)
+,
+lm(
+i)
+}
+else{
+if(
+!W&&!V&&!U&&e.indexOf(
+`<`)
+===-1)
+return no(
+e)
+;
+if(
+!(
+i=tf(
+e)
+)
+)
+return W?null:dc?I:``}
+let d=c?e:i,
+f=null;
+try{
+c&&(
+f=Q.observeMirrorTargets(
+l)
+,
+lm(
+e)
+)
+;
+let t=nf(
+d)
+;
+for(
+;
+o=t.nextNode(
+)
+;
+)
+am(
+o,
+d)
+;
+c?Q.sanitizeUnvisitedNodes(
+e,
+l)
+:om(
+i)
+}
+catch(
+t)
+{
+throw c&&Q.failClosed(
+e,
+l)
+,
+t}
+finally{
+f&&Q.neutralizeMirrorCopies(
+f)
+,
+Q.restoreTracking(
+u)
+}
+if(
+c)
+{
+if(
+Q.neutralizeDiscarded(
+e,
+l)
+)
+throw k(
+`a node selected for removal could not be safely returned;
+ refusing to sanitize in place`)
+;
+return V&&af(
+e)
+,
+e}
+if(
+W)
+{
+if(
+V&&af(
+i)
+,
+uc)
+for(
+s=so.call(
+i.ownerDocument)
+;
+i.firstChild;
+)
+s.appendChild(
+i.firstChild)
+;
+else s=i;
+return(
+z.shadowroot||z.shadowrootmode)
+&&(
+s=lo.call(
+r,
+s,
+!0)
+)
+,
+s}
+V&&uf(
+i)
+;
+let p=U?i.outerHTML:i.innerHTML;
+return U&&R[`!doctype`]&&i.ownerDocument&&i.ownerDocument.doctype&&i.ownerDocument.doctype.name&&O(
+ur,
+i.ownerDocument.doctype.name)
+&&(
+p=`<!DOCTYPE `+i.ownerDocument.doctype.name+`>
 `+p),no(p)};return t.sanitize=function(e){let n=arguments.length>1&&arguments[1]!==void 0?arguments[1]:{},r=ed,i=R,a=z,o=t.removed,s=G;ed=null;try{return um(e,n)}finally{ed=r,G=s,r&&(oc||rd(r),R=i,z=a,t.removed=o)}},t.setConfig=function(){let e=arguments.length>0&&arguments[0]!==void 0?arguments[0]:{};rd(e),oc=!0,sc=R,cc=z},t.clearConfig=function(){du=null,oc=!1,sc=null,cc=null,F=sa,I=``},t.isValidAttribute=function(e,t,n){du||rd({});let r=Y(e),i=Y(t);return typeof n==`string`&&(rm(t,n)||!ac&&O(ii,n))?!1:up(r,i,n)},t.addHook=function(e,t){typeof t==`function`&&E(L,e)&&_(L[e],t)},t.removeHook=function(e,t){if(E(L,e)){if(t!==void 0){let n=te(L[e],t);return n===-1?void 0:ie(L[e],n,1)[0]}return ne(L[e])}},t.removeHooks=function(e){E(L,e)&&(L[e]=[])},t.removeAllHooks=function(){L=ta()},t}return ra()});
 
 </script>
@@ -53,6 +3939,8 @@ const modules=['Turmas','Chamada','Reservas','Orçamentos','Ordens de serviço',
 // Ferramentas extras por grupo, com a frase que o titular e a administração leem.
 const toolGroups=[
  ['Agenda',[['Reservas','O cliente marca e troca horários sozinho'],['Turmas','Horários com mais de uma vaga e fila de espera'],['Chamada','Registro de quem veio e de quem faltou']]],
+ // Site fica fora de "modules": tem tela própria e não é um registro de cliente.
+ ['Clientes',[['Site','Página pública da empresa, com endereço próprio']]],
  ['Vendas',[['Orçamentos','O cliente aprova ou recusa o valor pelo app'],['Pedidos','Acompanhe cada pedido do cliente por etapa'],['Inscrições','Controle inscrições em cursos e eventos']]],
  ['Operação',[['Ordens de serviço','Acompanhe serviços em andamento'],['Entregas','Acompanhe o que falta entregar'],['Projetos','Acompanhe trabalhos maiores por cliente']]]]
 // Estas três moram na Agenda: o atalho abre a lista já filtrada.
@@ -66,7 +3954,7 @@ const stages=['Ideia','MVP','Lançada','Crescimento'],phases=['Validação','MVP
 let joining=null,links=[]
 const initial={page:'spaces',id:'',unit:'',date:today(),span:'day',month:today().slice(0,7),filter:'',search:'',step:1,tab:'pending'}
 // c: visão da empresa para quem está olhando. emp: dados do titular (identidade e situação).
-let state={...initial},ctx=null,me=null,c=null,emp=null,pedido=null,avisos=null,reservas=[],fila=null,caso=null,trilha=null,downloads=[],busy=false,timer,restoreFocus
+let state={...initial},ctx=null,me=null,c=null,emp=null,pedido=null,avisos=null,reservas=[],fila=null,caso=null,trilha=null,site=null,siteCaso=null,downloads=[],busy=false,timer,restoreFocus
 // Formulário aberto: a mesma chave vale para tentar de novo, e "dirty" avisa antes de perder o texto.
 let dirty=false,formKey=null,formSave=null,formCaption='Salvar'
 let client,account
@@ -189,7 +4077,7 @@ async function outdated(e){
 const store=(k,v)=>{try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,JSON.stringify(v))}catch{}}
 const stored=k=>{try{return JSON.parse(sessionStorage.getItem(k)||'null')}catch{return null}}
 function forget(){
- ctx=me=c=emp=pedido=avisos=fila=caso=trilha=null;joining=null;links=[];reservas=[];downloads=[];dirty=false;formSave=null;formKey=null
+ ctx=me=c=emp=pedido=avisos=fila=caso=trilha=site=siteCaso=siteForm=null;photos.clear();joining=null;links=[];reservas=[];downloads=[];dirty=false;formSave=null;formKey=null
  if(modal.open)modal.close();modal.replaceChildren();asker.replaceChildren();root.replaceChildren()
 }
 function signoff(){
@@ -279,9 +4167,10 @@ async function goBack(s){
  let page=s?.page||'spaces'
  if(s?.company){
   if(c?.id!==s.company)await loadCompany(s.company)
+  if(page==='site'&&owner()&&has('Site'))site=await rpc('site_empresa_atual')
  }else{
   // telas da administração e do pedido precisam dos dados que já foram soltos
-  if(['review','adminCompany'].includes(page)&&!caso)page='queue'
+  if(['review','adminCompany'].includes(page)&&!caso||page==='siteReview'&&!siteCaso)page='queue'
   if(page==='queue'&&!fila)fila=await loadQueue(state.tab)
   if(page==='news'&&!avisos)avisos=await rpc('empresa_avisos')
   if(page==='pedido'&&!editable())page='acompanhar'
@@ -394,7 +4283,7 @@ function switcher(){
  popup('Trocar de espaço',line({name:'Pessoal'},'@'+me.name+' · sua rotina, só sua','toPersonal','')+all.map(x=>line({name:x.nome,logo:x.logotipo},(x.tipo==='startup'?'Startup · ':'')+roleName(x.papel,x.tipo)+(x.papel==='titular'||x.status==='suspended'?' · '+situations[x.status]:''),'open',x.id,c?.id===x.id)).join(''))
 }
 // Telas da administração do Altiplano: não são de nenhuma empresa.
-const platform=['queue','review','adminCompany']
+const platform=['queue','review','adminCompany','siteReview']
 function paint(reset=true){
  if(state.page==='orders'&&c?.events&&!c.modules?.includes(state.id)){
   // ferramenta desligada depois de aberta, ou endereço antigo no histórico
@@ -402,12 +4291,16 @@ function paint(reset=true){
   Object.assign(state,{page:'home',id:''});shown=JSON.stringify(['home','',c.id]);history.replaceState({page:'home',id:'',company:c.id,step:state.step},'')
   setTimeout(()=>toast('A ferramenta '+tool+' está desligada nesta empresa'))
  }
+ if(state.page==='site'&&c?.events&&!(owner()&&has('Site')&&site)){
+  Object.assign(state,{page:'config',id:''});shown=JSON.stringify(['config','',c.id]);history.replaceState({page:'config',id:'',company:c.id,step:state.step},'')
+  if(owner())setTimeout(()=>toast('A ferramenta Site está desligada nesta empresa'))
+ }
  const wanted=Object.keys(agendaTools).find(m=>agendaTools[m][0]===state.filter)
  if(state.page==='agenda'&&c?.events&&!isClient()&&wanted&&!has(wanted)){
   state.filter='';setTimeout(()=>toast('A ferramenta '+wanted+' está desligada nesta empresa'))
  }
  const live=!!c?.events
- const pages={spaces:spaceView,pedido:requestView,acompanhar:followView,news:newsView,queue:queueView,review:reviewView,adminCompany:adminCompanyView,home,agenda,clients,detail,tickets,thread,team:()=>isStartup()?startupTeam():teamView(),tasks:()=>isStartup()?board():taskView(),join:()=>joinView(joining),milestones,decisions,wins,checkins,profile,notices,orders,more,reports,config,identity,units:unitsView,plan:planView,help:helpView,helpThread,myAgenda,myTasks}
+ const pages={spaces:spaceView,pedido:requestView,acompanhar:followView,news:newsView,queue:queueView,review:reviewView,adminCompany:adminCompanyView,siteReview:siteReviewView,site:siteView,home,agenda,clients,detail,tickets,thread,team:()=>isStartup()?startupTeam():teamView(),tasks:()=>isStartup()?board():taskView(),join:()=>joinView(joining),milestones,decisions,wins,checkins,profile,notices,orders,more,reports,config,identity,units:unitsView,plan:planView,help:helpView,helpThread,myAgenda,myTasks}
  let nav=''
  if(live&&isTeam())nav=navItem('Início','home','home')+navItem('Agenda','myAgenda','date')+navItem('Tarefas','myTasks','check')+navItem('Suporte','help','chat')+navItem('Mais','more','more')
  else if(live&&isStartup()&&owner())nav=navItem('Início','home','home')+navItem('Tarefas','tasks','check')+navItem('Marcos','milestones','chart')+navItem('Agenda','agenda','date')+navItem('Clientes','clients','people',true)+navItem('Atendimento','tickets','chat',true)+moreItem()
@@ -478,7 +4371,7 @@ async function openNews(){
  if(avisos.novos)rpc('empresa_avisos_ler').then(()=>{if(avisos)avisos.novos=0}).catch(()=>{})
 }
 function newsView(){
- const to=a=>({solicitacao:action('Ver pedido','follow'),fila:me.dono?action('Ver pedidos','queue'):'',empresa:ctx.empresa?action('Abrir empresa','open',ctx.empresa.id):'',titularidade:away('Ver convite ou troca','titular'),espaco:[ctx.empresa,...ctx.vinculos].some(x=>x?.id===a.empresa)?action('Abrir','openNotice',a.id):''})[a.destino]||''
+ const to=a=>({solicitacao:action('Ver pedido','follow'),fila:!me.dono?'':a.tipo==='site_pedido'?action('Ver sites','queueTab','sites'):action('Ver pedidos','queue'),empresa:ctx.empresa?action('Abrir empresa','open',ctx.empresa.id):'',titularidade:away('Ver convite ou troca','titular'),espaco:[ctx.empresa,...ctx.vinculos].some(x=>x?.id===a.empresa)?action('Abrir','openNotice',a.id):''})[a.destino]||''
  return title('Avisos','Sobre seus pedidos, suas empresas e os horários de que você participa.',action('Meus espaços','spaces'))+card(avisos.itens.map(a=>row(a.titulo,[a.texto,when(a.em)].filter(Boolean).join('\n'),(a.lido?'':tag('Novo'))+to(a))).join('')||empty('Você ainda não tem avisos.'))
 }
 
@@ -550,6 +4443,7 @@ function followView(){
 /* ---------- administração da plataforma ---------- */
 async function loadQueue(tab){
  if(tab==='trocas'){const itens=await rpc('empresa_titularidade_listar_pendentes');return {total:itens.length,itens}}
+ if(tab==='sites'){const itens=(await rpc('site_empresa_admin_listar')).map(x=>({...x,id:x.empresa}));return {total:itens.length,itens}}
  return tab==='empresas'?rpc('empresa_admin_listar'):rpc('empresa_solicitacao_listar',{p_status:tab})
 }
 async function openQueue(tab=state.tab){
@@ -561,12 +4455,12 @@ async function moreQueue(){
  const p={p_offset:fila.itens.length},next=state.tab==='empresas'?await rpc('empresa_admin_listar',p):await rpc('empresa_solicitacao_listar',{...p,p_status:state.tab})
  fila={total:next.total,itens:[...fila.itens,...next.itens.filter(x=>!byId(fila.itens,x.id))]};paint(false)
 }
-const tabs=[['pending','Em análise'],['changes_requested','Em ajuste'],['rejected','Recusados'],['approved','Aprovados'],['empresas','Empresas'],['trocas','Trocas de titular']]
+const tabs=[['pending','Em análise'],['changes_requested','Em ajuste'],['rejected','Recusados'],['approved','Aprovados'],['empresas','Empresas'],['trocas','Trocas de titular'],['sites','Sites']]
 function queueView(){
  const all=state.tab==='empresas'
- const swap=state.tab==='trocas',list=fila.itens.map(v=>swap?row(v.empresa,'De @'+v.titular+' para @'+v.sucessor+' · aceito em '+when(v.confirmada_em)+'\nContato: '+v.contato_sucessor+(v.motivo?'\nMotivo: '+v.motivo:''),action('Aprovar','swapOk',v.id)+b('Recusar','swapNo',v.id,'bad')):all?row(v.nome,[v.titular?'@'+v.titular:'Sem titular',v.cidade,plans[v.plano]?.[0],v.pedido_ferramentas?'Pediu revisão das ferramentas':''].filter(Boolean).join(' · '),tag((v.tipo==='startup'?'Startup · ':'')+situations[v.status],v.status!=='active')+action('Abrir','adminCompany',v.id))
+ const swap=state.tab==='trocas',list=fila.itens.map(v=>state.tab==='sites'?siteRow(v):swap?row(v.empresa,'De @'+v.titular+' para @'+v.sucessor+' · aceito em '+when(v.confirmada_em)+'\nContato: '+v.contato_sucessor+(v.motivo?'\nMotivo: '+v.motivo:''),action('Aprovar','swapOk',v.id)+b('Recusar','swapNo',v.id,'bad')):all?row(v.nome,[v.titular?'@'+v.titular:'Sem titular',v.cidade,plans[v.plano]?.[0],v.pedido_ferramentas?'Pediu revisão das ferramentas':''].filter(Boolean).join(' · '),tag((v.tipo==='startup'?'Startup · ':'')+situations[v.status],v.status!=='active')+action('Abrir','adminCompany',v.id))
   :row(v.dados.nome,(v.dados.tipo==='startup'?'Startup · ':'')+'@'+v.usuario+' · '+v.dados.cidade+' · '+v.protocolo+' · '+when(v.enviada_em),action('Analisar','review',v.id))).join('')
- return title('Pedidos e empresas','Só a administração do Altiplano vê esta tela.',action('Voltar ao app','toPanel'))+'<div class="tabs">'+tabs.map(([v,l])=>'<button type="button" data-a="queueTab" data-id="'+v+'" class="'+(state.tab===v?'':'alt')+'" aria-pressed="'+(state.tab===v)+'">'+l+'</button>').join('')+'</div><div class="space"></div>'+card((list||empty(swap?'Nenhuma troca para aprovar.':all?'Nenhuma empresa ainda.':'Nenhum pedido aqui.'))+(fila.itens.length<fila.total?action('Mostrar mais','moreQueue'):''))
+ return title('Pedidos e empresas','Só a administração do Altiplano vê esta tela.',action('Voltar ao app','toPanel'))+'<div class="tabs">'+tabs.map(([v,l])=>'<button type="button" data-a="queueTab" data-id="'+v+'" class="'+(state.tab===v?'':'alt')+'" aria-pressed="'+(state.tab===v)+'">'+l+'</button>').join('')+'</div><div class="space"></div>'+card((list||empty(state.tab==='sites'?'Nenhum site publicado ou para aprovar.':swap?'Nenhuma troca para aprovar.':all?'Nenhuma empresa ainda.':'Nenhum pedido aqui.'))+(fila.itens.length<fila.total?action('Mostrar mais','moreQueue'):''))
 }
 const toolChecks=list=>'<fieldset><legend>Ferramentas extras</legend>'+hint('Clientes, Agenda e Atendimento já vêm em todas. Ferramentas desligadas não aparecem no menu. Sem Reservas, o cliente não marca sozinho. Sem Turmas, cada horário tem uma vaga.')+toolGroups.map(([t,tools])=>'<h3 class="eyebrow">'+h(t)+'</h3>'+tools.map(([m,text])=>'<label class="check"><input type="checkbox" name="modulos" value="'+h(m)+'" '+(list.includes(m)?'checked':'')+'><span>'+h(m)+hint(text)+'</span></label>').join('')).join('')+'</fieldset>'
 const planSelect=v=>select('Plano','plano',Object.entries(plans).map(([k,p])=>[k,p[0]+' · '+money(p[1])]),v)
@@ -587,7 +4481,7 @@ pageForms.approve=f=>{
 async function openAdminCompany(id){
  caso=byId(fila.itens,id)||caso;trilha=await rpc('empresa_admin_auditoria',{p_empresa_id:id});settled();show('adminCompany',{id})
 }
-const actions={solicitacao_criada:'Pedido começado',solicitacao_enviada:'Pedido enviado',solicitacao_aprovada:'Pedido aprovado',solicitacao_rejeitada:'Pedido recusado',solicitacao_ajustes_pedidos:'Ajustes pedidos',solicitacao_ajustada:'Dados corrigidos pela administração',solicitacao_retirada:'Pedido retirado',empresa_ativada:'Empresa ativada',empresa_atualizada:'Identidade alterada',empresa_pausada:'Empresa pausada',empresa_reativada:'Empresa reativada',empresa_encerrada:'Empresa encerrada',empresa_suspensa:'Empresa suspensa',empresa_reativada_plataforma:'Reativada pela administração',empresa_ferramentas_pedidas:'Revisão de ferramentas pedida',empresa_configurada:'Ferramentas alteradas',empresa_plano_mudou:'Plano alterado',unidade_criada:'Unidade criada',unidade_editada:'Unidade alterada',unidade_removida:'Unidade removida',titularidade_indicada:'Novo titular indicado',titularidade_confirmada:'Novo titular confirmou',titularidade_aprovada:'Titular trocado',titularidade_recusada:'Troca de titular recusada',titularidade_expirada:'Troca de titular expirou',titular_excluiu_conta:'Titular excluiu a conta',empresa_horarios_cancelados:'Horários futuros cancelados',empresa_dados_apagados:'Dados apagados pelo prazo',startup_convite_criado:'Link de convite criado',startup_convite_cancelado:'Link de convite cancelado',startup_convite_aceito:'Co-fundador entrou pelo link',startup_convite_recusado:'Convite por link recusado',startup_saida:'Co-fundador saiu'}
+const actions={solicitacao_criada:'Pedido começado',solicitacao_enviada:'Pedido enviado',solicitacao_aprovada:'Pedido aprovado',solicitacao_rejeitada:'Pedido recusado',solicitacao_ajustes_pedidos:'Ajustes pedidos',solicitacao_ajustada:'Dados corrigidos pela administração',solicitacao_retirada:'Pedido retirado',empresa_ativada:'Empresa ativada',empresa_atualizada:'Identidade alterada',empresa_pausada:'Empresa pausada',empresa_reativada:'Empresa reativada',empresa_encerrada:'Empresa encerrada',empresa_suspensa:'Empresa suspensa',empresa_reativada_plataforma:'Reativada pela administração',empresa_ferramentas_pedidas:'Revisão de ferramentas pedida',empresa_configurada:'Ferramentas alteradas',empresa_plano_mudou:'Plano alterado',unidade_criada:'Unidade criada',unidade_editada:'Unidade alterada',unidade_removida:'Unidade removida',titularidade_indicada:'Novo titular indicado',titularidade_confirmada:'Novo titular confirmou',titularidade_aprovada:'Titular trocado',titularidade_recusada:'Troca de titular recusada',titularidade_expirada:'Troca de titular expirou',titular_excluiu_conta:'Titular excluiu a conta',empresa_horarios_cancelados:'Horários futuros cancelados',empresa_dados_apagados:'Dados apagados pelo prazo',startup_convite_criado:'Link de convite criado',startup_convite_cancelado:'Link de convite cancelado',startup_convite_aceito:'Co-fundador entrou pelo link',startup_convite_recusado:'Convite por link recusado',startup_saida:'Co-fundador saiu',site_pedido:'Site enviado para aprovação',site_publicado:'Site publicado',site_desligado:'Site tirado do ar pelo titular',site_aprovado:'Site aprovado',site_recusado:'Site recusado',site_bloqueado:'Site bloqueado',site_liberado:'Site liberado'}
 const planChange=a=>{const x=plans[a.antes?.plano]?.[0],y=plans[a.depois?.plano]?.[0];return !y?'':x&&x!==y?' · Plano: de '+x+' para '+y:' · Plano: '+y}
 function adminCompanyView(){
  const e=caso,mine=e.titular===me.name,run=['approved','active','paused'].includes(e.status),reason=e.motivo_suspensao||e.motivo_encerramento||e.motivo_pausa
@@ -779,6 +4673,157 @@ function unitForm(id){
 function planView(){
  return title('Plano',plans[c.plan][0]+(c.pilot?' · piloto gratuito':''),action('Voltar','go','config'))+stack(note(charging()?'A mudança de plano passa pela assinatura. Fale com o suporte.':'No piloto, trocar de plano não gera cobrança.')+prices(id=>c.plan===id?tag('Plano atual'):charging()?'':b('Mudar para '+plans[id][0],'changePlan',id)))
 }
+/* ---------- site da empresa: só o titular, só com a ferramenta Site ligada ---------- */
+const siteHost='.boramaisbrasil.com.br',siteUrl=e=>'https://'+e+siteHost+'/'
+const siteStates={
+ rascunho:['Rascunho','O site ainda não está no ar.'],
+ em_analise:['Em análise','A administração do Altiplano está conferindo. Você recebe um aviso com a resposta. O que você mudar agora fica para a próxima publicação.'],
+ no_ar:['No ar','Qualquer pessoa com o endereço pode abrir, sem conta.'],
+ recusado:['Precisa de ajustes','Corrija o que foi pedido e envie de novo.'],
+ desligado:['Fora do ar','O que você escreveu continua guardado.'],
+ bloqueado:['Tirado do ar','A administração do Altiplano tirou o site do ar. Fale com o suporte.']}
+const siteColors={verde:'Verde',azul:'Azul',vinho:'Vinho',terra:'Terra',roxo:'Roxo',grafite:'Grafite'}
+const siteMin=200
+const slug=v=>normalize(v).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40).replace(/-+$/,'')
+const phone=v=>{const n=String(v||'').replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'');return n.length>9?'('+n.slice(0,2)+') '+n.slice(2,-4)+'-'+n.slice(-4):n}
+const photos=new Map()
+// O mesmo resumo serve para a prévia do titular e para quem avalia.
+const siteText=p=>'<div class="site-top"><strong>'+h(p.nome)+'</strong><small>'+h([p.ramo,p.cidade].filter(Boolean).join(' · '))+'</small></div>'+(p.sobre?'<p class="pre">'+h(p.sobre)+'</p>':'<p>Falta o texto sobre a empresa.</p>')
+ +(p.servicos?.length?'<h3>Serviços</h3>'+p.servicos.map(x=>'<p><strong>'+h(x.nome||'Serviço sem nome')+'</strong>'+(x.descricao?'<br>'+h(x.descricao):'')+'</p>').join(''):'')
+ +(p.unidades?.length?'<h3>Onde fica</h3>'+p.unidades.map(u=>'<p><strong>'+h(u.nome)+'</strong><br>'+h([u.endereco,u.horarios?.length?hoursText(u.horarios):''].filter(Boolean).join(' · '))+'</p>').join(''):'')
+ +'<h3>Contato</h3><p>'+(h([p.whatsapp&&'WhatsApp '+phone(p.whatsapp),p.telefone&&'Telefone '+phone(p.telefone),p.email,p.instagram&&'Instagram @'+p.instagram.replace(/^@/,'')].filter(Boolean).join(' · '))||'Nenhum contato')+'</p>'
+const siteFace=(p,id='')=>'<div class="site-face c-'+(siteColors[p.cor]?p.cor:'verde')+'"'+(id?' id="'+id+'"':'')+'>'+siteText(p)+'</div>'
+// Busca as fotos guardadas depois de a tela abrir, sem redesenhar o que a pessoa está escrevendo.
+async function fillPhotos(list=[]){
+ await Promise.all(list.map(async({id})=>{
+  try{if(!photos.has(id))photos.set(id,await rpc('site_empresa_foto',{p_id:id}))}catch{return}
+  document.querySelectorAll('img[data-photo="'+CSS.escape(id)+'"]').forEach(x=>{x.src=photos.get(id)})
+ }))
+}
+async function openSite(){site=await rpc('site_empresa_atual');go('site')}
+async function siteCall(name,args={}){
+ try{site=await rpc(name,{...args,p_versao:site.versao})}
+ catch(e){
+  if(e.hint!=='VERSAO')throw e
+  site=await rpc('site_empresa_atual')
+  if(name==='site_empresa_salvar')throw Error('O site mudou em outro aparelho. O que você escreveu continua aqui. Toque em salvar de novo para trocar o que estava lá.')
+  paint(false);throw Error('O site mudou em outro aparelho. Confira como ele está agora.')
+ }
+}
+function siteView(){
+ const s=site,d=s.rascunho,[label,text]=siteStates[s.situacao],fixed=s.endereco_fixo||s.situacao==='em_analise',address=s.endereco||(fixed?'':slug(emp.nome))
+ const can=!['em_analise','bloqueado'].includes(s.situacao)&&(!s.no_ar||s.mudou)
+ const acts=(can?b(!s.endereco_fixo?'Enviar para aprovação':s.no_ar?'Publicar mudanças':'Publicar de novo','sitePublish'):'')
+  +(s.no_ar?'<a class="btn alt" target="_blank" rel="noopener" href="'+h(siteUrl(s.endereco))+'">Abrir o site</a>'+action('Copiar endereço','siteCopy'):'')
+  +(s.situacao==='em_analise'?b(s.no_ar?'Desistir e tirar do ar':'Desistir do pedido','siteOff','','bad'):s.no_ar?b('Tirar do ar','siteOff','','bad'):'')+(s.situacao==='bloqueado'?support:'')
+ const status=card(row(s.endereco?s.endereco+siteHost:'Endereço ainda não escolhido',text,tag(label,s.situacao!=='no_ar'))+(s.motivo?'<div class="notice warm">'+h('Motivo: '+s.motivo)+'</div>':'')
+  +(s.no_ar&&s.mudou&&s.situacao==='no_ar'?note('Há mudanças que ainda não estão no ar. Mudanças em Identidade e Unidades também só aparecem quando você publica.'):'')
+  +(s.faltas.length&&can?'<h3 class="eyebrow">Falta para publicar</h3><div class="stack">'+s.faltas.map(f=>link(f.texto,'siteField',f.campo)).join('')+'</div>':'')
+  +(acts?'<div class="row space site-acts">'+acts+'</div>':''),'Situação')
+ const form=card(pageForm('site','<label>Endereço do site<input name="endereco" value="'+h(address)+'" maxlength="60" autocapitalize="none" spellcheck="false" autocomplete="off" '+(fixed?'readonly':'')+'>'+hint(fixed?'O endereço não muda depois do pedido de publicação.':'Só letras, números e hífen. Depois do pedido de publicação, ele não muda.')+'<small class="hint" id="siteLink"></small></label>'
+  +'<label>Sobre a empresa<textarea name="sobre" rows="8" maxlength="3000">'+h(d.sobre)+'</textarea>'+hint('Conte o que a empresa faz, para quem e como atende. Escreva com as suas palavras: texto igual ao de outra empresa não passa.')+'<small class="hint" id="siteCount"></small></label>'
+  +'<fieldset name="servicos" tabindex="-1"><legend>Serviços</legend>'+hint('Pelo menos um precisa de uma descrição de 40 letras ou mais.')+'<div id="siteServices" class="stack site-gap"></div><div class="row space">'+b('Adicionar serviço','siteAdd','','alt','plus')+'</div></fieldset>'
+  +'<fieldset name="fotos" tabindex="-1"><legend>Fotos, se quiser</legend><div id="sitePhotos" class="site-photos"></div><label>Adicionar foto<input type="file" name="arquivo" accept="image/png,image/jpeg,image/webp" multiple>'+hint('Até 6 fotos. O local e outros dados do celular saem do arquivo. Use só fotos suas e de pessoas que autorizaram.')+'</label></fieldset>'
+  +'<fieldset><legend>Contatos do site</legend>'+hint('Só aparece o que você preencher aqui.')+'<div class="stack site-gap">'+field('WhatsApp com DDD','whatsapp',phone(d.whatsapp),'tel','maxlength="25" autocomplete="off"')+field('Telefone com DDD','telefone',phone(d.telefone),'tel','maxlength="25" autocomplete="off"')+field('E-mail','email',d.email,'email','maxlength="110" autocomplete="off"')+field('Instagram','instagram',d.instagram?'@'+d.instagram:'','text','maxlength="110" autocapitalize="none" autocomplete="off"')+'</div></fieldset>'
+  +'<fieldset><legend>Endereço e horários</legend>'+check('Mostrar o endereço e os horários das unidades','mostrar_unidades',d.mostrar_unidades)+hint('O endereço fica público. Se você atende em casa, pense bem antes de marcar.')+'</fieldset>'
+  +'<fieldset><legend>Cor</legend><div class="checks">'+Object.entries(siteColors).map(([k,t])=>'<label class="choice"><input type="radio" name="cor" value="'+k+'" '+((d.cor||'verde')===k?'checked':'')+'><i class="swatch c-'+k+'" aria-hidden="true"></i><span>'+t+'</span></label>').join('')+'</div></fieldset>'
+  +note('Este texto é público. Não escreva dados de clientes nem informação de saúde de ninguém.')+btn('Salvar rascunho')),'Conteúdo')
+ const google=card('<p>Depois de publicado, o Google pode levar dias ou semanas para mostrar o site, e não garante que vai mostrar. O Altiplano ainda não recebe essa resposta do Google.</p>'+(s.no_ar?'<a class="btn alt" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent('site:'+s.endereco+siteHost)+'">Ver se já aparece</a>':''),'No Google')
+ return title('Site','A página pública da sua empresa.',action('Voltar','go','config'))+grid(stack(status+form)+stack(card(siteFace(s.previa,'sitePreview')+hint('Mostra o conteúdo, não o desenho final. As fotos aparecem no formulário.')+'<div class="stack space">'+link('Nome, cidade e logotipo','go','identity','Vêm de Identidade')+link('Endereços e horários','go','units','Vêm de Unidades')+'</div>','Prévia')+google),'cols')
+}
+let siteForm=null
+pageForms.site=f=>{
+ const el=f.elements,services=(site.rascunho.servicos||[]).map(x=>({...x})),pics=(site.rascunho.fotos||[]).map(x=>({...x}))
+ if(!services.length)services.push({nome:'',descricao:''})
+ const read=()=>{
+  services.forEach((x,i)=>{x.nome=el['servico_nome_'+i].value.trim();x.descricao=el['servico_texto_'+i].value.trim()})
+  pics.forEach((x,i)=>{x.legenda=el['legenda_'+i].value.trim()})
+ }
+ const values=()=>{
+  read()
+  const v=n=>el[n].value.trim()
+  return {sobre:v('sobre'),servicos:services.filter(x=>x.nome||x.descricao),fotos:pics.map(x=>({id:x.id,legenda:x.legenda})),whatsapp:v('whatsapp'),telefone:v('telefone'),email:v('email'),instagram:v('instagram'),cor:v('cor')||'verde',mostrar_unidades:el.mostrar_unidades.checked}
+ }
+ const live=()=>{
+  const v=values(),n=v.sobre.length,e=site.endereco_fixo?site.endereco:slug(el.endereco.value),box=$('sitePreview')
+  $('siteLink').textContent=e?'Fica assim: '+siteUrl(e):''
+  $('siteCount').textContent=n<siteMin?n+' de '+siteMin+' letras, no mínimo.':n+' letras. O máximo é 3.000.'
+  box.className='site-face c-'+v.cor
+  draw(box,siteText({...site.previa,sobre:'',servicos:[],unidades:[],whatsapp:'',telefone:'',email:'',instagram:'',...v,unidades:v.mostrar_unidades?c.units.filter(u=>u.address||u.hours?.length).map(u=>({nome:u.name,endereco:u.address,horarios:u.hours})):[]}))
+ }
+ const drawServices=()=>draw($('siteServices'),services.map((x,i)=>'<div class="site-item">'+field('Serviço '+(i+1),'servico_nome_'+i,x.nome,'text','maxlength="80"','Exemplo: Pilates em grupo')+area('Descrição','servico_texto_'+i,x.descricao,'maxlength="500" aria-label="Descrição do serviço '+(i+1)+'"')+'<button type="button" class="ghost" data-a="siteDrop" data-id="'+i+'" aria-label="Tirar o serviço '+(i+1)+'">'+icon('close')+'Tirar</button></div>').join(''))
+ const drawPhotos=()=>{
+  draw($('sitePhotos'),pics.map((x,i)=>'<div class="site-item"><img alt="'+h(x.legenda||'Foto '+(i+1))+'" data-photo="'+h(x.id)+'">'+field('Legenda, se quiser','legenda_'+i,x.legenda,'text','maxlength="120" aria-label="Legenda da foto '+(i+1)+'"')+'<button type="button" class="ghost" data-a="sitePhotoDrop" data-id="'+i+'" aria-label="Tirar a foto '+(i+1)+'">'+icon('close')+'Tirar</button></div>').join(''))
+  fillPhotos(pics)
+ }
+ siteForm={
+  add(){read();if(services.length>=20)throw Error('Use até 20 serviços.');services.push({nome:'',descricao:''});drawServices();dirty=true;el['servico_nome_'+(services.length-1)].focus()},
+  async drop(i){
+   read();if(services[i].descricao&&await ask('Tirar este serviço?',services[i].nome||'O texto dele some do rascunho.',[['yes','Tirar','bad'],['no','Voltar','alt']])!=='yes')return
+   services.splice(i,1);if(!services.length)services.push({nome:'',descricao:''});drawServices();dirty=true;live();el.servicos.focus()
+  },
+  photoDrop(i){read();pics.splice(i,1);drawPhotos();dirty=true;live();el.fotos.focus()}
+ }
+ const save=async()=>{
+  await siteCall('site_empresa_salvar',{p_dados:values(),p_endereco:site.endereco_fixo?site.endereco:slug(el.endereco.value)||null})
+  dirty=false;paint(false);toast(site.no_ar?'Rascunho salvo. Falta publicar as mudanças':'Rascunho salvo')
+ }
+ drawServices();drawPhotos();live();openForm(save,'Salvar rascunho')
+ f.oninput=e=>{if(e.target.name==='arquivo')return;dirty=true;live()}
+ el.arquivo.onchange=e=>{const files=[...e.target.files];if(files.length)run(async()=>{
+  try{
+   for(const file of files){
+    if(pics.length>=6)throw Object.assign(Error('Use até 6 fotos.'),{hint:'CAMPO:fotos'})
+    const image=await sitePhoto(file),id=await rpc('site_empresa_foto_enviar',{p_imagem:image})
+    read();photos.set(id,image);pics.push({id,legenda:''});dirty=true;drawPhotos();live()
+   }
+  }finally{e.target.value=''}
+ })}
+ f.onsubmit=e=>{e.preventDefault();run(save)}
+}
+// Redesenhar a foto tira o local e os outros dados que o celular grava no arquivo.
+async function sitePhoto(file){
+ const bad=t=>Object.assign(Error(t),{hint:'CAMPO:fotos'})
+ if(file.size>20*1024*1024||!['image/png','image/jpeg','image/webp'].includes(file.type))throw bad('Use PNG, JPG ou WebP de até 20 MB.')
+ const bitmap=await createImageBitmap(file).catch(()=>{throw bad('Não foi possível abrir esta foto. Tente outra.')}),canvas=document.createElement('canvas')
+ let out=''
+ for(const [side,quality] of [[1600,.82],[1600,.7],[1280,.7],[1000,.65],[800,.6]]){
+  const k=Math.min(1,side/Math.max(bitmap.width,bitmap.height))
+  canvas.width=Math.max(1,Math.round(bitmap.width*k));canvas.height=Math.max(1,Math.round(bitmap.height*k))
+  const g=canvas.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,canvas.width,canvas.height);g.drawImage(bitmap,0,0,canvas.width,canvas.height)
+  out=canvas.toDataURL('image/jpeg',quality)
+  if(out.length<=530000)break
+ }
+ bitmap.close()
+ if(out.length>530000)throw bad('Esta foto ficou grande demais. Tente outra.')
+ return out
+}
+async function sitePublish(){
+ const f=$('pageForm')
+ if(dirty||!site.endereco){if(!f.reportValidity())return;await formSave()}
+ if(site.faltas.length){const x=site.faltas[0];throw Object.assign(Error(x.texto),{hint:'CAMPO:'+x.campo})}
+ const first=!site.endereco_fixo
+ if(await ask(first?'Enviar o site para aprovação?':'Publicar agora?','O texto, as fotos, os contatos'+(site.rascunho.mostrar_unidades?', o endereço e os horários':'')+' ficam públicos em '+site.endereco+siteHost+' e podem aparecer no Google. '+(first?'Antes, a administração do Altiplano confere. O endereço não muda depois.':'Se o nome da empresa mudou, a administração confere antes.'),[['yes',first?'Enviar':'Publicar'],['no','Voltar','alt']])!=='yes')return
+ await siteCall('site_empresa_publicar')
+ paint();toast(site.situacao==='em_analise'?'Enviado para aprovação':'Site publicado')
+}
+async function siteOff(){
+ const wait=site.situacao==='em_analise'
+ if(await ask(site.no_ar?'Tirar o site do ar?':'Desistir do pedido?',(site.no_ar?'A página deixa de abrir. O Google pode levar alguns dias para esquecer. ':'')+'O que você escreveu continua guardado.'+(dirty?' O que ainda não foi salvo se perde.':''),[['yes',site.no_ar?'Tirar do ar':'Desistir do pedido','bad'],['no','Voltar','alt']])!=='yes')return
+ await siteCall('site_empresa_desligar');paint();toast(wait?'Pedido retirado':'Site fora do ar')
+}
+
+/* ---------- sites, na administração ---------- */
+const siteRow=v=>row(v.nome,[v.endereco+siteHost,v.pedido_em?(v.primeira?'Primeira publicação':'Mudou de nome')+' · pedido em '+when(v.pedido_em):''].filter(Boolean).join('\n'),tag(v.motivo_bloqueio?'Tirado do ar':v.pedido_em?'Para aprovar':v.no_ar?'No ar':'Desligado',!v.no_ar||!!v.pedido_em)+action(v.pedido_em?'Analisar':'Abrir','siteReview',v.id))
+function siteReviewView(){
+ const v=siteCaso,p=v.pedido
+ const decide=p&&!v.proprio?card((v.primeira?'<p>Antes de aprovar, cadastre o endereço no Netlify, em Domain management, no projeto dos sites. Sem isso, a página não abre.</p>':'')+'<div class="row site-acts">'+b('Aprovar','siteApprove')+b('Recusar','siteRefuse','','bad')+'</div>','Resposta'):''
+ const place=v.proprio?note('Este site é da sua empresa. Outra pessoa da administração precisa avaliar.'):card(v.motivo_bloqueio?row('Motivo',v.motivo_bloqueio)+'<div class="row">'+b('Liberar o site','siteFree')+'</div>':'<p>Use quando o conteúdo engana, copia ou expõe alguém. O titular vê o motivo.</p>'+b('Tirar do ar e bloquear','siteBlock','','bad'),'Bloqueio')
+ return title(v.nome,v.endereco+siteHost,action('Voltar à lista','queueTab','sites'))+grid(stack(p?card(siteFace(p)+(p.fotos?.length?'<div class="site-photos space">'+p.fotos.map((x,i)=>'<div class="site-item"><img alt="'+h(x.legenda||'Foto '+(i+1))+'" data-photo="'+h(x.id)+'">'+(x.legenda?'<small>'+h(x.legenda)+'</small>':'')+'</div>').join('')+'</div>':''),'O que vai ao ar'):note(v.no_ar?'Nenhum pedido novo. O site está no ar.':'Nenhum pedido novo. O site está fora do ar.')+(v.no_ar?'<div class="row"><a class="btn alt" target="_blank" rel="noopener" href="'+h(siteUrl(v.endereco))+'">Abrir o site</a></div>':''))
+  +stack((p&&v.servicos_iguais?'<div class="notice warm">'+h(v.servicos_iguais===1?'Um serviço tem descrição igual à de outra empresa.':v.servicos_iguais+' serviços têm descrição igual à de outra empresa.')+'</div>':'')+decide+place),'cols')
+}
+const siteDecision=async(name,args,msg)=>{await rpc(name,{p_empresa_id:siteCaso.id,...args});await openQueue('sites');toast(msg)}
+
 const kindLink=m=>link(m,'kind',m,c.orders.filter(o=>current(o)&&o.kind===m&&o.stage!=='Concluído').length+' em aberto')
 const noticesLink=()=>link('Avisos','go','notices',unread().length+(unread().length===1?' novo':' novos'))
 const tasksLink=()=>link('Tarefas','go','tasks',c.tasks.filter(t=>current(t)&&t.state!=='Concluída').length+' em aberto')
@@ -1092,7 +5137,7 @@ function config(){
  if(!owner())return title('Configurações',c.name)+grid(stack(look+account)+card((c.units||[]).map(u=>row(u.name,[u.address,hoursText(u.hours)].filter(Boolean).join('\n'))).join(''),'Onde fica'))
  const state2=c.status==='paused'?row('Empresa pausada','Motivo: '+(emp.motivo_pausa||'não informado'),b('Reativar','unpause')):c.status==='active'?row('Pausar','Os clientes não fazem reservas novas. Nada é apagado.',action('Pausar empresa','pause')):''
  const tools=card('<p>Agenda, Clientes e Atendimento já vêm em todas as empresas. Ferramentas desligadas não aparecem no menu.</p>'+toolGroups.map(([t,list])=>'<h3 class="eyebrow">'+h(t)+'</h3>'+list.map(toolRow).join('')).join('')+'<div class="space">'+(c.changeRequest?note('Pedido em análise: '+c.changeRequest.text):action('Pedir ferramenta','tools')+hint('A administração do Altiplano liga e desliga as ferramentas.'))+'</div>','Ferramentas')
- return title('Configurações',c.name)+grid(stack(grupo('Empresa',[link('Identidade','go','identity','Nome, logotipo e canal público'),link('Unidades','go','units',c.units.length===1?c.units[0].name:c.units.length+' unidades'),link('Plano','go','plan',plans[c.plan][0]+(c.pilot?' · piloto gratuito':''))])
+ return title('Configurações',c.name)+grid(stack(grupo('Empresa',[link('Identidade','go','identity','Nome, logotipo e canal público'),...(has('Site')?[link('Site','go','site','Página pública da empresa')]:[]),link('Unidades','go','units',c.units.length===1?c.units[0].name:c.units.length+' unidades'),link('Plano','go','plan',plans[c.plan][0]+(c.pilot?' · piloto gratuito':''))])
    +grupo('Equipe',[link('Equipe e acesso','go','team',(1+c.team.filter(m=>m.active).length)+' com o titular')])+look+account)
   +stack(tools+card(state2+'<div class="row space">'+away('Passar para outra pessoa','titular/transferir')+away('Encerrar empresa','titular/encerrar','bad')+'</div>','Funcionamento e titularidade')))
 }
@@ -1108,21 +5153,22 @@ async function refresh(){
  if(state.page==='queue')return openQueue()
  if(state.page==='news')return openNews()
  if(state.page==='acompanhar')return follow()
- if(['review','adminCompany','pedido','join'].includes(state.page))return
+ if(['review','adminCompany','siteReview','pedido','join'].includes(state.page))return
  if(!c)return spaces()
  const role=c.role
  await reload();if(c.role!==role)return spaces()
+ if(state.page==='site'&&has('Site'))site=await rpc('site_empresa_atual')
  paint(false);toast('Atualizado')
 }
 // Ações que saem da tela atual: antes delas, pergunta sobre o que não foi salvo.
-const exits=['go','agendaTool','kind','close','refresh','spaces','switcher','open','request','follow','news','queue','queueTab','review','adminCompany','toPersonal','toPanel','step1','step2','theme']
+const exits=['go','agendaTool','kind','close','refresh','spaces','switcher','open','request','follow','news','queue','queueTab','siteReview','review','adminCompany','toPersonal','toPanel','step1','step2','theme']
 async function handle(a,id){
  if(dirty&&(exits.includes(a)||a==='more'&&(!wide.matches||isTeam()))&&!(state.page==='pedido'&&['step1','step2'].includes(a)))return leave(()=>act(a,id))
  return act(a,id)
 }
 async function act(a,id){
  switch(a){
- case 'go':return go(id)
+ case 'go':return id==='site'?openSite():go(id)
  case 'close':return settled()
  case 'restart':return start()
  case 'refresh':return refresh()
@@ -1146,6 +5192,18 @@ async function act(a,id){
  case 'queue':return openQueue()
  case 'queueTab':return openQueue(id)
  case 'moreQueue':return moreQueue()
+ case 'siteReview':siteCaso=byId(fila.itens,id);settled();show('siteReview',{id});return fillPhotos(siteCaso.pedido?.fotos)
+ case 'siteApprove':if(await ask('Aprovar o site de '+siteCaso.nome+'?','Ele fica público em '+siteCaso.endereco+siteHost+', e o titular recebe um aviso.'+(siteCaso.primeira?' O endereço já está cadastrado no Netlify?':''),[['yes',siteCaso.primeira?'Já cadastrei, aprovar':'Aprovar'],['no','Voltar','alt']])!=='yes')return;return siteDecision('site_empresa_admin_aprovar',{p_pedido_em:siteCaso.pedido_em},'Site aprovado')
+ case 'siteRefuse':return popup('Recusar o site',area('O que precisa mudar?','motivo','','required minlength="3" maxlength="300"')+hint('O titular lê este texto.'),d=>siteDecision('site_empresa_admin_recusar',{p_motivo:d.motivo},'Site recusado'),'Recusar site')
+ case 'siteBlock':return popup('Tirar do ar e bloquear',note('A página deixa de abrir, e o titular não consegue publicar até você liberar.')+area('Motivo','motivo','','required minlength="3" maxlength="300"')+hint('O titular lê este texto.'),d=>siteDecision('site_empresa_admin_bloquear',{p_motivo:d.motivo},'Site bloqueado'),'Bloquear site')
+ case 'siteFree':return confirmAction('Liberar o site','Se ele estava ligado, volta ao ar agora. O titular recebe um aviso.',()=>siteDecision('site_empresa_admin_bloquear',{p_motivo:null},'Site liberado'),'Liberar site')
+ case 'sitePublish':return sitePublish()
+ case 'siteOff':return siteOff()
+ case 'siteAdd':return siteForm.add()
+ case 'siteDrop':return siteForm.drop(Number(id))
+ case 'sitePhotoDrop':return siteForm.photoDrop(Number(id))
+ case 'siteField':{const x=site.faltas.find(f=>f.campo===id);return void(fieldError(id,x.texto)||toast(x.texto))}
+ case 'siteCopy':{const url=siteUrl(site.endereco);try{await navigator.clipboard.writeText(url);toast('Endereço copiado')}catch{toast(url)}return}
  case 'review':caso=byId(fila.itens,id);settled();return show('review',{id})
  case 'adminCompany':return openAdminCompany(id)
  case 'adjust':{const d=caso.dados;return popup('Corrigir dados',note('A correção fica registrada no histórico.')+field('Nome da empresa','nome',d.nome,'text','required maxlength="64"')+field('Cidade ou região','cidade',d.cidade,'text','required maxlength="70"')+area('O que faz','descricao',d.descricao)+field('Contato profissional','contato_analise',d.contato_analise,'text','required maxlength="110"')+field('Canal público','contato_publico',d.contato_publico,'text','maxlength="110"'),async v=>{caso={...caso,...await rpc('empresa_solicitacao_ajustar',{p_solicitacao_id:caso.id,p_dados:v,p_versao:caso.versao})};settled();paint(false);toast('Dados corrigidos')},'Salvar correção')}

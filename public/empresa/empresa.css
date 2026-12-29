@@ -101,5 +101,13 @@ details.setup{padding-block:6px}
 .top .wrap{position:relative}.more-menu{position:absolute;z-index:9;top:100%;left:28px;right:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:8px;max-height:70vh;overflow:auto;padding:12px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:0 0 16px 16px;box-shadow:0 14px 40px #0c261b33}
 .more-menu .card{border:0;padding:8px}.more-menu h2{font-size:.84rem;letter-spacing:0;color:var(--sub);margin-bottom:6px}.more-menu .stack{gap:2px}.more-menu .listbtn{border-color:transparent;padding:9px 10px}.more-menu .listbtn>svg{display:none}
 .line.tool{flex-wrap:nowrap}.line.tool>div:first-child{flex:1 1 0}.line.tool .tag{flex:none}h3.eyebrow{margin:18px 0 0}.check .hint{margin-top:2px}
+/* Site da empresa: a prévia usa as cores da página pública, iguais no tema claro e no escuro. */
+.c-verde{--p:#1f5c40;--f:#eef4ef}.c-azul{--p:#1c4f86;--f:#edf3f9}.c-vinho{--p:#7d2340;--f:#f9eef1}.c-terra{--p:#7d4318;--f:#f8f1ea}.c-roxo{--p:#553387;--f:#f3effa}.c-grafite{--p:#33404a;--f:#f0f2f4}
+.site-face{background:#fff;color:#1d2321;border:1px solid var(--line);border-top:5px solid var(--p);border-radius:14px;padding:16px;overflow-wrap:anywhere}.site-face :is(p,small){color:#3c4642}.site-face p{margin-top:8px}.site-face h3{color:var(--p);margin-top:18px}
+.site-top{background:var(--f);border-radius:10px;padding:14px}.site-top strong{font-size:1.2rem}.site-top small{display:block}
+.swatch{width:22px;height:22px;border-radius:50%;background:var(--p);border:1px solid var(--line);flex:none}
+.site-item{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;min-width:0}.site-item .ghost{justify-self:start}
+.site-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px;margin-bottom:12px}.site-item img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:var(--soft)}
+.site-acts .bad{margin-top:0}.site-gap{margin-top:12px}
 .plain{margin:0;padding-left:20px}.plain li{margin-bottom:7px}
 dialog .grid:has(.plain){grid-template-columns:minmax(0,1fr)}
