@@ -50,6 +50,13 @@ const uid=()=>crypto.randomUUID()
 const plans={empresa:['Empresa',59000,'1 unidade','300 clientes','8 pessoas na equipe'],max:['Empresa Max',159000,'5 unidades','1.500 clientes','30 pessoas na equipe']}
 const has=m=>!!c?.modules?.includes(m)
 const modules=['Turmas','Chamada','Reservas','Orçamentos','Ordens de serviço','Entregas','Pedidos','Projetos','Inscrições']
+// Ferramentas extras por grupo, com a frase que o titular e a administração leem.
+const toolGroups=[
+ ['Agenda',[['Reservas','O cliente marca e troca horários sozinho'],['Turmas','Horários com mais de uma vaga e fila de espera'],['Chamada','Registro de quem veio e de quem faltou']]],
+ ['Vendas',[['Orçamentos','O cliente aprova ou recusa o valor pelo app'],['Pedidos','Acompanhe cada pedido do cliente por etapa'],['Inscrições','Controle inscrições em cursos e eventos']]],
+ ['Operação',[['Ordens de serviço','Acompanhe serviços em andamento'],['Entregas','Acompanhe o que falta entregar'],['Projetos','Acompanhe trabalhos maiores por cliente']]]]
+// Estas três moram na Agenda: o atalho abre a lista já filtrada.
+const agendaTools={Reservas:['Com reservas','Horários que já têm clientes'],Turmas:['Turmas','Horários com mais de uma vaga'],Chamada:['Sem chamada','Horários que faltam registrar']}
 const labels={draft:'Rascunho',pending:'Em análise',changes_requested:'Precisa de ajustes',approved:'Aprovado',rejected:'Não aprovado',withdrawn:'Retirado',expired:'Expirado'}
 const situations={approved:'Aprovada, falta ativar',active:'Ativa',paused:'Pausada',suspended:'Suspensa',closed:'Encerrada'}
 const roles={titular:'Titular',equipe:'Equipe',cliente:'Cliente',convite:'Convite'}
@@ -76,6 +83,7 @@ const hero=(label,t,body,a)=>'<section class="hero">'+art+'<span class="eyebrow"
 const stack=x=>'<div class="stack">'+x+'</div>', grid=(x,cls='grid')=>'<div class="'+cls+'">'+x+'</div>'
 const action=(s,a,id)=>b(s,a,id,'alt')
 const link=(t,a,id='',sub='',cl='')=>'<button class="listbtn '+cl+'" data-a="'+a+'" data-id="'+h(id)+'"><span>'+h(t)+(sub?'<small>'+h(sub)+'</small>':'')+'</span>'+icon('arrow')+'</button>'
+const grupo=(t,items,cl='')=>items.filter(Boolean).length?'<div class="grupo '+cl+'">'+card(stack(items.filter(Boolean).join('')),t)+'</div>':''
 const avatar=v=>v?.logo?'<img class="avatar" alt="" src="'+h(v.logo)+'">':'<span class="avatar">'+h((v?.name||'A').replace('@','').slice(0,2).toUpperCase())+'</span>'
 const byId=(list,id)=>list?.find(x=>x.id===id)
 const pref=(k,v)=>{try{if(v!==undefined)localStorage.setItem('altiplano:ui:'+k,v);return localStorage.getItem('altiplano:ui:'+k)}catch{return null}}
@@ -327,6 +335,27 @@ async function change(name,args,dest=null,success='Alterações salvas'){
 const formPopup=(t,fields,op,caption,extra={},dest=null)=>popup(t,fields,d=>update(op,{...d,...extra},dest),caption)
 const confirmAction=(t,body,action,caption)=>popup(t,note(body),action,caption)
 const navItem=(t,a,i,wide=false)=>'<button data-a="go" data-id="'+a+'" class="'+(state.page===a?'active ':'')+(wide?'wide':'')+'" '+(state.page===a?'aria-current="page"':'')+'>'+icon(i)+h(t)+'</button>'
+// No computador, "Mais" abre uma lista no próprio menu. No celular, é uma tela.
+const wide=matchMedia('(min-width:781px)')
+const moreItem=()=>navItem('Mais','more','more').replace('data-a="go"','data-a="more" id="moreButton"'+(wide.matches?' aria-haspopup="menu" aria-expanded="false"':''))
+wide.onchange=()=>{closeMore();const x=$('moreButton');if(x)wide.matches?(x.setAttribute('aria-haspopup','menu'),x.setAttribute('aria-expanded','false')):(x.removeAttribute('aria-haspopup'),x.removeAttribute('aria-expanded'))}
+function closeMore(focus){
+ const menu=$('moreMenu')
+ if(!menu||menu.hidden)return
+ if(focus)$('moreButton').focus()
+ menu.hidden=true;menu.replaceChildren();$('moreButton').setAttribute('aria-expanded','false')
+}
+function openMore(){
+ const menu=$('moreMenu')
+ if(!menu.hidden)return closeMore(true)
+ draw(menu,moreGroups())
+ // na lista, os grupos e atalhos são lidos como partes de um menu
+ menu.querySelectorAll('.card').forEach(x=>{const t=x.querySelector('h2');x.setAttribute('role','group');x.setAttribute('aria-label',t.textContent);t.setAttribute('role','presentation')})
+ menu.querySelectorAll('button').forEach(x=>{x.setAttribute('role','menuitem');x.tabIndex=-1})
+ menu.hidden=false;$('moreButton').setAttribute('aria-expanded','true')
+ moreItems()[0].focus()
+}
+const moreItems=()=>[...$('moreMenu').querySelectorAll('button')].filter(x=>x.offsetParent)
 function toPersonal(){
  remember()
  const last=stored('altiplano:pessoal'),hash=/^#\/[\w\-/]*$/.test(last||'')?last:'#/meudia'
@@ -347,16 +376,20 @@ function paint(reset=true){
   Object.assign(state,{page:'home',id:''});shown=JSON.stringify(['home','',c.id]);history.replaceState({page:'home',id:'',company:c.id,step:state.step},'')
   setTimeout(()=>toast('A ferramenta '+tool+' está desligada nesta empresa'))
  }
+ const wanted=Object.keys(agendaTools).find(m=>agendaTools[m][0]===state.filter)
+ if(state.page==='agenda'&&c?.events&&!isClient()&&wanted&&!has(wanted)){
+  state.filter='';setTimeout(()=>toast('A ferramenta '+wanted+' está desligada nesta empresa'))
+ }
  const live=!!c?.events
  const pages={spaces:spaceView,pedido:requestView,acompanhar:followView,news:newsView,queue:queueView,review:reviewView,adminCompany:adminCompanyView,home,agenda,clients,detail,tickets,thread,team:teamView,tasks:taskView,notices,orders,more,reports,config,identity,units:unitsView,plan:planView,help:helpView,helpThread,myAgenda,myTasks}
  let nav=''
  if(live&&isTeam())nav=navItem('Início','home','home')+navItem('Agenda','myAgenda','date')+navItem('Tarefas','myTasks','check')+navItem('Suporte','help','chat')+navItem('Mais','more','more')
- else if(live)nav=navItem('Início','home','home')+navItem('Agenda','agenda','date')+(isClient()?navItem('Atendimento','tickets','chat'):navItem('Clientes','clients','people')+navItem('Atendimento','tickets','chat',true)+navItem('Relatórios','reports','chart',true))+navItem('Mais','more','more')
+ else if(live)nav=navItem('Início','home','home')+navItem('Agenda','agenda','date')+(isClient()?navItem('Atendimento','tickets','chat'):navItem('Clientes','clients','people')+navItem('Atendimento','tickets','chat')+navItem('Relatórios','reports','chart',true))+moreItem()
  const who=c?{name:c.name,logo:c.logo,sub:isTeam()&&c.member||roles[c.role]}:{name:'@'+me.name,sub:platform.includes(state.page)?'Administração':'Meus espaços'}
  document.body.classList.toggle('na-empresa',!!c)
  document.title=(c?c.name+' · ':'')+'Empresa · Altiplano'
  formSave=null;dirty=false
- draw(root,'<header class="top"><div class="wrap"><div class="head">'+brand()+'<div class="tools"><button class="ghost" aria-label="Atualizar" data-a="refresh">'+icon('refresh')+'</button><button class="ghost" aria-label="Alternar tema" data-a="theme">'+icon('moon')+'</button><button class="identity" data-a="switcher" aria-haspopup="dialog" aria-label="'+h(who.name+', '+who.sub+'. Trocar de espaço')+'">'+avatar(who)+'<span>'+h(who.name)+'<small>'+h(who.sub)+' · Trocar</small></span>'+icon('switch')+'</button></div></div><nav aria-label="Navegação empresarial" class="nav">'+nav+'</nav></div></header><main tabindex="-1" class="wrap" id="main"><div id="pageError" class="error" role="alert"></div>'+(pages[state.page]||home)()+'</main>')
+ draw(root,'<header class="top"><div class="wrap"><div class="head">'+brand()+'<div class="tools"><button class="ghost" aria-label="Atualizar" data-a="refresh">'+icon('refresh')+'</button><button class="ghost" aria-label="Alternar tema" data-a="theme">'+icon('moon')+'</button><button class="identity" data-a="switcher" aria-haspopup="dialog" aria-label="'+h(who.name+', '+who.sub+'. Trocar de espaço')+'">'+avatar(who)+'<span>'+h(who.name)+'<small>'+h(who.sub)+' · Trocar</small></span>'+icon('switch')+'</button></div></div><nav aria-label="Navegação empresarial" class="nav">'+nav+'</nav><div id="moreMenu" class="more-menu" role="menu" aria-label="Mais" hidden></div></div></header><main tabindex="-1" class="wrap" id="main"><div id="pageError" class="error" role="alert"></div>'+(pages[state.page]||home)()+'</main>')
  const f=$('pageForm')
  if(f)pageForms[f.dataset.form](f)
  if(c)remember()
@@ -473,7 +506,7 @@ function queueView(){
   :row(v.dados.nome,'@'+v.usuario+' · '+v.dados.cidade+' · '+v.protocolo+' · '+when(v.enviada_em),action('Analisar','review',v.id))).join('')
  return title('Pedidos e empresas','Só a administração do Altiplano vê esta tela.',action('Voltar ao app','toPanel'))+'<div class="tabs">'+tabs.map(([v,l])=>'<button type="button" data-a="queueTab" data-id="'+v+'" class="'+(state.tab===v?'':'alt')+'" aria-pressed="'+(state.tab===v)+'">'+l+'</button>').join('')+'</div><div class="space"></div>'+card((list||empty(swap?'Nenhuma troca para aprovar.':all?'Nenhuma empresa ainda.':'Nenhum pedido aqui.'))+(fila.itens.length<fila.total?action('Mostrar mais','moreQueue'):''))
 }
-const toolChecks=list=>'<fieldset><legend>Ferramentas extras</legend>'+hint('Clientes, Agenda e Atendimento já vêm em todas. Sem Reservas, o cliente não marca sozinho. Sem Turmas, cada horário tem uma vaga.')+'<div class="checks">'+modules.map(m=>check(m,'modulos',list.includes(m),m)).join('')+'</div></fieldset>'
+const toolChecks=list=>'<fieldset><legend>Ferramentas extras</legend>'+hint('Clientes, Agenda e Atendimento já vêm em todas. Ferramentas desligadas não aparecem no menu. Sem Reservas, o cliente não marca sozinho. Sem Turmas, cada horário tem uma vaga.')+toolGroups.map(([t,tools])=>'<h3 class="eyebrow">'+h(t)+'</h3>'+tools.map(([m,text])=>'<label class="check"><input type="checkbox" name="modulos" value="'+h(m)+'" '+(list.includes(m)?'checked':'')+'><span>'+h(m)+hint(text)+'</span></label>').join('')).join('')+'</fieldset>'
 const planSelect=v=>select('Plano','plano',Object.entries(plans).map(([k,p])=>[k,p[0]+' · '+money(p[1])]),v)
 function reviewView(){
  const s=caso,d=s.dados,mine=s.usuario===me.name,open=s.status==='pending'
@@ -659,12 +692,24 @@ function unitForm(id){
 function planView(){
  return title('Plano',plans[c.plan][0]+(c.pilot?' · piloto gratuito':''),action('Voltar','go','config'))+stack(note(charging()?'A mudança de plano passa pela assinatura. Fale com o suporte.':'No piloto, trocar de plano não gera cobrança.')+prices(id=>c.plan===id?tag('Plano atual'):charging()?'':b('Mudar para '+plans[id][0],'changePlan',id)))
 }
+const kindLink=m=>link(m,'kind',m,c.orders.filter(o=>current(o)&&o.kind===m&&o.stage!=='Concluído').length+' em aberto')
+const noticesLink=()=>link('Avisos','go','notices',unread().length+(unread().length===1?' novo':' novos'))
+const tasksLink=()=>link('Tarefas','go','tasks',c.tasks.filter(t=>current(t)&&t.state!=='Concluída').length+' em aberto')
+const toolLink=m=>link(m,'agendaTool',m,agendaTools[m][1])
 function extraLinks(){
- return '<div class="shortcuts">'+(isClient()?'':link('Tarefas','go','tasks',c.tasks.filter(t=>current(t)&&t.state!=='Concluída').length+' em aberto'))+kinds().map(m=>link(m,'kind',m,c.orders.filter(o=>current(o)&&o.kind===m&&o.stage!=='Concluído').length+' em aberto')).join('')+(c.modules.includes('Turmas')?link('Turmas','go','agenda','Horários e reservas'):'')+link('Avisos','go','notices',unread().length+(unread().length===1?' novo':' novos'))+'</div>'
+ return '<div class="shortcuts">'+(isClient()?'':tasksLink())+kinds().map(kindLink).join('')+(has('Turmas')?isClient()?link('Turmas','go','agenda','Horários e reservas'):toolLink('Turmas'):'')+noticesLink()+'</div>'
+}
+// O que já está no menu principal não se repete aqui.
+function moreGroups(){
+ const account=grupo('Conta',[link('Configurações','go','config'),link('Trocar de espaço','switcher')])
+ if(isClient())return grupo('Comunicados',[noticesLink()])+grupo('Seus registros',kinds().map(kindLink))+account
+ const tools=Object.fromEntries(toolGroups.map(([t,list])=>[t,list.map(x=>x[0]).filter(has)]))
+ return grupo('Agenda',tools.Agenda.map(toolLink))+grupo('Clientes',[noticesLink()])+grupo('Vendas',tools.Vendas.map(kindLink))+grupo('Operação',tools['Operação'].map(kindLink))
+  +grupo('Equipe',[link('Equipe','go','team'),tasksLink(),link('Suporte da equipe','go','help',openHelp().length+' em aberto')])+grupo('Análise',[link('Relatórios','go','reports','Resultados do mês')],'no-menu')+account
 }
 function more(){
  if(isTeam())return title('Mais',c.name)+card(stack(link('Meus espaços','spaces','','Convites, reservas e avisos da sua conta')+link('Trocar de espaço','switcher','','Pessoal e outras empresas')))
- return title('Mais',c.name)+grid(stack((isClient()?'':link('Atendimento','go','tickets','Conversas com os clientes','no-menu')+link('Equipe','go','team')+link('Suporte da equipe','go','help',openHelp().length+' em aberto')+link('Relatórios','go','reports','','no-menu'))+link('Configurações','go','config')+link('Trocar de espaço','switcher'))+extraLinks())
+ return title('Mais',c.name)+'<div class="grupos">'+moreGroups()+'</div>'
 }
 const normalize=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
 function lookup(label){return '<label>'+label+'<input id="lookup" type="search" placeholder="Pesquisar…" value="'+h(state.search)+'"></label>'}
@@ -719,8 +764,8 @@ function eventRow(e){return row(e.title,when(e.start)+' · '+e.room+' · '+unitN
 function agenda(){
  const [d,from,to]=period()
  const due=isClient()?[]:openCases().filter(t=>t.due&&within(t.due,from,to))
- const list=events().filter(x=>within(x.start,from,to)&&(!state.filter||state.filter==='Minhas reservas'&&x.bookings.length||state.filter==='Disponíveis'&&used(x)<x.capacity&&!x.cancelled||state.filter==='Na fila'&&waiting(x)||state.filter==='Cancelados'&&x.cancelled||state.filter==='Sem responsável'&&!x.responsible&&!x.cancelled))
- return title('Agenda',monthName(d)+' · Horários locais',isClient()?'':b('Adicionar compromisso','schedule','','','plus'))+paused()+unitBar()+card(calendarBar(filterField('Mostrar',[...(isClient()?['Minhas reservas']:['Sem responsável']),'Disponíveis','Na fila','Cancelados']))+(list.map(eventRow).join('')||empty('Sem horários neste período.',isClient()?action('Ver o mês','span','month'):action('Criar horário','schedule'))))+(due.length?'<div class="space">'+card(due.map(caseRow).join(''),'Retornos prometidos')+'</div>':'')
+ const list=events().filter(x=>within(x.start,from,to)&&(!state.filter||state.filter==='Minhas reservas'&&x.bookings.length||state.filter==='Disponíveis'&&used(x)<x.capacity&&!x.cancelled||state.filter==='Na fila'&&waiting(x)||state.filter==='Cancelados'&&x.cancelled||state.filter==='Sem responsável'&&!x.responsible&&!x.cancelled||state.filter==='Com reservas'&&used(x)>0&&!x.cancelled||state.filter==='Turmas'&&x.capacity>1||state.filter==='Sem chamada'&&x.start<=now()&&!x.cancelled&&x.bookings.some(q=>q.status!=='fila'&&!q.mark)))
+ return title('Agenda',monthName(d)+' · Horários locais',isClient()?'':b('Adicionar compromisso','schedule','','','plus'))+paused()+unitBar()+card(calendarBar(filterField('Mostrar',[...(isClient()?['Minhas reservas']:['Sem responsável',...Object.keys(agendaTools).filter(has).map(m=>agendaTools[m][0])]),'Disponíveis','Na fila','Cancelados']))+(list.map(eventRow).join('')||empty('Sem horários neste período.',isClient()?action('Ver o mês','span','month'):action('Criar horário','schedule'))))+(due.length?'<div class="space">'+card(due.map(caseRow).join(''),'Retornos prometidos')+'</div>':'')
 }
 function schedule(id){
  const e=byId(c.events,id)
@@ -828,12 +873,16 @@ function download(file){
 
 
 /* ---------- configurações ---------- */
+const toolRow=([name,text])=>'<div class="line tool"><div><h3>'+h(name)+'</h3><small>'+h(text)+'</small></div>'+tag(has(name)?'Ligada':'Desligada',!has(name))+'</div>'
 function config(){
- const general=card(row('Aparência','Claro ou escuro',action('Alternar tema','theme'))+link('Meus espaços','spaces')+'<div class="row space">'+support+'</div>','Geral')
- if(!owner())return title('Configurações',c.name)+grid(general+card((c.units||[]).map(u=>row(u.name,[u.address,hoursText(u.hours)].filter(Boolean).join('\n'))).join(''),'Onde fica'))
+ const look=card(row('Tema','Claro ou escuro',action('Alternar tema','theme')),'Aparência')
+ const account=card(link('Meus espaços','spaces')+'<div class="row space">'+support+'</div>','Conta e ajuda')
+ if(!owner())return title('Configurações',c.name)+grid(stack(look+account)+card((c.units||[]).map(u=>row(u.name,[u.address,hoursText(u.hours)].filter(Boolean).join('\n'))).join(''),'Onde fica'))
  const state2=c.status==='paused'?row('Empresa pausada','Motivo: '+(emp.motivo_pausa||'não informado'),b('Reativar','unpause')):c.status==='active'?row('Pausar','Os clientes não fazem reservas novas. Nada é apagado.',action('Pausar empresa','pause')):''
- return title('Configurações',c.name)+grid(stack(card(stack(link('Identidade','go','identity','Nome, logotipo e canal público')+link('Unidades','go','units',c.units.length===1?c.units[0].name:c.units.length+' unidades')+link('Equipe','go','team',(1+c.team.filter(m=>m.active).length)+' com o titular')+link('Plano','go','plan',plans[c.plan][0]+(c.pilot?' · piloto gratuito':''))),'Empresa')+card(state2+'<div class="row space">'+away('Passar para outra pessoa','titular/transferir')+away('Encerrar empresa','titular/encerrar','bad')+'</div>','Funcionamento e titularidade'))
-  +stack(card(note(['Clientes','Agenda','Atendimento',...c.modules].join(' · '))+'<div class="space"></div>'+(c.changeRequest?note('Pedido em análise: '+c.changeRequest.text):action('Pedir outra ferramenta','tools')),'Ferramentas')+general))
+ const tools=card('<p>Agenda, Clientes e Atendimento já vêm em todas as empresas. Ferramentas desligadas não aparecem no menu.</p>'+toolGroups.map(([t,list])=>'<h3 class="eyebrow">'+h(t)+'</h3>'+list.map(toolRow).join('')).join('')+'<div class="space">'+(c.changeRequest?note('Pedido em análise: '+c.changeRequest.text):action('Pedir ferramenta','tools')+hint('A administração do Altiplano liga e desliga as ferramentas.'))+'</div>','Ferramentas')
+ return title('Configurações',c.name)+grid(stack(grupo('Empresa',[link('Identidade','go','identity','Nome, logotipo e canal público'),link('Unidades','go','units',c.units.length===1?c.units[0].name:c.units.length+' unidades'),link('Plano','go','plan',plans[c.plan][0]+(c.pilot?' · piloto gratuito':''))])
+   +grupo('Equipe',[link('Equipe e acesso','go','team',(1+c.team.filter(m=>m.active).length)+' com o titular')])+look+account)
+  +stack(tools+card(state2+'<div class="row space">'+away('Passar para outra pessoa','titular/transferir')+away('Encerrar empresa','titular/encerrar','bad')+'</div>','Funcionamento e titularidade')))
 }
 async function logo(file){
  if(file.size>5*1024*1024||!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error('Use PNG, JPG ou WebP de até 5 MB.')
@@ -854,9 +903,9 @@ async function refresh(){
  paint(false);toast('Atualizado')
 }
 // Ações que saem da tela atual: antes delas, pergunta sobre o que não foi salvo.
-const exits=['go','close','refresh','spaces','switcher','open','request','follow','news','queue','queueTab','review','adminCompany','toPersonal','toPanel','step1','step2','theme']
+const exits=['go','agendaTool','kind','close','refresh','spaces','switcher','open','request','follow','news','queue','queueTab','review','adminCompany','toPersonal','toPanel','step1','step2','theme']
 async function handle(a,id){
- if(dirty&&exits.includes(a)&&!(state.page==='pedido'&&['step1','step2'].includes(a)))return leave(()=>act(a,id))
+ if(dirty&&(exits.includes(a)||a==='more'&&(!wide.matches||isTeam()))&&!(state.page==='pedido'&&['step1','step2'].includes(a)))return leave(()=>act(a,id))
  return act(a,id)
 }
 async function act(a,id){
@@ -893,7 +942,7 @@ async function act(a,id){
  case 'changePlan':return confirmAction('Mudar para '+plans[id][0],'O preço de referência passa a '+money(plans[id][1])+' por mês. No piloto, nada é cobrado.',()=>change('empresa_mudar_plano',{p_plano:id},'plan','Plano alterado'),'Mudar plano')
  case 'pause':return popup('Pausar empresa',note('Os clientes não conseguem fazer nem trocar reservas. As reservas existentes, os dados e a equipe continuam.')+area('Motivo','motivo','','required minlength="3" maxlength="300"'),d=>change('empresa_pausar',{p_motivo:d.motivo},null,'Empresa pausada'),'Pausar empresa')
  case 'unpause':return confirmAction('Reativar empresa','Os clientes voltam a fazer reservas.',()=>change('empresa_reativar',{},null,'Empresa reativada'),'Reativar empresa')
- case 'tools':return popup('Pedir outra ferramenta',area('O que você precisa fazer?','texto','','required minlength="5" maxlength="800"'),d=>change('empresa_pedir_ferramentas',{p_texto:d.texto},null,'Pedido enviado'),'Enviar pedido')
+ case 'tools':return popup('Pedir ferramenta',area('O que você precisa fazer?','texto','','required minlength="5" maxlength="800"'),d=>change('empresa_pedir_ferramentas',{p_texto:d.texto},null,'Pedido enviado'),'Enviar pedido')
  case 'unit':return unitForm(id)
  case 'unitRemove':return confirmAction('Remover '+byId(c.units,id).name,'O histórico da unidade é mantido.',()=>change('empresa_unidade_remover',{p_id:id},null,'Unidade removida'),'Remover unidade')
  case 'copyHours':{const f=modal.querySelector('form').elements;for(let i=2;i<6;i++)for(const k of 'abcd')f['h'+i+k].value=f['h1'+k].value;dirty=true;return}
@@ -936,6 +985,8 @@ async function act(a,id){
  case 'retireNotice':return confirmAction('Retirar aviso','O comunicado deixa de aparecer para os clientes.',()=>update('noticeEdit',{id,cancel:true}),'Retirar aviso')
  case 'read':return update('read',{id})
  case 'solo':return update('solo',{solo:id==='1'})
+ case 'more':return wide.matches&&!isTeam()?openMore():go('more')
+ case 'agendaTool':return go('agenda','',{filter:agendaTools[id][0],span:'month',date:today()})
  case 'kind':return go('orders',id)
  case 'order':return makeOrder(id)
  case 'linkedOrder':return makeOrder('',byId(c.tickets,id))
@@ -951,9 +1002,19 @@ async function act(a,id){
 
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-a]')
+ if(el?.dataset.a!=='more'&&!(e.target.closest('#moreMenu')&&!el))closeMore(!!el?.closest('#moreMenu'))
  if(!el)return
  e.preventDefault()
  run(()=>handle(el.dataset.a,el.dataset.id||''))
+})
+document.addEventListener('keydown',e=>{
+ const menu=$('moreMenu')
+ if(!menu||menu.hidden||modal.open)return
+ if(e.key==='Escape'){e.preventDefault();return closeMore(true)}
+ if(e.key==='Tab')return closeMore(true)
+ const list=moreItems(),i=list.indexOf(document.activeElement),to={ArrowDown:i+1,ArrowUp:i<0?-1:i-1,Home:0,End:-1}[e.key]
+ if(to===undefined)return
+ e.preventDefault();list.at(to%list.length).focus()
 })
 document.addEventListener('input',e=>{
  if(e.target.getAttribute('aria-invalid')){e.target.removeAttribute('aria-invalid');e.target.closest('fieldset,label')?.querySelector('.field-error')?.remove()}
