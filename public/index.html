@@ -20,7 +20,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Altiplano</title>
-<meta name="description" content="A rede social da disciplina no Brasil. Check-in diário de Estudo, Shape e Rotina, placar dos estados e grupos fechados. 100% gratuito.">
+<meta name="description" content="A rede social da disciplina no Brasil. Check-in diário de Estudo, Shape e Rotina, placar dos estados e grupos fechados. Grátis.">
 <meta name="theme-color" content="#f0ebdd">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -34,7 +34,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://boramaisbrasil.com.br/">
 <meta property="og:title" content="Altiplano">
-<meta property="og:description" content="Faça seu check-in e some pontos para o seu estado. 100% gratuito.">
+<meta property="og:description" content="Faça seu check-in e some pontos para o seu estado. Grátis.">
 <meta property="og:image" content="https://boramaisbrasil.com.br/og.png">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
@@ -485,6 +485,25 @@ dialog.previa{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;
 .letra{position:relative;overflow:hidden}
 .letra .foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
 .trocar-foto{position:relative;flex:none;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}
+.capa-perfil{position:relative;display:block;width:100%;aspect-ratio:3/1;border-radius:14px;overflow:hidden;background:var(--surface-2)}
+.capa-perfil>svg:first-child{display:block;width:100%;height:100%}
+.capa-perfil .pet{position:absolute;right:10px;bottom:0;filter:drop-shadow(0 0 2px rgb(255 255 255/.8))}
+.moldura .letra{background:var(--bg)}
+.moldura{display:inline-grid;flex:none;padding:4px;border-radius:50%}
+.moldura[data-m=moldura-dourada]{background:conic-gradient(#8a6a24,#f0d68a,#a8802e,#f6e3a6,#8a6a24)}
+.moldura[data-m=moldura-folhas]{background:repeating-conic-gradient(#2f6b47 0 14deg,#9cc79f 14deg 20deg)}
+.moldura[data-m=moldura-brasa]{background:conic-gradient(#c2381b,#f39a3b,#8f1f16,#f0b04c,#c2381b)}
+.pet{flex:none;width:64px;height:64px}
+.pet.mini{width:44px;height:44px}
+.cartao-perfil[data-t]{padding:14px;border:2px solid var(--tp);border-radius:20px;background:color-mix(in srgb,var(--tp) 14%,var(--surface))}
+[data-t=tema-oceano]{--tp:#2f78b7}
+[data-t=tema-ipe]{--tp:#d19a1a}
+[data-t=tema-jabuticaba]{--tp:#7a4a9e}
+.selo.apoiador{color:var(--text);border:1px solid currentColor;border-radius:999px;padding:3px 7px}
+.loja{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.loja .cartao{display:grid;gap:8px;align-content:space-between;padding:12px}
+.loja .amostra{display:grid;place-items:center;width:100%;height:96px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.anuncio{border:1px dashed var(--line);border-radius:16px;padding:12px 14px;margin:12px 0}
 .selo-camera{position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--marca);color:var(--bg);border:2px solid var(--bg)}
 .recorte{width:min(288px,100%);height:auto;aspect-ratio:1;border-radius:50%;touch-action:none;cursor:grab;border:1px solid var(--borda)}
 .fala .quem .letra{margin-right:2px}
@@ -544,7 +563,7 @@ input[type=range]{accent-color:var(--marca)}
 </main>
 <nav id="barra" aria-label="Principal" hidden></nav>
 <footer id="rodape">
-  <p>Altiplano: 100% gratuito e sem fins lucrativos nesta fase.</p>
+  <p>Altiplano: grátis nesta fase.</p>
   <nav aria-label="Informações">
     <a href="#/planos">Planos</a>
     <a href="#/termos" data-legal="termos">Termos de Uso</a>
@@ -720,7 +739,7 @@ const PARTES_CONFIG = {
 
   'quem-ve': ['Quem vê o quê', (el) => troca(el,
     blocoConfig('Qualquer pessoa', h('p', { class: 'suave mt-1' }, 'Seu @, estado, check-ins no Mural, patente, selo de Fundador, sequência e Bora!.')),
-    blocoConfig('Quem tem conta no Altiplano', h('p', { class: 'suave mt-1' }, 'A sua bio e os seus totais, no seu perfil. O que você publica no Chat geral, por 24 horas, com o seu @, o seu estado e o total de votos. Quem votou, ninguém vê.' + (window.BMBModulos?.temRanking() ? ' No ranking da semana, o seu @, o seu estado, a sua posição e os seus pontos, nunca o que você fez.' : ''))),
+    blocoConfig('Quem tem conta no Altiplano', h('p', { class: 'suave mt-1' }, 'A sua bio e os seus totais, no seu perfil, com a capa, a moldura, o tema, o pet e os selos que você escolher mostrar. O que você publica no Chat geral, por 24 horas, com o seu @, o seu estado e o total de votos. Quem votou, ninguém vê.' + (window.BMBModulos?.temRanking() ? ' No ranking da semana, o seu @, o seu estado, a sua posição e os seus pontos, nunca o que você fez.' : ''))),
     blocoConfig('Só quem está na conversa', h('p', { class: 'suave mt-1' }, 'Mensagens e fotos. Elas somem em 24 horas.')),
     window.BMBModulos && blocoConfig('O grupo', h('p', { class: 'suave mt-1' }, 'O que você compartilhar com ele, os hábitos que marcar nele e o seu total nos desafios em que entrar.')),
     window.BMBModulos && blocoConfig('Só você', h('p', { class: 'suave mt-1' }, 'Tarefas, agenda, corridas, estudos e treinos que você não compartilhar. O trajeto da corrida fica só no aparelho.')),
@@ -1720,9 +1739,9 @@ async function paginaNoticias(el, catRota) {
     troca(faixa, inteira && d.urgentes.length > 0 && h('section', { class: 'nt-alerta', 'aria-label': 'Urgente' }, d.urgentes.map((i) => h('p', {}, h('strong', {}, 'Urgente'), ' ', abrirFonte(i, i.l, i.s, i.t)))));
     troca(topo, destaque.length > 0 && cartao(destaque[0], true), destaque.length > 1 && h('div', { class: 'nt-destaques' }, destaque.slice(1).map((i) => cartao(i))));
     titulo.textContent = q ? `Busca: ${q}` : cat ? nomes.get(cat) : 'Últimas notícias';
-    troca(lista, d.itens.filter((i) => !ids.has(i.i)).map(itemLista));
+    troca(lista, d.itens.filter((i) => !ids.has(i.i)).map(itemLista)); porAnuncios(lista, 10);
     if (!lista.children.length && !destaque.length) lista.append(h('p', { class: 'suave py-8 text-center' }, q ? 'Nada encontrado com essas palavras.' : 'Nenhuma notícia por enquanto.'));
-    const mais = (r, ultimo) => troca(rodape, r.mais && botao('Carregar mais', async () => { const x = await rpc('get_news', { ...(cat && { p_cat: cat }), ...(q && { p_q: q }), p_before: ultimo }); lista.append(...x.itens.filter((i) => !ids.has(i.i)).map(itemLista)); mais(x, x.itens.at(-1)?.i); }, 'cheio'));
+    const mais = (r, ultimo) => troca(rodape, r.mais && botao('Carregar mais', async () => { const x = await rpc('get_news', { ...(cat && { p_cat: cat }), ...(q && { p_q: q }), p_before: ultimo }); lista.append(...x.itens.filter((i) => !ids.has(i.i)).map(itemLista)); porAnuncios(lista, 10); mais(x, x.itens.at(-1)?.i); }, 'cheio'));
     mais(d, d.itens.at(-1)?.i);
     const fora = d.fontes.filter((f) => f.fora);
     troca(lado, inteira && blocoLado('Notícias de Goiás', d.goias, 'ul'), inteira && blocoLado('Mais lidas', d.lidas, 'ol'),
@@ -2318,7 +2337,7 @@ function desenharTopo() {
   document.body.dataset.fundo = FUNDO_VIVO.includes(tela) && partes().length < 2 ? 'vivo' : 'calmo';
   if (eu && Object.keys(vizinhasDaTela()).length) document.body.dataset.arrasta = ''; else delete document.body.dataset.arrasta;
   desenharBarra(tela);
-  const item = ([id, nome, , n]) => h('a', { href: '#/' + id, 'aria-current': tela === id || (id === 'conversas' && ['conversa', 'convite', 'grupos', 'estagiario'].includes(tela)) || (id === 'perfil' && ['config', 'dono'].includes(tela)) ? 'page' : null },
+  const item = ([id, nome, , n]) => h('a', { href: '#/' + id, 'aria-current': tela === id || (id === 'conversas' && ['conversa', 'convite', 'grupos', 'estagiario'].includes(tela)) || (id === 'perfil' && ['config', 'dono', 'loja'].includes(tela)) ? 'page' : null },
     h('span', null, nome), n > 0 && h('span', { class: 'bolha', 'aria-label': n + ' com novidade' }, n));
   troca(topo, h('div', { class: 'topo-linha' },
     h('a', { class: 'marca', href: '#/' + inicio(), 'aria-label': 'Altiplano. Ir para o início' }, eu ? montanha() : logo()),
@@ -2406,6 +2425,108 @@ async function navegar() {
 }
 const guardar = (k, v) => { try { v == null ? sessionStorage.removeItem('bmb.' + k) : sessionStorage.setItem('bmb.' + k, v); } catch { /* sem armazenamento */ } };
 const lembrar = (k) => { try { return sessionStorage.getItem('bmb.' + k); } catch { return null; } };
+
+/* ---------- anúncios: só o encaixe, desligado ---------- */
+// Não há código do Google aqui. DESENHAR_ANUNCIO fica vazio até a conta ser aprovada, e a chave ads_enabled do banco está desligada:
+// faltando qualquer um dos dois, nada aparece e nada é pedido a terceiros.
+// Só o Mural e as Notícias chamam porAnuncios. Foco, treino, corrida, agenda, Minha Casa e pagamento não chamam.
+const DESENHAR_ANUNCIO = null; // (caixa, personalizado) => {}
+// dentro do app Android (WebView ou app da Play Store) não há anúncio nem preço
+const noAplicativo = () => { if (document.referrer.startsWith('android-app://')) guardar('app', '1'); return /; wv\)/.test(navigator.userAgent) || lembrar('app') === '1'; };
+let anuncios = null; // { de, em, estado }
+async function estadoAnuncios() {
+  if (!DESENHAR_ANUNCIO || !eu || noAplicativo()) return { on: false };
+  if (anuncios?.de === eu.id && Date.now() - anuncios.em < 6e5) return anuncios.estado;
+  const de = eu.id, estado = await rpc('ads_state').catch(() => ({ on: false }));
+  anuncios = { de, em: Date.now(), estado };
+  return estado;
+}
+function encaixeAnuncio(estado, refazer) {
+  const el = h('aside', { class: 'anuncio', 'aria-label': 'Publicidade' }, h('p', { class: 'suave mini' }, 'Publicidade'));
+  if (estado.personalizado !== null) { const c = h('div', {}); el.append(c); DESENHAR_ANUNCIO(c, estado.personalizado); return el; }
+  const escolher = (v) => async () => { anuncios = { de: eu.id, em: Date.now(), estado: await rpc('ads_consent_set', { p_personalized: v }) }; refazer(); };
+  el.append(h('p', { class: 'mt-1' }, 'Podemos usar dados deste aparelho para mostrar anúncios do seu interesse? Se você recusar, os anúncios não são personalizados e nada muda no app.'),
+    h('div', { class: 'grid grid-cols-2 gap-2 mt-3' }, botao('Recusar', escolher(false)), botao('Aceitar', escolher(true))));
+  return el;
+}
+// põe um anúncio a cada n itens que já estão na lista; antes da resposta sobre os dados, só a pergunta, uma vez
+async function porAnuncios(lista, n) {
+  const estado = await estadoAnuncios();
+  if (!estado.on) return;
+  const itens = [...lista.children].filter((x) => !x.classList.contains('anuncio')), refazer = () => { for (const a of lista.querySelectorAll('.anuncio')) a.remove(); return porAnuncios(lista, n); };
+  for (let i = n - 1; i < itens.length; i += n) {
+    if (itens[i].nextElementSibling?.classList.contains('anuncio')) continue;
+    if (estado.personalizado === null && lista.querySelector('.anuncio')) return;
+    itens[i].after(encaixeAnuncio(estado, refazer));
+  }
+}
+
+/* ---------- enfeites do perfil e loja ---------- */
+// Tudo é desenho do próprio site: nenhuma imagem nova para baixar. O nome de cada item é o mesmo do banco.
+const des = (vb, partes) => svg(vb, partes.map(([d, fill, mais]) => ({ d, fill, ...mais })), { preserveAspectRatio: 'xMidYMid slice' });
+const bola = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
+const oval = (x, y, a, b) => `M${x - a} ${y}a${a} ${b} 0 1 0 ${2 * a} 0a${a} ${b} 0 1 0 ${-2 * a} 0z`;
+const CAPAS = {
+  'capa-serra': () => des('0 0 300 100', [['M0 0h300v100H0z', '#dfe9dc'], [bola(232, 30, 13), '#f6f1d9'], ['M0 62l46-30 38 24 52-40 60 44 44-24 60 34v30H0z', '#a9c4ac'], ['M0 78l60-28 54 26 62-32 64 34 60-22v44H0z', '#5e8a6c'], ['M0 92l74-20 70 16 76-22 80 20v14H0z', '#234a37']]),
+  'capa-aurora': () => des('0 0 300 100', [['M0 0h300v100H0z', '#33476f'], ['M0 26q80-14 150 0t150-4v78H0z', '#6d6a94'], ['M0 46q80-12 150 0t150-4v58H0z', '#c3808a'], ['M0 64q80-10 150 0t150-4v40H0z', '#eda36f'], [bola(150, 74, 15), '#ffe3a6'], ['M0 82q76-14 150-2t150-6v26H0z', '#3a2f45']]),
+  'capa-noite': () => des('0 0 300 100', [['M0 0h300v100H0z', '#101c33'], ...[[20, 20], [52, 44], [84, 14], [118, 34], [150, 12], [176, 48], [204, 22], [270, 52], [286, 18], [36, 64], [136, 60]].map(([x, y], i) => [bola(x, y, i % 3 ? 0.9 : 1.6), '#f3f0dc']), [bola(240, 28, 12), '#f3e9c2'], [bola(246, 25, 11), '#101c33'], ['M0 86l58-22 60 18 66-26 62 24 54-14v34H0z', '#1f3350']]),
+};
+const PETS = {
+  'pet-capivara': () => des('0 0 64 64', [[oval(30, 42, 21, 14), '#9a6b43'], ['M16 50h7v9h-7zM36 50h7v9h-7z', '#7d5433'], ['M36 18h15q9 0 9 11v6q0 7-8 7H40q-9 0-9-11 0-13 5-13z', '#ab7a4f'], [bola(38, 18, 4), '#7d5433'], [bola(46, 27, 2), '#2a1c12'], [oval(58, 30, 2.4, 3.4), '#4a3020']]),
+  'pet-tucano': () => des('0 0 64 64', [['M14 56l10-20 9 6-8 18z', '#1d2430'], [oval(27, 34, 13, 18), '#1d2430'], [oval(32, 27, 9, 11), '#fbf6e6'], ['M35 16q22-4 27 10-10 5-27 3z', '#f0932b'], ['M55 19q6 3 7 7l-7 2z', '#2a1c12'], [bola(32, 21, 4), '#3f9bd1'], [bola(32, 21, 2), '#101418'], ['M22 51h3v7h-3zM29 51h3v7h-3z', '#5b87a6']]),
+  'pet-gato': () => des('0 0 64 64', [['M48 54q12-4 9-18', 'none', { stroke: '#5c6470', 'stroke-width': 5, 'stroke-linecap': 'round' }], [oval(32, 46, 16, 14), '#78818e'], ['M16 24l1-16 11 8zM48 24L47 8l-11 8z', '#5c6470'], [oval(32, 25, 17, 14), '#8b95a3'], [oval(25, 24, 2.6, 3.4), '#e9d66b'], [oval(39, 24, 2.6, 3.4), '#e9d66b'], [oval(25, 24, 1, 3), '#1b1e23'], [oval(39, 24, 1, 3), '#1b1e23'], ['M30 30h4l-2 3z', '#d98c8c'], [oval(26, 58, 5, 3), '#8b95a3'], [oval(38, 58, 5, 3), '#8b95a3']]),
+};
+const tem = (o, k) => typeof k === 'string' && Object.hasOwn(o, k); // item novo no banco e ainda sem desenho: não aparece
+const seloApoiador = (nome) => h('span', { class: 'selo apoiador', title: 'Apoia o Altiplano. Não confirma identidade.' }, nome.replace(/^Selo /, ''));
+const visivelNoPerfil = (c) => ({ ...c, pet: c.mostra_pet ? c.pet : null, selos: c.mostra_selos ? c.selos : [] });
+// e = { capa, moldura, pet, tema, selos }; o cartão precisa ter a foto (.letra) e a linha de selos
+function enfeitar(cartao, e) {
+  if (!cartao || !e) return cartao;
+  if (e.tema) { cartao.dataset.t = e.tema; cartao.classList.add('cartao-perfil'); }
+  const foto = cartao.querySelector('.letra'), linha = cartao.querySelector('.selo')?.parentNode;
+  if (e.moldura && foto) { const m = h('span', { class: 'moldura', 'data-m': e.moldura }); foto.replaceWith(m); m.append(foto); }
+  linha?.append(...(e.selos || []).map(seloApoiador));
+  const capa = tem(CAPAS, e.capa) && h('span', { class: 'capa-perfil mb-4' }, CAPAS[e.capa]());
+  if (capa) cartao.prepend(capa);
+  // o pet fica na capa; sem capa, vai para a linha dos selos, para não apertar o nome
+  if (tem(PETS, e.pet)) { const p = PETS[e.pet](); p.setAttribute('class', capa ? 'pet' : 'pet mini'); p.setAttribute('role', 'img'); p.removeAttribute('aria-hidden'); p.setAttribute('aria-label', 'Pet: ' + e.pet.slice(4)); (capa || linha || cartao).append(p); }
+  return cartao;
+}
+const TIPOS_LOJA = [['banner', 'Capas', 'capa'], ['frame', 'Molduras', 'moldura'], ['pet', 'Pets', 'pet'], ['theme', 'Temas', 'tema'], ['badge', 'Selos', 'selos']];
+function amostraItem(i) {
+  if (tem(CAPAS, i.slug)) return h('span', { class: 'capa-perfil' }, CAPAS[i.slug]());
+  if (tem(PETS, i.slug)) { const p = PETS[i.slug](); p.setAttribute('class', 'pet'); return p; }
+  if (i.tipo === 'frame') return h('span', { class: 'moldura', 'data-m': i.slug }, letra(eu.username, 56));
+  if (i.tipo === 'theme') return h('span', { class: 'cartao-perfil p-3', 'data-t': i.slug }, '@' + eu.username);
+  return seloApoiador(i.nome);
+}
+async function paginaLoja(el) {
+  const corpo = h('div', { class: 'grid gap-3' }, h('div', { class: 'esqueleto w-1/2' }));
+  telaConfig(el, 'Personalizar perfil', 'perfil', corpo);
+  let cat, meu, aba = 'banner';
+  try { [cat, meu] = await Promise.all([rpc('store_catalog'), rpc('profile_customization_get')]); } catch (e) { return void troca(corpo, h('p', { class: 'cartao' }, e.dica ? e.message : 'A personalização ainda não está disponível.')); }
+  const app = noAplicativo();
+  const usa = (i) => { const k = TIPOS_LOJA.find(([t]) => t === i.tipo)[2]; return i.tipo === 'badge' ? i.meu : meu[k] === i.slug; };
+  const previa = (extra) => enfeitar(h('div', { class: 'cartao' }, h('div', { class: 'flex items-center gap-3' }, carinha(eu.username, 60), h('div', { class: 'min-w-0 flex-1' }, h('strong', {}, '@' + eu.username), h('div', { class: 'flex flex-wrap items-center gap-2 mt-1' }, fundador(eu.fundador), patente(eu.patente))))), { ...visivelNoPerfil(meu), ...extra });
+  const provar = (i) => janela(i.nome, h('div', { class: 'grid gap-3' }, previa(i.tipo === 'badge' ? { selos: [i.nome] } : { [TIPOS_LOJA.find(([t]) => t === i.tipo)[2]]: i.slug }), h('p', { class: 'suave' }, i.sobre), !i.meu && h('p', { class: 'mini suave' }, 'Só uma prévia. Seu perfil não mudou.')));
+  const chave = (texto, k, arg) => { const c = h('input', { type: 'checkbox', role: 'switch', checked: meu[k] }); c.addEventListener('change', () => { c.disabled = true; rpc('profile_customization_set', { [arg]: c.checked }).then((n) => { meu = n; desenhar(); }, (e) => { c.checked = !c.checked; aviso(e.message, true); }).finally(() => { c.disabled = false; }); }); return h('label', { class: 'linha-config' }, h('span', { class: 'nome' }, texto), c); };
+  function acao(i) {
+    if (i.tipo === 'badge' && i.meu) return h('p', { class: 'mini suave' }, 'Você tem este selo.');
+    if (i.meu) return usa(i) ? botao('Tirar', async () => { meu = await rpc('store_unequip', { p_slot: i.tipo }); desenhar(); }, 'cheio') : botao('Usar', async () => { meu = await rpc('store_equip', { p_item_id: i.id, p_slot: i.tipo }); desenhar(); }, 'verde cheio');
+    // a compra só entra junto com a função de cobrança do servidor; até lá, nem com a chave ligada
+    return h('button', { class: 'btn cheio', type: 'button', disabled: true }, 'Em breve');
+  }
+  function desenhar() {
+    troca(corpo, h('section', { 'aria-label': 'Seu perfil hoje' }, previa()),
+      h('p', { class: 'suave' }, 'Os itens só mudam a aparência do seu perfil. Não dão pontos nem vantagem no ranking.' + (app ? '' : ' As compras ainda não abriram, e os preços podem mudar.')),
+      h('div', { class: 'flex flex-wrap gap-4', role: 'group', 'aria-label': 'Tipo de item' }, TIPOS_LOJA.map(([t, nome]) => h('button', { class: 'ordem', type: 'button', 'aria-pressed': String(t === aba), onclick: () => { aba = t; desenhar(); $('.ordem[aria-pressed=true]', corpo)?.focus(); } }, nome))),
+      h('div', { class: 'loja' }, cat.itens.filter((i) => i.tipo === aba).map((i) => h('section', { class: 'cartao', 'aria-label': i.nome },
+        h('button', { class: 'amostra', type: 'button', 'aria-label': 'Ver ' + i.nome + ' no meu perfil', onclick: () => provar(i) }, amostraItem(i)),
+        h('div', {}, h('strong', { class: 'block' }, i.nome), !i.meu && !app && h('span', { class: 'suave num' }, reais(i.centavos / 100))), acao(i)))),
+      blocoConfig('Quem vê', h('p', { class: 'suave mt-1' }, 'Quem tem conta no Altiplano e abre o seu perfil. Pessoas bloqueadas não veem.'), chave('Mostrar meu pet', 'mostra_pet', 'p_show_pet'), chave('Mostrar meus selos', 'mostra_selos', 'p_show_badges')));
+  }
+  desenhar();
+}
 
 /* ---------- textos legais ---------- */
 function abrirLegal(qual, daRota) {
@@ -2523,7 +2644,7 @@ async function paginaMural(el, aba, sub) {
     const d = await rpc('get_mural', inicio ? {} : { p_before: ultimo });
     acertar(d.agora);
     if (inicio) { pintarRecado(d.recado); em = Date.now(); lista.replaceChildren(); desenharPlacar(placar, juntarMeuPonto(d.placar), d.vira, () => { carregarEu().then(navegar); }); }
-    lista.append(...d.itens.map((i) => itemMural(i, vazio)));
+    lista.append(...d.itens.map((i) => itemMural(i, vazio))); porAnuncios(lista, 8);
     if (d.itens.length) ultimo = d.itens.at(-1).id;
     troca(rodape, d.mais && botao('Carregar mais', () => carregar(false), 'cheio'));
     vazio();
@@ -2591,10 +2712,10 @@ function denunciarPessoa(u) {
 async function abrirPessoa(u) {
   let p;
   try { p = await rpc('get_profile', { p_username: u }); } catch (e) { aviso(e.message, true); return; }
-  const j = janela('@' + p.username, h('div', {}, h('div', { class: 'flex items-center gap-3' }, carinha(p.username, 60), h('div', {}, h('div', {}, UFS[p.uf]), h('div', { class: 'flex flex-wrap items-center gap-2 mt-1' }, fundador(p.fundador), patente(p.patente)))), p.bio && h('p', { class: 'mt-4' }, p.bio),
+  const j = janela('@' + p.username, enfeitar(h('div', { class: 'cartao-perfil' }, h('div', { class: 'flex items-center gap-3' }, carinha(p.username, 60), h('div', {}, h('div', {}, UFS[p.uf]), h('div', { class: 'flex flex-wrap items-center gap-2 mt-1' }, fundador(p.fundador), patente(p.patente)))), p.bio && h('p', { class: 'mt-4' }, p.bio),
     h('div', { class: 'grid grid-cols-3 gap-2 my-5' }, dado(p.sequencia, 'dia seguido', 'dias seguidos'), dado(p.total, 'check-in', 'check-ins'), dado(p.boras, 'Bora! recebido', 'Bora! recebidos')),
     !p.eu && h('div', { class: 'grid gap-2' }, botao('Mandar mensagem', async () => { const c = await rpc('start_direct', { p_username: p.username }); j.fechar(); ir('conversa/' + c.id); }, 'verde'),
-      h('div', { class: 'grid grid-cols-2 gap-2' }, botao('Bloquear', () => { j.fechar(); return bloquear(p.username, () => ir('mural')); }), botao('Denunciar', () => { j.fechar(); denunciarPessoa(p.username); }, 'perigo')))));
+      h('div', { class: 'grid grid-cols-2 gap-2' }, botao('Bloquear', () => { j.fechar(); return bloquear(p.username, () => ir('mural')); }), botao('Denunciar', () => { j.fechar(); denunciarPessoa(p.username); }, 'perigo')))), p.enfeites));
 }
 
 /* ---------- conversas ---------- */
@@ -2894,9 +3015,9 @@ async function paginaPerfil(el) {
   const temConfig = Object.hasOwn(PAGINAS, 'config'); // a tela de Configurações assume tema, senha, bloqueados, sair e excluir
   const claro = () => document.documentElement.dataset.tema === 'claro';
   const tema = h('button', { class: 'btn', type: 'button', onclick: () => { usarTema(claro() ? 'escuro' : 'claro'); tema.textContent = claro() ? 'Usar tema escuro' : 'Usar tema claro'; } }, claro() ? 'Usar tema escuro' : 'Usar tema claro');
-  const bloqueados = h('div', {});
+  const bloqueados = h('div', {}); let meuCartao;
   troca(el, h('div', { class: 'max-w-xl mx-auto grid gap-4' },
-    h('section', { class: 'cartao' }, h('div', { class: 'flex items-start gap-4' }, h('button', { class: 'trocar-foto', type: 'button', 'aria-label': temFoto('p:' + eu.username) ? 'Trocar a foto de perfil' : 'Colocar foto de perfil', onclick: () => trocarFoto(null, null, navegar) }, carinha(eu.username, 72), h('span', { class: 'selo-camera' }, icone('camera', 16))), h('div', { class: 'min-w-0 flex-1' }, h('h1', {}, '@' + eu.username), h('p', { class: 'suave mt-1' }, UFS[eu.uf]), h('div', { class: 'flex flex-wrap items-center gap-2 mt-1' }, fundador(eu.fundador), patente(eu.patente))),
+    meuCartao = h('section', { class: 'cartao' }, h('div', { class: 'flex items-start gap-4' }, h('button', { class: 'trocar-foto', type: 'button', 'aria-label': temFoto('p:' + eu.username) ? 'Trocar a foto de perfil' : 'Colocar foto de perfil', onclick: () => trocarFoto(null, null, navegar) }, carinha(eu.username, 72), h('span', { class: 'selo-camera' }, icone('camera', 16))), h('div', { class: 'min-w-0 flex-1' }, h('h1', {}, '@' + eu.username), h('p', { class: 'suave mt-1' }, UFS[eu.uf]), h('div', { class: 'flex flex-wrap items-center gap-2 mt-1' }, fundador(eu.fundador), patente(eu.patente))),
         temConfig && h('a', { class: 'icone -mt-2 -mr-2', href: '#/config', 'aria-label': 'Configurações' }, icone('config'))),
       eu.em_analise && h('p', { class: 'erro mt-3' }, 'Sua conta está em análise por denúncias. Enquanto isso, seus check-ins não aparecem.'),
       h('p', { class: 'mt-4' + (eu.bio ? '' : ' suave') }, eu.bio || 'Conte em uma frase quem você é e o que está buscando.'),
@@ -2906,7 +3027,9 @@ async function paginaPerfil(el) {
     !temConfig && h('section', { class: 'cartao' }, h('h2', { class: 'mb-3' }, 'Conta'), h('div', { class: 'flex flex-wrap gap-2' }, tema, botao('Trocar senha', () => ir('nova-senha')), botao('Sair', () => sair())), bloqueados),
     !temConfig && h('section', { class: 'cartao' }, h('h2', {}, 'Excluir Minha Conta'), h('p', { class: 'suave mt-1 mb-3' }, `Apaga na hora seu login, perfil, check-ins, mensagens${window.BMBModulos ? ', fotos, tarefas, agenda e registros. O que você compartilhou com um grupo fica nele, sem o seu nome' : ' e fotos'}. Não dá para desfazer.`), h('button', { class: 'btn perigo', type: 'button', onclick: excluirConta }, 'Excluir Minha Conta')),
     // no celular, quem entrou não vê o rodapé: sem a tela de Configurações, os links ficam aqui
-    !temConfig && cel() && h('nav', { class: 'sobre', 'aria-label': 'Informações' }, h('a', { href: '#/termos', 'data-legal': 'termos' }, 'Termos de Uso'), h('a', { href: '#/privacidade', 'data-legal': 'privacidade' }, 'Política de Privacidade'), h('a', { href: 'mailto:contato.boramaisbrasil@gmail.com' }, 'contato.boramaisbrasil@gmail.com'), h('span', {}, 'Altiplano, 100% gratuito e sem fins lucrativos nesta fase.'))));
+    !temConfig && cel() && h('nav', { class: 'sobre', 'aria-label': 'Informações' }, h('a', { href: '#/termos', 'data-legal': 'termos' }, 'Termos de Uso'), h('a', { href: '#/privacidade', 'data-legal': 'privacidade' }, 'Política de Privacidade'), h('a', { href: 'mailto:contato.boramaisbrasil@gmail.com' }, 'contato.boramaisbrasil@gmail.com'), h('span', {}, 'Altiplano: grátis nesta fase.'))));
+  // banco sem a parte da loja: o perfil fica como sempre foi
+  rpc('profile_customization_get').then((c) => { enfeitar(meuCartao, visivelNoPerfil(c)); $('.btn.cheio', meuCartao)?.after(h('a', { class: 'btn cheio mt-2', href: '#/loja' }, 'Personalizar perfil')); }).catch(() => {});
   if (!temConfig) rpc('list_blocks').then((bs) => { if (bs.length) troca(bloqueados, h('h2', { class: 'mt-5 mb-1' }, 'Bloqueados'), bs.map((u) => h('div', { class: 'item flex items-center justify-between' }, '@' + u, botao('Desbloquear', async (b) => { await rpc('unblock_user', { p_username: u }); b.closest('.item').remove(); })))); }).catch(() => {});
 }
 // bio e estado; a tela de Configurações também abre esta janela
@@ -3009,7 +3132,7 @@ function paginaCriar(el) {
     troca(el, quadro('Confirme seu e-mail', null, h('p', {}, 'Mandamos um link para ', h('strong', {}, email.value.trim()), '. Toque nele para ativar a conta.'), h('p', { class: 'suave mt-3 mb-5' }, 'Não chegou? Olhe o spam. Se você já tinha conta com esse e-mail, entre ou recupere a senha.'), h('div', { class: 'grid gap-2' }, reenviar(email.value.trim()), h('a', { class: 'btn', href: '#/entrar' }, 'Já confirmei, entrar'))));
     window.scrollTo(0, 0);
   }); });
-  troca(el, quadro('Criar conta', 'Grátis, sem anúncios. Só para maiores de 18 anos.', f));
+  troca(el, quadro('Criar conta', 'Grátis. Só para maiores de 18 anos.', f));
 }
 function paginaRecuperar(el) {
   const email = h('input', { type: 'email', autocomplete: 'email', required: true, inputmode: 'email', value: sessao?.user.email || '' }), c = campo('E-mail da conta', email), robo = antiRobo(), b = h('button', { class: 'btn verde cheio', type: 'submit' }, 'Enviar link'), f = h('form', { class: 'grid gap-4', novalidate: true }, c, robo.el, b);
@@ -3046,7 +3169,7 @@ function paginaNovaSenha(el) {
   troca(el, quadro('Senha nova', `Conta @${eu.username}`, f));
 }
 
-const PAGINAS = { mural: paginaMural, planos: paginaPlanos, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
+const PAGINAS = { mural: paginaMural, planos: paginaPlanos, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
 
 /* ---------- partida ---------- */
 let CONFIG = {};
