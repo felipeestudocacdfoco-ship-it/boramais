@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#123b2e">
+<meta name="theme-color" content="#0f4a36">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icon.svg">
 <title>Empresa · Altiplano</title>
@@ -11,7 +11,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Pular para o conteúdo</a>
-<div id="root"><main class="wrap"><h1>Altiplano</h1><p role="status">Carregando seus espaços…</p></main></div>
+<div id="root"><main class="wrap"><div class="title"><div><h1>Altiplano</h1><p role="status">Carregando seus espaços…</p></div></div></main></div>
 <dialog id="modal" aria-labelledby="modalTitle"></dialog>
 <dialog id="asker" aria-labelledby="askTitle"></dialog>
 <div id="toaster" role="status"></div>
@@ -32,8 +32,6 @@ const base='https://araabdfbjbwuzpwffgkl.supabase.co', key='sb_publishable_N2FTf
 const $=id=>document.getElementById(id), root=$('root'), modal=$('modal'), asker=$('asker'), today=()=>localDate(new Date())
 const ico={alert:'M12 4 2.5 20h19ZM12 10v4.5M12 17.4v.1',home:'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',date:'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M8 15h2 M14 15h2',people:'M16 21v-2a6 6 0 0 0-12 0v2 M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 4q6 3 0 7m1 3q4 2 3 7',chart:'M4 20V9m7 11V3m7 17v-6',more:'M3 5h18M3 12h18M3 19h18',moon:'M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z',chat:'M4 4h16v13H9l-5 4Z M8 9h8m-8 4h5',switch:'M3 8h17l-4-4M21 16H4l4 4',plus:'M12 4v16M4 12h16',arrow:'M5 12h14m-5-5 5 5-5 5',close:'M6 6l12 12M6 18 18 6',refresh:'M21 4v6h-6M3 20v-6h6m11-4a8 8 0 0 0-15-3m-1 7a8 8 0 0 0 15 3',back:'M20 12H4m6-6-6 6 6 6',check:'M4 12l5 5L20 6'}
 const icon=k=>ico[k]&&'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+ico[k]+'"/></svg>'
-const mark='<svg viewBox="0 0 36 32" width="33" height="30" fill="currentColor" aria-hidden="true"><path d="M0 28 15 3h7L7 28Zm12 0L25 7l11 21h-8l-4-8-5 8z"/></svg>'
-const art='<svg aria-hidden="true" class="art" viewBox="0 0 420 200" preserveAspectRatio="xMaxYMax slice"><circle cx="350" cy="83" r="40" fill="#d3ee92"/><path fill="#316a4f" d="M76 210 240 64l57 43 52-26 78 64v70z"/><path fill="#245941" d="M70 210 233 110l52 23 92-61 69 43v95z"/><path fill="#184731" d="M14 209 150 164l54 6 89-41 65 15 79-29v94Z"/><path fill="none" stroke="#72a18c" d="M164 213q150-33 116-47t36-27"/></svg>'
 function draw(node,markup){
  // Os nomes dos campos são restaurados depois da limpeza do formulário.
  const source=markup.replace(/(<(?:input|select|textarea)\b[^>]*?) name="([A-Za-z0-9_-]+)"/g,'$1 data-field="$2"')
@@ -91,10 +89,11 @@ const abre=/data-a="(thread|event|myEvent|detail|helpThread|adminCompany|review|
 const row=(t,s,act='')=>'<div class="line'+((act.match(/<button/g)||[]).length===1&&abre.test(act)?' abre':'')+'"><div><h3>'+h(t)+'</h3><small>'+h(s)+'</small></div><div class="row">'+act+'</div></div>'
 // Dado em par: o rótulo é pequeno e o valor é o que se lê.
 const dado=(t,s,act='')=>row(t,s,act).replace('class="line','class="line dado')
-const title=(t,s='',act='')=>'<div class="title"><div><h1>'+h(t)+'</h1><p>'+h(s)+'</p></div><div class="row">'+act+'</div></div>'
+// O título fica dentro do topo verde. O quarto argumento são os números do Início, que vêm antes do botão da tela.
+const title=(t,s='',act='',extra='')=>'<div class="title"><div><h1>'+h(t)+'</h1><p>'+h(s)+'</p></div>'+extra+'<div class="row">'+act+'</div></div>'
 const empty=(s,a='')=>'<div class="empty"><p>'+h(s)+'</p>'+a+'</div>'
 const note=t=>'<div class="notice">'+h(t)+'</div>'
-const hero=(label,t,body,a)=>'<section class="hero">'+art+'<span class="eyebrow">'+h(label)+'</span><h2>'+h(t)+'</h2><p>'+h(body)+'</p>'+a+'</section>'
+const hero=(label,t,body,a)=>'<section class="hero"><span class="eyebrow">'+h(label)+'</span><h2>'+h(t)+'</h2><p>'+h(body)+'</p>'+a+'</section>'
 const stack=x=>'<div class="stack">'+x+'</div>', grid=(x,cls='grid')=>'<div class="'+cls+'">'+x+'</div>'
 const action=(s,a,id)=>b(s,a,id,'alt')
 const link=(t,a,id='',sub='',cl='')=>'<button class="listbtn '+cl+'" data-a="'+a+'" data-id="'+h(id)+'"><span>'+h(t)+(sub?'<small>'+h(sub)+'</small>':'')+'</span>'+icon('arrow')+'</button>'
@@ -239,11 +238,11 @@ async function rpc(name,args={}){
  if(e.hint==='LOGIN')login(e.message)
  throw e
 }
-const brand=()=>'<div class="brand">'+mark+'Altiplano <small>Empresa</small></div>'
+const brand=()=>'<div class="brand">Altiplano <small>Empresa</small></div>'
 function login(msg=''){
  forget();document.body.dataset.tela='entrada'
  const enter='<a class="btn" href="/#/empresa">Entrar para solicitar</a>'
- draw(root,'<header class="top"><div class="wrap head">'+brand()+'<div class="row"><a href="/#/mural">Mural</a><a class="btn alt" href="/#/empresa">Entrar</a></div></div></header><main class="wrap" id="main"><div id="pageError" class="error" role="alert">'+h(msg)+'</div><div class="space"></div>'+stack(hero('Altiplano • Empresa','Organize clientes e atendimentos em um só lugar','Use a mesma conta para a sua rotina pessoal e o trabalho. A administração analisa cada pedido.',enter).replace('<h2>','<h1>').replace('</h2>','</h1>')+'<h2>Planos mensais por empresa</h2>'+prices()+note('Solicitar acesso não gera cobrança.')+'<div class="row"><a href="/#/criar">Criar uma conta pessoal</a></div>')+'</main>')
+ draw(root,'<header class="top"><div class="wrap head">'+brand()+'<div class="row"><a href="/#/mural">Mural</a><a class="btn alt" href="/#/empresa">Entrar</a></div></div></header><main class="wrap" id="main"><div id="pageError" class="error" role="alert">'+h(msg)+'</div>'+title('Organize clientes e atendimentos em um só lugar','Use a mesma conta para a sua rotina pessoal e o trabalho. A administração analisa cada pedido.',enter)+stack('<h2>Planos mensais por empresa</h2>'+prices()+note('Solicitar acesso não gera cobrança.')+'<div class="row"><a href="/#/criar">Criar uma conta pessoal</a></div>')+'</main>')
 }
 async function start(){
  if(!window.supabase)return login('Não foi possível carregar o login. Confira a conexão e atualize a página.')
@@ -430,7 +429,7 @@ function paint(reset=true){
  document.body.dataset.papel=c?c.role:'';document.body.dataset.tela=state.page
  document.title=(c?c.name+' · ':'')+'Empresa · Altiplano'
  formSave=null;dirty=false
- draw(root,'<header class="top"><div class="wrap"><div class="head">'+brand()+'<div class="tools"><button class="ghost" aria-label="Atualizar" data-a="refresh">'+icon('refresh')+'</button><button class="ghost" aria-label="Alternar tema" data-a="theme">'+icon('moon')+'</button><button class="identity" data-a="switcher" aria-haspopup="dialog">'+avatar(who)+'<span>'+h(who.name)+'<small>'+h(who.sub)+' · Trocar<span class="sr"> de espaço</span></small></span>'+icon('switch')+'</button></div></div><nav aria-label="Navegação empresarial" class="nav">'+nav+'</nav><div id="moreMenu" class="more-menu" role="menu" aria-label="Mais" hidden></div></div></header><main tabindex="-1" class="wrap" id="main"><div id="pageError" class="error" role="alert"></div>'+(pages[state.page]||home)()+'</main>')
+ draw(root,'<header class="top"><div class="wrap"><div class="head">'+brand()+'<button class="identity" data-a="switcher" aria-haspopup="dialog">'+avatar(who)+'<span>'+h(who.name)+'<small>'+h(who.sub)+' · Trocar<span class="sr"> de espaço</span></small></span>'+icon('switch')+'</button><div class="tools"><button class="ghost" aria-label="Atualizar" data-a="refresh">'+icon('refresh')+'</button><button class="ghost" aria-label="Alternar tema" data-a="theme">'+icon('moon')+'</button></div></div><nav aria-label="Navegação empresarial" class="nav">'+nav+'</nav><div id="moreMenu" class="more-menu" role="menu" aria-label="Mais" hidden></div></div></header><main tabindex="-1" class="wrap" id="main"><div id="pageError" class="error" role="alert"></div>'+(pages[state.page]||home)()+'</main>')
  const f=$('pageForm')
  if(f)pageForms[f.dataset.form](f)
  if(c)remember()
@@ -673,7 +672,7 @@ function home(){
  const focus=t&&(!e||t.due&&t.due<=e.start||!isClient()&&!t.assigned)
  const todo=owner()?firstSteps():[],pending=todo.some(s=>!s.done)
  const banner=focus?hero('Próximo atendimento',t.subject,t.due?'Retorno até '+when(t.due):t.state,b('Ver atendimento','thread',t.id,'','arrow')):e?hero('Próximo horário',e.title,when(e.start)+' · '+e.room+(isClient()?' · '+e.bookings[0].status:''),b('Ver horário','event',e.id,'','arrow')):hero('Agenda livre',isClient()?'Encontre um horário':'Organize o próximo dia',isClient()?'Veja os horários disponíveis da empresa.':'Adicione o primeiro horário para começar a receber reservas.',isClient()?b('Consultar agenda','go','agenda'):b('Adicionar compromisso','schedule','',pending?'quiet':''))
- return title('Início',[c.name,c.sector,state.unit?byId(c.units,state.unit)?.name:''].filter(Boolean).join(' · '),b('Novo atendimento','newCase','',pending?'alt':'','plus'))+unitBar()+stack(paused()+(pending?setupCard(todo):'')+banner+(help.length?card(help.slice(0,3).map(helpRow).join(''),'Equipe esperando resposta'):'')+grid(metric(next.length,isClient()?'Suas reservas':'Próximos horários','agenda')+metric(cases.length,'Atendimentos abertos','tickets')+metric(unread().length,'Avisos novos','notices'),'metrics')+grid(card(cases.slice(0,4).map(caseRow).join('')||empty('Nenhum atendimento aberto.',action('Ver histórico','go','tickets')),'Atendimento')+card((notice?row(notice.title,when(notice.at),action('Ler','go','notices')):'')+next.slice(0,4).map(eventRow).join('')||empty('Nenhum horário previsto.',action('Ver agenda','go','agenda')),'Para acompanhar'))+extraLinks()+(todo.length&&!pending?'<details class="card setup"><summary>'+icon('check')+'Primeiros passos concluídos</summary>'+stepList(todo)+'</details>':''))
+ return title('Início',[c.name,c.sector,state.unit?byId(c.units,state.unit)?.name:''].filter(Boolean).join(' · '),b('Novo atendimento','newCase','',pending?'alt':'','plus'),grid(metric(next.length,isClient()?'Suas reservas':'Próximos horários','agenda')+metric(cases.length,'Atendimentos abertos','tickets')+metric(unread().length,'Avisos novos','notices'),'metrics'))+unitBar()+stack(paused()+(pending?setupCard(todo):'')+banner+(help.length?card(help.slice(0,3).map(helpRow).join(''),'Equipe esperando resposta'):'')+grid(card(cases.slice(0,4).map(caseRow).join('')||empty('Nenhum atendimento aberto.',action('Ver histórico','go','tickets')),'Atendimento')+card((notice?row(notice.title,when(notice.at),action('Ler','go','notices')):'')+next.slice(0,4).map(eventRow).join('')||empty('Nenhum horário previsto.',action('Ver agenda','go','agenda')),'Para acompanhar'))+extraLinks()+(todo.length&&!pending?'<details class="card setup"><summary>'+icon('check')+'Primeiros passos concluídos</summary>'+stepList(todo)+'</details>':''))
 }
 
 /* ---------- pessoa da equipe: a própria agenda com a chamada, as próprias tarefas e o suporte ---------- */
@@ -692,7 +691,7 @@ function myHome(){
  if(c.welcome)return welcome()
  const fresh=unread()
  const next=mine().filter(e=>!e.cancelled&&e.end>now()),todo=c.tasks.filter(t=>t.state!=='Concluída').sort((a,b)=>a.due.localeCompare(b.due)),e=next[0],late=mine().filter(x=>x.end<=now()&&rollLeft(x))
- return title('Início','Olá, '+c.member.split(' ')[0]+' · '+c.name)+stack(paused()+(fresh.length?card(fresh.slice(0,3).map(n=>row(n.title,when(n.publishAt||n.at),action('Ler','go','notices'))).join(''),'Avisos da empresa'):'')+(e?hero('Seu próximo horário',e.title,[when(e.start),e.room,e.place].filter(Boolean).join(' · '),b(rollLeft(e)?'Fazer chamada':'Ver horário','myEvent',e.id,'','arrow')):hero('Agenda livre','Nenhum horário marcado','Quando o titular colocar você em um horário, ele aparece aqui.',b('Ver agenda','go','myAgenda')))+(late.length?card(late.map(myEvent).join(''),'Chamada para terminar'):'')+grid(card(todo.slice(0,4).map(myTask).join('')||empty('Nenhuma tarefa aberta.'),'Suas tarefas')+card(openHelp().slice(0,3).map(helpRow).join('')||empty('Precisa de algo? Fale com o titular.',b('Pedir ajuda','helpOpen')),'Suporte')))
+ return title('Início','Olá, '+c.member.split(' ')[0]+' · '+c.name,'',grid(metric(next.length,'Próximos horários','myAgenda')+metric(todo.length,'Tarefas abertas','myTasks')+metric(fresh.length,'Avisos novos','notices'),'metrics'))+stack(paused()+(fresh.length?card(fresh.slice(0,3).map(n=>row(n.title,when(n.publishAt||n.at),action('Ler','go','notices'))).join(''),'Avisos da empresa'):'')+(e?hero('Seu próximo horário',e.title,[when(e.start),e.room,e.place].filter(Boolean).join(' · '),b(rollLeft(e)?'Fazer chamada':'Ver horário','myEvent',e.id,'','arrow')):hero('Agenda livre','Nenhum horário marcado','Quando o titular colocar você em um horário, ele aparece aqui.',b('Ver agenda','go','myAgenda')))+(late.length?card(late.map(myEvent).join(''),'Chamada para terminar'):'')+grid(card(todo.slice(0,4).map(myTask).join('')||empty('Nenhuma tarefa aberta.'),'Suas tarefas')+card(openHelp().slice(0,3).map(helpRow).join('')||empty('Precisa de algo? Fale com o titular.',b('Pedir ajuda','helpOpen')),'Suporte')))
 }
 function period(){
  const d=new Date(state.date+'T12:00:00'),from=new Date(d),to=new Date(d)
@@ -994,7 +993,7 @@ async function openInvite(){
 }
 function joinView(x,buttons){
  return '<div class="narrow">'+title('Convite de '+x.nome,x.fundador?x.fundador+' convidou você para ser co-fundador.':'Você foi convidado para ser co-fundador.')+card(stack('<p>Você vai poder ver e mudar clientes, atendimentos, tarefas, decisões e relatórios desta startup. Os outros co-fundadores veem o seu @ e o que você registrar nela.</p><p>A startup não vê nada do seu lado pessoal.</p>'+note(notContract)
-  +(x.area?row('Sua área',x.area):'')+(x.expira_em?row('Responda até',when(x.expira_em)):'')
+  +(x.area?dado('Sua área',x.area):'')+(x.expira_em?dado('Responda até',when(x.expira_em)):'')
   +'<p>Ao aceitar, valem estes documentos, que abrem em outra aba:</p><div class="row"><a class="legal" href="/#/termos" target="_blank" rel="noopener">Termos de Uso</a><a class="legal" href="/#/privacidade" target="_blank" rel="noopener">Política de Privacidade</a></div><div class="row">'+(buttons||b('Aceitar convite','joinYes')+action('Recusar','joinNo')+b('Decidir depois','joinLater','','ghost'))+'</div>'))+'</div>'
 }
 async function answerInvite(yes){
@@ -1024,7 +1023,7 @@ const who=id=>!id?'Conta excluída':staffName(id)==='Sem responsável'?'Quem já
 const day=d=>new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{day:'numeric',month:'short',year:'numeric'})
 const myCheckin=()=>c.startup.checkins.find(x=>x.by===c.me&&x.week===c.week)
 const canDrop=x=>founder()||x.by===c.me
-const dropButton=(kind,x)=>canDrop(x)?b('Apagar','drop',kind+':'+x.id,'ghost'):''
+const dropButton=(kind,x)=>canDrop(x)?b('Apagar','drop',kind+':'+x.id,'bad'):''
 const bar=(n,label)=>'<div class="bar" role="progressbar" aria-label="'+h(label)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+n+'"><i style="width:'+n+'%"></i></div>'
 const roadmap=()=>{const l=c.startup.milestones;return l.length?Math.round(l.reduce((n,x)=>n+x.progress,0)/l.length):0}
 const byDue=(x,y)=>(x.due||'9').localeCompare(y.due||'9')
@@ -1037,8 +1036,7 @@ function startupHome(){
   {name:'Completar o perfil',why:'Missão e visão ajudam a equipe a decidir junto.',done:!!s.mission,act:['go','profile']}]
  const pending=todo.some(x=>!x.done)
  const banner=!said?hero('Check-in da semana','Como está a startup esta semana?',week.length?week.length+(week.length===1?' pessoa já escreveu.':' pessoas já escreveram.'):'Uma frase de cada um já conta a história da semana.',b('Escrever','checkin','','','arrow')):next?hero('Próximo marco',next.title,next.phase+(next.due?' · até '+day(next.due):'')+' · '+next.progress+'%',b('Ver marcos','go','milestones','','arrow')):hero('Tudo em dia','Qual é o próximo passo?','Crie um marco para a equipe olhar para o mesmo lugar.',b('Criar marco','milestone'))
- return title(c.name,['Startup',s.stage,s.slogan].filter(Boolean).join(' · '),b('Nova tarefa','task','',pending?'alt':'','plus'))+stack(paused()+(pending?setupCard(todo):'')+banner
-  +grid(metric(mineTasks.length,'Suas tarefas','tasks')+metric(roadmap()+'%','Marcos','milestones')+metric(1+mates.length,'Na equipe','team'),'metrics')
+ return title(c.name,['Startup',s.stage,s.slogan].filter(Boolean).join(' · '),b('Nova tarefa','task','',pending?'alt':'','plus'),grid(metric(mineTasks.length,'Suas tarefas','tasks')+metric(s.milestones.length?s.milestones.filter(x=>x.progress===100).length+' de '+s.milestones.length:'0',s.milestones.length?'Marcos concluídos':'Marcos','milestones')+metric(1+mates.length,'Na equipe','team'),'metrics'))+stack(paused()+(pending?setupCard(todo):'')+banner
   +grid(card(mineTasks.slice(0,4).map(t=>row(t.title,when(t.due),tag(t.state,t.due<now())+action('Atualizar','move',t.id))).join('')||empty('Nenhuma tarefa sua em aberto.',action('Ver o quadro','go','tasks')),'Suas tarefas')
   +card(week.slice(0,5).map(x=>row(x.text,who(x.by))).join('')+(said?action('Mudar o meu','checkin'):'')||empty('Ninguém escreveu nesta semana ainda.',action('Escrever','checkin')),'Como está a semana'))
   +(s.wins.length?card(s.wins.slice(0,3).map(x=>row(x.title,day(x.date)+' · '+who(x.by))).join('')+action('Ver conquistas','go','wins'),'Últimas conquistas'):''))
@@ -1089,11 +1087,11 @@ function startupGroups(account){
   +grupo('Análise',[link('Relatórios','go','reports','Resultados do mês')])+account
 }
 function startupConfig(){
- const general=card(row('Tema','Claro ou escuro',action('Alternar tema','theme')),'Aparência')+card(link('Meus espaços','spaces')+'<div class="row space">'+support+'</div>','Conta e ajuda')
+ const general=card(row('Tema','Claro ou escuro',action('Alternar tema','theme')),'Aparência')+grupo('Conta e ajuda',[link('Meus espaços','spaces'),'<a class="btn listbtn" href="/#/config/contato"><span>Falar com o suporte</span>'+icon('arrow')+'</a>'])
  const tools=card(note(['Clientes','Agenda','Atendimento',...c.modules].join(' · '))+'<div class="space"></div>'+(c.changeRequest?note('Pedido em análise: '+c.changeRequest.text):founder()?action('Pedir ferramenta','tools'):hint('O fundador pode pedir outras ferramentas.')),'Ferramentas')
- if(!founder())return title('Configurações',c.name)+grid(stack(card(stack(link('Perfil da startup','go','profile')+link('Equipe','go','team')),'Startup')+card('<p>Você perde o acesso na hora. O que você registrou fica na startup.</p>'+b('Sair da startup','leaveStartup','','bad'),'Sua participação'))+stack(tools+general))
+ if(!founder())return title('Configurações',c.name)+grid(stack(grupo('Startup',[link('Perfil da startup','go','profile'),link('Equipe','go','team')])+card('<p>Você perde o acesso na hora. O que você registrou fica na startup.</p>'+b('Sair da startup','leaveStartup','','bad'),'Sua participação'))+stack(tools+general))
  const pause=c.status==='paused'?row('Startup pausada','Motivo: '+(emp.motivo_pausa||'não informado'),b('Reativar','unpause')):row('Pausar','Os clientes não fazem reservas novas. Nada é apagado.',action('Pausar startup','pause'))
- return title('Configurações',c.name)+grid(stack(card(stack(link('Perfil da startup','go','profile')+link('Identidade','go','identity','Nome, logotipo e canal público')+link('Unidades','go','units',c.units.length===1?c.units[0].name:c.units.length+' unidades')+link('Equipe','go','team')+link('Plano','go','plan',plans[c.plan][0]+(c.pilot?' · piloto gratuito':''))),'Startup')
+ return title('Configurações',c.name)+grid(stack(grupo('Startup',[link('Perfil da startup','go','profile'),link('Identidade','go','identity','Nome, logotipo e canal público'),link('Unidades','go','units',c.units.length===1?c.units[0].name:c.units.length+' unidades'),link('Equipe','go','team'),link('Plano','go','plan',plans[c.plan][0]+(c.pilot?' · piloto gratuito':''))])
   +card(pause+'<p class="space">Para sair, passe a startup para um co-fundador. Se ninguém puder assumir, encerre. Quem passa adiante perde o acesso.</p><div class="row space">'+away('Passar para um co-fundador','titular/transferir')+away('Encerrar startup','titular/encerrar','bad')+'</div>','Funcionamento'))+stack(tools+general))
 }
 
