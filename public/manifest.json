@@ -8,8 +8,8 @@
   "id": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f0ebdd",
-  "theme_color": "#f0ebdd",
+  "background_color": "#eff3f1",
+  "theme_color": "#0f4a36",
   "categories": [
     "social",
     "lifestyle"
