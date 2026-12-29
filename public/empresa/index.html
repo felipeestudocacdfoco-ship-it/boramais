@@ -64,7 +64,7 @@ const about={field:[['academia','Academia ou estúdio'],['escola','Escola ou cur
  size:[['so','Só eu'],['pequena','De 2 a 8 pessoas'],['media','De 9 a 30 pessoas'],['grande','Mais de 30 pessoas']],
  start:[['agenda','Agenda'],['clientes','Clientes'],['tarefas','Tarefas'],['vendas','Vendas']]}
 const suits={academia:['Reservas','Turmas','Chamada'],escola:['Turmas','Chamada','Inscrições'],saude:['Reservas','Orçamentos'],beleza:['Reservas','Pedidos'],oficina:['Orçamentos','Ordens de serviço','Entregas'],loja:['Pedidos','Entregas','Orçamentos'],eventos:['Inscrições','Orçamentos','Projetos']}
-const wins={clientes10:['10 clientes','Clientes ativos na lista'],clientes50:['50 clientes','Clientes ativos na lista'],clientes100:['100 clientes','Clientes ativos na lista'],reservas100:['100 reservas','Reservas feitas desde o começo'],
+const badgeText={clientes10:['10 clientes','Clientes ativos na lista'],clientes50:['50 clientes','Clientes ativos na lista'],clientes100:['100 clientes','Clientes ativos na lista'],reservas100:['100 reservas','Reservas feitas desde o começo'],
  semAtraso30:['30 dias sem tarefa atrasada','Conta com 5 tarefas concluídas no período'],chamada30:['30 dias com todas as chamadas','Conta com 5 turmas no período, com a chamada feita até um dia depois']}
 const newsKinds=[['agenda','Agenda: mudanças nos seus horários'],['tarefas','Tarefas: tarefa nova para você'],['equipe','Equipe: comunicados do titular'],['suporte','Suporte: mensagem nova'],['reservas','Reservas: horário que você reservou mudou ou foi cancelado']]
 const roles={titular:'Titular',equipe:'Equipe',cliente:'Cliente',convite:'Convite'}
@@ -396,7 +396,7 @@ function paint(reset=true){
   state.filter='';setTimeout(()=>toast('A ferramenta '+wanted+' está desligada nesta empresa'))
  }
  const live=!!c?.events
- const pages={spaces:spaceView,pedido:requestView,acompanhar:followView,news:newsView,queue:queueView,review:reviewView,adminCompany:adminCompanyView,home,agenda,clients,detail,tickets,thread,team:teamView,tasks:taskView,notices,orders,more,reports,config,identity,units:unitsView,plan:planView,about:aboutView,wins:winsView,well:wellView,help:helpView,helpThread,myAgenda,myTasks}
+ const pages={spaces:spaceView,pedido:requestView,acompanhar:followView,news:newsView,queue:queueView,review:reviewView,adminCompany:adminCompanyView,home,agenda,clients,detail,tickets,thread,team:teamView,tasks:taskView,notices,orders,more,reports,config,identity,units:unitsView,plan:planView,about:aboutView,badges:badgesView,well:wellView,help:helpView,helpThread,myAgenda,myTasks}
  let nav=''
  if(live&&isTeam())nav=navItem('Início','home','home')+navItem('Agenda','myAgenda','date')+navItem('Tarefas','myTasks','check')+navItem('Suporte','help','chat')+navItem('Mais','more','more')
  else if(live)nav=navItem('Início','home','home')+navItem('Agenda','agenda','date')+(isClient()?navItem('Atendimento','tickets','chat'):navItem('Clientes','clients','people')+navItem('Atendimento','tickets','chat')+navItem('Relatórios','reports','chart',true))+moreItem()
@@ -770,14 +770,14 @@ pageForms.about=f=>{
  openForm(save,'Salvar perfil');f.oninput=()=>{dirty=true};f.onsubmit=e=>{e.preventDefault();run(save)}
 }
 const won=()=>(c.badges||[]).filter(x=>x.at).length
-function winsView(){
- return title('Conquistas','Só você vê. A equipe e os clientes não recebem nada sobre isso.',action('Voltar','go','more'))+card('<ul class="wins">'+(c.badges||[]).map(x=>{const [t,s]=wins[x.id],unit=/30$/.test(x.id)?' dias':''
+function badgesView(){
+ return title('Conquistas','Só você vê. A equipe e os clientes não recebem nada sobre isso.',action('Voltar','go','more'))+card('<ul class="badges">'+(c.badges||[]).map(x=>{const [t,s]=badgeText[x.id],unit=/30$/.test(x.id)?' dias':''
   return '<li class="'+(x.at?'done':'')+'"><span class="mark">'+(x.at?icon('check'):'')+'</span><div><h3>'+h(t)+'</h3><small>'+h(x.at?'Conquistada em '+new Date(x.at).toLocaleDateString('pt-BR'):s+' · '+x.value+' de '+x.goal+unit)+'</small>'+(x.at?'':'<div class="bar"><i style="width:'+100*x.value/x.goal+'%"></i></div>')+'</div></li>'}).join('')+'</ul>')
 }
 const wellRange=['0 a 25%','26 a 50%','51 a 75%','76 a 100%'],wellNone='Ainda não há dados suficientes'
 function wellView(){
  if(!well?.disponivel)return title('Bem-estar da equipe','',action('Voltar','go','config'))+card(empty('Este painel não está disponível.'))
- const line=(t,v)=>v===null?row(t,wellNone):row(t,wellRange[v]+' das semanas','<span class="steps" aria-hidden="true">'+[0,1,2,3].map(i=>'<i class="'+(i<=v?'on':'')+'"></i>').join('')+'</span>')
+ const line=(t,v)=>v===null?row(t,wellNone):row(t,wellRange[v]+' das semanas','<span class="faixa4" aria-hidden="true">'+[0,1,2,3].map(i=>'<i class="'+(i<=v?'on':'')+'"></i>').join('')+'</span>')
  const months=(well.meses||[]).map(m=>{const none=m.treino===null&&m.estudo===null&&m.metas===null
   return card(none?note(wellNone+'.'):line('Semanas com treino ou corrida',m.treino)+line('Semanas com estudo',m.estudo)+line('Semanas com as metas cumpridas',m.metas),new Date(m.mes+'T12:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'}))}).join('')
  return title('Bem-estar da equipe','Faixas do grupo por mês, sem nomes e sem números de ninguém.',action('Voltar','go','config'))+grid(stack(months||card(note(wellNone+'.')))+card('<ul class="plain"><li>Participar é escolha de cada pessoa, e a escolha é privada.</li><li>Você não vê quem participa, nem quantas pessoas.</li><li>O resultado sai no começo do mês seguinte e não muda depois.</li><li>Só há resultado com gente suficiente no mês inteiro.</li><li>Não pergunte à equipe quem participa. Ninguém precisa explicar a escolha.</li></ul>','Como funciona'),'cols')
@@ -831,7 +831,7 @@ function moreGroups(){
  if(isClient())return grupo('Comunicados',[noticesLink()])+grupo('Seus registros',kinds().map(kindLink))+account
  const tools=Object.fromEntries(toolGroups.map(([t,list])=>[t,list.map(x=>x[0]).filter(has)]))
  return grupo('Agenda',tools.Agenda.map(toolLink))+grupo('Clientes',[noticesLink()])+grupo('Vendas',tools.Vendas.map(kindLink))+grupo('Operação',tools['Operação'].map(kindLink))
-  +grupo('Equipe',[link('Equipe','go','team'),tasksLink(),link('Avisar a equipe','teamNotice','','Comunicado que só a equipe vê'),link('Suporte da equipe','go','help',openHelp().length+' em aberto')])+grupo('Análise',[link('Relatórios','go','reports','Resultados do mês','no-menu'),c.badges?link('Conquistas','go','wins',won()+' de '+c.badges.length):''])+account
+  +grupo('Equipe',[link('Equipe','go','team'),tasksLink(),link('Avisar a equipe','teamNotice','','Comunicado que só a equipe vê'),link('Suporte da equipe','go','help',openHelp().length+' em aberto')])+grupo('Análise',[link('Relatórios','go','reports','Resultados do mês','no-menu'),c.badges?link('Conquistas','go','badges',won()+' de '+c.badges.length):''])+account
 }
 function more(){
  if(isTeam())return title('Mais',c.name)+card(stack(noticesLink()+link('Meus espaços','spaces','','Convites, reservas e avisos da sua conta')+link('Trocar de espaço','switcher','','Pessoal e outras empresas')+newsLink()+wellLink()))
