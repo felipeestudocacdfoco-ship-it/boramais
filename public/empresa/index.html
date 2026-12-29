@@ -245,7 +245,7 @@ async function start(){
  try{await loadSpaces()}catch(e){if(ctx||!root.querySelector('header'))frameError(e);return}
  history.replaceState(null,'',location.pathname)
  if(inviteCode())return openInvite()
- if(where==='startup'){if(ctx.startup_liberada!==false)return openRequest('startup');await spaces();return needPlus('Criar startup')}
+ if(where==='startup'){if(ctx.startup_liberada!==false)return openRequest('startup');await spaces();return needPlus()}
  if(where==='pedido')return openRequest()
  if(where==='acompanhar')return follow()
  if(where==='avisos')return openNews()
@@ -989,9 +989,10 @@ async function answerInvite(yes){
  toast(yes?'Você entrou em '+name:'Convite recusado')
 }
 // Criar e entrar em startup fazem parte do Plus. Quem decide é o servidor: aqui só se avisa antes. Com a trava desligada, nada aparece.
-function needPlus(what){
+// Sem o Plus, a pessoa vai direto para a tela Planos. O convite continua guardado para quando ela voltar.
+function needPlus(){
  if(ctx?.startup_liberada!==false)return false
- popup('Plano Plus',note(what+' faz parte do plano Plus. Conheça os planos.')+'<div class="row"><a class="btn" href="/#/planos">Ver planos</a>'+action('Agora não','close')+'</div>')
+ location.assign('/#/planos')
  return true
 }
 async function loadLinks(){links=isStartup()&&founder()&&c.events?await rpc('empresa_convites_listar'):[]}
@@ -1136,7 +1137,7 @@ async function act(a,id){
   return openCompany(a.empresa,(role==='cofundador'?{espaco_agenda:'agenda',espaco_tarefa:'tasks',espaco_recado:'notices'}:team?{espaco_agenda:'myAgenda',espaco_tarefa:'myTasks',espaco_recado:'notices'}:{espaco_reserva:'agenda',espaco_mudou:'agenda'})[a.tipo]||'home',{span:'month'})
  }
  case 'theme':pref('tema',document.documentElement.classList.contains('dark')?'light':'dark');applyTheme();return
- case 'request':if(id==='startup'&&needPlus('Criar startup'))return;return openRequest(id)
+ case 'request':if(id==='startup'&&needPlus())return;return openRequest(id)
  case 'follow':return follow()
  case 'step1':case 'step2':state.step=Number(a.slice(4));dirty=false;shown='volta';return show('pedido')
  case 'saveDraft':{const f=$('pageForm');if(!f.reportValidity())return;await formSave();await spaces();toast('Rascunho salvo');return}
@@ -1168,7 +1169,7 @@ async function act(a,id){
  case 'helpThread':return go('helpThread',id)
  case 'helpReply':return formPopup('Responder',area('Mensagem','text','','required maxlength="2200"'),'supportReply','Enviar resposta',{id})
  case 'helpDone':return update('supportResolve',{id},'help','Conversa resolvida')
- case 'invite':if(id==='yes'&&c.invite==='Co-fundador'&&needPlus('Entrar em startup'))return;return update('invite',{accept:id==='yes'},null,id==='yes'?'Convite aceito':'Convite recusado')
+ case 'invite':if(id==='yes'&&c.invite==='Co-fundador'&&needPlus())return;return update('invite',{accept:id==='yes'},null,id==='yes'?'Convite aceito':'Convite recusado')
  case 'employee':case 'customer':{
   const employee=a==='employee'
   return formPopup(employee?'Convidar para a equipe':'Adicionar cliente',field('Nome','name','','text','required maxlength="80"')+(employee?select('Onde trabalha','scope',[['','Todas as unidades'],...c.units.map(u=>[u.id,u.name])],state.unit,''):unitSelect())+field('Contato, se quiser','contact','','text','maxlength="120"')+field(employee?'@usuário no Altiplano':'@usuário para convite, se houver','handle','','text',(employee?'required ':'')+'maxlength="21" autocapitalize="none"')+note(employee?'Depois de aceitar, a pessoa vê só a própria agenda, as próprias tarefas e o suporte. Com a ferramenta Chamada, vê também o nome e a presença de quem reservou os horários dela, sem contato.':'Com o @, o cliente precisa aceitar o convite em Meus espaços. Sem o @, o cadastro fica só com você.'),a,employee?'Convidar para a equipe':'Salvar cliente',{},employee?'team':'clients')
@@ -1216,7 +1217,7 @@ async function act(a,id){
  case 'approve':case 'decline':return confirmAction('Responder ao orçamento',byId(c.orders,id).title+' · '+money(byId(c.orders,id).amount),()=>update('stage',{id,stage:a==='approve'?'Aprovado':'Recusado'}),a==='approve'?'Aprovar orçamento':'Recusar orçamento')
  case 'csv':return download()
  // startup
- case 'joinYes':case 'joinNo':if(a==='joinYes'&&needPlus('Entrar em startup'))return;return answerInvite(a==='joinYes')
+ case 'joinYes':case 'joinNo':if(a==='joinYes'&&needPlus())return;return answerInvite(a==='joinYes')
  case 'joinLater':inviteCode(null);return spaces()
  case 'inviteAt':return formPopup('Convidar pelo @',field('@usuário no Altiplano','handle','','text','required maxlength="21" autocapitalize="none"')+field('Nome para a equipe','name','','text','required maxlength="80"')+areaSelect()+note(sees),'employee','Enviar convite',{},'team')
  case 'inviteLink':return popup('Convidar por link',areaSelect()+note(sees),async d=>{const x=await rpc('empresa_convite_criar',{p_area:d.area});settled();await loadLinks();go('team');showLink(x)},'Criar link')
