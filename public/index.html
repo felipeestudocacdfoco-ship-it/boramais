@@ -829,8 +829,8 @@ const PARTES_CONFIG = {
 };
 
 /* ---------- planos: Grátis, Plus e Max ---------- */
-// Preços, venda e assinatura vêm do servidor (subscription_plans e subscription_status). Com a cobrança desligada, ou sem
-// resposta, a tela mostra "Em breve" e nada é cobrado. O pagamento acontece na página do Stripe, pela função "billing".
+// O que está à venda e a assinatura vêm do servidor (subscription_plans e subscription_status); a compra é só pelo Google Play.
+// Com a venda desligada, ou sem resposta, a tela mostra "Em breve" e nada é cobrado.
 // Só o limite de grupos muda entre os planos: o resto do que já existe continua grátis (Felipe, 28/12/2026).
 const PLANOS = [
   { id: 'gratis', nome: 'Altiplano Grátis', mensal: 0, anual: 0, frase: 'Tudo o que você já usa hoje.', itens: ['Minha Casa, tarefas, agenda, treino e corrida', 'Até 3 grupos'] },
@@ -859,99 +859,140 @@ function explicarPlano(texto) {
   const j = janela('Limite do seu plano', h('div', {}, h('p', { class: 'suave mb-5' }, texto), h('div', { class: 'flex gap-2 justify-end flex-wrap' },
     h('button', { class: 'btn', type: 'button', onclick: () => j.fechar() }, 'Agora não'), h('button', { class: 'btn verde', type: 'button', onclick: () => { j.fechar(); ir('planos'); } }, 'Ver planos'))));
 }
-async function cobranca(op, dados = {}) {
-  if (noApp() && !['cancel', 'invoices'].includes(op)) throw new Error('Assinaturas não estão disponíveis neste aplicativo.');
-  const dono = sessao?.user?.id, { data } = await sb.auth.getSession(), token = data?.session?.access_token;
-  if (!token) throw new Error('Sua sessão venceu. Entre de novo.');
+
+/* ---------- compras pelo Google Play ---------- */
+// Só existe dentro do app da Play Store, que entrega ao site a Digital Goods API. Em qualquer outro lugar playLoja() devolve null.
+// O site nunca decide que a compra vale: manda o código dela para o servidor, que confere no Google e entrega.
+const PLAY = 'https://play.google.com/billing', SO_NO_APP = 'As compras estão disponíveis apenas no aplicativo Android.';
+async function playLoja() {
+  if (!('getDigitalGoodsService' in window) || !('PaymentRequest' in window)) return null;
+  try { return await window.getDigitalGoodsService(PLAY); } catch { return null; }
+}
+// { código: { texto, valor, moeda } }, com o preço que a Play Store cobra desta pessoa. Produto que falta no Console não vem.
+async function playPrecos(loja, codigos) {
+  const r = {};
+  for (const d of loja && codigos.length ? await loja.getDetails(codigos).catch(() => []) : []) {
+    const valor = Number(d.price?.value), moeda = d.price?.currency;
+    if (Number.isFinite(valor) && moeda) r[d.itemId] = { valor, moeda, texto: dinheiro(valor, moeda) };
+  }
+  return r;
+}
+const dinheiro = (valor, moeda) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: moeda }).format(valor);
+async function conferirCompra(purchaseToken, productId) {
+  const dono = sessao?.user?.id, { data } = await sb.auth.getSession(), acesso = data?.session?.access_token;
+  if (!acesso) throw new Error('Sua sessão venceu. Entre de novo.');
   let r, corpo;
   try {
-    r = await fetch(CONFIG.SUPABASE_URL + '/functions/v1/billing', { method: 'POST', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { apikey: CONFIG.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ op, tipo: 'pessoa', ...dados }) });
+    r = await fetch(CONFIG.SUPABASE_URL + '/functions/v1/verify-google-purchase', { method: 'POST', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { apikey: CONFIG.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + acesso, 'Content-Type': 'application/json' }, body: JSON.stringify({ purchaseToken, productId }) });
     corpo = await r.json();
-  } catch { throw new Error(semRede()); }
+  } catch { throw Object.assign(new Error(semRede()), { depois: true }); }
   if (sessao?.user?.id !== dono) throw new Error('A conta mudou. Abra a tela de novo.');
-  if (!r.ok) throw new Error(typeof corpo?.error === 'string' ? corpo.error : GENERICO);
-  return corpo;
+  if (!r.ok) throw Object.assign(new Error(typeof corpo?.error === 'string' ? corpo.error : GENERICO), { depois: r.status >= 500 || r.status === 429 });
+  return corpo.resultado;
 }
-// Só abre páginas do Stripe.
-function abrirStripe(url) {
-  if (!/^https:\/\/(checkout|billing)\.stripe\.com\//.test(url || '')) throw new Error(GENERICO);
-  location.assign(url);
-}
-async function assinar(p, ciclo) {
-  const valor = p[ciclo === 'annual' ? 'anual' : 'mensal'], [, por, sempre] = CICLOS[ciclo], pedido = { plano: p.id, ciclo };
-  if (assinatura?.assinatura) { // já assina: troca, com o valor na tela antes
-    const { confirmar: c } = await cobranca('checkout', pedido);
-    if (!await confirmar(`Mudar para o ${nomeCurto(p)} ${CICLOS[ciclo][0]}?`, `Você paga ${reais(c.cobrar_agora)} agora, já com o desconto do que não usou. Depois, ${reais(valor)} ${sempre}, até você cancelar.`, `Pagar ${reais(c.cobrar_agora)} e mudar`)) return;
-    await cobranca('checkout', { ...pedido, confirmar: true, calculado_em: c.calculado_em, chave: crypto.randomUUID() });
-    aviso('Plano atualizado.'); return navegar();
+// Devolve true se a pessoa já recebeu. Desistir não é erro.
+async function comprar(codigo, extra = {}) {
+  // o valor é obrigatório no formato, mas o Google ignora: quem manda é o preço do Play Console
+  const pedido = new PaymentRequest([{ supportedMethods: PLAY, data: { sku: codigo, ...extra } }], { total: { label: 'Total', amount: { currency: 'BRL', value: '0' } } });
+  let resposta;
+  try { resposta = await pedido.show(); } catch (e) { if (e.name === 'AbortError') return false; throw new Error('O Google Play não abriu a compra. Tente de novo.'); }
+  let resultado;
+  try { resultado = await conferirCompra(resposta.details.purchaseToken || resposta.details.token, codigo); } catch (e) {
+    await resposta.complete(e.depois ? 'success' : 'fail').catch(() => {});
+    if (e.depois) { aviso('Pagamento recebido. A conferência ainda não terminou: abra o app de novo em alguns minutos.'); return false; }
+    throw e;
   }
-  if (!await confirmar(`Assinar o ${nomeCurto(p)} ${CICLOS[ciclo][0]}`, h('span', {}, `${reais(valor)} ${por}. A assinatura renova sozinha ${sempre}, até você cancelar.`, h('br'), h('br'), 'Você cancela nesta mesma tela, sem multa, e usa até o fim do período pago. Nos primeiros 7 dias, pode desistir e receber o dinheiro de volta.', h('br'), h('br'), 'O pagamento é feito na página segura do Stripe.'), 'Continuar para o pagamento')) return;
-  abrirStripe((await cobranca('checkout', { ...pedido, chave: crypto.randomUUID() })).url);
+  const entregue = ['aplicado', 'antigo', 'repetido'].includes(resultado);
+  await resposta.complete(entregue || resultado === 'pendente' ? 'success' : 'fail').catch(() => {});
+  if (resultado === 'pendente') aviso('Pagamento em análise. Você recebe assim que o Google confirmar.');
+  else if (resultado === 'duplicada') throw new Error('Você já tinha essa compra. O Google devolve este pagamento em alguns dias.');
+  return entregue;
 }
-const EVENTOS_ASSINATURA = { 'app.checkout': 'Pedido de assinatura', 'app.cancel': 'Cancelamento pedido', 'app.reactivate': 'Renovação religada', 'checkout.session.completed': 'Assinatura confirmada', 'invoice.paid': 'Pagamento recebido', 'invoice.payment_failed': 'Pagamento não concluído', 'customer.subscription.deleted': 'Assinatura terminada' };
-const FATURA = { paid: 'Paga', open: 'Em aberto', void: 'Anulada', uncollectible: 'Não paga' };
+// Ao abrir o app: entrega o que foi pago e não chegou (internet caiu, celular novo, compra feita direto na Play Store).
+let recuperado = null;
+async function recuperarCompras() {
+  const dono = eu?.id; if (!dono || recuperado === dono) return;
+  const loja = await playLoja(); if (!loja || eu?.id !== dono) return;
+  recuperado = dono;
+  const compras = await loja.listPurchases(); if (!compras.length) return;
+  const [cat, st] = await Promise.all([rpc('store_catalog').catch(() => null), rpc('subscription_status').catch(() => null)]);
+  if (!cat && !st) return;
+  const tem = new Set([st?.assinatura?.produto, ...(cat?.itens || []).filter((i) => i.meu).map((i) => i.produto)]);
+  let novas = 0;
+  for (const c of compras) if (!tem.has(c.itemId) && eu?.id === dono) try { if (await conferirCompra(c.purchaseToken, c.itemId) === 'aplicado') novas++; } catch { /* de outra conta, ou fica para a próxima abertura */ }
+  if (novas && eu?.id === dono) { await lerAssinatura(); aviso(novas === 1 ? 'Sua compra foi entregue.' : 'Suas compras foram entregues.'); if (['planos', 'loja'].includes(partes()[0])) await navegar(); }
+}
+async function assinar(p, ciclo, preco) {
+  const codigo = p.produtos[ciclo], [, por, sempre] = CICLOS[ciclo], a = assinatura?.assinatura; let extra = {};
+  if (a) { // já assina: troca a que existe, sem criar uma segunda
+    const antiga = (await (await playLoja())?.listPurchases() || []).find((c) => c.itemId === a.produto);
+    if (!antiga) throw new Error('Sua assinatura atual foi feita com outra conta Google. Entre com ela na Play Store para mudar.');
+    extra = { oldSku: antiga.itemId, purchaseToken: antiga.purchaseToken, prorationMode: 'immediateAndChargeFullPrice', replacementMode: 'immediateAndChargeFullPrice' };
+  }
+  const cancelar = 'Você cancela quando quiser na Google Play, sem multa, e usa até o fim do período pago. Nos primeiros 7 dias, pode desistir e receber o dinheiro de volta: escreva para ' + CONTATO + '.';
+  if (!await confirmar(a ? `Mudar para o ${nomeCurto(p)} ${CICLOS[ciclo][0]}?` : `Assinar o ${nomeCurto(p)} ${CICLOS[ciclo][0]}`,
+    h('span', {}, a ? `Você paga ${preco.texto} agora. O tempo que ainda não usou da assinatura atual é somado ao novo período. Depois, ${preco.texto} ${sempre}, até você cancelar.` : `${preco.texto} ${por}. A assinatura renova sozinha ${sempre}, até você cancelar.`, h('br'), h('br'), cancelar, h('br'), h('br'), 'O pagamento é feito pelo Google Play.'), 'Continuar para o Google Play')) return;
+  if (await comprar(codigo, extra)) { await lerAssinatura(); aviso(a ? 'Plano atualizado.' : `Boas-vindas ao ${nomeCurto(p)}.`); }
+  await navegar();
+}
+const linkAssinaturas = (codigo) => 'https://play.google.com/store/account/subscriptions?package=br.com.boramaisbrasil.altiplano' + (codigo ? '&sku=' + encodeURIComponent(codigo) : '');
 function cartaoAssinatura(s) {
-  const a = s.assinatura, p = PLANOS.find((x) => x.id === a.plano), portal = async () => abrirStripe((await cobranca('portal')).url);
-  const lista = h('div', { class: 'mt-3', hidden: true });
-  const situacao = a.status === 'past_due' ? `O pagamento não foi concluído. Atualize a forma de pagamento até ${dataLonga(a.regularizar_ate)} para continuar no ${nomeCurto(p)}.`
-    : ['unpaid', 'incomplete', 'paused'].includes(a.status) ? 'O pagamento está pendente. Atualize a forma de pagamento para usar o plano.'
-      : a.cancelada_no_fim ? `Cancelada. Você usa o ${nomeCurto(p)} até ${dataLonga(a.vence_em)}, e nada mais será cobrado.` : `Renova em ${dataLonga(a.vence_em)}.`;
+  const a = s.assinatura, p = PLANOS.find((x) => x.id === a.plano);
+  const situacao = a.status === 'past_due' ? `O pagamento não foi concluído. Atualize a forma de pagamento na Google Play para continuar no ${nomeCurto(p)}.`
+    : ['unpaid', 'incomplete'].includes(a.status) ? 'O pagamento está pendente. Atualize a forma de pagamento na Google Play para usar o plano.'
+      : a.status === 'paused' ? 'Pausada. Você pode retomar na Google Play.'
+        : a.cancelada_no_fim ? `Cancelada. Você usa o ${nomeCurto(p)} até ${dataLonga(a.vence_em)}, e nada mais será cobrado.` : `Renova em ${dataLonga(a.vence_em)}.`;
   return blocoConfig('Sua assinatura',
     h('p', { class: 'mt-1' }, `${p.nome}, ${CICLOS[a.ciclo][0]}`), h('p', { class: a.status === 'active' ? 'suave' : 'erro', role: a.status === 'active' ? null : 'alert' }, situacao),
-    h('div', { class: 'flex gap-2 flex-wrap mt-4' },
-      a.pode_reativar && !noApp() && botao('Voltar a renovar', async () => { await cobranca('reactivate'); aviso('A assinatura volta a renovar.'); await navegar(); }, 'verde'),
-      !noApp() && botao(a.status === 'active' ? 'Forma de pagamento' : 'Atualizar pagamento', portal, a.status === 'active' ? '' : 'verde'),
-      botao('Faturas e histórico', async (b) => {
-        if (!lista.hidden) { lista.hidden = true; b.setAttribute('aria-expanded', 'false'); return; }
-        const [f, e] = await Promise.all([cobranca('invoices'), rpc('subscription_history')]);
-        troca(lista, h('h3', { class: 'font-semibold' }, 'Faturas'), f.faturas.length ? h('ul', { class: 'list-none p-0 m-0' }, f.faturas.map((x) => h('li', {}, h('a', { class: 'min-h-11 flex items-center justify-between gap-3', href: /^https:\/\/[a-z]+\.stripe\.com\//.test(x.pagina || '') ? x.pagina : null, target: '_blank', rel: 'noopener noreferrer' }, h('span', {}, dataLonga(x.data)), h('span', { class: 'num' }, `${reais(x.valor)} · ${FATURA[x.status] || 'Em processamento'}`))))) : h('p', { class: 'suave' }, 'Nenhuma fatura ainda.'),
-          h('h3', { class: 'font-semibold mt-3' }, 'Histórico'), !e.some((x) => EVENTOS_ASSINATURA[x.tipo]) && h('p', { class: 'suave' }, 'Nenhum registro ainda.'), h('ul', { class: 'suave list-none p-0 m-0 grid gap-1' }, e.filter((x) => EVENTOS_ASSINATURA[x.tipo]).map((x) => h('li', {}, `${dataLonga(x.quando)}: ${EVENTOS_ASSINATURA[x.tipo]}`))));
-        lista.hidden = false; b.setAttribute('aria-expanded', 'true');
-      }),
-      a.pode_cancelar && botao('Cancelar assinatura', async () => {
-        const emDia = a.status === 'active';
-        if (!await confirmar('Cancelar a assinatura?', emDia ? `Você continua no ${nomeCurto(p)} até ${dataLonga(a.vence_em)}, e nada mais será cobrado. Depois, volta para o Grátis.` : 'A assinatura termina agora, e nada mais será cobrado. Você volta para o Grátis.', 'Cancelar assinatura', true)) return;
-        await cobranca('cancel'); aviso('Assinatura cancelada.'); await navegar();
-      }, 'perigo')), lista);
+    h('a', { class: 'btn mt-4', href: linkAssinaturas(a.produto), target: '_blank', rel: 'noopener noreferrer' }, 'Gerenciar assinatura'),
+    h('p', { class: 'suave mini mt-2' }, 'Abre a Google Play, onde você cancela, volta a renovar e troca a forma de pagamento.'));
 }
-async function paginaPlanos(el, retorno) {
+async function paginaPlanos(el) {
   const volta = voltaPlanos; voltaPlanos = null;
-  let ciclo = 'monthly', venda = null, vivo = true, espera = 0;
+  let ciclo = 'monthly', venda = null, vivo = true, loja = null, precos = {};
   const corpo = h('div', { class: 'grid gap-3' });
   telaConfig(el, 'Planos', eu ? volta || 'config' : 'mural', corpo);
   const desenhar = () => {
     if (!vivo) return;
     const s = eu && assinatura?.dono === eu.id ? assinatura : null, a = s?.assinatura, ligada = venda?.cobranca_ligada === true, meu = planoDaConta();
-    const planos = PLANOS.map((p) => { const v = venda?.planos?.find((x) => PLANO_DO_SERVIDOR[x.plano] === p.id); return { ...p, mensal: v?.mensal ?? p.mensal, anual: v?.anual ?? p.anual, aVenda: v?.a_venda === true }; });
+    const planos = PLANOS.map((p) => { const v = venda?.planos?.find((x) => PLANO_DO_SERVIDOR[x.plano] === p.id); return { ...p, mensal: v?.mensal ?? p.mensal, anual: v?.anual ?? p.anual, aVenda: v?.a_venda === true, produtos: v?.produtos || {} }; });
     const opcao = (c, nome) => h('button', { class: 'btn' + (ciclo === c ? ' verde' : ''), type: 'button', 'aria-pressed': String(ciclo === c), onclick: () => { ciclo = c; desenhar(); $(`[aria-pressed="true"]`, corpo)?.focus(); } }, nome);
     troca(corpo,
-      retorno === 'sucesso' && h('section', { class: 'cartao', role: 'status' }, a ? [h('h2', {}, 'Assinatura ativada'), h('p', { class: 'suave mt-1 mb-4' }, `Boas-vindas ao ${nomeCurto(meu)}.`), h('a', { class: 'btn verde', href: '#/' + inicio() }, 'Voltar ao app')]
-        : [h('h2', {}, 'Confirmando o pagamento'), h('p', { class: 'suave mt-1' }, 'Cartão costuma levar segundos. Pix pode demorar um pouco mais. Você pode sair desta tela: o plano muda sozinho.')]),
-      retorno === 'cancelado' && h('section', { class: 'cartao', role: 'status' }, h('h2', {}, 'Pagamento não concluído'), h('p', { class: 'suave mt-1' }, 'Nada foi cobrado. Você pode assinar quando quiser.')),
       !ligada && h('section', { class: 'cartao' }, h('h2', {}, 'Hoje é tudo grátis'), h('p', { class: 'suave mt-1' }, 'O Altiplano está grátis para todos, sem os limites abaixo. Os preços e o que entra em cada plano podem mudar até a abertura.')),
       a && cartaoAssinatura(s),
       s?.origem === 'empresa' && h('section', { class: 'cartao' }, h('h2', {}, 'Plus pela sua empresa'), h('p', { class: 'suave mt-1' }, 'Sua empresa inclui o Plus enquanto você faz parte da equipe. Ela não vê o que você faz na aba Pessoal.')),
       ligada && s?.grupos?.limite && h('p', { class: 'suave' }, `Você participa de ${plural(s.grupos.usados, 'grupo', 'grupos')}. O limite do seu plano é ${s.grupos.limite}.${s.grupos.usados > s.grupos.limite ? ' Você mantém todos, mas não entra em novos.' : ''}`),
       h('div', { class: 'flex gap-2 flex-wrap', role: 'group', 'aria-label': 'Forma de cobrança' }, opcao('monthly', 'Mensal'), opcao('annual', 'Anual, 2 meses grátis')),
-      planos.map((p) => { const valor = ciclo === 'annual' ? p.anual : p.mensal, este = a && a.plano === p.id && a.ciclo === ciclo;
+      planos.map((p) => { const este = a && a.plano === p.id && a.ciclo === ciclo, venda1 = ligada && p.aVenda;
+        // no app vale o preço da Play Store; fora dele, o preço em reais do servidor, só para informar
+        const doGoogle = venda1 && loja, m = doGoogle ? precos[p.produtos.monthly] : { valor: p.mensal / 100, moeda: 'BRL', texto: reais(p.mensal) }, y = doGoogle ? precos[p.produtos.annual] : { valor: p.anual / 100, moeda: 'BRL', texto: reais(p.anual) };
+        const preco = ciclo === 'annual' ? y : m, menor = a && a.plano === p.id && a.ciclo === 'annual' && ciclo === 'monthly', presa = a && a.status !== 'active';
+        const nota = (t) => h('p', { class: 'mt-4 suave' }, t);
         return h('section', { class: 'cartao plano', 'aria-label': p.nome },
           h('div', { class: 'flex items-center justify-between gap-3' }, h('h2', {}, p.nome), eu && p.id === meu.id && h('span', { class: 'selo seu-plano' }, 'Seu plano')),
-          h('p', { class: 'preco num' }, reais(valor), p.mensal > 0 && h('span', { class: 'suave' }, ' ' + CICLOS[ciclo][1])),
-          p.mensal > 0 && ciclo === 'annual' && h('p', { class: 'suave' }, `Equivale a ${reais(Math.floor(p.anual / 12))} por mês. Economize ${reais(p.mensal * 12 - p.anual)} no ano.`),
+          preco ? h('p', { class: 'preco num' }, preco.texto, p.mensal > 0 && h('span', { class: 'suave' }, ' ' + CICLOS[ciclo][1])) : h('p', { class: 'suave' }, 'Preço indisponível agora.'),
+          p.mensal > 0 && ciclo === 'annual' && m && y && m.moeda === y.moeda && m.valor * 12 > y.valor && h('p', { class: 'suave' }, `Equivale a ${dinheiro(Math.floor(y.valor / 12 * 100) / 100, y.moeda)} por mês. Economize ${dinheiro(m.valor * 12 - y.valor, y.moeda)} no ano.`),
           h('p', { class: 'suave mb-3' }, p.frase), h('ul', { class: 'pl-5 list-disc grid gap-1' }, p.itens.map((x) => h('li', {}, x))),
-          p.mensal > 0 && !este && (ligada && p.aVenda && noApp() ? h('p', { class: 'mt-4 suave' }, 'Assinaturas não estão disponíveis neste aplicativo.') : ligada && p.aVenda ? (eu ? botao(a ? `Mudar para o ${nomeCurto(p)} ${CICLOS[ciclo][0]}` : `Assinar ${nomeCurto(p)} ${CICLOS[ciclo][0]}`, () => assinar(p, ciclo), 'verde cheio mt-4') : h('a', { class: 'btn verde cheio mt-4', href: '#/entrar', onclick: () => guardar('volta', 'planos') }, 'Entrar para assinar'))
-            : h('p', { class: 'mt-4 font-semibold' }, 'Em breve'))); }),
+          p.mensal > 0 && !este && (!venda1 ? h('p', { class: 'mt-4 font-semibold' }, 'Em breve')
+            : !loja ? nota(SO_NO_APP)
+              : !eu ? h('a', { class: 'btn verde cheio mt-4', href: '#/entrar', onclick: () => guardar('volta', 'planos') }, 'Entrar para assinar')
+                : menor ? nota('Para mudar do anual para o mensal, cancele a renovação na Google Play e assine o mensal quando o período acabar.')
+                  : presa ? nota('Regularize a assinatura atual na Google Play antes de mudar.')
+                    : preco && botao(a ? `Mudar para o ${nomeCurto(p)} ${CICLOS[ciclo][0]}` : `Assinar ${nomeCurto(p)} ${CICLOS[ciclo][0]}`, () => assinar(p, ciclo, preco), 'verde cheio mt-4'))); }),
       !ligada && blocoConfig('Quando abrir', h('ul', { class: 'suave mt-1 pl-5 list-disc grid gap-1' },
         h('li', {}, 'Ninguém será cobrado sem assinar. Quem não assinar continua no Grátis.'), h('li', {}, 'Vamos avisar aqui no site antes, com as regras completas nos Termos de Uso.'))));
   };
-  const buscar = async () => { const r = await Promise.allSettled([rpc('subscription_plans'), eu ? lerAssinatura() : null]); if (r[0].status === 'fulfilled') venda = r[0].value; desenhar(); };
+  const buscar = async () => {
+    const r = await Promise.allSettled([rpc('subscription_plans'), eu ? lerAssinatura() : null, playLoja()]);
+    if (r[0].status === 'fulfilled') venda = r[0].value;
+    loja = r[2].value;
+    precos = await playPrecos(loja, venda?.cobranca_ligada ? venda.planos.flatMap((p) => (p.a_venda ? Object.values(p.produtos || {}) : [])) : []);
+    desenhar();
+  };
   desenhar(); await buscar();
-  // voltou do pagamento: o aviso do Stripe pode chegar alguns segundos depois
-  const conferir = async (n) => { if (!vivo || assinatura?.assinatura || n > 8) return; await buscar(); espera = setTimeout(() => conferir(n + 1), 2000 + n * 1500); };
-  if (retorno === 'sucesso' && eu) espera = setTimeout(() => conferir(1), 2000);
-  const aoVoltar = () => { if (!document.hidden && eu) buscar(); }; // voltou do navegador ou do portal
+  const aoVoltar = () => { if (!document.hidden && eu) buscar(); }; // voltou da Google Play
   document.addEventListener('visibilitychange', aoVoltar);
-  return () => { vivo = false; clearTimeout(espera); document.removeEventListener('visibilitychange', aoVoltar); };
+  return () => { vivo = false; document.removeEventListener('visibilitychange', aoVoltar); };
 }
 
 /* ---------- paisagem e efeitos ---------- */
@@ -2595,7 +2636,7 @@ async function carregarEu() {
   try { novo = await rpc('get_me'); acertar(novo.agora); } catch (e) { if (e.dica === 'SUSPENSA') aviso(e.message, true); }
   if (sessao?.user?.id !== dono) return; // a conta mudou no caminho: quem entrou carrega a própria
   eu = novo; desenharTopo(); lerTour();
-  if (eu) { pintarRecado(eu.recado); lerAssinatura().catch(() => {}); }
+  if (eu) { pintarRecado(eu.recado); lerAssinatura().catch(() => {}); recuperarCompras().catch(() => {}); }
 }
 const limparAparelho = () => { try { for (const k of Object.keys(localStorage)) if (k.startsWith('bmb.mod.')) localStorage.removeItem(k); } catch { /* sem armazenamento */ } };
 async function sair(calado) {
@@ -2723,11 +2764,6 @@ async function navegar() {
 }
 const guardar = (k, v) => { try { v == null ? sessionStorage.removeItem('bmb.' + k) : sessionStorage.setItem('bmb.' + k, v); } catch { /* sem armazenamento */ } };
 const lembrar = (k) => { try { return sessionStorage.getItem('bmb.' + k); } catch { return null; } };
-// O app da Play Store não vende assinatura: lá, a tela só mostra os planos e deixa cancelar. O endereço de origem só vem na
-// primeira abertura, por isso fica guardado. Conferir com o nome do pacote do app antes de ligar a cobrança.
-if (window.BmbNativo || /^android-app:\/\/br\.com\.boramaisbrasil\b/.test(document.referrer)) guardar('app', '1');
-const noApp = () => lembrar('app') === '1';
-
 /* ---------- anúncios: só o encaixe, desligado ---------- */
 // Não há código do Google aqui. DESENHAR_ANUNCIO fica vazio até a conta ser aprovada, e a chave ads_enabled do banco está desligada:
 // faltando qualquer um dos dois, nada aparece e nada é pedido a terceiros.
@@ -2776,10 +2812,11 @@ const CAPAS = {
 const PETS = {
   'pet-capivara': () => des('0 0 64 64', [[oval(30, 42, 21, 14), '#9a6b43'], ['M16 50h7v9h-7zM36 50h7v9h-7z', '#7d5433'], ['M36 18h15q9 0 9 11v6q0 7-8 7H40q-9 0-9-11 0-13 5-13z', '#ab7a4f'], [bola(38, 18, 4), '#7d5433'], [bola(46, 27, 2), '#2a1c12'], [oval(58, 30, 2.4, 3.4), '#4a3020']]),
   'pet-tucano': () => des('0 0 64 64', [['M14 56l10-20 9 6-8 18z', '#1d2430'], [oval(27, 34, 13, 18), '#1d2430'], [oval(32, 27, 9, 11), '#fbf6e6'], ['M35 16q22-4 27 10-10 5-27 3z', '#f0932b'], ['M55 19q6 3 7 7l-7 2z', '#2a1c12'], [bola(32, 21, 4), '#3f9bd1'], [bola(32, 21, 2), '#101418'], ['M22 51h3v7h-3zM29 51h3v7h-3z', '#5b87a6']]),
+  'pet-cachorro': () => des('0 0 64 64', [['M46 50q12-3 12-14', 'none', { stroke: '#b9793a', 'stroke-width': 5, 'stroke-linecap': 'round' }], [oval(32, 47, 15, 13), '#d09a5b'], [oval(32, 50, 8, 9), '#f3e3c8'], [oval(32, 25, 16, 15), '#d09a5b'], [oval(16, 25, 5.5, 12), '#8d5a2b'], [oval(48, 25, 5.5, 12), '#8d5a2b'], [oval(32, 31, 9, 7.5), '#f3e3c8'], [bola(25.5, 21, 2.4), '#2a1c12'], [bola(38.5, 21, 2.4), '#2a1c12'], [oval(32, 28, 3.6, 2.6), '#2a1c12'], ['M28.5 34h7v3.5a3.5 3.5 0 0 1-7 0z', '#e0757a'], ['M22 41q10 5 20 0', 'none', { stroke: '#2f6b47', 'stroke-width': 3, 'stroke-linecap': 'round' }], [oval(25, 59, 5, 3), '#d09a5b'], [oval(39, 59, 5, 3), '#d09a5b']]),
   'pet-gato': () => des('0 0 64 64', [['M48 54q12-4 9-18', 'none', { stroke: '#5c6470', 'stroke-width': 5, 'stroke-linecap': 'round' }], [oval(32, 46, 16, 14), '#78818e'], ['M16 24l1-16 11 8zM48 24L47 8l-11 8z', '#5c6470'], [oval(32, 25, 17, 14), '#8b95a3'], [oval(25, 24, 2.6, 3.4), '#e9d66b'], [oval(39, 24, 2.6, 3.4), '#e9d66b'], [oval(25, 24, 1, 3), '#1b1e23'], [oval(39, 24, 1, 3), '#1b1e23'], ['M30 30h4l-2 3z', '#d98c8c'], [oval(26, 58, 5, 3), '#8b95a3'], [oval(38, 58, 5, 3), '#8b95a3']]),
 };
 const tem = (o, k) => typeof k === 'string' && Object.hasOwn(o, k); // item novo no banco e ainda sem desenho: não aparece
-const seloApoiador = (nome) => h('span', { class: 'selo apoiador', title: 'Apoia o Altiplano. Não confirma identidade.' }, nome.replace(/^Selo /, ''));
+const seloApoiador = (nome) => h('span', { class: 'selo apoiador', title: 'Selo decorativo. Não confirma identidade.' }, nome.replace(/^Selo /, ''));
 const visivelNoPerfil = (c) => ({ ...c, pet: c.mostra_pet ? c.pet : null, selos: c.mostra_selos ? c.selos : [] });
 // e = { capa, moldura, pet, tema, selos }; o cartão precisa ter a foto (.letra) e a linha de selos
 function enfeitar(cartao, e) {
@@ -2813,7 +2850,7 @@ async function paginaLoja(el) {
   telaConfig(el, 'Personalizar perfil', 'perfil', corpo);
   let cat, meu, aba = 'banner';
   try { [cat, meu] = await Promise.all([rpc('store_catalog'), rpc('profile_customization_get')]); } catch (e) { return void troca(corpo, h('p', { class: 'cartao' }, e.dica ? e.message : 'A personalização ainda não está disponível.')); }
-  const app = noAplicativo();
+  const loja = cat.aberta ? await playLoja() : null, precos = await playPrecos(loja, cat.itens.filter((i) => !i.meu && i.produto).map((i) => i.produto));
   const usa = (i) => { const k = TIPOS_LOJA.find(([t]) => t === i.tipo)[2]; return i.tipo === 'badge' ? i.meu : meu[k] === i.slug; };
   const previa = (extra) => enfeitar(h('div', { class: 'cartao' }, h('div', { class: 'flex items-center gap-3' }, carinha(eu.username, 60), h('div', { class: 'min-w-0 flex-1' }, h('strong', {}, '@' + eu.username), h('div', { class: 'flex flex-wrap items-center gap-2 mt-1' }, fundador(eu.fundador), patente(eu.patente))))), { ...visivelNoPerfil(meu), ...extra });
   const provar = (i) => janela(i.nome, h('div', { class: 'grid gap-3' }, previa(i.tipo === 'badge' ? { selos: [i.nome] } : { [TIPOS_LOJA.find(([t]) => t === i.tipo)[2]]: i.slug }), h('p', { class: 'suave' }, i.sobre), !i.meu && h('p', { class: 'mini suave' }, 'Só uma prévia. Seu perfil não mudou.')));
@@ -2821,16 +2858,21 @@ async function paginaLoja(el) {
   function acao(i) {
     if (i.tipo === 'badge' && i.meu) return h('p', { class: 'mini suave' }, 'Você tem este selo.');
     if (i.meu) return usa(i) ? botao('Tirar', async () => { meu = await rpc('store_unequip', { p_slot: i.tipo }); desenhar(); }, 'cheio') : botao('Usar', async () => { meu = await rpc('store_equip', { p_item_id: i.id, p_slot: i.tipo }); desenhar(); }, 'verde cheio');
-    // a compra só entra junto com a função de cobrança do servidor; até lá, nem com a chave ligada
-    return h('button', { class: 'btn cheio', type: 'button', disabled: true }, 'Em breve');
+    if (!cat.aberta || !i.produto) return h('button', { class: 'btn cheio', type: 'button', disabled: true }, 'Em breve');
+    if (!loja) return null; // fora do app: o aviso do alto da tela explica
+    return precos[i.produto] ? botao('Comprar', async () => {
+      if (!await confirmar('Comprar ' + i.nome + '?', `${precos[i.produto].texto}, uma vez só. O item fica na sua conta e só muda a aparência do seu perfil. O pagamento é feito pelo Google Play.`, 'Continuar para o Google Play')) return;
+      if (!await comprar(i.produto)) return;
+      [cat, meu] = await Promise.all([rpc('store_catalog'), rpc('profile_customization_get')]); desenhar(); aviso('Item comprado. ' + (i.tipo === 'badge' ? 'O selo já aparece no seu perfil.' : 'Toque em Usar para colocar no seu perfil.'));
+    }, 'verde cheio') : h('p', { class: 'mini suave' }, 'Indisponível agora.');
   }
   function desenhar() {
     troca(corpo, h('section', { 'aria-label': 'Seu perfil hoje' }, previa()),
-      h('p', { class: 'suave' }, 'Os itens só mudam a aparência do seu perfil. Não dão pontos nem vantagem no ranking.' + (app ? '' : ' As compras ainda não abriram, e os preços podem mudar.')),
+      h('p', { class: 'suave' }, 'Os itens só mudam a aparência do seu perfil. Não dão pontos nem vantagem no ranking.' + (!cat.aberta ? ' As compras ainda não abriram.' : loja ? '' : ' ' + SO_NO_APP)),
       h('div', { class: 'flex flex-wrap gap-4', role: 'group', 'aria-label': 'Tipo de item' }, TIPOS_LOJA.map(([t, nome]) => h('button', { class: 'ordem', type: 'button', 'aria-pressed': String(t === aba), onclick: () => { aba = t; desenhar(); $('.ordem[aria-pressed=true]', corpo)?.focus(); } }, nome))),
       h('div', { class: 'loja' }, cat.itens.filter((i) => i.tipo === aba).map((i) => h('section', { class: 'cartao', 'aria-label': i.nome },
         h('button', { class: 'amostra', type: 'button', 'aria-label': 'Ver ' + i.nome + ' no meu perfil', onclick: () => provar(i) }, amostraItem(i)),
-        h('div', {}, h('strong', { class: 'block' }, i.nome), !i.meu && !app && h('span', { class: 'suave num' }, reais(i.centavos / 100))), acao(i)))),
+        h('div', {}, h('strong', { class: 'block' }, i.nome), !i.meu && precos[i.produto] && h('span', { class: 'suave num' }, precos[i.produto].texto)), acao(i)))),
       blocoConfig('Quem vê', h('p', { class: 'suave mt-1' }, 'Quem tem conta no Altiplano e abre o seu perfil. Pessoas bloqueadas não veem.'), chave('Mostrar meu pet', 'mostra_pet', 'p_show_pet'), chave('Mostrar meus selos', 'mostra_selos', 'p_show_badges')));
   }
   desenhar();
