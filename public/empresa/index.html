@@ -1047,7 +1047,7 @@ function moreGroups(){
   +grupo('Equipe',[link('Equipe','go','team'),tasksLink(),link('Avisar a equipe','teamNotice','','Comunicado que só a equipe vê'),link('Suporte da equipe','go','help',openHelp().length+' em aberto')])+grupo('Análise',[link('Relatórios','go','reports','Resultados do mês','no-menu'),c.badges?link('Conquistas','go','badges',won()+' de '+c.badges.length):''])+account
 }
 function more(){
- if(isTeam())return title('Mais',c.name)+'<div class="grupos">'+grupo('Comunicados',[noticesLink()])+grupo('Conta',[link('Meus espaços','spaces','','Convites, reservas e avisos da sua conta'),link('Trocar de espaço','switcher','','Pessoal e outras empresas'),newsLink(),wellLink(),breatheLink()])+'</div>'
+ if(isTeam())return title('Mais',c.name)+'<div class="grupos">'+grupo('Comunicados',[noticesLink(),newsLink()])+grupo('Bem-estar',[wellLink(),breatheLink()])+grupo('Conta',[link('Meus espaços','spaces','','Convites, reservas e avisos da sua conta'),link('Trocar de espaço','switcher','','Pessoal e outras empresas')])+'</div>'
  return title('Mais',c.name)+'<div class="grupos">'+moreGroups()+'</div>'
 }
 const normalize=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
