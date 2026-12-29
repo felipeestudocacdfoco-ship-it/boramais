@@ -217,6 +217,14 @@ body{visibility:hidden;animation:mostra 0s 3s forwards}
   .linha-config[aria-busy=true]{opacity:.6}
   .linha-config input{width:22px;height:22px;margin:0;accent-color:var(--green)}
   .grupo-config+.grupo-config{border-top:1px solid var(--line);margin-top:8px;padding-top:14px}
+  .dobra-ajuda summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;cursor:pointer;list-style:none}
+  .dobra-ajuda summary::-webkit-details-marker{display:none}
+  .dobra-ajuda summary svg{flex:none;color:var(--muted);transform:rotate(90deg)}
+  .dobra-ajuda[open]>summary svg{transform:rotate(-90deg)}
+  .dobra-ajuda .dobra-ajuda{border-top:1px solid var(--line)}
+  .dobra-ajuda .dobra-ajuda summary{font-weight:600}
+  .cartao.dobra-ajuda{padding-block:8px}
+  .chave-pix{display:block;margin-top:6px;padding:12px;border:1px solid var(--line);border-radius:12px;font-family:ui-monospace,monospace;font-size:1rem;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
   .grupo-config h2{font-family:inherit;font-size:.875rem;font-weight:600;color:var(--muted);padding:6px 4px 2px}
   .legal h3{font-size:1rem;font-weight:600;margin:18px 0 4px}
   .legal p,.legal li{font-size:.9375rem;color:var(--text)}
@@ -605,6 +613,7 @@ input[type=range]{accent-color:var(--marca)}
 <footer id="rodape">
   <p>Altiplano: grátis nesta fase.</p>
   <nav aria-label="Informações">
+    <a href="#/ajuda">Ajuda</a>
     <a href="#/planos">Planos</a>
     <a href="#/termos" data-legal="termos">Termos de Uso</a>
     <a href="#/privacidade" data-legal="privacidade">Política de Privacidade</a>
@@ -622,7 +631,7 @@ input[type=range]{accent-color:var(--marca)}
 const com = (...x) => (window.BMBModulos ? x : []);
 const LEGAL = {
   termos: { titulo: 'Termos de Uso', itens: [
-    'Versão de 26/12/2026. O Altiplano (antes BMB, BoraMaisBrasil) é um projeto comunitário, gratuito e sem fins lucrativos nesta fase. Ao criar uma conta, você concorda com estas regras.',
+    'Versão de 26/12/2026. O Altiplano (antes BMB, BoraMaisBrasil) é um projeto comunitário, gratuito nesta fase. Ao criar uma conta, você concorda com estas regras.',
     { t: '1. Quem pode usar' },
     'Só maiores de 18 anos. Você informa uma data de nascimento verdadeira e mantém uma conta por pessoa. Contas de menores são encerradas assim que identificadas.',
     { t: '2. Como funciona' },
@@ -744,7 +753,7 @@ async function paginaConfig(el, parte) {
     grupo('Quem pode ver seu conteúdo', linhaConfig('olho', 'Quem vê o quê', 'config/quem-ve'), m && linhaConfig('grupos', 'Compartilhar com grupos', 'config/grupos'), m && aparecer),
     grupo('Como outras pessoas podem interagir com você', bloqueados, linhaConfig('convite', 'Convidar amigos', convidarAmigos)),
     grupo('Seu app', linhaConfig('tema', 'Tema', 'config/tema', { valor: temaClaro() ? 'Claro' : 'Escuro' }), linhaConfig('paisagem', 'Paisagem e efeitos', 'config/paisagem'), linhaConfig('som', 'Som dos botões', 'config/som', { valor: somLigado() ? 'Ligado' : 'Desligado' }), m && linhaConfig('widgets', 'Widgets do celular', 'config/widgets'), linhaConfig('aparelho', 'Permissões do aparelho', 'config/permissoes')),
-    grupo('Ajuda e informações', meuTour()?.dicas && linhaConfig('ajuda', 'Ver tour de novo', async () => { await guardarTour({ de_novo: true }); ir('meudia'); }), linhaConfig('carta', 'Falar com o Altiplano', 'config/contato'), linhaConfig('texto', 'Termos de Uso', 'termos', { legal: 'termos' }), linhaConfig('escudo', 'Política de Privacidade', 'privacidade', { legal: 'privacidade' })),
+    grupo('Ajuda e informações', linhaConfig('ajuda', 'Ajuda', 'ajuda'), meuTour()?.dicas && linhaConfig('ajuda', 'Ver tour de novo', async () => { await guardarTour({ de_novo: true }); ir('meudia'); }), linhaConfig('carta', 'Falar com o Altiplano', 'config/contato'), linhaConfig('texto', 'Termos de Uso', 'termos', { legal: 'termos' }), linhaConfig('escudo', 'Política de Privacidade', 'privacidade', { legal: 'privacidade' })),
     grupo('Entrar e sair', linhaConfig('sair', 'Sair', async () => { if (await confirmar('Sair da conta?', `Você sai de @${eu.username} neste aparelho.`, 'Sair', true)) await sair(); }, { perigo: true }), linhaConfig('lixo', 'Excluir Minha Conta', () => ir('config/excluir'), { perigo: true }))));
   window.scrollTo(0, rolagemConfig);
   rpc('list_blocks').then((l) => bloqueados.valor(l.length || '')).catch(() => {});
@@ -995,6 +1004,61 @@ async function paginaPlanos(el) {
   return () => { vivo = false; document.removeEventListener('visibilitychange', aoVoltar); };
 }
 
+/* ---------- ajuda e apoio por Pix ---------- */
+// Página pública. O apoio é voluntário e sem nada em troca: a chave só é mostrada e copiada, e nada é enviado nem guardado aqui.
+// qr: desenho do QR Code, feito por scripts/qr-pix.js. Vazio, a página mostra só a chave.
+const PIX = { chave: '60d05410-d551-44c0-855b-6a3bd01f8b0a', qr: '', lado: 0 };
+// O Google Play não deixa levar a outro meio de pagamento: no app de lá, a parte do Pix não aparece. No APK antigo, que não é da loja, aparece.
+const PACOTE_PLAY = 'android-app://br.com.boramaisbrasil.altiplano';
+const noAppDaPlay = () => { if (document.referrer.startsWith(PACOTE_PLAY)) guardar('play', '1'); return lembrar('play') === '1'; };
+const linkAjuda = (rota, nome) => h('a', { class: 'inline-flex items-center min-h-11 min-w-11 mr-5 underline underline-offset-4', href: rota.startsWith('/') ? rota : '#/' + rota, 'data-legal': Object.hasOwn(LEGAL, rota) ? rota : null }, nome);
+const DUVIDAS = () => [
+  ['O que é o Altiplano?', 'Um lugar para organizar a rotina e não desistir dela. Tem um lado só seu, com agenda, tarefas, estudos, treinos e corridas. E tem um lado social, com mural, grupos e mensagens. É gratuito e só para maiores de 18 anos.'],
+  ['Como crio minha conta?', 'Escolha um @, seu estado, e-mail e senha. Depois toque no link que chega no seu e-mail. Se não chegar, olhe o spam.', !eu && ['criar', 'Criar conta']],
+  ['Esqueci minha senha.', 'Peça um link por e-mail e crie outra.', eu ? ['nova-senha', 'Trocar a senha'] : ['recuperar', 'Recuperar a senha']],
+  ['O que é a Minha Casa?', 'É a primeira tela de quem entrou. Mostra o seu dia: compromissos, tarefas, check-in e progresso.', ['meudia', 'Minha Casa']],
+  ['Qual a diferença entre compromisso e tarefa?', 'Compromisso tem dia marcado, como “dentista às 15h”. Tarefa é algo para terminar, como “comprar caderno”.', ['agenda', 'Agenda'], ['tarefas', 'Tarefas']],
+  ['Como funcionam os Estudos?', 'Escreva o que vai estudar, escolha o ritmo e comece. O app conta o tempo e guarda o histórico. Esqueceu de ligar? Dá para registrar à mão.', ['meudia/estudo', 'Estudos']],
+  ['Como funciona a Academia?', 'Monte suas fichas e marque cada série com repetições e peso. O app mostra como a sua carga evoluiu.', ['meudia/treino', 'Academia']],
+  ['Como funciona a Corrida?', 'O GPS mede a distância e o ritmo. Deixe a tela acesa, porque o GPS para quando ela apaga. Também dá para registrar à mão. O trajeto fica só no seu aparelho.', ['meudia/corrida', 'Corrida']],
+  ['O que é o check-in?', 'É avisar “hoje eu fiz”. Pode ser um por dia em cada trilha: Estudo, Shape e Rotina. Ele aparece no Mural por 24 horas, e qualquer pessoa pode ver, mesmo sem conta.', ['mural', 'Mural']],
+  ['Como entro em um grupo?', 'Peça o código ou o link a quem já participa. Ou crie o seu e convide até 50 pessoas no total.', ['grupos', 'Grupos']],
+  ['O que são a chama e o ranking?', 'A chama conta quantos dias seguidos você fez check-in. O ranking soma pontos da semana e recomeça na segunda. É brincadeira: não vale prêmio nem dinheiro, e você pode sair dele.', ['tarefas/ranking', 'Ranking']],
+  ['De onde vêm as notícias?', 'De sites de notícias, sempre com o link para a matéria original. A categoria é escolhida automaticamente e pode errar.', temNoticias() && ['mural/noticias', 'Notícias']],
+  ['Quem é o Estagiário?', 'Uma conta automática que manda recados. Não é uma pessoa nem inteligência artificial, e não lê respostas.'],
+  ['O que ainda não existe?', 'Inteligência artificial, planos pagos à venda, modo empresa, loja e app próprio para iPhone. No iPhone, use pelo navegador.'],
+];
+const dobraAjuda = (titulo, corpo, { parte, aberta } = {}) => h('details', { class: parte ? 'cartao dobra-ajuda' : 'dobra-ajuda', 'data-parte': parte, open: Boolean(aberta) },
+  h('summary', {}, parte ? h('h2', {}, titulo) : h('span', {}, titulo), iconeConfig('seta', 18)), h('div', { class: 'pb-2' }, corpo));
+const perguntas = (lista) => lista.map(([pergunta, resposta, ...links]) => dobraAjuda(pergunta, [h('p', { class: 'suave' }, resposta), links.filter(Boolean).map((l) => linkAjuda(...l))]));
+const apoioPix = () => [
+  h('p', {}, 'O Altiplano é gratuito e feito por uma pessoa. Se você quiser apoiar, pode enviar qualquer valor por Pix.'),
+  h('p', { class: 'mt-3' }, 'É voluntário e sem contrapartida: você não recebe nada em troca, e o app continua igual para todo mundo. O dinheiro ajuda a pagar hospedagem, domínio e tempo de desenvolvimento.'),
+  h('p', { class: 'mt-4 font-semibold' }, 'Chave Pix (aleatória)'),
+  h('code', { class: 'chave-pix' }, PIX.chave),
+  botao('Copiar chave', async () => { await copiar(PIX.chave).catch(() => { throw new Error('Não deu para copiar. Toque e segure na chave para selecionar.'); }); aviso('Chave copiada!'); }, 'verde cheio mt-3'),
+  PIX.qr && h('figure', { class: 'mt-5 mb-0 grid justify-items-center gap-2' }, h('div', { class: 'bg-white rounded-xl p-1', role: 'img', 'aria-label': 'QR code para apoiar via Pix' }, svg(`0 0 ${PIX.lado} ${PIX.lado}`, [{ d: PIX.qr, stroke: '#000' }], { width: 220, height: 220, 'shape-rendering': 'crispEdges' })), h('figcaption', { class: 'suave mini text-center' }, 'Está no computador? Aponte a câmera do app do seu banco.')),
+  h('p', { class: 'suave mt-4' }, 'Confira a chave e o nome de quem recebe antes de enviar. O Altiplano não pede doação por e-mail, mensagem ou ligação.'),
+  h('p', { class: 'suave mt-3' }, 'Não registramos quem doou nem o valor. O Pix vai direto para o banco.'),
+];
+// #/ajuda/apoio abre direto no Pix
+function paginaAjuda(el, parte = 'como-usar') {
+  const comPix = !noAppDaPlay(), dobra = (id, titulo, corpo) => dobraAjuda(titulo, corpo, { parte: id, aberta: id === parte });
+  telaConfig(el, 'Ajuda', eu ? 'config' : 'mural', h('p', { class: 'mb-3' }, comPix ? 'Como usar o Altiplano, seus dados, contato e como apoiar.' : 'Como usar o Altiplano, seus dados e contato.'), h('div', { class: 'grid gap-3' },
+    dobra('como-usar', 'Como usar o Altiplano', perguntas(DUVIDAS())),
+    comPix && dobra('apoio', 'Apoie o projeto', apoioPix()),
+    dobra('dados', 'Privacidade e seus dados', [perguntas([
+      ['O que é público?', 'Seus check-ins no Mural, com o seu @ e o seu estado, por 24 horas. Quem tem conta também vê seu perfil, o Chat geral e sua posição no ranking.'],
+      ['O que é privado?', 'Minha Casa, agenda, tarefas, estudos, treinos e corridas são só seus. Um grupo vê apenas o que você compartilhar com ele. Mensagens, só quem está na conversa. Conteúdo denunciado pode ser visto pela moderação.'],
+      ['Como excluo minha conta?', 'Em Configurações, toque em Excluir Minha Conta. Se não conseguir entrar, veja a página de exclusão.', ['/excluir-conta', 'Excluir conta']]]),
+      h('div', { class: 'mt-2' }, linkAjuda('privacidade', 'Política de Privacidade'), linkAjuda('termos', 'Termos de Uso'))]),
+    dobra('contato', 'Contato', [h('p', { class: 'wrap-anywhere' }, `Dúvida, problema ou pedido sobre os seus dados? Escreva para ${CONTATO}.`),
+      h('div', { class: 'flex flex-wrap gap-2 mt-3' }, h('a', { class: 'btn verde', href: 'mailto:' + CONTATO }, 'Escrever e-mail'), botao('Copiar e-mail', async () => { await copiar(CONTATO); aviso('E-mail copiado!'); }))]),
+    dobra('sobre', 'Sobre o Altiplano', [h('p', {}, 'O Altiplano ajuda você a cumprir a própria rotina, com o progresso à vista e companhia. Antes se chamava BMB, ou BoraMaisBrasil.'),
+      meuTour()?.dicas && botao('Ver tour de novo', async () => { await guardarTour({ de_novo: true }); ir('meudia'); }, 'mt-3')])));
+  if (parte !== 'como-usar') $(`[data-parte="${CSS.escape(parte)}"]`, el)?.scrollIntoView({ block: 'center' });
+}
+
 /* ---------- paisagem e efeitos ---------- */
 // Fotos de licença livre, recortadas e com a cor tratada (ferramentas/arte/paisagens.py). O crédito aparece na galeria.
 const CC = { by: ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'], sa: ['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'], sa3: ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'], zero: ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/'] };
@@ -1136,7 +1200,7 @@ document.addEventListener('click', (e) => {
 const ABAS_BARRA = [['meudia', 'Minha Casa', 'casa'], ['conversas', 'Mensagens', 'conversas'], ['tarefas', 'Tarefas', 'tarefas']];
 // o Mural e a Agenda moram em Minha Casa, e os grupos, em Mensagens
 // o que não cabe na barra nem no menu do topo. No computador, some daqui o que já está no menu
-const ITENS_MAIS = () => [['meudia/treino', 'Academia'], ['meudia/estudo', 'Estudo'], ['meudia/corrida', 'Corrida'], cel() && ['agenda', 'Agenda'], ['tarefas/ranking', 'Ranking'], cel() && ['mural', 'Mural'], ['grupos', 'Grupos'], temNoticias() && ['mural/noticias', 'Notícias'], cel() && ['perfil', 'Perfil']].filter(Boolean);
+const ITENS_MAIS = () => [['meudia/treino', 'Academia'], ['meudia/estudo', 'Estudo'], ['meudia/corrida', 'Corrida'], cel() && ['agenda', 'Agenda'], ['tarefas/ranking', 'Ranking'], cel() && ['mural', 'Mural'], ['grupos', 'Grupos'], temNoticias() && ['mural/noticias', 'Notícias'], cel() && ['perfil', 'Perfil'], ['ajuda', 'Ajuda']].filter(Boolean);
 function abrirMais() {
   const j = janela('Mais', h('nav', { class: 'grid grid-cols-3 gap-2', 'aria-label': 'Mais lugares' }, ITENS_MAIS().map(([rota, nome]) => h('a', { class: 'btn px-1!', href: '#/' + rota, onclick: () => j.fechar() }, nome))), { classe: 'mais' });
 }
@@ -2740,7 +2804,7 @@ async function navegar() {
   await abrir(tela || 'mural', resto);
   async function abrir(nome, args) {
     limpar?.(); limpar = null; soltarDica(); if (tour) tour.festa = false;
-    const publico = ['mural', 'planos', 'entrar', 'criar', 'recuperar'].includes(nome);
+    const publico = ['mural', 'planos', 'ajuda', 'entrar', 'criar', 'recuperar'].includes(nome);
     if (!publico && !eu && manutencao) { desenharTopo(); return void troca(el, h('div', { class: 'cartao text-center' }, h('p', { class: 'mb-4' }, manutencao), botao('Tentar de novo', async () => { await carregarEu(); await navegar(); }))); }
     if (!publico && !eu) { if (nome !== 'nova-senha') { guardar('volta', location.hash.slice(2)); } nome = 'entrar'; args = []; }
     const modulo = modulos().find(([id]) => id === nome);
@@ -2764,6 +2828,8 @@ async function navegar() {
 }
 const guardar = (k, v) => { try { v == null ? sessionStorage.removeItem('bmb.' + k) : sessionStorage.setItem('bmb.' + k, v); } catch { /* sem armazenamento */ } };
 const lembrar = (k) => { try { return sessionStorage.getItem('bmb.' + k); } catch { return null; } };
+noAppDaPlay(); // o endereço de origem só vem na abertura: guarda já
+
 /* ---------- anúncios: só o encaixe, desligado ---------- */
 // Não há código do Google aqui. DESENHAR_ANUNCIO fica vazio até a conta ser aprovada, e a chave ads_enabled do banco está desligada:
 // faltando qualquer um dos dois, nada aparece e nada é pedido a terceiros.
@@ -3949,6 +4015,7 @@ async function paginaPerfil(el) {
       eu.em_analise && h('p', { class: 'erro mt-3' }, 'Sua conta está em análise por denúncias. Enquanto isso, seus check-ins não aparecem.'),
       h('p', { class: 'mt-4' + (eu.bio ? '' : ' suave') }, eu.bio || 'Conte em uma frase quem você é e o que está buscando.'),
       h('button', { class: 'btn cheio mt-4', type: 'button', onclick: editarPerfil }, eu.bio ? 'Editar perfil' : 'Escrever minha bio'),
+      h('a', { class: 'btn cheio mt-2', href: '#/ajuda' }, 'Ajuda'),
       h('div', { class: 'grid grid-cols-2 min-[380px]:grid-cols-4 gap-x-2 gap-y-4 mt-5' }, dado(eu.sequencia, 'dia seguido', 'dias seguidos'), dado(eu.melhor, 'melhor sequência'), dado(eu.total, 'check-in', 'check-ins'), dado(eu.boras, 'Bora! recebido', 'Bora! recebidos')),
       h('p', { class: 'suave mini mt-4' }, prox ? `${prox[0] - eu.sequencia === 1 ? 'Falta' : 'Faltam'} ${plural(prox[0] - eu.sequencia, 'dia seguido', 'dias seguidos')} para virar ${prox[1]}.` : 'Você chegou à patente máxima.')),
     !temConfig && h('section', { class: 'cartao' }, h('h2', { class: 'mb-3' }, 'Conta'), h('div', { class: 'flex flex-wrap gap-2' }, tema, botao('Trocar senha', () => ir('nova-senha')), botao('Sair', () => sair())), bloqueados),
@@ -4096,7 +4163,7 @@ function paginaNovaSenha(el) {
   troca(el, quadro('Senha nova', `Conta @${eu.username}`, f));
 }
 
-const PAGINAS = { mural: paginaMural, planos: paginaPlanos, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
+const PAGINAS = { mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
 
 /* ---------- partida ---------- */
 let CONFIG = {};
