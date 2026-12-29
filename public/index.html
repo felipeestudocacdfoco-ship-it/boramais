@@ -2030,66 +2030,187 @@ const PACOTE_PLAY = 'android-app://br.com.boramaisbrasil.altiplano';
 const noAppDaPlay = () => { if (document.referrer.startsWith(PACOTE_PLAY)) guardar('play', '1'); return lembrar('play') === '1'; };
 const linkAjuda = (rota, nome) => h('a', { class: 'inline-flex items-center min-h-11 min-w-11 mr-5 underline underline-offset-4', href: rota.startsWith('/') ? rota : '#/' + rota, 'data-legal': Object.hasOwn(LEGAL, rota) ? rota : null }, nome);
 // Só entra o que existe hoje. Textos das funções que ainda vão chegar: docs/AJUDA-TEXTOS-EM-ESPERA.md, no repositório privado.
-// assunto: [endereço em #/ajuda/, título, [[pergunta, resposta, ...links]]]
+// assunto: [endereço em #/ajuda/, título, [[pergunta, resposta, ...links]]]. 'se:x' na lista de links: a pergunta só aparece para quem tem aquela tela (naAjuda)
 const ASSUNTOS = () => [
   ['comecando', 'Começando', [
     ['O que é o Altiplano?', 'Um lugar para organizar a rotina e não desistir dela. Tem um lado só seu, com agenda, tarefas, estudos, treinos e corridas. E tem um lado social, com mural, grupos e mensagens.'],
     ['Como crio minha conta?', 'Escolha um @, seu estado, e-mail e senha. Depois digite o código que chega no seu e-mail.', !eu && ['criar', 'Criar conta']],
     ['O e-mail de confirmação não chegou.', 'Olhe a caixa de spam e confira se o e-mail foi escrito certo. Na tela do código, dá para pedir outro. Sem confirmar, o cadastro é apagado em 3 dias, e você pode criar de novo.'],
     ['Esqueci minha senha.', 'Peça um link por e-mail e crie outra. Nunca mande sua senha para ninguém, nem para o suporte.', eu ? ['nova-senha', 'Trocar a senha'] : ['recuperar', 'Recuperar a senha']],
+    ['Onde encontro cada parte do app?', 'No celular, a barra de baixo tem Minha Casa, Mensagens, Tarefas e Mais. Em Mais ficam Agenda, Estudos, Academia, Corrida, Rotina, Grupos, Mural, Ranking e o seu perfil. No computador, parte disso está no menu do alto.'],
+    ['Para que serve o quiz do começo?', 'Suas respostas ordenam a Minha Casa, sugerem metas e escondem do menu o que você disse que não usa. Dá para pular, e dá para refazer em Configurações. Para ver o que foi escondido, toque em Mais e em Mostrar.', eu && ['config/quiz', 'Quiz']],
+    ['Como vejo os tutoriais de novo?', 'Eles ficam no alto desta Ajuda: escolha a área e assista. Para rever o passeio pelo app, vá em Configurações e toque em “Ver tour de novo”.', eu && ['config', 'Configurações']],
     ['Por que só maiores de 18 anos?', 'O Altiplano tem conversa e conteúdo de outras pessoas, e foi pensado para adultos. Contas de menores são apagadas.'],
   ]],
   ['minha-casa', 'Minha Casa', [
     ['O que aparece na Minha Casa?', 'O seu dia: compromissos, tarefas, check-in e progresso. É a primeira tela de quem entrou, e só você vê.', ['meudia', 'Minha Casa']],
+    ['O que é “O que fazer agora”?', 'É o cartão do alto. Ele olha a hora, a agenda, as prioridades e as tarefas atrasadas e mostra o que vem primeiro. Não quer ver aquela ideia hoje? Toque em Dispensar.'],
+    ['O que é o próximo passo sugerido?', 'Quando não há nada para agora, o app sugere algo pelo que você já fez, como estudar uma matéria ou treinar. Toque em “Ver outra sugestão” para trocar. São regras simples, não é inteligência artificial.', 'se:hoje'],
+    ['Como escolho as prioridades de hoje?', 'Toque em “Mudar prioridades”, abaixo das tarefas do dia, e escolha até três, na ordem que quiser. Amanhã você escolhe de novo.'],
+    ['Como anoto algo rápido?', 'Escreva no campo do alto, como “prova sexta às 10h”. O app entende o dia e a hora e mostra o que vai salvar. Confira, troque entre tarefa, compromisso, nota ou ideia, se precisar, e toque em Salvar.'],
+    ['Onde ficam minhas notas e ideias?', 'No link “Notas e ideias”, logo abaixo do campo de escrever. Ele aparece depois da primeira nota. Abra uma para editar, excluir ou criar uma tarefa com ela. Só você vê.'],
+    ['Como uso o Pomodoro na Minha Casa?', 'Toque em Pomodoro, escreva o que vai estudar, escolha o ritmo e os blocos e comece. O tempo aparece no alto da tela e vai para o seu histórico de Estudos.', 'se:hoje'],
+    ['O que é a linha do tempo?', 'São os compromissos e horários de hoje, em ordem. Toque em um para abrir, ou em “Ver agenda” para ver tudo.'],
+    ['O que são os números do alto?', 'As tarefas feitas hoje, o próximo compromisso e os seus dias seguidos de check-in. Toque em um para abrir a tela dele.'],
     ['Como mudo a ordem da tela?', 'Toque em “Organizar esta tela”, o ícone de ajustes no alto da Minha Casa, e escolha a ordem e o que aparece.'],
   ]],
   ['agenda', 'Agenda', [
     ['Qual a diferença entre compromisso e tarefa?', 'Compromisso tem dia marcado, como “dentista às 15h”. Tarefa é algo para terminar, como “comprar caderno”.', ['agenda', 'Agenda'], ['tarefas', 'Tarefas']],
+    ['Como marco um compromisso?', 'Na Agenda, toque em Novo, dê um nome e escolha o dia e o horário. Se quiser, coloque local, categoria, prioridade e observações.'],
+    ['Como mudo a forma de ver a agenda?', 'Escolha Dia, Semana, Mês ou Lista no alto. Em Opções, você busca pelo nome e escolhe quais camadas aparecem, como treinos, grupos e prazos.'],
     ['Como faço um compromisso se repetir?', 'Ao criar ou editar, abra “Repetir, avisar e categoria”. Dá para repetir por dias, semanas ou meses.'],
-    ['Como funcionam os lembretes?', 'Escolha no compromisso quanto tempo antes quer ser avisado. Os avisos precisam estar ligados no seu aparelho.', eu && ['config/notificacoes', 'Notificações']],
+    ['Como mudo só um dia de algo que se repete?', 'Abra o compromisso naquele dia e edite. O app pergunta o que mudar: só este dia, ou este e os próximos.'],
+    ['Como funcionam os lembretes?', 'Escolha no compromisso quanto tempo antes quer ser avisado. Dá para ter mais de um aviso. Eles precisam estar ligados no seu aparelho.', eu && ['config/notificacoes', 'Notificações']],
+    ['Para que servem deslocamento e margem?', 'Deslocamento é o tempo para chegar, e a agenda mostra a que horas sair. Margem é a folga depois. Os dois ficam no formulário do compromisso.'],
+    ['E se o compromisso for em outro fuso horário?', 'No formulário, escolha de qual lugar é o horário. A agenda mostra a hora equivalente em Brasília.'],
+    ['Como bloqueio um horário?', 'Em Opções, toque em “Bloquear um horário”. O tempo fica reservado sem virar compromisso.'],
     ['E se dois compromissos baterem?', 'O app avisa que há dois no mesmo horário. Ele não impede: você decide se muda ou mantém.'],
+    ['O que é “Encaixar pendências”?', 'O app procura espaços livres no seu dia e sugere onde colocar as tarefas sem horário. Você vê a prévia e só depois aplica. O começo e o fim do seu dia ficam em “Ajustes da agenda”.'],
+    ['Atrasei. Como arrumo o resto do dia?', 'Em Opções, toque em “Reorganizar meu dia” e diga o que atrasou e quanto. Só mudam as tarefas com horário e os compromissos marcados como “Pode mudar de horário”. Você confere antes, e dá para desfazer.'],
+    ['Como digo o que aconteceu com um compromisso?', 'Abra e escolha: Pendente, Em andamento, Feito, Não feito, Adiado ou Cancelado. As tarefas usam as mesmas seis opções.'],
+    ['Como copio um compromisso?', 'Abra, toque em “Mais ações” e em Duplicar. Mude o que for diferente e salve.'],
+    ['Como trago ou levo minha agenda de outro app?', 'Em Opções, toque em “Importar e exportar”. O app lê e cria arquivos .ics, que o Google Agenda e outros também usam. Antes de importar, você vê a lista do que vai entrar.'],
+  ]],
+  ['rotina', 'Rotina e hábitos', [
+    ['Qual a diferença entre rotina e hábito?', 'Rotina é uma sequência de passos curtos, como a sua manhã. Hábito é algo que você quer repetir, como beber água.', ['meudia/rotina', 'Rotina']],
+    ['Como crio uma rotina?', 'Em Rotina, abra Rotinas e toque em Nova. Use um modelo pronto ou escreva os seus passos, até 20. Escolha os dias, o período e, se quiser, os minutos de cada passo.'],
+    ['Como faço a rotina do dia?', 'Toque em começar. O app mostra um passo de cada vez, com o tempo dele. Você conclui, pula ou volta um passo.'],
+    ['Como crio um hábito?', 'Em Rotina, abra Hábitos e toque em Novo. Escolha se conta como “fiz ou não fiz” ou por quantidade, minutos, páginas ou distância. Depois, diga com que frequência.'],
+    ['O que são dia normal, corrido e livre?', 'No dia corrido, as rotinas ficam na versão curta e as metas menores, se você definiu uma. No dia livre, nada é cobrado e a sequência dos hábitos não quebra.'],
+    ['Vou viajar. Como pauso os hábitos?', 'Em Hábitos, toque em “Pausar todos por um tempo” e escolha até quando. Dá para encerrar a pausa antes.'],
+    ['Como fecho o dia?', 'Em Rotina, toque em “Fechar o dia”. Você vê o que fez, decide o que fazer com o que ficou pendente e pode escrever uma frase, só para você.'],
+    ['Como vejo e planejo a semana?', 'Em Rotina, abra a semana. Ela mostra o que você fez, o que ficou pendente e um espaço para uma frase.'],
+    ['Qual a diferença entre arquivar e apagar?', 'Arquivar tira da tela e guarda o histórico, e dá para voltar a usar. Apagar some com tudo e não tem volta.'],
   ]],
   ['estudos', 'Estudos', [
     ['Como funcionam os Estudos?', 'Escreva o que vai estudar, escolha o ritmo e comece. O app conta o tempo e guarda o histórico.', ['meudia/estudo', 'Estudos']],
     ['Qual ritmo eu escolho?', 'O Livre só conta o tempo. Os outros alternam foco e intervalo: 25 e 5 minutos, 50 e 10, ou 90 e 20. Em cada um, você pode definir quantos blocos quer fazer.'],
-    ['Esqueci de ligar o cronômetro.', 'Dá para registrar o estudo à mão, com o tempo que você fez.'],
-    ['Como crio uma meta?', 'Na tela Estudos, em Metas, escreva quanto quer estudar por dia ou por semana. Academia e Corrida também têm metas.'],
+    ['Posso fechar o app durante o estudo?', 'Pode. O tempo fica guardado no servidor e continua contando. Para o aviso do fim chegar com o app fechado, ligue as notificações.', eu && ['config/notificacoes', 'Notificações']],
+    ['Esqueci de ligar o cronômetro.', 'Toque em “Registrar à mão” e escreva o tempo que você fez. Se esqueceu ligado, termine e informe o tempo certo.'],
+    ['Como crio uma meta?', 'Na tela Estudos, toque em “Definir metas” e escreva quanto quer por dia, semana ou mês. Academia e Corrida também têm metas.'],
+    ['Onde vejo o que já estudei?', 'Em Estudos, na lista de sessões. Toque em “Ver tudo” para abrir o histórico. Dá para excluir um registro errado.', eu && ['config/atividade', 'Sua atividade']],
+  ]],
+  ['cartoes', 'Cartões, erros e provas', [
+    ['O que são os cartões de revisão?', 'Você escreve uma pergunta e a resposta. O app traz o cartão de volta antes de você esquecer: em 1, 3, 7, 15 e 30 dias.', 'se:cartoes', ['cartoes', 'Cartões']],
+    ['Como começo a usar os cartões?', 'Crie um baralho, dê um nome e coloque os cartões. Quando houver algo para hoje, toque em Revisar.', 'se:cartoes'],
+    ['O que marcar na revisão: Errei, Difícil, Lembrei ou Fácil?', 'Tente responder antes de ver. Depois marque como foi. Errei volta amanhã, e quanto mais fácil, mais o cartão demora a voltar.', 'se:cartoes'],
+    ['Para que serve o caderno de erros?', 'Para guardar as questões que você errou, com a sua resposta e a certa, e rever antes da prova.', 'se:cartoes', ['cartoes/erros', 'Caderno de erros']],
+    ['Como funciona o modo prova?', 'É um simulado com tempo contado, sem pausa. Diga os minutos e, se quiser, quantas questões. O app mostra em qual você deveria estar. No fim, escreva quantas acertou.', 'se:analise', ['prova', 'Modo prova']],
   ]],
   ['academia', 'Academia', [
-    ['Como monto uma ficha?', 'Escolha os músculos ou os exercícios de cada dia. Depois você troca o que quiser.', ['meudia/treino', 'Academia']],
-    ['Como marco as séries?', 'Abra o treino do dia e escreva repetições e peso de cada série. O descanso é contado entre uma e outra.'],
-    ['Onde vejo minha evolução?', 'Na própria Academia, por exercício. Só você vê.'],
+    ['Como monto minha semana de treino?', 'Em Academia, toque em “Montar minha semana” e diga quantos dias treina. A semana sai pronta, e você troca o que quiser.', ['meudia/treino', 'Academia']],
+    ['Como monto uma ficha?', 'Toque em “Nova ficha” e escolha os exercícios, as séries e as repetições. Cada ficha tem até 20 exercícios, e você pode ter até 14 fichas em uso.'],
+    ['Qual a diferença entre dias fixos e em sequência?', 'Em dias fixos, cada treino tem o seu dia da semana. Em sequência, o próximo é sempre o que vem depois do último que você fez. Se faltar um dia, nada é pulado.'],
+    ['Não vou treinar hoje. O que faço?', 'Toque no dia e escolha “Adiar para outro dia” ou “Trocar só neste dia”. O resto da semana não muda.'],
+    ['Posso treinar sem ficha?', 'Sim. Escolha “Treino livre” e coloque os exercícios na hora.'],
+    ['Como marco as séries?', 'Comece o treino, escreva repetições e carga e salve a série. O descanso começa sozinho. Se quiser, marque aquecimento, esforço de 1 a 10 e uma observação.'],
+    ['Fiquei sem internet no meio do treino.', 'Pode continuar. As séries ficam guardadas no aparelho e seguem quando a internet voltar.'],
+    ['Onde acho os exercícios?', 'Em Exercícios, com filtros por músculo, equipamento, lugar e movimento. Dá para favoritar, criar o seu e escrever instruções e trocas.'],
+    ['Como treino sem equipamento ou com pouco tempo?', 'Ao começar, escolha “Sem equipamento” para usar trocas sem aparelho, ou a versão curta para fazer só o principal. A sua ficha não muda.'],
+    ['Como faço dois exercícios revezando?', 'Na ficha, abra o exercício e ligue “Combinar com o próximo”. O app leva você de um ao outro, sem descanso entre eles.'],
+    ['Como repito esta semana na próxima?', 'Em Programa, copie a semana. A próxima fica igual, com as mudanças que você fez.'],
+    ['Como mudo o descanso ou uso libras?', 'Em “Ajustes do treino” você muda o tempo de descanso, o som, a vibração e a unidade de carga, em quilos ou libras.'],
+    ['Onde vejo minha evolução?', 'Em Evolução: cargas por exercício, volume, treinos por semana e séries por músculo. Só você vê.'],
+    ['Posso anotar peso e medidas?', 'Sim, se você ligar essa parte em Evolução. É opcional, só você vê, e dá para apagar tudo quando quiser.'],
+    ['O app diz quanto peso usar?', 'Em Progresso, Estatísticas, escolha Treinos. Se você chegou ao alvo de repetições da ficha, ele sugere subir a carga. É uma ideia, não uma ordem.', 'se:analise', ['progresso/estatisticas', 'Estatísticas']],
     ['O app substitui um profissional?', 'Não. O Altiplano registra o que você faz, mas não substitui médico, nutricionista ou educador físico. Sentiu dor ou mal-estar? Pare e procure ajuda.'],
   ]],
   ['corrida', 'Corrida', [
-    ['Como uso o GPS?', 'Toque em começar e permita a localização. O GPS mede a distância e o ritmo. Deixe a tela acesa, porque ele para quando ela apaga.', ['meudia/corrida', 'Corrida']],
-    ['Posso registrar à mão?', 'Sim. Escreva a distância e o tempo, por exemplo de uma corrida na esteira.'],
+    ['Como uso o GPS?', 'Escolha os quilômetros, toque em iniciar e permita a localização. O GPS mede a distância e o ritmo. Deixe a tela acesa, porque ele para quando ela apaga.', ['meudia/corrida', 'Corrida']],
+    ['Posso registrar à mão?', 'Sim. Toque em “Registrar à mão” e escreva a distância e o tempo, por exemplo de uma corrida na esteira.'],
+    ['Como defino uma meta de corrida?', 'Na tela Corrida, toque em “Definir metas” e escreva os quilômetros por dia, semana ou mês.'],
+    ['Como me preparo para uma distância?', 'Em Progresso, Estatísticas, escolha Corridas e veja o “Plano de corrida”. Ele estima o seu tempo de hoje, o caminho até a meta e os ritmos para treinar. A conta usa as corridas dos últimos 60 dias.', 'se:analise', ['progresso/estatisticas', 'Estatísticas']],
     ['Quem vê meu trajeto?', 'Ninguém. O trajeto fica só no seu aparelho, e some quando você sai da conta nele.'],
     ['Como corro com segurança?', 'Olhe para a rua, não para a tela. Prefira lugares claros e conhecidos e respeite os seus limites. Em emergência, ligue 192 (SAMU) ou 190 (Polícia).'],
   ]],
-  ['tarefas', 'Tarefas e projetos', [
-    ['Como divido uma tarefa grande?', 'Abra a tarefa e escreva as subtarefas, até 30. Para algo maior, crie um projeto.', ['tarefas', 'Tarefas']],
-    ['O que é o Quadro?', 'É outro jeito de ver as tarefas, em colunas, do que falta ao que está pronto.'],
-    ['Por que uma tarefa se concluiu sozinha?', 'Porque ela está ligada a um registro. Se você escolheu “Concluir sozinha” com Corrida, por exemplo, ela se conclui quando você registra uma corrida no dia. Dá para desligar na edição.'],
+  ['progresso', 'Progresso e planilhas', [
+    ['Onde vejo o resumo da minha semana?', 'Em Progresso. Ele junta estudo, treino, corrida, tarefas e check-ins e compara com a semana anterior.', 'se:progresso', ['progresso', 'Progresso']],
+    ['Tem resumo do mês e do ano?', 'Sim, na parte “Mês e ano”. Ela mostra os totais, em quantos dias você registrou algo e a maior sequência.', 'se:analise', ['progresso/periodo', 'Mês e ano']],
+    ['O que tem em Estatísticas?', 'Gráficos, tendência, constância e recordes. Nos estudos, também o tempo por matéria e a hora do dia em que você mais estuda.', 'se:progresso', ['progresso/estatisticas', 'Estatísticas']],
+    ['O app me ajuda a planejar a semana?', 'Sim. “Planejar a semana” olha os horários em que você costuma estudar e treinar e sugere os próximos 7 dias. Nada entra na agenda sem o seu toque.', 'se:analise', ['planejador', 'Planejar a semana']],
+    ['Como baixo meus registros em planilha?', 'Em Configurações, toque em “Baixar em planilha” e escolha o que quer. O arquivo abre no Excel e no Google Planilhas.', 'se:progresso', ['config/baixar', 'Baixar em planilha']],
   ]],
-  ['grupos', 'Grupos e mensagens', [
-    ['Como entro em um grupo?', 'Peça o código ou o link a quem cuida do grupo. Ou crie o seu e convide até 50 pessoas no total.', ['grupos', 'Grupos']],
-    ['O que o grupo vê de mim?', 'Seu perfil, o que você escreve lá e o que escolher compartilhar. Seu tempo de estudo e seus treinos só aparecem se você ligar.', eu && ['config/grupos', 'Compartilhar com grupos']],
-    ['Por quanto tempo ficam as mensagens?', 'Elas somem em 24 horas. A foto de ver uma vez some depois de aberta, mas alguém ainda pode fotografar a tela.'],
+  ['tarefas', 'Tarefas e projetos', [
+    ['Como crio uma tarefa?', 'Escreva no campo do alto e toque no +. Em “Mais detalhes” você escolhe dia, horário, prioridade, categoria, repetição e lembrete.', ['tarefas', 'Tarefas']],
+    ['Como divido uma tarefa grande?', 'Abra a tarefa e escreva as subtarefas, até 30. Para algo maior, crie um projeto.'],
+    ['Como funciona um projeto?', 'Ele junta tarefas, prazo e progresso. Em Projetos, toque em criar, dê um nome e escolha se é só seu ou de um grupo. Quando acabar, conclua ou arquive.', ['tarefas/projetos', 'Projetos']],
+    ['Não consegui fazer. E agora?', 'Abra a tarefa e escolha: adiar para outra data, marcar como não feita ou cancelar. O que foi encerrado aparece na lista por 60 dias.'],
+    ['Excluí uma tarefa sem querer.', 'Toque em Desfazer no aviso que aparece logo depois. Passado o aviso, ela não volta.'],
+    ['O que é o Quadro?', 'É outro jeito de ver as tarefas, em colunas, do que falta ao que está pronto. Use as setas para mudar de coluna.'],
+    ['Como vejo as tarefas em um calendário ou só algumas?', 'Escolha entre Lista, Quadro e Calendário. Em Filtrar, mostre só uma situação, categoria ou prioridade.'],
+    ['O que é “Urgente e importante”?', 'As suas tarefas em quatro partes: fazer agora, planejar, resolver rápido e deixar para depois. Toque em Mover e escolha o lugar.', 'se:hoje', ['matriz', 'Urgente e importante']],
+    ['Por que uma tarefa se concluiu sozinha?', 'Porque ela está ligada a um registro. Se você escolheu “Concluir sozinha” com Corrida, por exemplo, ela se conclui quando você registra uma corrida no dia. Dá para desligar na edição.'],
+    ['Quem vê minhas tarefas?', 'Só você. Um grupo vê apenas a tarefa ou o projeto que você compartilhar com ele.'],
+  ]],
+  ['mensagens', 'Mensagens', [
+    ['Como chamo alguém para conversar?', 'Em Mensagens, toque em Novo e procure a pessoa pelo @. A conversa começa quando ela aceitar.', ['conversas', 'Mensagens']],
+    ['Como acho uma conversa?', 'Use “Buscar conversas” no alto da tela e escreva o nome da pessoa ou do grupo.'],
+    ['Por quanto tempo ficam as mensagens?', 'Elas somem em 24 horas.'],
+    ['Como funciona a foto de ver uma vez?', 'Toque na câmera, tire ou escolha a foto e envie. Cada pessoa abre uma vez só, por 20 segundos. Mesmo assim, alguém pode fotografar a tela.'],
+    ['Como encerro uma conversa?', 'Abra as opções da conversa e toque em “Encerrar a conversa”. As mensagens e fotos somem para os dois.'],
+  ]],
+  ['grupos', 'Grupos', [
+    ['Como entro em um grupo?', 'Peça o código ou o link a quem cuida do grupo. Em Grupos, toque em Novo e em “Entrar com código”.', ['grupos', 'Grupos']],
+    ['Como crio um grupo?', 'Toque em Novo, em “Criar grupo” e escolha o tipo: corrida, estudos, academia ou disciplina. Depois mande o convite. Cabem até 50 pessoas no total.'],
+    ['O que tem dentro de um grupo?', 'Painel, conversa, calendário, tarefas, atividades e participantes. No Painel ficam as metas, os desafios e quem está em atividade.'],
+    ['Como funcionam os desafios?', 'Um desafio tem prazo e um alvo: quilômetros, horas, treinos ou dias marcados. Toque em “Tô dentro” para participar. O grupo vê só o seu total nele.'],
+    ['E os hábitos do grupo?', 'Cada pessoa marca o próprio dia, e o grupo vê quem marcou.'],
+    ['Como levo um evento do grupo para a minha agenda?', 'Abra o evento e toque em “Pôr na minha agenda”. O grupo não vê quem adicionou.'],
+    ['O que o grupo vê de mim?', 'Seu perfil, o que você escreve lá e o que escolher compartilhar. Seu tempo de estudo, suas corridas e seus treinos só aparecem se você ligar. Cargas e trajeto, nunca.', eu && ['config/grupos', 'Compartilhar com grupos']],
+    ['Quem cuida do grupo pode fazer o quê?', 'O dono muda nome, foto, metas e código, escolhe quem modera, remove pessoas e pode passar o grupo para outra pessoa. Trocar o código cancela o convite antigo.'],
+    ['Como saio de um grupo?', 'Em Participantes, toque em “Sair do grupo”. Se você é o dono, passe o grupo para alguém antes, ou exclua.'],
   ]],
   ['mural', 'Mural, Chat e Notícias', [
     ['O que é o check-in?', 'É avisar “hoje eu fiz”. Pode ser um por dia em cada trilha: Estudo, Shape e Rotina.', ['mural', 'Mural']],
+    ['Como faço um check-in?', 'Escreva em uma frase o que você fez, escolha a trilha e publique. Dá para fazer pelo Mural ou pela Minha Casa.'],
+    ['O que é o Bora!?', 'É a força que você dá a quem fez check-in. Toque em “Bora!” no post da pessoa.'],
+    ['O que é o Placar Nacional?', 'Cada check-in soma um para o estado de quem fez. O placar conta as últimas 24 horas.'],
+    ['Como vejo só uma trilha ou um estado?', 'No alto do Mural, use os filtros de trilha e de estado.', 'se:progresso'],
+    ['Como uso o Chat geral?', 'Em Mural, abra “Chat geral”. Escreva ou coloque uma foto e publique. Dá para comentar, curtir, compartilhar e ver os recentes ou os que estão em alta.', eu && ['mural/chat', 'Chat geral']],
     ['Quem vê o que eu publico?', 'Qualquer pessoa vê os check-ins do Mural, mesmo sem conta. O Chat geral é só para quem tem conta. Os dois somem em 24 horas.'],
+    ['Como apago o que publiquei?', 'Toque nas opções do seu post e escolha excluir ou remover. O check-in removido continua valendo na sua sequência.'],
+    ['Como leio as notícias?', 'Aparece uma por tela: arraste para cima para ver a próxima. No alto você escolhe o assunto, busca ou vê em lista.', 'se:noticias', ['mural/noticias', 'Notícias']],
     ['De onde vêm as notícias?', 'De sites de notícias, sempre com o link para a matéria original. A categoria é escolhida automaticamente e pode errar.', temNoticias() && ['mural/noticias', 'Notícias']],
   ]],
   ['ranking', 'Chama e ranking', [
-    ['O que é a chama?', 'Ela conta quantos dias seguidos você fez check-in. A patente sobe junto.'],
+    ['O que é a chama?', 'Ela conta quantos dias seguidos você fez check-in. Toque nela para abrir o calendário com os seus dias.'],
+    ['Quais são as patentes?', 'Faísca no começo, Chama Acesa com 7 dias seguidos, Inabalável com 30 e Lenda com 90.'],
     ['Como funciona o ranking?', 'Ele soma pontos da semana e recomeça na segunda. É brincadeira: não vale prêmio nem dinheiro.', ['tarefas/ranking', 'Ranking']],
+    ['O que vale ponto?', 'Check-ins, tarefas concluídas e tempo de estudo, treino e corrida, com um limite por dia. Os valores estão em “Como funcionam os pontos”, na tela do Ranking.'],
+    ['Com quem eu me comparo?', 'Você escolhe: Brasil, seu estado, amigos ou estados. Amigos são as pessoas dos seus grupos e das suas conversas.'],
     ['Posso sair do ranking?', 'Sim, na própria tela dele. Seu @ some na hora, e você pode voltar quando quiser.'],
   ]],
+  ['perfil', 'Perfil e aparência', [
+    ['Como mudo minha foto e minha bio?', 'No Perfil, toque na câmera para a foto e em “Editar perfil” para a bio. Quem tem conta no Altiplano vê os dois.', eu && ['perfil', 'Perfil']],
+    ['Como mudo para o tema claro ou escuro?', 'Toque no botão do sol, no alto da tela. A mesma opção está em Configurações, em Tema.', eu && ['config/tema', 'Tema']],
+    ['Como troco a imagem do alto?', 'Em “Topo e movimento”, escolha uma paisagem, as linhas de montanha ou só a cor. Ali também dá para desligar as animações.', eu && ['config/paisagem', 'Topo e movimento']],
+    ['Como convido amigos?', 'Em Configurações, toque em “Convidar amigos” e escolha por onde mandar.', eu && ['config', 'Configurações']],
+  ]],
+  ['avisos', 'Avisos, sons e widgets', [
+    ['Como ligo as notificações?', 'Em Configurações, Notificações, toque em “Ativar notificações” e permita no aparelho. Depois use “Testar aviso” para ver se chega.', eu && ['config/notificacoes', 'Notificações']],
+    ['O que posso escolher receber?', 'Mensagens, lembrete do check-in, compromissos, prazos, tarefas atrasadas e eventos dos grupos. Dá para tirar o som e a vibração à noite.'],
+    ['Os avisos não chegam no iPhone.', 'No Safari, toque em Compartilhar e em “Adicionar à Tela de Início”. Abra o Altiplano por lá e ative as notificações.'],
+    ['Como mudo ou desligo os sons?', 'Em Sons, ajuste o volume, ouça cada som ou desligue todos. O modo silencioso do celular também vale.', eu && ['config/som', 'Sons']],
+    ['Como coloco um widget no celular?', 'Os widgets vêm com o aplicativo Android. Segure um ponto vazio da tela inicial, toque em Widgets e procure Altiplano. Em Configurações, você decide se os seus dados aparecem neles.', eu && ['config/widgets', 'Widgets do celular']],
+    ['Como libero a câmera ou a localização?', 'Em “Permissões do aparelho” você vê o que está liberado e como mudar.', eu && ['config/permissoes', 'Permissões do aparelho']],
+  ]],
   ['recados', 'Recados do Estagiário', [
-    ['Quem é o Estagiário?', 'Uma conta automática que manda recados. Não é uma pessoa nem inteligência artificial, e não lê respostas.'],
+    ['Quem é o Estagiário?', 'Uma conta automática que manda novidades do app e um recado por dia. Não é uma pessoa nem inteligência artificial, e não lê respostas.'],
     ['Como paro de receber?', 'Abra o contato Estagiário, em Mensagens, e desligue o que não quiser.', eu && ['estagiario', 'Estagiário']],
+  ]],
+  ['empresa', 'Empresa e startup', [
+    ['Como peço o modo empresa?', 'Em Configurações, toque em “Solicitar modo empresarial” e preencha o pedido. O Altiplano analisa cada um, e você acompanha a resposta no mesmo lugar.', 'se:empresa', ['config', 'Configurações']],
+    ['Como troco entre o meu espaço e o da empresa?', 'Toque no seu espaço, no alto da tela, e escolha Pessoal ou a empresa. Um não se mistura com o outro.', 'se:empresa'],
+    ['O que a empresa vê de mim?', 'Só o que você faz dentro dela, como reservas, tarefas passadas e conversas com ela. Nunca vê seus treinos, metas, check-ins, grupos ou mensagens pessoais.', 'se:empresa'],
+    ['Tenho uma empresa. Como organizo os horários?', 'Na Agenda da empresa, crie horários, repita por semanas e escolha quem conduz. Com as ferramentas certas ligadas, o cliente reserva sozinho, entra na fila se lotar, e você marca a presença.', 'se:empresa'],
+    ['Como cuido dos clientes?', 'Em Clientes fica o histórico de cada um. Em Atendimento ficam as conversas, com protocolo e data de retorno. O cliente não vê a “Nota interna”.', 'se:empresa'],
+    ['Como trabalho com a equipe?', 'Convide pessoas em Equipe, passe tarefas com prazo e mande avisos. Cada pessoa vê só os horários e as tarefas dela.', 'se:empresa'],
+    ['Como ligo uma ferramenta, como orçamentos ou pedidos?', 'Nas Configurações da empresa, em Ferramentas, faça o pedido. O Altiplano liga para você.', 'se:empresa'],
+    ['Onde vejo os resultados da empresa?', 'Em Relatórios: vagas, reservas, presenças, atendimentos e tarefas do mês. Dá para baixar em planilha.', 'se:empresa'],
+    ['Posso pausar, passar ou encerrar a empresa?', 'Sim, nas Configurações dela. Na pausa, os clientes param de reservar e nada é apagado. Também dá para passar a empresa para outra pessoa ou encerrar.', 'se:empresa'],
+    ['Sou cliente de uma empresa. O que posso fazer?', 'Ver os horários, reservar, trocar ou desistir, falar com a empresa e acompanhar seus orçamentos e pedidos. O que aparece depende do que ela usa.', 'se:empresa'],
+    ['Como crio uma startup com amigos?', 'Em Configurações, toque em “Criar startup com amigos”. O pedido também passa pela análise do Altiplano.', 'se:startup', ['config', 'Configurações']],
+    ['O que uma startup tem?', 'O que a empresa tem, mais um espaço dos fundadores para a missão, os marcos, as decisões, as conquistas e o check-in da semana.', 'se:startup'],
   ]],
   ['planos', 'Planos', [
     ['Quanto custa usar?', 'Hoje, nada. A tela Planos mostra ideias para depois, e não há cobrança.', ['planos', 'Planos']],
@@ -2097,8 +2218,9 @@ const ASSUNTOS = () => [
   ]],
   ['dados', 'Privacidade e seus dados', [
     ['O que é público?', 'Seus check-ins no Mural, com o seu @ e o seu estado, por 24 horas. Quem tem conta também vê seu perfil, o Chat geral e sua posição no ranking.', eu && ['config/quem-ve', 'Quem vê o quê']],
-    ['O que é privado?', 'Minha Casa, agenda, tarefas, estudos, treinos e corridas são só seus. Um grupo vê apenas o que você compartilhar com ele. Mensagens, só quem está na conversa. Conteúdo denunciado pode ser visto pela moderação.'],
+    ['O que é privado?', 'Minha Casa, agenda, rotina, tarefas, estudos, treinos e corridas são só seus. Um grupo vê apenas o que você compartilhar com ele. Mensagens, só quem está na conversa. Conteúdo denunciado pode ser visto pela moderação.'],
     ['Como recebo uma cópia dos meus dados?', 'Escreva para o suporte, do mesmo e-mail da sua conta, e escolha “Meus dados”.', ['ajuda/contato', 'Falar com o suporte']],
+    ['Como saio da conta neste aparelho?', 'Em Configurações, no fim da lista, toque em Sair. Seus dados continuam guardados na conta.'],
     ['Como excluo minha conta?', 'Em Configurações, toque em Excluir Minha Conta. Se não conseguir entrar, veja a página de exclusão.', ['/excluir-conta', 'Excluir conta']],
   ]],
   ['denuncias', 'Denúncias e segurança', [
@@ -2114,7 +2236,10 @@ const ASSUNTOS = () => [
 ];
 const dobraAjuda = (titulo, corpo, { parte, aberta } = {}) => h('details', { class: parte ? 'cartao dobra-ajuda' : 'dobra-ajuda', 'data-parte': parte, open: Boolean(aberta) },
   h('summary', {}, parte ? h('h2', {}, titulo) : h('span', {}, titulo), iconeConfig('seta', 18)), h('div', { class: 'pb-2' }, corpo));
-const perguntas = (lista) => lista.map(([pergunta, resposta, ...links]) => dobraAjuda(pergunta, [h('p', { class: 'suave' }, resposta), links.filter(Boolean).map((l) => linkAjuda(...l))]));
+// o que cada 'se:x' pede: a Ajuda não ensina uma tela que a pessoa não consegue abrir
+const naAjuda = (nome) => (nome === 'noticias' ? temNoticias() : Boolean(eu) && (nome === 'empresa' ? espacos?.conta === eu.id && Boolean(espacos.dados) : nome === 'startup' ? espacos?.conta === eu.id && Boolean(espacos.dados?.startup) : temFerramenta(nome)));
+const assuntosVisiveis = () => ASSUNTOS().map(([id, titulo, lista]) => [id, titulo, lista.filter((q) => q.every((x) => typeof x !== 'string' || !x.startsWith('se:') || naAjuda(x.slice(3))))]).filter(([, , lista]) => lista.length);
+const perguntas = (lista) => lista.map(([pergunta, resposta, ...links]) => dobraAjuda(pergunta, [h('p', { class: 'suave' }, resposta), links.filter(Array.isArray).map((l) => linkAjuda(...l))]));
 const apoioPix = () => [
   h('p', {}, 'O Altiplano é gratuito e feito por uma pessoa. Se você quiser apoiar, pode enviar qualquer valor por Pix.'),
   h('p', { class: 'mt-3' }, 'É voluntário e sem contrapartida: você não recebe nada em troca, e o app continua igual para todo mundo. O dinheiro ajuda a pagar hospedagem, domínio e tempo de desenvolvimento.'),
@@ -2150,8 +2275,9 @@ function procurarAjuda(texto, assuntos) {
     .filter(({ tudo }) => nota(tudo) === palavras.length).sort((a, b) => nota(b.alto) - nota(a.alto)).map(({ item }) => item);
 }
 // #/ajuda/<assunto> abre direto nele; #/ajuda/apoio e #/ajuda/contato também
-function paginaAjuda(el, parte = '') {
-  const comPix = !noAppDaPlay(), assuntos = ASSUNTOS(), dobra = (id, titulo, corpo) => dobraAjuda(titulo, corpo, { parte: id, aberta: id === parte });
+async function paginaAjuda(el, parte = '') {
+  if (eu) await Promise.all([!minhaAssinatura() && lerAssinatura().catch(() => {}), acharEspacos().then(() => espacos?.vindo)]); // sem isto, quem abre direto na Ajuda não vê as telas do plano
+  const comPix = !noAppDaPlay(), assuntos = assuntosVisiveis(), dobra = (id, titulo, corpo) => dobraAjuda(titulo, corpo, { parte: id, aberta: id === parte });
   const legais = h('div', {}, Object.hasOwn(LEGAL, 'regras') && linkAjuda('regras', 'Regras da Comunidade'), linkAjuda('termos', 'Termos de Uso'), linkAjuda('privacidade', 'Política de Privacidade'));
   const conta = h('p', { class: 'suave', role: 'status' }), achados = h('div', {}), resultado = h('section', { class: 'cartao', hidden: true, 'aria-label': 'Resultado da busca' }, conta, achados);
   const tudo = h('div', { class: 'grid gap-3' }, eu && listaTutoriais(),
@@ -4255,7 +4381,7 @@ async function acharEspacos() {
   const antes = JSON.stringify([espacos?.dados, espacos?.avisos]);
   espacos = { conta, em: Date.now(), dados: espacos?.conta === conta ? espacos.dados : null, avisos: 0 };
   const guardado = espacos;
-  const [a, b] = await Promise.all([rpc('empresa_contexto'), rpc('empresa_avisos', { p_limit: 1 })]).catch(() => []);
+  const [a, b] = await (guardado.vindo = Promise.all([rpc('empresa_contexto'), rpc('empresa_avisos', { p_limit: 1 })]).catch(() => []));
   if (espacos !== guardado || eu?.id !== conta) return;
   espacos.dados = a || null; espacos.avisos = b?.novos || 0; espacos.convites = a?.vinculos?.filter((x) => x.papel === 'convite').length || 0;
   if (JSON.stringify([espacos.dados, espacos.avisos]) !== antes) { desenharTopo(); pintarFaixa(); }
