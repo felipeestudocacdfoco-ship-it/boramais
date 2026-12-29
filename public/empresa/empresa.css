@@ -387,3 +387,23 @@ summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 4px 0 auto;
 .plain li{margin-bottom:var(--esp-2)}
 .plain li:last-child{margin-bottom:0}
 dialog .grid:has(.plain){grid-template-columns:minmax(0,1fr)}
+
+/* ---------- startup: quadro de tarefas, marcos e registros ---------- */
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--esp-3);align-items:start}
+.board section{min-width:0;padding:var(--esp-3);border-radius:var(--raio-g);background:var(--surface-2)}
+.board h2{display:flex;justify-content:space-between;gap:var(--esp-2);padding:var(--esp-1) var(--esp-1) var(--esp-2);font-size:var(--t-corpo);line-height:1.5}
+.board h2 span{color:var(--muted);font-weight:400}
+.board article{margin-bottom:var(--esp-2);padding:var(--esp-3);border:1px solid var(--line);border-radius:var(--raio-m);background:var(--painel)}
+.board article small{display:block;margin-top:var(--esp-1)}
+.board article .row{margin-top:var(--esp-3);gap:var(--esp-2)}
+.board article button{flex:1 1 auto}
+.board .empty{padding:var(--esp-2) var(--esp-1) var(--esp-3)}
+.late{color:var(--danger);font-weight:600}
+.mark-line{padding:var(--esp-4) 0;border-bottom:1px solid var(--line)}
+.mark-line:last-child{border:0}
+.mark-line .line{padding:0 0 var(--esp-2);border:0}
+.mark-line p{margin-top:var(--esp-2)}
+.linkbox{display:flex;align-items:end;gap:var(--esp-2)}
+.linkbox label{flex:1;min-width:0}
+@media(max-width:980px){.board{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.board{grid-template-columns:minmax(0,1fr)}.linkbox{flex-wrap:wrap}.linkbox label{flex:1 1 100%}.linkbox button{flex:1}}
