@@ -849,6 +849,16 @@ dialog.previa{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;
 .loja .amostra{display:grid;place-items:center;width:100%;height:96px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
 .anuncio{border:1px dashed var(--line);border-radius:var(--raio-g);padding:12px 16px;margin:12px 0}
 /* ---------- progresso e cartões ---------- */
+.desenho-pessoa{display:block;width:100%;height:auto;aspect-ratio:8/3;border-radius:var(--raio-cartao)}
+.pj-area{position:relative;height:150px;margin:20px 8px 0 0;border-bottom:1px solid var(--line);color:var(--green);touch-action:pan-y}
+.pj-area svg{display:block;overflow:visible}
+.pj-ponto{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--green);box-shadow:0 0 0 2px var(--surface)}
+.pj-ponto.vazio{background:var(--surface);border:2px solid var(--green)}
+.pj-guia{position:absolute;top:0;bottom:0;width:1px;background:var(--contorno);pointer-events:none}
+.pj-legenda{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px}
+.pj-legenda span{display:inline-flex;align-items:center;gap:8px}
+.pj-legenda i{width:22px;border-top:2px solid var(--green)}
+.pj-legenda i.tracejada{border-top-style:dashed}
 .pg-graf{margin:14px 0 0}
 .pg-cols{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid var(--line);touch-action:pan-y}
 .pg-cols span{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center}
@@ -1961,7 +1971,15 @@ function botaoTema() {
 /* ---------- barra de baixo e passar o dedo para mudar de página (celular) ---------- */
 const ABAS_BARRA = [['meudia', 'Minha Casa', 'casa'], ['conversas', 'Mensagens', 'conversas'], ['tarefas', 'Tarefas', 'tarefas']];
 // o que não cabe na barra nem no menu do topo, em grupos. No computador, some daqui o que já está no menu
-const ITENS_MAIS = (todos) => [
+// Perfil do quiz: o que combina com as respostas vem primeiro no Mais. Nada some: o resto continua nos grupos de sempre
+const paraVoce = (t = meuTour()) => {
+  if (!t?.quiz2) return [];
+  const q = t.quiz || {}, prova = ['enem', 'concurso'].includes(q.estudo), estuda = q.estudo && q.estudo !== 'nao';
+  return [estuda && ['meudia/estudo', 'Estudos', 'estudos'], prova && ['tarefas/projetos', 'Projetos', 'tarefas'], ['academia', 'ambos'].includes(q.treino) && ['meudia/treino', 'Academia', 'academia'], ['corrida', 'ambos'].includes(q.treino) && ['meudia/corrida', 'Corrida', 'corrida'],
+    (estuda || (q.treino && q.treino !== 'nao')) && temFerramenta('progresso') && ['progresso/dezembro', 'Projeção', 'progresso'], (q.trava === 'companhia' || t.escolhas?.includes('startup')) && ['grupos', 'Grupos', 'pessoas']].filter(Boolean).slice(0, 4);
+};
+const ITENS_MAIS = (todos) => { const meus = todos ? [] : paraVoce(), ja = meus.map(([r]) => r); return [['Para você', meus], ...GRUPOS_MAIS(todos).map(([g, l]) => [g, l.filter(([r]) => !ja.includes(r))])].filter(([, l]) => l.length); };
+const GRUPOS_MAIS = (todos) => [
   ['Rotina', [cel() && ['agenda', 'Agenda', 'agenda'], ['meudia/estudo', 'Estudos', 'estudos'], ['meudia/treino', 'Academia', 'academia'], ['meudia/corrida', 'Corrida', 'corrida'], ['meudia/rotina', 'Rotina', 'agenda'], temFerramenta('cartoes') && ['cartoes', 'Cartões', 'cartoes'], temFerramenta('progresso') && ['progresso', 'Progresso', 'progresso']]],
   ['Comunidade', [['grupos', 'Grupos', 'pessoas'], cel() && ['mural', 'Mural', 'mural'], ['tarefas/ranking', 'Ranking', 'ranking'], temNoticias() && ['mural/noticias', 'Notícias', 'noticias']]],
   ['Você', [cel() && ['perfil', 'Perfil e configurações', 'perfil'], ['ajuda', 'Ajuda', 'ajuda']]],
@@ -4732,48 +4750,68 @@ const desenhoTour = (d, t = 26) => svg('0 0 24 24', [{ d }], { width: t, height:
 
 // quem fechou o cartão pelo teclado continua a leitura do título
 const focarTitulo = (el) => { const t = el.querySelector('h1'); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); } };
-// O quiz: 4 perguntas, e toda resposta muda alguma coisa. Nada é guardado antes do fim ou do "Pular por agora".
+// O quiz: 4 perguntas, ou 5 quando o servidor já tem o quiz 2.0 (tour_state devolve quiz2), e toda resposta muda alguma coisa. Nada é guardado antes do fim ou do "Pular por agora".
 const DESENHO_QUIZ = {
   estudo: PASSOS.estudo.d, treino: PASSOS.treino.d, agenda: PASSOS.agenda.d, corrida: PASSOS.corrida.d,
   gente: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2.500.8 3.500 2.800 3.500 5.500',
   escola: 'M2.500 9L12 4.500 21.500 9 12 13.500zM6.500 11v5c3 2.500 8 2.500 11 0v-5M21.500 9v6', concurso: DESENHOS_CONFIG.quiz, livre: 'M12 3a6 6 0 0 1 3.500 11v3h-7v-3A6 6 0 0 1 12 3zM9.500 20.500h5',
+  enem: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3M12 20.500h8', tempo: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3.500 2',
   nao: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM6 18L18 6', ambos: 'M5 12h14M12 5v14', foco: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', motivacao: 'M12 3c1 4 5 5.500 5 10.500a5 5 0 0 1-10 0c0-2 1-3.500 2-4.500 0 2 1 3 2 3 1.500-2 0-5 1-9z',
 };
-const QUIZ = [
+const QUIZ_BASE = [
   ['escolhas', 'O que você quer organizar primeiro?', [['estudo', 'Estudos'], ['treino', 'Treino'], ['agenda', 'Rotina e trabalho'], ['startup', 'Criar algo com amigos', 'gente']]],
   ['estudo', 'Você estuda para quê?', [['escola', 'Escola ou faculdade'], ['concurso', 'Concurso'], ['livre', 'Por conta própria'], ['nao', 'Não estudo']]],
   ['treino', 'Você treina?', [['academia', 'Academia', 'treino'], ['corrida', 'Corrida'], ['ambos', 'Os dois'], ['nao', 'Não treino']]],
   ['trava', 'O que mais atrapalha você?', [['foco', 'Falta de foco'], ['rotina', 'Falta de rotina', 'agenda'], ['companhia', 'Falta de companhia', 'gente'], ['motivacao', 'Falta de motivação']]],
 ];
+const QUIZ_2 = [QUIZ_BASE[0],
+  ['estudo', 'Você estuda para quê?', [['enem', 'ENEM'], ['concurso', 'Concurso'], ['escola', 'Escola ou faculdade'], ['livre', 'Por conta própria'], ['nao', 'Não estudo']], 'estudo'],
+  [...QUIZ_BASE[2], 'treino'],
+  ['tempo', 'Quanto tempo livre você tem por semana?', [['ate3', 'Até 3 horas', 'tempo'], ['de3a7', 'De 3 a 7 horas', 'tempo'], ['de7a15', 'De 7 a 15 horas', 'tempo'], ['mais15', 'Mais de 15 horas', 'tempo']]],
+  QUIZ_BASE[3],
+];
+// Desenhos próprios, no estilo da montanha. Só enfeitam: sem texto alternativo, e somem se não carregarem.
+const desenhoPessoa = (nome) => h('img', { src: `desenhos/${nome}.svg`, alt: '', width: 640, height: 240, decoding: 'async', class: 'desenho-pessoa', onerror: (e) => e.target.remove() });
 // metas por semana que o quiz sugere: [tipo, quanto, frase, unidade, quanto vale a unidade no servidor]
-const METAS_QUIZ = (q) => [
-  { escola: 5, concurso: 10, livre: 2 }[q.estudo] && ['estudo', { escola: 5, concurso: 10, livre: 2 }[q.estudo], 'Estudar', 'horas por semana', 3600],
-  { academia: 3, ambos: 2 }[q.treino] && ['treino', { academia: 3, ambos: 2 }[q.treino], 'Treinar', 'vezes por semana', 1],
-  ['corrida', 'ambos'].includes(q.treino) && ['corrida', 5, 'Correr', 'km por semana', 1000],
-].filter(Boolean);
+const METAS_QUIZ = (q) => {
+  const base = { ate3: 2, de3a7: 5, de7a15: 10, mais15: 18 }[q.tempo], parte = { enem: 1, concurso: 1, escola: .6, livre: .4 }[q.estudo];
+  const estudo = base && parte ? Math.max(1, Math.round(base * parte)) : { enem: 10, escola: 5, concurso: 10, livre: 2 }[q.estudo], pouco = q.tempo === 'ate3';
+  return [
+    estudo && ['estudo', estudo, 'Estudar', 'horas por semana', 3600],
+    { academia: 3, ambos: 2 }[q.treino] && ['treino', pouco ? 2 : { academia: 3, ambos: 2 }[q.treino], 'Treinar', 'vezes por semana', 1],
+    ['corrida', 'ambos'].includes(q.treino) && ['corrida', pouco ? 3 : 5, 'Correr', 'km por semana', 1000],
+  ].filter(Boolean);
+};
+// quando vence cada meta pronta do projeto, em palavras
+const quandoMeta = (m) => ({ weekly: ['', 'Toda segunda', 'Toda terça', 'Toda quarta', 'Toda quinta', 'Toda sexta', 'Todo sábado', 'Todo domingo'][m.dow], monthly: 'Uma vez por mês' })[m.quando] || (m.dia ? `Até ${diaCurto(m.dia)}` : 'Sem data');
 async function paginaComecar(el, refazer) {
-  const antes = meuTour(), r = { escolhas: [], ...(refazer && { ...antes.quiz, escolhas: antes.escolhas.map((x) => (x === 'corrida' ? 'treino' : x)) }) };
+  const antes = meuTour(), QUIZ = antes?.quiz2 ? QUIZ_2 : QUIZ_BASE, r = { escolhas: [], ...(refazer && { ...antes.quiz, escolhas: antes.escolhas.map((x) => (x === 'corrida' ? 'treino' : x)) }) };
   let n = 0;
-  const respostas = () => { const { escolhas, ...quiz } = r; return { escolhas, quiz }; };
+  const respostas = () => { const { escolhas, ...quiz } = r; if (quiz.estudo !== 'concurso') delete quiz.alvo; return { escolhas, quiz }; };
   const quadro = (...corpo) => troca(el, h('div', { class: 'bm grid gap-5 max-w-xl mx-auto' }, corpo));
   const foco = () => { window.scrollTo(0, 0); const t = el.querySelector('#comecar'); t.tabIndex = -1; t.focus({ preventScroll: true }); };
   const titulo = (texto) => h(refazer ? 'h2' : 'h1', { id: 'comecar', class: refazer ? 'text-2xl' : null }, texto);
   function pergunta() {
-    const [chave, texto, todas] = QUIZ[n], varias = !n, erro = h('p', { class: 'erro mini', role: 'alert' });
+    const [chave, texto, todas, cena] = QUIZ[n], varias = !n, erro = h('p', { class: 'erro mini', role: 'alert' });
     // quem escolheu Estudos ou Treino não precisa dizer que não estuda ou não treina
     const op = todas.filter(([id]) => id !== 'nao' || !r.escolhas.includes(chave));
     if (!varias && !op.some(([id]) => id === r[chave])) delete r[chave];
-    const barra = h('i'); barra.style.width = `${25 * (n + 1)}%`;
+    const barra = h('i'); barra.style.width = `${(100 * (n + 1)) / QUIZ.length}%`;
+    // concurso: a pessoa escreve qual, e o projeto sai com esse nome
+    const alvo = h('input', { type: 'text', id: 'quiz-alvo', maxlength: 60, autocomplete: 'off', value: r.alvo || '', placeholder: 'Exemplo: INSS, Polícia Federal', oninput: () => { r.alvo = alvo.value; erro.textContent = ''; }, onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); el.querySelector('.btn.verde').click(); } } });
+    const qualConcurso = antes?.quiz2 && chave === 'estudo' && h('label', { class: 'campo', hidden: r.estudo !== 'concurso' }, h('span', {}, 'Qual concurso?'), alvo);
     const cartoes = op.map(([id, nome, desenho]) => h('label', { class: 'cartao relative grid gap-3 content-start min-h-28 cursor-pointer has-checked:shadow-[inset_0_0_0_2px_var(--green)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[var(--green-text)]' },
       h('input', { class: 'so-leitor peer', type: varias ? 'checkbox' : 'radio', name: 'quiz-' + chave, value: id, checked: varias ? r.escolhas.includes(id) : r[chave] === id, onchange: (e) => {
         if (varias) r.escolhas = e.target.checked ? [...r.escolhas, id] : r.escolhas.filter((x) => x !== id); else r[chave] = id;
+        if (qualConcurso) { qualConcurso.hidden = r.estudo !== 'concurso'; if (!qualConcurso.hidden) qualConcurso.scrollIntoView({ block: 'center', behavior: semMovimento() ? 'auto' : 'smooth' }); }
         erro.textContent = '';
       } }),
       h('span', { class: 'flex justify-between min-h-7 [&>:last-child]:invisible peer-checked:[&>:last-child]:visible' }, desenhoTour(DESENHO_QUIZ[desenho || id]), h('span', { class: 'text-[var(--green-text)]' }, desenhoTour('M5 12.5l4.5 4.5L19 7.5', 22))), h('strong', {}, nome)));
-    quadro(h('div', { class: refazer ? 'grid gap-2' : 'no-topo grid gap-2' }, h('p', { class: 'suave mini', id: 'passo-quiz' }, `Pergunta ${n + 1} de ${QUIZ.length}`), h('div', { class: 'barra', 'aria-hidden': 'true' }, barra), h('div', { class: 'mt-2' }, titulo(texto), h('p', { class: 'suave mt-2' }, varias ? 'Marque uma ou mais.' : 'Escolha uma.'))),
-      h('fieldset', { class: 'grid gap-5 border-0 p-0 m-0 min-w-0', 'aria-labelledby': 'comecar', 'aria-describedby': 'passo-quiz' }, h('div', { class: 'grid grid-cols-2 gap-3' }, cartoes)), erro,
+    quadro(h('div', { class: refazer ? 'grid gap-2' : 'no-topo grid gap-2' }, h('p', { class: 'suave mini', id: 'passo-quiz' }, `Pergunta ${n + 1} de ${QUIZ.length}`), h('div', { class: 'barra', 'aria-hidden': 'true' }, barra), h('div', { class: 'mt-2' }, titulo(texto), h('p', { class: 'suave mt-2' }, varias ? 'Marque uma ou mais.' : 'Escolha uma.'))), cena && desenhoPessoa(cena),
+      h('fieldset', { class: 'grid gap-5 border-0 p-0 m-0 min-w-0', 'aria-labelledby': 'comecar', 'aria-describedby': 'passo-quiz' }, h('div', { class: 'grid grid-cols-2 gap-3' }, cartoes)), qualConcurso, erro,
       h('div', { class: 'grid gap-2' }, botao('Continuar', () => {
         if (varias ? !r.escolhas.length : !r[chave]) { erro.textContent = `${varias ? 'Marque pelo menos uma' : 'Escolha uma'}, ou toque em ${refazer ? 'Cancelar' : 'Pular por agora'}.`; return; }
+        if (qualConcurso && r.estudo === 'concurso' && (r.alvo || '').trim().length < 2) { erro.textContent = 'Escreva o nome do concurso.'; alvo.focus(); return; }
         if (++n < QUIZ.length) { pergunta(); foco(); } else return final();
       }, 'verde cheio'),
       h('div', { class: 'flex flex-wrap justify-center gap-2' }, n > 0 && botao('Voltar', () => { n--; pergunta(); foco(); }, 'grow border-transparent!'),
@@ -4785,13 +4823,28 @@ async function paginaComecar(el, refazer) {
         }, 'grow border-transparent!'))));
   }
   async function final() {
-    const casa = refazer ? await estadoCasa() : null, dono = meuTour(); if (!el.isConnected) return;
+    const casa = refazer ? await estadoCasa() : null, dono = meuTour(), { estudo: alvoTipo, alvo: alvoNome } = respostas().quiz, pedido = ['enem', 'concurso'].includes(alvoTipo) && dono.quiz2 && { alvo: alvoTipo, nome: alvoNome };
+    // o que o projeto pronto traz vem do servidor. Sem resposta, o quiz termina do mesmo jeito, só sem o projeto
+    const [pronto] = await Promise.all([pedido ? rpc('quiz_project', { p: { ...pedido, ver: true } }).catch(() => null) : null, dono.quiz2 && !minhaAssinatura() ? lerAssinatura().catch(() => {}) : null]);
+    if (!el.isConnected) return;
     const { escolhas, quiz } = respostas(), t = { ...dono, escolhas, quiz }, ordem = CASA.padrao(null, t).muda;
     const fora = [quiz.estudo === 'nao' && 'estudo', quiz.treino === 'nao' && 'treino', quiz.treino === 'nao' && 'corrida'].filter((x) => x && !t.usou[x] && !t.metas.includes(x)).map((x) => ({ estudo: 'Estudos', treino: 'Academia', corrida: 'Corrida' })[x]);
     const linha = (x) => x && h('li', { class: 'flex gap-3' }, h('span', { class: 'shrink-0 text-[var(--green-text)]' }, desenhoTour('M5 12.5l4.5 4.5L19 7.5', 20)), h('span', {}, x));
     const novaOrdem = h('input', { type: 'checkbox', class: 'shrink-0', checked: true });
     const metas = METAS_QUIZ(quiz).filter(([tipo]) => !t.metas.includes(tipo) && (tipo === 'estudo' || t.meta_saude)).map(([tipo, valor, verbo, unidade, vezes]) => ({ tipo, vezes, unidade, sim: h('input', { type: 'checkbox', class: 'shrink-0', checked: true, 'aria-label': `${verbo}: usar esta meta` }), verbo,
       campo: h('input', { type: 'text', inputmode: 'decimal', maxlength: 5, value: String(valor), class: 'w-16! text-center', 'aria-label': `${verbo}: ${unidade}` }) }));
+    const usarProjeto = h('input', { type: 'checkbox', class: 'shrink-0', checked: true, onchange: () => { listaMetas.hidden = !usarProjeto.checked; } });
+    const itens = (pronto && !pronto.ja ? pronto.metas : []).map((m) => ({ ...m, sim: h('input', { type: 'checkbox', class: 'shrink-0', checked: true }) }));
+    const listaMetas = h('ul', { class: 'grid list-none p-0 m-0' }, itens.map((m) => h('li', {}, h('label', { class: 'flex items-center gap-3 min-h-13 py-1 cursor-pointer' }, m.sim, h('span', { class: 'min-w-0' }, m.titulo, h('span', { class: 'suave mini block' }, quandoMeta(m)))))));
+    const projeto = pronto && h('section', { class: 'cartao grid gap-2', 'data-projeto': '' }, h('h3', {}, pronto.projeto ? `Seu projeto: ${pronto.nome}` : `Suas metas: ${pronto.nome}`), pronto.ja ? h('p', { class: 'suave' }, 'Você já tem este projeto. Nada será criado de novo.') : [
+      h('label', { class: 'flex items-center gap-3 min-h-11 cursor-pointer font-semibold' }, usarProjeto, pronto.projeto ? 'Criar o projeto com estas metas' : 'Criar estas metas em Tarefas'), listaMetas, h('p', { class: 'suave mini' }, 'Desmarque o que não quiser. Depois você muda tudo em Tarefas.')]);
+    // a projeção acompanha o número que a pessoa escreve
+    const previsao = h('div', {}), prever = () => {
+      const m = metas.find((x) => x.sim.checked && Number(x.campo.value.replace(',', '.')) > 0); if (!m) return previsao.replaceChildren();
+      const hoje = new Date().toLocaleDateString('sv'), ate = fimDaProjecao(hoje);
+      troca(previsao, blocoConfig('Até dezembro', projecao(m.tipo, { de: hoje, hoje, ate, meses: [{ d: hoje, v: 0 }], total: 0, semana: Number(m.campo.value.replace(',', '.')) * m.vezes })));
+    };
+    if (dono.quiz2 && !trancado('projection')) { for (const m of metas) { m.campo.addEventListener('input', prever); m.sim.addEventListener('change', prever); } prever(); }
     const erro = h('p', { class: 'erro mini', role: 'alert' });
     const comecar = botao('Começar', async () => {
       erro.textContent = '';
@@ -4799,21 +4852,25 @@ async function paginaComecar(el, refazer) {
       if (ruim) { erro.textContent = 'Use um número maior que zero, ou desmarque a meta.'; ruim[0].campo.focus(); return; }
       // as respostas vão por último: se algo falhar antes, tocar em Começar de novo repete sem estragar nada
       for (const [m, v] of quer) await rpc('goal_set', { p_kind: m.tipo, p_day: null, p_week: v, p_month: null });
+      // repetir não duplica: o servidor devolve o projeto que já existe
+      const feito = pronto && !pronto.ja && usarProjeto.checked ? await rpc('quiz_project', { p: { ...pedido, metas: itens.filter((m) => m.sim.checked).map((m) => m.id) } }) : null;
       if (casa?.layout && novaOrdem.checked) await rpc('home_save', { p: { layout: null } });
       await guardarTour(respostas());
       if (partes()[0] === 'meudia' || !partes()[0]) await navegar(); else ir('meudia');
+      if (feito) aviso(feito.id ? `Projeto ${feito.nome} criado. Está em Tarefas, Projetos.` : `Metas de ${feito.nome} criadas em Tarefas.`);
       // o aviso do teste grátis abre na mesma hora: o passeio espera a pessoa fechar
       if (!refazer) setTimeout(async () => { const j = document.querySelector('dialog[open]:not([data-pagina])'); if (j) await new Promise((ok) => j.addEventListener('close', ok, { once: true })); if (naMinhaCasa()) passeio(); }, 900);
     }, 'verde cheio');
     // o campo segura o foco até o toque terminar; senão a barra de baixo volta no meio e engole o toque
     comecar.addEventListener('mousedown', (e) => e.preventDefault());
-    quadro(h('div', { class: refazer ? null : 'no-topo' }, titulo('Pronto! Sua Minha Casa vai ficar assim'), h('p', { class: 'suave mt-2' }, 'Para mudar depois: Configurações, Refazer quiz.')),
+    quadro(h('div', { class: refazer ? null : 'no-topo' }, titulo('Pronto! Sua Minha Casa vai ficar assim'), h('p', { class: 'suave mt-2' }, 'Para mudar depois: Configurações, Refazer quiz.')), dono.quiz2 && desenhoPessoa('topo'), projeto,
       h('section', { class: 'cartao grid gap-3' }, h('h3', {}, 'O que muda'), h('ul', { class: 'grid gap-3 list-none p-0 m-0' }, ordem.map(linha),
         (!dono.respondeu || dono.passos) && linha(`Primeiros passos: ${emLista(passosDe(t).filter((x) => x !== 'checkin').map((x) => PASSOS[x].passo.replace(/^./, (c) => c.toLowerCase())))}.`),
         fora.length > 0 && linha(`${emLista(fora)} ${fora.length > 1 ? 'saem' : 'sai'} do menu Mais. Para trazer de volta, abra o Mais e toque em Mostrar.`)),
+        dono.quiz2 && paraVoce({ ...t, quiz2: true }).length > 0 && h('p', { class: 'suave mini' }, `No menu Mais, primeiro: ${emLista(paraVoce({ ...t, quiz2: true }).map(([, nome]) => nome))}.`),
         casa?.layout && h('label', { class: 'flex items-center gap-3 min-h-11 cursor-pointer' }, novaOrdem, h('span', {}, 'Trocar a ordem que você organizou em Minha Casa por esta'))),
-      metas.length > 0 && h('section', { class: 'cartao grid gap-2' }, h('h3', {}, metas.length > 1 ? 'Metas sugeridas' : 'Meta sugerida'), metas.map((m) => h('div', { class: 'flex items-center gap-2 min-h-11' }, h('label', { class: 'flex items-center gap-3 min-h-11 cursor-pointer' }, m.sim, m.verbo), m.campo, h('span', {}, m.unidade))),
-        h('p', { class: 'suave mini' }, 'Mude o número ou desmarque se não quiser meta agora.')), erro,
+      metas.length > 0 && h('section', { class: 'cartao grid gap-2' }, h('h3', {}, metas.length > 1 ? 'Metas sugeridas' : 'Meta sugerida'), metas.map((m) => h('div', { class: 'flex items-center gap-2 min-h-11' }, h('label', { class: 'flex shrink-0 items-center gap-3 min-h-11 cursor-pointer' }, m.sim, m.verbo), m.campo, h('span', {}, m.unidade))),
+        h('p', { class: 'suave mini' }, 'Mude o número ou desmarque se não quiser meta agora.')), previsao, erro,
       h('div', { class: 'grid gap-2' }, comecar, botao('Voltar', () => { pergunta(); foco(); }, 'cheio border-transparent!')));
     n = QUIZ.length - 1; foco();
   }
@@ -6919,14 +6976,50 @@ function mapaConstancia(k, de, dias) {
 const PARTES_ESTAT = { estudo: ['study_analytics'], treino: ['stats_advanced', 'workout_records'], corrida: ['stats_advanced', 'run_records'], tarefa: ['stats_advanced'], checkin: ['checkin_history'] };
 const presaEstat = (k) => (PARTES_ESTAT[k].every((r) => trancado(r)) ? trancado(PARTES_ESTAT[k].at(-1)) : '');
 
+// Projeção até dezembro: o registrado é linha cheia; a estimativa, tracejada, é a meta da semana repetida até lá. Em dezembro, vai até o dezembro seguinte.
+const fimDaProjecao = (hoje) => `${Number(hoje.slice(0, 4)) + (hoje.slice(5, 7) === '12' ? 1 : 0)}-12-31`;
+function projecao(k, { de, hoje, ate, meses, total, semana, ritmo }) {
+  const dia = (d) => +diaDe(d) / 864e5, ini = dia(de), larg = Math.max(1, dia(ate) - ini), falta = Math.max(0, dia(ate) - dia(hoje)) / 7, conta = (v) => total + v * falta, fim = semana ? conta(semana) : total;
+  const redondo = (v) => (k === 'estudo' ? Math.round(v / 3600) * 3600 : k === 'corrida' ? Math.round(v / 1000) * 1000 : Math.round(v)), ano = ate.slice(0, 4), x = (d) => ((dia(d) - ini) / larg) * 100, y = (v) => 100 - (v / Math.max(1, fim, total)) * 100;
+  const feito = [[0, 100], ...(meses || []).map((m) => [x(m.d), y(m.v)])], linha = (pts) => 'M' + pts.map(([a, b]) => `${a.toFixed(2)} ${b.toFixed(2)}`).join('L');
+  const pontos = []; // fim de cada mês, para ler no toque e em números
+  for (const m of meses || []) pontos.push({ d: m.d, v: m.v, tipo: 'registrado' });
+  if (semana) for (let a = Number(hoje.slice(0, 4)), m = Number(hoje.slice(5, 7)); ; m === 12 ? (a++, m = 1) : m++) { const u = `${a}-${String(m).padStart(2, '0')}-${new Date(a, m, 0).getDate()}`; if (u > ate) break; if (u > hoje) pontos.push({ d: u, v: redondo(total + semana * (dia(u) - dia(hoje)) / 7), tipo: 'estimativa' }); }
+  const leitura = h('p', { class: 'suave mini num', 'aria-live': 'polite' }), parado = () => { leitura.textContent = 'Toque no gráfico para ver cada mês.'; }, guia = h('i', { class: 'pj-guia', hidden: true }); parado();
+  const ler = (e) => { const c = e.currentTarget.getBoundingClientRect(), q = ((e.clientX - c.left) / c.width) * 100, p = pontos.reduce((a, b) => (Math.abs(x(b.d) - q) < Math.abs(x(a.d) - q) ? b : a)); guia.hidden = false; guia.style.left = x(p.d) + '%'; leitura.textContent = `${diaDe(p.d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' }).replaceAll(' de ', ' ').replace('.', '')}: ${medida(k, p.v)} (${p.tipo})`; };
+  const traco = { fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+  return h('figure', { class: 'pg-graf pj' },
+    semana ? h('p', {}, h('strong', { class: 'preco num block' }, 'Cerca de ' + medida(k, redondo(fim))), ` até o fim de dezembro de ${ano}, se você cumprir a meta de ${medida(k, semana)} por semana.`) : h('p', {}, 'Crie uma meta da semana para ver a estimativa.'),
+    h('div', { class: 'pj-area', role: 'img', 'aria-label': `Registrado: ${medida(k, total)}. ${semana ? `Estimativa para dezembro de ${ano}: ${medida(k, redondo(fim))}.` : ''}`, onpointermove: ler, onpointerdown: ler, onpointerleave: () => { guia.hidden = true; parado(); } },
+      svg('0 0 100 100', [{ d: linha(feito), ...traco }, ...(semana ? [{ d: linha([[x(hoje), y(total)], [100, y(fim)]]), ...traco, 'stroke-dasharray': '6 6' }] : [])], { preserveAspectRatio: 'none', width: '100%', height: '100%' }), guia,
+      h('b', { class: 'pj-ponto', style: `left:${x(hoje)}%;top:${y(total)}%` }), semana && h('b', { class: 'pj-ponto vazio', style: `left:100%;top:${y(fim)}%` })),
+    h('div', { class: 'pg-eixo suave mini', 'aria-hidden': 'true' }, h('span', {}, diaDe(de).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace(' de ', ' ').replace('.', '')), h('span', {}, `dez ${ano}`)),
+    h('p', { class: 'pj-legenda mini' }, h('span', {}, h('i', {}), 'Registrado'), semana && h('span', {}, h('i', { class: 'tracejada' }), 'Estimativa')), leitura,
+    ritmo > 0 && h('p', { class: 'mt-2' }, `No ritmo das suas últimas 4 semanas, daria ${medida(k, redondo(conta(ritmo)))}.`),
+    h('p', { class: 'suave mini mt-2' }, 'É uma conta simples com a sua meta, não uma garantia.'),
+    h('details', { class: 'pg-numeros' }, h('summary', { class: 'mini' }, 'Ver em números'), h('ul', { class: 'mini num' }, pontos.map((p) => h('li', {}, h('span', {}, `${diaDe(p.d).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace(' de ', ' ').replace('.', '')}, ${p.tipo}`), h('span', {}, medida(k, p.v)))))));
+}
+
+async function paginaProjecao(el) {
+  const corpo = h('div', { class: 'grid gap-3' }); telaConfig(el, 'Projeção até dezembro', 'progresso', corpo);
+  if (!minhaAssinatura()) await lerAssinatura().catch(() => {});
+  if (trancado('projection')) return troca(corpo, cartaoTrancado('Projeção até dezembro', 'Onde você chega se cumprir as suas metas, comparado com o que já registrou.', trancado('projection')));
+  let s; try { s = await rpc('goal_projection'); } catch (e) { return troca(corpo, h('p', { class: 'cartao suave' }, e.message)); }
+  const tem = Object.keys(s.metas);
+  troca(corpo, tem.map((k) => h('section', { class: 'cartao' }, h('h2', {}, MEDIDAS[k]), projecao(k, { ...s, ...s.metas[k] }), h('a', { class: 'btn mt-3', href: '#/meudia/' + k }, s.metas[k].semana ? 'Mudar a meta' : 'Criar meta'))),
+    !tem.length && h('section', { class: 'cartao' }, h('h2', {}, 'Nenhuma meta ainda'), h('p', { class: 'suave mt-1' }, 'Crie uma meta da semana em Estudos para ver até onde você chega.'), h('a', { class: 'btn verde mt-3', href: '#/meudia/estudo' }, 'Abrir Estudos')),
+    !s.saude && h('p', { class: 'suave mini' }, 'Treino e corrida ficam de fora até você autorizar em Configurações.'));
+}
+
 async function paginaProgresso(el, parte) {
+  if (parte === 'dezembro' && (await lerTour())?.quiz2) return paginaProjecao(el);
   const corpo = h('div', { class: 'grid gap-3' }), lugar = h('div', { class: 'grid gap-3' }); let vez = 0;
   telaConfig(el, 'Meu progresso', inicio(), corpo);
   if (!minhaAssinatura()) await lerAssinatura().catch(() => {});
   if (!temFerramenta('progresso')) return troca(corpo, h('p', { class: 'cartao suave' }, 'Ainda não está disponível.'));
   const estat = parte === 'estatisticas', periodo2 = parte === 'periodo' && temFerramenta('analise');
   troca(corpo, h('div', { class: 'abas' + (temFerramenta('analise') ? ' tres' : ''), role: 'group', 'aria-label': 'Partes do progresso' }, [['Semana', 'progresso', !estat && !periodo2], temFerramenta('analise') && ['Mês e ano', 'progresso/periodo', periodo2], ['Estatísticas', 'progresso/estatisticas', estat]].filter(Boolean).map(([n, r, on]) => h('button', { type: 'button', 'aria-pressed': String(on), onclick: () => { if (!on) ir(r); } }, n))), lugar,
-    temFerramenta('analise') && h('section', { class: 'grupo-config' }, h('h2', {}, 'Ferramentas'), linhaConfig('atividade', 'Planejar a semana', 'planejador'), linhaConfig('texto', 'Modo prova', 'prova')));
+    (temFerramenta('analise') || meuTour()?.quiz2) && h('section', { class: 'grupo-config' }, h('h2', {}, 'Ferramentas'), meuTour()?.quiz2 && linhaConfig('atividade', 'Projeção até dezembro', 'progresso/dezembro'), temFerramenta('analise') && [linhaConfig('atividade', 'Planejar a semana', 'planejador'), linhaConfig('texto', 'Modo prova', 'prova')]));
   const mostrar = async (fn) => { const minha = ++vez; lugar.setAttribute('aria-busy', 'true'); try { const x = await fn(); if (minha === vez) troca(lugar, x); } catch (e) { if (minha === vez) troca(lugar, h('p', { class: 'cartao suave' }, e.message)); } finally { if (minha === vez) lugar.removeAttribute('aria-busy'); } };
   if (periodo2) { const p = trancado('report_monthly') || trancado('report_annual'); if (p) return troca(lugar, cartaoTrancado('Relatório do mês e do ano', 'Quanto você fez, em quantos dias, a maior sequência e a comparação com o período anterior.', p)); return mostrar(() => mesOuAno('mes', null)); }
   if (!estat) { if (trancado('report')) return troca(lugar, cartaoTrancado('Relatório da semana', 'O resumo de estudo, treino, corrida e tarefas, comparado com a semana anterior.', trancado('report'))); return mostrar(() => semana(null)); }
