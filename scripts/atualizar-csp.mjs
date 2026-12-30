@@ -5,7 +5,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 const pasta = new URL('../public/', import.meta.url)
 const hashes = new Set()
-for (const pagina of ['index.html', 'empresa/index.html']) {
+for (const pagina of ['index.html', 'empresa/index.html', 'agendar.html']) {
   if (!existsSync(new URL(pagina, pasta))) continue // a parte de empresas ainda não está publicada
   const html = readFileSync(new URL(pagina, pasta), 'utf8')
   for (const [, atributos, codigo] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {

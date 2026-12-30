@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marcar horário | Altiplano</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Escolha um horário e marque sem criar conta.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+:root{--fundo:#eff3f1;--carta:#fff;--texto:#101a16;--fraco:#4a5a53;--linha:#101a1633;--verde:#0f4a36;--sobre:#fff;--erro:#a3261b;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--fundo:#0b1310;--carta:#14201b;--texto:#eef3f0;--fraco:#aebdb6;--linha:#eef3f033;--verde:#8fd3b5;--sobre:#0b1310;--erro:#ffb4aa}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--fundo);color:var(--texto);font:17px/1.5 system-ui,sans-serif;overflow-wrap:break-word}
+main{max-width:40rem;margin:0 auto;padding:20px 16px 56px}
+h1{font-size:1.6rem;line-height:1.2;margin:0}h2{font-size:1.15rem;margin:0 0 12px}h1:focus,h2:focus{outline:0}p{margin:0 0 12px}
+.topo{display:flex;gap:14px;align-items:center;margin-bottom:20px}.topo img{width:64px;height:64px;border-radius:14px;background:#fff;object-fit:contain;flex:none}
+.fraco{color:var(--fraco);font-size:.95rem}.pre{white-space:pre-line}
+section{background:var(--carta);border:1px solid var(--linha);border-radius:16px;padding:18px 16px;margin-bottom:16px}
+label{display:block;font-weight:600;margin-bottom:14px}
+input:not([type=checkbox]),select{display:block;width:100%;min-height:48px;margin-top:6px;padding:10px 12px;font:inherit;color:inherit;background:var(--fundo);border:1px solid var(--fraco);border-radius:12px}
+.aceite{display:flex;gap:12px;align-items:flex-start;font-weight:400;min-height:44px}.aceite input{width:24px;height:24px;flex:none;margin:1px 0 0;accent-color:var(--verde)}
+button,.botao{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;font:inherit;font-weight:600;border-radius:12px;border:1px solid var(--verde);background:var(--verde);color:var(--sobre);cursor:pointer;text-decoration:none}
+.claro{background:transparent;color:var(--verde)}button[disabled]{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+.dias{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 12px;margin:0 -4px 4px}.dias button{flex:none;flex-direction:column;min-width:64px;padding:8px 10px;line-height:1.2;font-size:.95rem}.dias strong{font-size:1.15rem}
+.horas{display:grid;gap:8px}.horas button{justify-content:space-between;text-align:left;gap:12px;width:100%}.horas small{display:block;font-weight:400}
+.linha{display:flex;flex-wrap:wrap;gap:10px}.erro{color:var(--erro);font-weight:600}.lista{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+a{color:var(--verde);text-underline-offset:3px}nav{border-top:1px solid var(--linha);margin-top:28px;padding-top:10px;display:flex;flex-wrap:wrap;gap:4px 20px}nav a{display:inline-flex;align-items:center;min-height:44px}
+</style>
+</head>
+<body>
+<main id="tela" aria-live="polite"><p>Carregando…</p></main>
+<noscript><p>Para marcar por aqui, ligue o JavaScript do navegador.</p></noscript>
+<script type="module">
+// Página pública: escolher um horário da empresa e marcar sem conta. O endereço fica depois do #, e por isso não chega ao servidor do site.
+const BANCO = 'https://araabdfbjbwuzpwffgkl.supabase.co', CHAVE = 'sb_publishable_N2FTfnZt4Is5qhPYEX1Zfw_oRu9JqL3'
+const tela = document.getElementById('tela')
+const h = (nome, atributos = {}, ...filhos) => {
+  const x = document.createElement(nome)
+  for (const [k, v] of Object.entries(atributos)) if (k.startsWith('on')) x.addEventListener(k.slice(2), v); else if (v === true) x.setAttribute(k, ''); else if (v !== false && v != null) x.setAttribute(k, v)
+  x.append(...filhos.flat().filter((f) => f !== null && f !== undefined && f !== false && f !== '')); return x
+}
+async function rpc(nome, dados) {
+  let r
+  try { r = await fetch(BANCO + '/rest/v1/rpc/' + nome, { method: 'POST', headers: { apikey: CHAVE, 'content-type': 'application/json' }, body: JSON.stringify(dados) }) } catch { throw Error('Sem conexão. Confira a internet e tente de novo.') }
+  const corpo = await r.json().catch(() => null)
+  if (!r.ok) throw Object.assign(Error(r.status < 500 && corpo?.hint ? corpo.message : 'Não deu certo agora. Tente de novo em alguns minutos.'), { hint: corpo?.hint || '' })
+  return corpo
+}
+const maiuscula = (s) => s[0].toUpperCase() + s.slice(1)
+const dia = (d) => maiuscula(new Date(d).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }))
+const hora = (d) => new Date(d).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+const diaChave = (d) => { const x = new Date(d); return [x.getFullYear(), x.getMonth(), x.getDate()].join('-') }
+const lugar = (l) => [l?.sala, l?.unidade, l?.endereco].filter(Boolean).join(' · ')
+// as reservas feitas neste aparelho
+const guardadas = () => { try { return JSON.parse(localStorage.getItem('altiplano.reservas') || '[]').filter((x) => new Date(x.fim) > new Date()) } catch { return [] } }
+const guarda = (lista) => { try { localStorage.setItem('altiplano.reservas', JSON.stringify(lista.slice(-20))) } catch { /* sem espaço: a pessoa ainda tem o link */ } }
+const rodape = () => h('nav', { 'aria-label': 'Informações' }, h('a', { href: '/' }, 'Feito com o Altiplano'), h('a', { href: '/privacidade' }, 'Política de Privacidade'))
+function mostra(...partes) { tela.replaceChildren(...partes.flat().filter(Boolean), rodape()); const t = tela.querySelector('h1'); t.tabIndex = -1; t.focus({ preventScroll: true }); scrollTo(0, 0) }
+const falha = (titulo, texto, denovo) => mostra(h('section', {}, h('h1', {}, titulo), h('p', { class: 'pre' }, texto), denovo && h('button', { type: 'button', onclick: denovo }, 'Tentar de novo')))
+let empresa, endereco = '', servico = '', diaEscolhido = ''
+
+async function abrir() {
+  const [parte, chave] = decodeURIComponent(location.hash.slice(1)).split('=')
+  try {
+    if (parte === 'reserva' && chave) {
+      const r = await rpc('agendar_minha', { p_chave: chave })
+      return r ? reserva(r, chave) : falha('Reserva não encontrada', 'O horário pode ter sido apagado, ou o link está incompleto.')
+    }
+    endereco = parte.replace(/^\//, '')
+    empresa = endereco ? await rpc('agendar_ver', { p_endereco: endereco }) : null
+    if (!empresa) return falha('Este link não está recebendo horários', 'Confira se o endereço está completo ou fale com a empresa.')
+    if (!empresa.horarios.some((x) => x.titulo === servico)) servico = ''
+    escolher()
+  } catch (e) { falha('Não foi possível abrir', e.message, abrir) }
+}
+
+function cabeca() {
+  return h('div', { class: 'topo' }, /^data:image\/(png|jpeg|webp);base64,/.test(empresa.logo || '') && h('img', { src: empresa.logo, alt: '' }),
+    h('div', {}, h('h1', {}, empresa.nome), h('div', { class: 'fraco' }, [empresa.ramo, empresa.cidade].filter(Boolean).join(' · '))))
+}
+function escolher(aviso) {
+  document.title = 'Marcar horário em ' + empresa.nome
+  const servicos = [...new Set(empresa.horarios.map((x) => x.titulo))].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+  const lista = empresa.horarios.filter((x) => !servico || x.titulo === servico)
+  const dias = [...new Map(lista.map((x) => [diaChave(x.inicio), x.inicio]))]
+  if (!dias.some(([k]) => k === diaEscolhido)) diaEscolhido = dias[0]?.[0] || ''
+  const minhas = guardadas()
+  mostra(cabeca(), aviso && h('p', { class: 'erro', role: 'alert' }, aviso),
+    minhas.length > 0 && h('section', {}, h('h2', {}, 'Seus horários'), h('ul', { class: 'lista' }, minhas.map((x) => h('li', {}, h('a', { href: '#reserva=' + x.chave }, x.titulo + ' em ' + x.empresa + ', ' + dia(x.inicio).toLowerCase() + ', ' + hora(x.inicio)))))),
+    empresa.orientacao && h('section', {}, h('p', { class: 'pre', style: 'margin:0' }, empresa.orientacao)),
+    h('section', {}, h('h2', {}, 'Escolha um horário'),
+      servicos.length > 1 && h('label', {}, 'Serviço', h('select', { id: 'servico', onchange: (e) => { servico = e.target.value; escolher(); document.getElementById('servico').focus() } }, h('option', { value: '' }, 'Todos'), servicos.map((s) => h('option', { value: s, selected: s === servico }, s)))),
+      !dias.length ? h('p', {}, 'Não há horários livres agora. Volte mais tarde ou fale com a empresa.') : [
+        h('div', { class: 'dias', role: 'group', 'aria-label': 'Dia' }, dias.map(([k, d]) => h('button', { type: 'button', class: k === diaEscolhido ? '' : 'claro', 'aria-pressed': String(k === diaEscolhido), 'aria-label': dia(d), onclick: () => { diaEscolhido = k; const x = document.querySelector('.dias').scrollLeft; escolher(); const g = document.querySelector('.dias'); g.scrollLeft = x; g.querySelector('[aria-pressed=true]').focus({ preventScroll: true }) } },
+          h('span', {}, new Date(d).toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')), h('strong', {}, String(new Date(d).getDate())), h('span', {}, new Date(d).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''))))),
+        h('div', { class: 'horas' }, lista.filter((x) => diaChave(x.inicio) === diaEscolhido).map((x) => h('button', { type: 'button', class: 'claro', onclick: () => confirmar(x) },
+          h('span', {}, x.titulo, h('small', {}, lugar(x.lugar))), h('span', {}, hora(x.inicio), h('small', {}, x.vagas === 1 ? '1 vaga' : x.vagas + ' vagas'))))) ]))
+}
+
+function confirmar(x) {
+  const erro = h('p', { class: 'erro', role: 'alert', hidden: true }), enviar = h('button', { type: 'submit' }, 'Marcar horário')
+  const form = h('form', { novalidate: true, onsubmit: async (e) => {
+    e.preventDefault(); if (enviar.disabled) return
+    const d = form.elements; erro.hidden = true; enviar.disabled = true; enviar.textContent = 'Marcando…'
+    try {
+      const r = await rpc('agendar_marcar', { p_endereco: endereco, p_horario: x.id, p_inicio: x.inicio, p_nome: d.nome.value, p_celular: d.celular.value, p_aceite: d.aceite.checked })
+      guarda([...guardadas(), { chave: r.chave, empresa: r.empresa, titulo: r.titulo, inicio: r.inicio, fim: r.fim }])
+      history.pushState(null, '', '#reserva=' + r.chave); reserva(r, r.chave, true)
+    } catch (f) {
+      if (f.hint === 'HORARIO' || f.hint === 'NAO_ENCONTRADO') { const t = f.message; empresa = await rpc('agendar_ver', { p_endereco: endereco }).catch(() => empresa); return empresa ? escolher(t) : falha('Este link não está recebendo horários', t) }
+      erro.textContent = f.message; erro.hidden = false; enviar.disabled = false; enviar.textContent = 'Marcar horário'
+      const c = f.hint.startsWith('CAMPO:') && d[f.hint.slice(6)]; if (c) { c.setAttribute('aria-invalid', 'true'); c.focus() }
+    }
+  } },
+  h('label', {}, 'Seu nome', h('input', { name: 'nome', autocomplete: 'name', maxlength: 80 })),
+  h('label', {}, 'Celular com DDD', h('input', { name: 'celular', type: 'tel', autocomplete: 'tel-national', maxlength: 20, placeholder: '11 91234-5678' })),
+  h('label', { class: 'aceite' }, h('input', { name: 'aceite', type: 'checkbox' }), h('span', {}, 'Concordo em passar meu nome e celular para ' + empresa.nome + ' cuidar deste horário.')),
+  erro, h('div', { class: 'linha' }, enviar, h('button', { type: 'button', class: 'claro', onclick: () => escolher() }, 'Voltar')))
+  mostra(cabeca(), h('section', {}, h('h2', {}, x.titulo), h('p', {}, dia(x.inicio) + ', das ' + hora(x.inicio) + ' às ' + hora(x.fim)), lugar(x.lugar) && h('p', { class: 'fraco' }, lugar(x.lugar)), form))
+}
+
+function reserva(r, chave, nova) {
+  document.title = 'Seu horário em ' + r.empresa
+  const certa = r.situacao === 'confirmada', erro = h('p', { class: 'erro', role: 'alert', hidden: true }), acoes = h('div', { class: 'linha' })
+  const perguntar = () => acoes.replaceChildren(h('p', { style: 'width:100%;margin:0' }, 'Cancelar este horário? A vaga volta para outras pessoas.'),
+    h('button', { type: 'button', onclick: async (e) => { e.target.disabled = true; try { const n = await rpc('agendar_cancelar', { p_chave: chave }); guarda(guardadas().filter((x) => x.chave !== chave)); reserva(n, chave) } catch (f) { erro.textContent = f.message; erro.hidden = false; normais() } } }, 'Sim, cancelar'),
+    h('button', { type: 'button', class: 'claro', onclick: normais }, 'Manter'))
+  const normais = () => acoes.replaceChildren(...[certa && h('button', { type: 'button', onclick: () => calendario(r, chave) }, 'Pôr no meu calendário'),
+    certa && h('button', { type: 'button', class: 'claro', onclick: async (e) => { try { await navigator.clipboard.writeText(location.origin + '/agendar#reserva=' + chave); e.target.textContent = 'Link copiado' } catch { e.target.textContent = 'Copie o endereço desta página' } } }, 'Copiar o link da reserva'),
+    r.pode_cancelar && h('button', { type: 'button', class: 'claro', onclick: perguntar }, 'Cancelar horário')].filter(Boolean))
+  normais()
+  mostra(h('section', {}, h('h1', {}, certa ? (nova ? 'Horário marcado' : 'Seu horário') : 'Horário cancelado'), h('p', { style: 'margin-top:12px' }, h('strong', {}, r.titulo + ' em ' + r.empresa)),
+    h('p', {}, dia(r.inicio) + ', das ' + hora(r.inicio) + ' às ' + hora(r.fim)), lugar(r.lugar) && h('p', {}, lugar(r.lugar)), r.info && h('p', { class: 'pre' }, r.info), r.contato && h('p', { class: 'fraco' }, 'Contato da empresa: ' + r.contato),
+    certa && h('p', { class: 'fraco' }, 'Guarde o link desta página para ver ou cancelar depois.'), erro, acoes),
+  endereco && h('button', { type: 'button', class: 'claro', onclick: () => { location.hash = endereco } }, 'Ver outros horários'))
+}
+
+// Arquivo de calendário com dois lembretes: um dia antes e duas horas antes.
+function calendario(r, chave) {
+  const data = (d) => new Date(d).toISOString().replace(/[-:]|\.\d+/g, ''), texto = (s) => String(s).replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n')
+  const dobra = (l) => { let saida = '', n = 0; for (const c of l) { const b = new TextEncoder().encode(c).length; if (n + b > 73) { saida += '\r\n '; n = 1 } saida += c; n += b } return saida }
+  const alarme = (t) => ['BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + texto(r.titulo + ' em ' + r.empresa), 'TRIGGER:' + t, 'END:VALARM']
+  const linhas = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Altiplano//Agendar//PT', 'BEGIN:VEVENT', 'UID:' + chave.slice(0, 16) + '@boramaisbrasil.com.br', 'DTSTAMP:' + data(new Date()), 'DTSTART:' + data(r.inicio), 'DTEND:' + data(r.fim),
+    'SUMMARY:' + texto(r.titulo + ' em ' + r.empresa), lugar(r.lugar) && 'LOCATION:' + texto(lugar(r.lugar)), 'DESCRIPTION:' + texto([r.info, 'Ver ou cancelar: ' + location.origin + '/agendar#reserva=' + chave].filter(Boolean).join('\n')), ...alarme('-P1D'), ...alarme('-PT2H'), 'END:VEVENT', 'END:VCALENDAR']
+  const u = URL.createObjectURL(new Blob([linhas.filter(Boolean).map(dobra).join('\r\n') + '\r\n'], { type: 'text/calendar' })), a = h('a', { href: u, download: 'horario.ics' })
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000)
+}
+addEventListener('hashchange', abrir); addEventListener('popstate', () => { if (!location.hash) abrir() }); abrir()
+</script>
+</body>
+</html>
