@@ -83,7 +83,9 @@ const excluir = `<p>Esta página é para quem tem conta no Altiplano (boramaisbr
 <h2>Apagar só uma parte</h2>
 <p>Dentro do Altiplano, você pode apagar tarefas, compromissos, registros, a bio e a foto de perfil sem excluir a conta. Para outros pedidos sobre os seus dados, escreva para o mesmo e-mail.</p>`;
 const semRede = `<p>O Altiplano precisa de internet para abrir. Confira o Wi-Fi ou os dados do celular e tente de novo.</p>
-<p><a class="botao" href="/">Tentar de novo</a></p>`;
+<p><a class="botao" href="/">Tentar de novo</a></p>
+<div id="registrar"></div>
+<script src="/sem-internet.js"></script>`;
 
 const ajuda = `<p>As dúvidas mais comuns sobre o Altiplano. Para usar o app, <a href="/">abra boramaisbrasil.com.br</a>.</p>
 ${ASSUNTOS.map(([id, assunto, duvidas]) => `<h2 id="${id}">${seguro(assunto)}</h2>\n` + duvidas.filter(Boolean).map(([pergunta, resposta]) => `<h3>${seguro(pergunta)}</h3>\n<p>${texto(resposta)}</p>`).join('\n')).join('\n')}
