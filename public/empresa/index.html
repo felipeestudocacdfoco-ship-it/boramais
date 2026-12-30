@@ -304,7 +304,7 @@ async function goBack(s){
  if(s?.company){
   if(c?.id!==s.company)await loadCompany(s.company)
   if(page==='site'&&owner()&&has('Site'))site=await rpc('site_empresa_atual')
-  if(page==='booking'&&founder())book=await rpc('empresa_link_atual')
+  if(page==='booking'&&window.LINK_NO_AR&&founder())book=await rpc('empresa_link_atual')
  }else{
   // telas da administração e do pedido precisam dos dados que já foram soltos
   if(['review','adminCompany'].includes(page)&&!caso||page==='siteReview'&&!siteCaso)page='queue'
@@ -1502,12 +1502,13 @@ function startupConfig(){
  const tools=card(note(['Clientes','Agenda','Atendimento',...c.modules].join(' · '))+'<div class="space"></div>'+(c.changeRequest?note('Pedido em análise: '+c.changeRequest.text):founder()?action('Pedir ferramenta','tools'):hint('O fundador pode pedir outras ferramentas.')),'Ferramentas')
  if(!founder())return title('Configurações',c.name)+grid(stack(grupo('Startup',[link('Perfil da startup','go','profile'),link('Equipe','go','team')])+card('<p>Você perde o acesso na hora. O que você registrou fica na startup.</p>'+b('Sair da startup','leaveStartup','','bad'),'Sua participação'))+stack(tools+general))
  const pause=c.status==='paused'?row('Startup pausada','Motivo: '+(emp.motivo_pausa||'não informado'),b('Reativar','unpause')):row('Pausar','Os clientes não fazem reservas novas. Nada é apagado.',action('Pausar startup','pause'))
- return title('Configurações',c.name)+grid(stack(grupo('Startup',[link('Perfil da startup','go','profile'),link('Identidade','go','identity','Nome, logotipo e canal público'),link('Agendamento por link','go','booking','O cliente marca sem conta e recebe lembrete'),link('Unidades','go','units',c.units.length===1?c.units[0].name:c.units.length+' unidades'),link('Equipe','go','team'),link('Plano','go','plan',plans[c.plan][0]+(c.pilot?' · piloto gratuito':''))])
+ return title('Configurações',c.name)+grid(stack(grupo('Startup',[link('Perfil da startup','go','profile'),link('Identidade','go','identity','Nome, logotipo e canal público'),...(window.LINK_NO_AR?[link('Agendamento por link','go','booking','O cliente marca sem conta e recebe lembrete')]:[]),link('Unidades','go','units',c.units.length===1?c.units[0].name:c.units.length+' unidades'),link('Equipe','go','team'),link('Plano','go','plan',plans[c.plan][0]+(c.pilot?' · piloto gratuito':''))])
   +card(pause+'<p class="space">Para sair, passe a startup para um co-fundador. Se ninguém puder assumir, encerre. Quem passa adiante perde o acesso.</p><div class="row space">'+away('Passar para um co-fundador','titular/transferir')+away('Encerrar startup','titular/encerrar','bad')+'</div>','Funcionamento'))+stack(tools+general))
 }
 
 
 /* ---------- agendamento por link e lembrete: só o titular ---------- */
+// Fora deste lançamento: o visitante deixa nome e telefone. Sem LINK_NO_AR a linha não aparece em Configurações, e o banco (empresa/12) fica de fora.
 const bookingUrl=()=>'https://boramaisbrasil.com.br/agendar#'+book.endereco
 async function openBooking(){book=await rpc('empresa_link_atual');go('booking')}
 function bookingView(){
@@ -1549,7 +1550,7 @@ function config(){
  const state2=c.status==='paused'?row('Empresa pausada','Motivo: '+(emp.motivo_pausa||'não informado'),b('Reativar','unpause')):c.status==='active'?row('Pausar','Os clientes não fazem reservas novas. Nada é apagado.',action('Pausar empresa','pause')):''
  const tips=(suits[c.about?.field]||[]).filter(m=>!has(m))
  const tools=card('<p>Agenda, Clientes e Atendimento já vêm em todas as empresas. Ferramentas desligadas não aparecem no menu.</p>'+(tips.length?note('Para o seu ramo, costumam ajudar: '+tips.join(', ')+'.'):'')+toolGroups.map(([t,list])=>'<h3 class="eyebrow">'+h(t)+'</h3>'+list.map(toolRow).join('')).join('')+'<div class="space">'+(c.changeRequest?note('Pedido em análise: '+c.changeRequest.text):action('Pedir ferramenta','tools')+hint('A administração do Altiplano liga e desliga as ferramentas.'))+'</div>','Ferramentas')
- return title('Configurações',c.name)+grid(stack(grupo('Empresa',[link('Identidade','go','identity','Nome, logotipo e canal público'),link('Perfil da empresa','go','about',said('field')||'Ramo, tamanho e por onde começar'),...(has('Site')?[link('Site','go','site','Página pública da empresa')]:[]),link('Agendamento por link','go','booking','O cliente marca sem conta e recebe lembrete'),link('Unidades','go','units',c.units.length===1?c.units[0].name:c.units.length+' unidades'),link('Plano','go','plan',plans[c.plan][0]+(c.pilot?' · piloto gratuito':''))])
+ return title('Configurações',c.name)+grid(stack(grupo('Empresa',[link('Identidade','go','identity','Nome, logotipo e canal público'),link('Perfil da empresa','go','about',said('field')||'Ramo, tamanho e por onde começar'),...(has('Site')?[link('Site','go','site','Página pública da empresa')]:[]),...(window.LINK_NO_AR?[link('Agendamento por link','go','booking','O cliente marca sem conta e recebe lembrete')]:[]),link('Unidades','go','units',c.units.length===1?c.units[0].name:c.units.length+' unidades'),link('Plano','go','plan',plans[c.plan][0]+(c.pilot?' · piloto gratuito':''))])
    +grupo('Equipe',[link('Equipe e acesso','go','team',(1+c.team.filter(m=>m.active).length)+' com o titular'),wellLink()])+look+account)
   +stack(tools+card(state2+'<div class="row space">'+away('Passar para outra pessoa','titular/transferir')+away('Encerrar empresa','titular/encerrar','bad')+'</div>','Funcionamento e titularidade')))
 }

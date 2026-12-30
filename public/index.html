@@ -2071,7 +2071,6 @@ const ASSUNTOS = () => [
     ['Como repito esta semana na próxima?', 'Em Programa, copie a semana. A próxima fica igual, com as mudanças que você fez.'],
     ['Como mudo o descanso ou uso libras?', 'Em “Ajustes do treino” você muda o tempo de descanso, o som, a vibração e a unidade de carga, em quilos ou libras.'],
     ['Onde vejo minha evolução?', 'Em Evolução: cargas por exercício, volume, treinos por semana e séries por músculo. Só você vê.'],
-    ['Posso anotar peso e medidas?', 'Sim, se você ligar essa parte em Evolução. É opcional, só você vê, e dá para apagar tudo quando quiser.'],
     ['O app diz quanto peso usar?', 'Em Progresso, Estatísticas, escolha Treinos. Se você chegou ao alvo de repetições da ficha, ele sugere subir a carga. É uma ideia, não uma ordem.', 'se:analise', ['progresso/estatisticas', 'Estatísticas']],
     ['O app substitui um profissional?', 'Não. O Altiplano registra o que você faz, mas não substitui médico, nutricionista ou educador físico. Sentiu dor ou mal-estar? Pare e procure ajuda.'],
   ]],
@@ -6150,7 +6149,8 @@ const ACADEMIA = (() => {
     const maxS = Math.max(1, ...d.musculos.map((m) => m.series)), semanas = d.semanas.slice(-12), corpo = h('div', {});
     const direita = h('div', { class: 'bm-pilha' }, secao('Meus treinos', casa.history.length > 0 && discreto('Ver tudo', async () => { if (await k.historico()) await recarregar(); }, 'hist'), casa.history.length ? h('ul', { class: 'bm-lista' }, casa.history.map((r) => k.linhaRegistro(r, async () => { if (await k.registro(r)) await recarregar(); }))) : h('p', { class: 'suave' }, 'Seu primeiro treino aparece aqui.')),
       d.exercicios.length > 0 && secao('Por exercício', null, h('ul', { class: 'bm-lista' }, d.exercicios.slice(0, est.todos ? 999 : 6).map((x) => linha(x.n, [x.m, k.data(x.day)].filter(Boolean).join(' · '), () => evolucaoDe(x.n), 'x-' + x.n))), d.exercicios.length > 6 && !est.todos && discreto('Mostrar todos', async () => { est.todos = true; await recarregar(); }, 'todos')), corpo);
-    medidas(corpo, await rpc('body_state'));
+    // medidas e fotos do corpo ficam fora deste lançamento: a Política diz que o app não pede. O código fica guardado para voltar depois
+    if (window.MEDIDAS_NO_AR) medidas(corpo, await rpc('body_state'));
     const vol = (x) => textoVolume(doBanco(x));
     troca(el, h('div', { class: 'bm-pilha' }, h('section', { class: 'cartao bm-sec' }, h('div', { class: 'bm-sectopo' }, h('h2', {}, 'Meu período')), chips('Período', [[28, '4 semanas'], [84, '12 semanas'], [364, '1 ano']], est.periodo, (v) => { est.periodo = v; recarregar(); }),
       !a.treinos && !tem ? h('p', { class: 'suave' }, 'Os números aparecem depois do primeiro treino.') : [bloco('Constância', [dado(num(a.treinos), [a.treinos === 1 ? 'treino' : 'treinos', antes(num(b.treinos))].filter(Boolean).join(', ')), dado(por(a), ['por semana', antes(por(b))].filter(Boolean).join(', ')), dado(num(d.semanas_seguidas), d.semanas_seguidas === 1 ? 'semana seguida' : 'semanas seguidas')]),
@@ -7846,7 +7846,7 @@ PARTES_CONFIG.copia = ['Cópia dos seus dados', async (el) => {
   troca(el, preso('backup_month', 'Cópia do mês', 'Tarefas, compromissos, sessões, hábitos e notas de um mês, em um arquivo.', h('div', { class: 'grid gap-3' }, campo('Mês', mes), botao('Baixar o mês', () => baixar(mes.value), 'verde'))),
     preso('backup_full', 'Cópia completa', 'Tudo isso desde o começo, com ideias, fichas, rotinas, metas, baralhos, caderno de erros e notícias salvas.', botao('Baixar tudo', () => baixar(null), 'verde')),
     trancado('backup_full') ? null : blocoConfig('Trazer uma cópia de volta', h('p', { class: 'suave mt-1 mb-3' }, 'Só entra o que falta: tarefas em aberto, compromissos e cartões de pergunta e resposta. Sessões e treinos não voltam, porque contam no ranking dos grupos.'), h('div', { class: 'grid gap-3' }, campo('Arquivo da cópia', arq), botao('Trazer o que falta', trazer))),
-    h('p', { class: 'suave mini' }, 'Conversas, conteúdo de grupos, fotos e medidas do corpo não entram. O arquivo tem dados seus: guarde em lugar seguro. Para pedir tudo o que o Altiplano guarda sobre você, em qualquer plano, fale com o suporte.'));
+    h('p', { class: 'suave mini' }, 'Conversas, conteúdo de grupos e fotos não entram. O arquivo tem dados seus: guarde em lugar seguro. Para pedir tudo o que o Altiplano guarda sobre você, em qualquer plano, fale com o suporte.'));
 }];
 // PDF feito aqui no aparelho, sem biblioteca: texto em Helvetica (que todo leitor já tem) e retângulos. doc.texto quebra a linha sozinho.
 function fazerPdf() {
