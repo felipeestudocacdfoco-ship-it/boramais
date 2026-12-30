@@ -1520,7 +1520,7 @@ async function paginaConfig(el, parte) {
     eu.mod !== undefined && grupo('Cuidar do Altiplano', linhaConfig('escudo', 'Painel', 'dono', { valor: eu.mod || '' })),
     grupo('Sua conta', linhaConfig('perfil', 'Editar perfil', editarPerfil), linhaConfig('foto', 'Foto de perfil', () => trocarFoto()), linhaConfig('senha', 'E-mail e senha', 'config/conta'), linhaConfig('plano', 'Planos e assinatura', 'planos', { valor: nomeCurto(planoDaConta()) })),
     titularDe,
-    m && grupo('Como você usa o Altiplano', meuTour()?.quiz && linhaConfig('quiz', meuTour().respondeu ? 'Refazer quiz' : 'Responder o quiz', 'config/quiz'), linhaConfig('atividade', 'Sua atividade', 'config/atividade'), temFerramenta('progresso') && linhaConfig('atividade', 'Meu progresso', 'progresso'), temFerramenta('progresso') && linhaConfig('texto', 'Baixar em planilha', 'config/baixar'), linhaConfig('sino', 'Notificações', 'config/notificacoes')),
+    m && grupo('Como você usa o Altiplano', meuTour()?.quiz && linhaConfig('quiz', meuTour().respondeu ? 'Refazer quiz' : 'Responder o quiz', 'config/quiz'), linhaConfig('atividade', 'Sua atividade', 'config/atividade'), temFerramenta('progresso') && linhaConfig('atividade', 'Meu progresso', 'progresso'), temFerramenta('progresso') && linhaConfig('texto', 'Baixar em planilha', 'config/baixar'), temFerramenta('extras') && linhaConfig('texto', 'Cópia dos seus dados', 'config/copia'), linhaConfig('sino', 'Notificações', 'config/notificacoes')),
     grupo('Quem pode ver seu conteúdo', linhaConfig('olho', 'Quem vê o quê', 'config/quem-ve'), linhaContagens, m && linhaConfig('grupos', 'Compartilhar com grupos', 'config/grupos'), m && aparecer),
     grupo('Como outras pessoas podem interagir com você', bloqueados, linhaConfig('convite', 'Convidar amigos', convidarAmigos)),
     grupo('Seu app', linhaConfig('tema', 'Tema', 'config/tema', { valor: temaClaro() ? 'Claro' : 'Escuro' }), linhaConfig('paisagem', 'Topo e movimento', 'config/paisagem'), linhaConfig('som', 'Sons', 'config/som', { valor: Som.ligado() ? Som.volume() + '%' : 'Desligado' }), m && linhaConfig('widgets', 'Widgets do celular', 'config/widgets'), linhaConfig('aparelho', 'Permissões do aparelho', 'config/permissoes')),
@@ -1578,14 +1578,15 @@ const PARTES_CONFIG = {
   atividade: ['Sua atividade', (el) => troca(el, h('div', { class: 'config' }, [['corrida', 'Corridas'], ['estudo', 'Estudo'], ['treino', 'Treinos']].map(([k, n]) => linhaConfig(null, n, () => window.BMBModulos?.historico(k)))),
     h('p', { class: 'suave mini' }, 'O histórico completo de cada um, com a opção de excluir um registro.'))],
 
-  'quem-ve': ['Quem vê o quê', (el) => troca(el,
+  'quem-ve': ['Quem vê o quê', async (el) => (await planoVindo, troca(el,
     blocoConfig('Qualquer pessoa', h('p', { class: 'suave mt-1' }, 'Seu @, estado, check-ins no Mural, patente, selo de Fundador, sequência e Bora!.')),
+    blocoSeloMax(),
     blocoConfig('Quem tem conta no Altiplano', h('p', { class: 'suave mt-1' }, 'A sua bio e os seus totais, no seu perfil', enfeitesVisiveis(), '. O que você publica no Chat geral, por 24 horas, com o seu @, o seu estado e o total de votos. Quem votou, ninguém vê.' + (window.BMBModulos?.temRanking() ? ' No ranking da semana, o seu @, o seu estado, a sua posição e os seus pontos, nunca o que você fez.' : ''))),
     blocoConfig('Só quem está na conversa', h('p', { class: 'suave mt-1' }, 'Mensagens e fotos. Elas somem em 24 horas.')),
     window.BMBModulos && blocoConfig('O grupo', h('p', { class: 'suave mt-1' }, 'O que você compartilhar com ele, os hábitos que marcar nele e o seu total nos desafios em que entrar.')),
     window.BMBModulos && blocoConfig('Só você', h('p', { class: 'suave mt-1' }, 'Tarefas, agenda, corridas, estudos e treinos que você não compartilhar. O trajeto da corrida fica só no aparelho.')),
     blocoConfig('Ninguém no site', h('p', { class: 'suave mt-1' }, 'Seu e-mail e sua data de nascimento.')),
-    h('p', { class: 'suave mini' }, 'Conteúdo denunciado é visto pela moderação. O texto completo está na ', h('a', { href: '#/privacidade', 'data-legal': 'privacidade' }, 'Política de Privacidade'), '.'))],
+    h('p', { class: 'suave mini' }, 'Conteúdo denunciado é visto pela moderação. O texto completo está na ', h('a', { href: '#/privacidade', 'data-legal': 'privacidade' }, 'Política de Privacidade'), '.')))],
 
   grupos: ['Compartilhar com grupos', async (el) => {
     const r = await rpc('groups_home'), gs = Array.isArray(r) ? r : r.groups;
@@ -1609,7 +1610,7 @@ const PARTES_CONFIG = {
 
   tema: ['Tema', (el) => troca(el, h('fieldset', { class: 'config border-0 m-0' }, h('legend', { class: 'so-leitor' }, 'Tema'), [['escuro', 'Escuro'], ['claro', 'Claro']].map(([v, n]) => h('label', { class: 'linha-config' }, h('span', { class: 'nome' }, n), h('input', { type: 'radio', name: 'tema', value: v, checked: temaClaro() === (v === 'claro'), onchange: () => usarTema(v) })))))],
 
-  paisagem: ['Topo e movimento', partePaisagem],
+  paisagem: ['Topo e movimento', async (el) => { await planoVindo; partePaisagem(el); }],
 
   widgets: ['Widgets do celular', (el) => (window.BMBModulos ? window.BMBModulos.widgets(el) : ir('config'))],
 
@@ -1622,7 +1623,7 @@ const PARTES_CONFIG = {
       blocoConfig('Como mudar', h('p', { class: 'suave mt-1' }, 'No navegador: toque no ícone ao lado do endereço do site e abra as permissões.'), h('p', { class: 'suave mt-2' }, 'No aplicativo Android: Configurações do celular > Apps > Altiplano (ou BMB, na versão antiga) > Permissões.')));
   }],
 
-  contato: ['Falar com o suporte', (el) => troca(el, h('section', { class: 'cartao' }, falarComSuporte()), h('div', { class: 'cartao' }, linkAjuda('ajuda', 'Procurar na Ajuda')))],
+  contato: ['Falar com o suporte', async (el) => (await planoVindo, troca(el, h('section', { class: 'cartao' }, falarComSuporte()), h('div', { class: 'cartao' }, linkAjuda('ajuda', 'Procurar na Ajuda'))))],
 
   contagens: ['Contagens de uso', (el) => troca(el, h('div', { class: 'config' }, chaveConfig('Permitir contagens', 'Contar quantas vezes algumas telas são usadas, sem saber quem usou.', permiteContagem(), (on) => { preferir('analise', on ? 'sim' : null); aviso(on ? 'Contagens permitidas neste aparelho.' : 'Contagens desligadas neste aparelho.'); })),
     blocoConfig('O que é contado', h('p', { class: 'suave mt-1' }, 'Entrar na conta, terminar os primeiros passos, começar um estudo, abrir um assunto da Ajuda, ver os Planos e tocar em assinar.'), h('p', { class: 'suave mt-2' }, 'Guardamos o dia e o total. Não guardamos o seu @, o que você escreve, a sua saúde nem o lugar onde você está. Nada vai para outra empresa.')))],
@@ -1647,7 +1648,7 @@ const PLANOS = [
 // O widget do Android fica fora até existir a versão do app que o tem. A data em uma frase já existe no app, por isso não tem código.
 // Quem fica em cada plano: matriz confirmada pelo Felipe em 29/12/2026 (docs/MATRIZ-PLANOS-ATUALIZADA.md, no altiplano-servidor)
 const PRONTAS = new Set([]);
-const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades', 'campo', 'pomocasa', 'passo'], agenda: ['lembretes', 'agendahora', 'rotinas'], estudos: ['estudos', 'desempenho'], academia: ['treinomais', 'periodizacao'], tarefas: ['etiquetas', 'dependencias', 'coletivas', 'jornada'] };
+const DO_BANCO = { progresso: ['relatorio', 'csv', 'foco', 'recordes', 'checkins', 'estatisticas', 'volume', 'filtros'], cartoes: ['flashcards'], analise: ['relatorios', 'planejador'], 'cartoes+analise': ['prova'], hoje: ['prioridades', 'campo', 'pomocasa', 'passo'], agenda: ['lembretes', 'agendahora', 'rotinas'], estudos: ['estudos', 'desempenho'], academia: ['treinomais', 'periodizacao'], tarefas: ['etiquetas', 'dependencias', 'coletivas', 'jornada'], extras: ['salvar', 'copia', 'pdf', 'max', 'suporte'] };
 const lerProntas = (r) => { for (const [nome, codigos] of Object.entries(DO_BANCO)) if (r?.ferramentas) for (const c of codigos) PRONTAS[nome.split('+').every((n) => r.ferramentas[n] === true) ? 'add' : 'delete'](c); };
 // [recurso, Free, Plus, Max, código]. 1 = incluído, 0 = não incluído, texto = quantidade. Com código fora de PRONTAS, o 1 vira "Em breve".
 const TABELA_PLANOS = [
@@ -1655,9 +1656,9 @@ const TABELA_PLANOS = [
   ['Estudos', [['Cronômetro livre e Pomodoro 25/5', 1, 1, 1], ['Pomodoro 50/10, 90/20 e blocos', 0, 1, 1], ['Ritmo próprio, modo foco e som de ambiente', 0, 1, 1, 'estudos'], ['Metas por matéria e resumo dos Pomodoros', 0, 1, 1, 'estudos'], ['Flashcards', 0, 1, 1, 'flashcards'], ['Cartões com lacuna, modelos e divisão com o grupo', 0, 1, 1, 'estudos'], ['Cartões com imagem e revisão pela memória', 0, 0, 1, 'desempenho'], ['Desempenho por matéria', 0, 0, 1, 'desempenho'], ['Análise do estudo', 0, 1, 1, 'foco'], ['Modo prova e caderno de erros avançado', 0, 0, 1, 'prova']]],
   ['Academia e corrida', [['Fichas da Academia', '1', '14', '14'], ['Exercícios por ficha', '6', '20', '20'], ['Evolução da carga', 0, 1, 1], ['Recordes', 0, 1, 1, 'recordes'], ['Volume por músculo', 0, 0, 1, 'volume'], ['Superséries, queda de carga, aquecimento, esforço e calculadora', 0, 1, 1, 'treinomais'], ['Plano por objetivo e blocos de treino', 0, 0, 1, 'periodizacao'], ['Corrida registrada à mão', 1, 1, 1], ['Corrida com GPS, histórico e ritmo', 0, 1, 1], ['Diário de corrida, rotas, tempo por km e alerta de ritmo', 0, 1, 1, 'treinomais']]],
   ['Tarefas', [['Tarefas básicas', 1, 1, 1], ['Subtarefas, projetos e quadro', 0, 1, 1], ['Etiquetas, filtros, modelos, regras e importar', 0, 1, 1, 'etiquetas'], ['Matriz urgente e importante', 0, 1, 1, 'prioridades'], ['Dependências, marcos, linha do tempo, ciclos e tempo previsto', 0, 0, 1, 'dependencias']]],
-  ['Comunidade', [['Mural, check-in, chat e notícias', 1, 1, 1], ['Ranking e chama', 1, 1, 1], ['Grupos, no limite do plano', 'Até 2', 'Até 5', 'Sem limite'], ['Filtros de check-in', 0, 1, 1, 'filtros'], ['Gráfico dos check-ins', 0, 1, 1, 'checkins'], ['Salvar notícias', 0, 1, 1, 'salvar'], ['Criar e entrar em startup', 0, 1, 1, 'startup'], ['Nível, missões, liga da semana e chama congelada', 0, 1, 1, 'jornada'], ['Metas somadas do grupo e desafio com várias medidas', 0, 0, 1, 'coletivas']]],
-  ['Relatórios e dados', [['Relatório da semana', 0, 1, 1, 'relatorio'], ['Estatísticas avançadas', 0, 0, 1, 'estatisticas'], ['Relatório mensal e anual', 0, 0, 1, 'relatorios'], ['Metas avançadas', 0, 0, 1, 'metas'], ['Exportar CSV', 0, 1, 1, 'csv'], ['Exportar PDF e backup completo', 0, 0, 1, 'pdf']]],
-  ['Extras', [['Temas extras', 0, 1, 1, 'temas'], ['Temas e selo exclusivos do Max', 0, 0, 1, 'max'], ['Sem anúncios, quando houver anúncios', 0, 1, 1, 'anuncios'], ['Suporte prioritário e acesso antecipado', 0, 0, 1, 'suporte'], ['IA', 0, 0, 1, 'ia']]],
+  ['Comunidade', [['Mural, check-in, chat e notícias', 1, 1, 1], ['Ranking e chama', 1, 1, 1], ['Grupos, no limite do plano', 'Até 2', 'Até 5', 'Sem limite'], ['Filtros de check-in', 0, 1, 1, 'filtros'], ['Gráfico dos check-ins', 0, 1, 1, 'checkins'], ['Salvar notícias e reagir a check-ins', 0, 1, 1, 'salvar'], ['Criar e entrar em startup', 0, 1, 1, 'startup'], ['Nível, missões, liga da semana e chama congelada', 0, 1, 1, 'jornada'], ['Metas somadas do grupo e desafio com várias medidas', 0, 0, 1, 'coletivas']]],
+  ['Relatórios e dados', [['Relatório da semana', 0, 1, 1, 'relatorio'], ['Estatísticas avançadas', 0, 0, 1, 'estatisticas'], ['Relatório mensal e anual', 0, 0, 1, 'relatorios'], ['Metas avançadas', 0, 0, 1, 'metas'], ['Exportar CSV', 0, 1, 1, 'csv'], ['Cópia do mês', 0, 1, 1, 'copia'], ['Relatório em PDF, cópia completa e volta da cópia', 0, 0, 1, 'pdf']]],
+  ['Extras', [['Temas extras', 0, 1, 1, 'temas'], ['Desenhos do topo e selo exclusivos do Max', 0, 0, 1, 'max'], ['Sem anúncios, quando houver anúncios', 0, 1, 1, 'anuncios'], ['Suporte prioritário', 0, 0, 1, 'suporte'], ['Acesso antecipado', 0, 0, 1, 'antecipado'], ['IA', 0, 0, 1, 'ia']]],
 ];
 const emLista = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l.at(-1) : l.join(''));
 function textoDoPlano(p) {
@@ -1679,7 +1680,7 @@ let planoVindo = null; // a leitura da abertura: Minha Casa espera por ela, para
 async function lerAssinatura() {
   const dono = eu?.id; if (!dono) return null;
   const r = await rpc('subscription_status'); if (eu?.id !== dono) return null;
-  assinatura = { ...r, dono }; lerProntas(r); desenharTopo(); ligarCadeados(); pintarAvisosPlano(); return assinatura;
+  assinatura = { ...r, dono }; lerProntas(r); usarPaisagem(); desenharTopo(); ligarCadeados(); pintarAvisosPlano(); return assinatura;
 }
 // O servidor recusou por causa do plano, ou a pessoa tocou em um cadeado: explica e oferece a tela Planos, em vez de só um aviso de erro.
 // Só o servidor decide o que cada plano libera. Aqui é só o texto.
@@ -2260,7 +2261,8 @@ const PEDIDOS = [
 ];
 const falarComSuporte = () => [
   h('p', {}, 'Escolha o assunto. O seu e-mail abre com o começo da mensagem pronto.'),
-  h('ul', { class: 'list-none p-0 my-3 grid gap-2' }, PEDIDOS.map(([nome, marca, corpo]) => h('li', {}, h('a', { class: 'btn cheio', href: `mailto:${CONTATO}?subject=${encodeURIComponent(`[${marca}] Altiplano`)}${corpo && '&body=' + encodeURIComponent(corpo.replace(/\n/g, '\r\n'))}` }, nome)))),
+  h('ul', { class: 'list-none p-0 my-3 grid gap-2' }, PEDIDOS.map(([nome, marca, corpo]) => h('li', {}, h('a', { class: 'btn cheio', href: `mailto:${CONTATO}?subject=${encodeURIComponent(`${temMax() ? '[Max] ' : ''}[${marca}] Altiplano`)}${corpo && '&body=' + encodeURIComponent(corpo.replace(/\n/g, '\r\n'))}` }, nome)))),
+  temMax() && h('p', { 'data-k': 'suporte-max' }, 'Você tem o Max: o e-mail vai marcado e é respondido antes dos outros.'),
   h('p', { class: 'suave' }, 'Respondemos em até 3 dias úteis. Pedidos sobre os seus dados, em até 72 horas.'),
   h('p', { class: 'mt-3 wrap-anywhere' }, 'O e-mail não abriu? Escreva para ' + CONTATO + '.'),
   botao('Copiar e-mail', async () => { await copiar(CONTATO).catch(() => { throw new Error('Não deu para copiar. O endereço está logo acima.'); }); aviso('E-mail copiado!'); }, 'mt-2'),
@@ -2307,12 +2309,12 @@ const PAISAGENS = {
   escuro: [['cume', 'Montanha ao entardecer', 'Sven Scheuermeier', CC.zero], ['lago', 'Lago ao anoitecer', 'Luca Reichmann', CC.by], ['estrelas', 'Lago e estrelas', 'Gilberto Ferreira', CC.sa], ['serra-noite', 'Serra à noite', 'Pushkar Deshpande', CC.by]],
   claro: [['pico', 'Montanha ao amanhecer', 'Sven Scheuermeier', CC.zero], ['neblina', 'Lago na neblina', 'vineethkartha', CC.sa3], ['nuvens', 'Acima das nuvens', 'Kaushik Panchal', CC.zero]],
 };
-const SEM_FOTO = 'nenhuma', TRACOS = 'linhas';
+const SEM_FOTO = 'nenhuma', TRACOS = 'linhas', DESENHOS_MAX = [['ondas', 'Mar calmo'], ['dunas', 'Dunas'], ['ceu', 'Céu do planalto']]; // desenhos próprios, só do Max
 const preferencia = (k) => { try { return localStorage.getItem('bmb.' + k); } catch { return null; } };
 const preferir = (k, v) => { try { v == null ? localStorage.removeItem('bmb.' + k) : localStorage.setItem('bmb.' + k, v); } catch { /* sem armazenamento */ } };
 const temaAtual = () => (document.documentElement.dataset.tema === 'claro' ? 'claro' : 'escuro');
 // a escolha guardada, ou as linhas; se a foto saiu da lista, volta para as linhas
-const paisagemDe = (tema) => { const v = preferencia('paisagem.' + tema); return v === SEM_FOTO || PAISAGENS[tema].some(([id]) => id === v) ? v : TRACOS; };
+const paisagemDe = (tema) => { const v = preferencia('paisagem.' + tema); return DESENHOS_MAX.some(([id]) => id === v) ? (eu && temFerramenta('extras') && !trancado('theme_max') ? v : TRACOS) : v === SEM_FOTO || PAISAGENS[tema].some(([id]) => id === v) ? v : TRACOS; };
 const deitada = matchMedia('(min-aspect-ratio: 4/5)');
 const fotoDe = (id, mini) => `paisagem-${id}${mini ? '-m' : deitada.matches ? '-l' : ''}.webp`;
 const poucaInternet = () => navigator.connection?.saveData === true;
@@ -2321,10 +2323,10 @@ const semMovimento = () => preferencia('movimento') === 'nao' || menosMovimento.
 
 // Visitante e quem economiza dados veem as linhas. A foto fica bem escura, para o texto branco continuar legível em cima dela.
 const temConta = () => { if (eu) return true; try { return !!localStorage.getItem('bmb.sessao'); } catch { return false; } };
-const topoDe = (id, mini) => (id === TRACOS ? ['url(topo.svg)', '840px 560px'] : id === SEM_FOTO ? ['none', 'auto'] : [`linear-gradient(rgb(10 48 35/${PAISAGENS.claro.some(([x]) => x === id) ? '.74),rgb(10 48 35/.82' : '.66),rgb(10 48 35/.78'})),url(${fotoDe(id, mini)})`, mini ? 'cover' : '100vw auto']);
+const topoDe = (id, mini) => (DESENHOS_MAX.some(([x]) => x === id) ? [`url(topo-${id}.svg)`, '840px 560px'] : id === TRACOS ? ['url(topo.svg)', '840px 560px'] : id === SEM_FOTO ? ['none', 'auto'] : [`linear-gradient(rgb(10 48 35/${PAISAGENS.claro.some(([x]) => x === id) ? '.74),rgb(10 48 35/.82' : '.66),rgb(10 48 35/.78'})),url(${fotoDe(id, mini)})`, mini ? 'cover' : '100vw auto']);
 function pintarTopo(el, id, mini) { const [img, tam] = topoDe(id, mini); el.style.setProperty('--topo-img', img); el.style.setProperty('--topo-tam', tam); return el; }
 function usarPaisagem() {
-  const id = paisagemDe(temaAtual()), foto = ![TRACOS, SEM_FOTO].includes(id);
+  const id = paisagemDe(temaAtual()), foto = ![TRACOS, SEM_FOTO, ...DESENHOS_MAX.map(([x]) => x)].includes(id);
   pintarTopo(document.documentElement, foto && (poucaInternet() || !temConta()) ? TRACOS : id);
 }
 deitada.addEventListener('change', usarPaisagem);
@@ -2342,7 +2344,8 @@ function partePaisagem(el) {
   const galeria = (tema) => {
     const atual = paisagemDe(tema), escolher = (id) => { preferir('paisagem.' + tema, id === TRACOS ? null : id); usarPaisagem(); partePaisagem(el); aviso(tema === temaAtual() ? 'Topo trocado.' : `Guardado para o tema ${tema}.`); };
     return blocoConfig(`Tema ${tema}`, h('div', { class: 'galeria mt-3', role: 'group', 'aria-label': `Topos do tema ${tema}` }, [[TRACOS, 'Linhas de montanha'], ...PAISAGENS[tema], [SEM_FOTO, 'Só a cor']].map(([id, nome]) => h('button', { type: 'button', 'aria-pressed': String(id === atual), onclick: () => previaPaisagem(tema, id, nome, () => escolher(id)) },
-      pintarTopo(h('span', { class: 'quadro', 'data-tema': tema }), id, true), nome))));
+      pintarTopo(h('span', { class: 'quadro', 'data-tema': tema }), id, true), nome)),
+      temFerramenta('extras') && DESENHOS_MAX.map(([id, nome]) => tranca(h('button', { type: 'button', 'data-k': 'topo-' + id, 'aria-pressed': String(id === atual), onclick: () => (trancado('theme_max') ? avisarPlano('Max') : previaPaisagem(tema, id, nome, () => escolher(id))) }, pintarTopo(h('span', { class: 'quadro', 'data-tema': tema }), id, true), nome), 'theme_max'))));
   };
   troca(el, h('p', { class: 'suave' }, 'Escolha o desenho do topo verde. Toque em um para ver como fica antes de usar. A escolha fica guardada neste aparelho.'), galeria('escuro'), galeria('claro'),
     h('div', { class: 'config' }, chaveConfig('Movimento nas telas', menosMovimento.matches ? 'Seu aparelho pede menos movimento, então as telas trocam direto.' : 'A troca de tema e as páginas passam com animação.', !semMovimento(), (on) => preferir('movimento', on ? null : 'nao'))),
@@ -3123,7 +3126,7 @@ function linhaFonte(i, nomes) {
 }
 function rodapeNoticia(i, aoTirar) {
   const outras = (i.o || []).filter((o) => linkFonte(o.l, o.s));
-  return [outras.length > 0 && h('p', { class: 'suave mini' }, 'Também em ', outras.flatMap((o, n) => [n > 0 && ', ', abrirFonte(i, o.l, o.s, o.f)])),
+  return [temFerramenta('extras') && botaoSalvarNoticia(i), outras.length > 0 && h('p', { class: 'suave mini' }, 'Também em ', outras.flatMap((o, n) => [n > 0 && ', ', abrirFonte(i, o.l, o.s, o.f)])),
     i.a && !outras.length && h('p', { class: 'suave mini' }, 'Ainda não confirmada por outra fonte.'),
     nivel() > 0 && botao('Tirar do ar', async () => {
       const r = await pedirMotivo('Tirar esta notícia do ar?', i.t, 'Tirar do ar'); if (!r) return;
@@ -3298,7 +3301,7 @@ async function paginaNoticias(el, catRota) {
   }
   const primeira = await pedir();
   if (!primeira.on) return void troca(corpo, h('p', { class: 'suave py-8 text-center' }, 'As notícias estão desligadas agora.'));
-  troca(corpo, h('header', { class: 'nt-cabeca no-topo' }, h('div', {}, h('h1', {}, 'Notícias'), hora), atualizar), h('div', { class: 'busca' }, icone('lupa'), campoBusca), botao('Ver uma por vez, em tela cheia', () => ir('mural/noticias')), chips, faixa, novas, topo,
+  troca(corpo, h('header', { class: 'nt-cabeca no-topo' }, h('div', {}, h('h1', {}, 'Notícias'), hora), atualizar), h('div', { class: 'busca' }, icone('lupa'), campoBusca), h('div', { class: 'flex flex-wrap gap-2' }, botao('Ver uma por vez, em tela cheia', () => ir('mural/noticias')), temFerramenta('extras') && h('a', { class: 'btn', href: '#/noticias-salvas' }, 'Salvas')), chips, faixa, novas, topo,
     h('div', { class: 'nt-corpo' }, h('section', { class: 'min-w-0' }, titulo, lista, rodape), lado));
   pintar(primeira); $('[aria-pressed=true]', chips)?.scrollIntoView({ block: 'nearest', inline: 'center' });
   // sozinha, no máximo a cada 5 minutos e só com a tela à vista; no meio da leitura, avisa em vez de trocar a página
@@ -4617,7 +4620,7 @@ function itemMural(i, aoSumir) {
         eu && h('button', { class: 'icone w-9! h-9! -mr-2', type: 'button', 'aria-label': 'Opções do check-in de @' + i.u, onclick: opcoes }, icone('mais', 18)))),
     i.l && h('p', { class: 'mt-1' }, i.l),
     h('div', { class: 'flex items-center gap-3 mt-2' }, h('span', { class: 'mini font-bold' }, i.t),
-      h('span', { class: 'suave mini', title: 'Tempo até sumir do mural' }, relogio(i.x, sumir, {}, curto ? somaEm : hms)), h('span', { class: 'ml-auto' }, b)));
+      h('span', { class: 'suave mini', title: 'Tempo até sumir do mural' }, relogio(i.x, sumir, {}, curto ? somaEm : hms)), h('span', { class: 'ml-auto' }, b)), eu && temFerramenta('extras') && reacoes(i));
   function sumir() { li.remove(); aoSumir?.(); }
   function opcoes() {
     const j = janela('@' + i.u, h('div', { class: 'grid gap-2' }, i.eu
@@ -6864,7 +6867,7 @@ function denunciarPessoa(u) {
 async function abrirPessoa(u) {
   let p;
   try { p = await rpc('get_profile', { p_username: u }); } catch (e) { aviso(e.message, true); return; }
-  const j = janela('@' + p.username, enfeitar(h('div', { class: 'cartao-perfil' }, h('div', { class: 'flex items-center gap-3' }, carinha(p.username, 60), h('div', {}, h('div', {}, UFS[p.uf]), h('div', { class: 'flex flex-wrap items-center gap-2 mt-1' }, fundador(p.fundador), patente(p.patente)))), p.bio && h('p', { class: 'mt-4' }, p.bio),
+  const j = janela('@' + p.username, enfeitar(h('div', { class: 'cartao-perfil' }, h('div', { class: 'flex items-center gap-3' }, carinha(p.username, 60), h('div', {}, h('div', {}, UFS[p.uf]), h('div', { class: 'flex flex-wrap items-center gap-2 mt-1' }, fundador(p.fundador), p.max && h('span', { class: 'selo fundador', 'data-k': 'selo-max' }, 'Max'), patente(p.patente)))), p.bio && h('p', { class: 'mt-4' }, p.bio),
     h('div', { class: 'grid grid-cols-3 gap-2 my-5' }, dado(p.sequencia, 'dia seguido', 'dias seguidos'), dado(p.total, 'check-in', 'check-ins'), dado(p.boras, 'Bora! recebido', 'Bora! recebidos')),
     !p.eu && h('div', { class: 'grid gap-2' }, botao('Mandar mensagem', async () => { const c = await rpc('start_direct', { p_username: p.username }); j.fechar(); ir('conversa/' + c.id); }, 'verde'),
       h('div', { class: 'grid grid-cols-2 gap-2' }, botao('Bloquear', () => { j.fechar(); return bloquear(p.username, () => ir('mural')); }), botao('Denunciar', () => { j.fechar(); denunciarPessoa(p.username); }, 'perigo')))), p.enfeites));
@@ -7528,7 +7531,8 @@ async function paginaProgresso(el, parte) {
       h('section', { class: 'cartao' }, h('ul', { class: 'pg-totais' }, com.map((k) => h('li', {}, h('span', { class: 'suave' }, MEDIDAS[k]), h('strong', { class: 'num' }, medida(k, t[k].agora)), h('span', { class: 'suave mini' }, comparado(k, t[k].agora, t[k].antes, quando)))))),
       !s.saude && h('p', { class: 'suave mini' }, 'Treino e corrida ficam de fora até você autorizar em Configurações.'),
       s.materias.length > 0 && blocoConfig('Tempo por matéria', barras(s.materias, duracao)),
-      com.filter((k) => t[k].agora).map((k) => blocoConfig(`${MEDIDAS[k]} por ${ano ? 'mês' : 'semana'}`, graficoColunas(s.series[k].map((i) => ({ v: i.v, nome: rotulo(i.d) })), (v) => medida(k, v), MEDIDAS[k])))];
+      com.filter((k) => t[k].agora).map((k) => blocoConfig(`${MEDIDAS[k]} por ${ano ? 'mês' : 'semana'}`, graficoColunas(s.series[k].map((i) => ({ v: i.v, nome: rotulo(i.d) })), (v) => medida(k, v), MEDIDAS[k]))),
+      temFerramenta('extras') && tranca(botao('Baixar em PDF', () => (trancado('export_pdf') ? avisarPlano('Max') : relatorioEmPdf(tipo, s.de)), 'cheio'), 'export_pdf')];
   }
   async function semana(qual) {
     const s = await rpc('progress_report', qual ? { p_week: qual } : {}), t = s.totais, outra = (d) => mostrar(() => semana(d)), partesT = [];
@@ -7771,16 +7775,112 @@ function csv({ colunas, linhas }) {
   const casa = (v) => { let t = v == null ? '' : typeof v === 'number' ? String(v).replace('.', ',') : /^\d{4}-\d\d-\d\d$/.test(v) ? v.split('-').reverse().join('/') : String(v); if (typeof v === 'string' && /^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[";\n\r]/.test(t) ? '"' + t.replaceAll('"', '""') + '"' : t; };
   return '\uFEFF' + [colunas, ...linhas].map((l) => l.map(casa).join(';')).join('\r\n') + '\r\n';
 }
+// verdadeiro quando o arquivo foi baixado aqui; no celular, abre o "compartilhar" do aparelho: dentro do app, o download comum pode não funcionar
+async function entregarArquivo(arquivo) {
+  if (cel() && navigator.canShare?.({ files: [arquivo] })) { try { await navigator.share({ files: [arquivo] }); return false; } catch (e) { if (e.name === 'AbortError') return false; } }
+  const url = URL.createObjectURL(arquivo), a = h('a', { href: url, download: arquivo.name, hidden: true }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+  return true;
+}
 async function baixarPlanilha(qual, nome) {
   const d = await rpc('export_data', { p_what: qual }); if (!d.linhas.length) return aviso(`Você ainda não tem ${nome.toLowerCase()} para baixar.`);
   const arquivo = new File([csv(d)], `altiplano-${qual}-${new Date().toLocaleDateString('sv')}.csv`, { type: 'text/csv' });
-  // no celular, abre o "compartilhar" do aparelho: dentro do app, o download comum pode não funcionar
-  if (cel() && navigator.canShare?.({ files: [arquivo] })) { try { await navigator.share({ files: [arquivo] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  const url = URL.createObjectURL(arquivo), a = h('a', { href: url, download: arquivo.name, hidden: true }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+  if (!await entregarArquivo(arquivo)) return;
   aviso(`${plural(d.linhas.length, 'linha baixada', 'linhas baixadas')}.`);
 }
 PARTES_CONFIG.baixar = ['Baixar em planilha', async (el) => { await planoVindo; const p = trancado('export_csv'); troca(el, p ? cartaoTrancado('Baixar em planilha', 'Seus registros em arquivos que abrem no Excel e no Google Planilhas.', p) : [h('p', { class: 'suave' }, 'Cada arquivo abre no Excel e no Google Planilhas. Traz só o que é seu.'),
   h('div', { class: 'config' }, [['estudo', 'Sessões de estudo'], ['treino', 'Treinos'], ['corrida', 'Corridas'], ['agenda', 'Compromissos'], ['tarefas', 'Tarefas']].map(([k, n]) => linhaConfig(null, n, () => baixarPlanilha(k, n))))]); }];
+
+/* ---------- extras: notícias salvas, reações, cópia dos dados, PDF e selo do Max (10-extras.sql) ---------- */
+const temMax = () => temFerramenta('extras') && minhaAssinatura()?.plano === 'max';
+function botaoSalvarNoticia(i) {
+  const b = h('button', { class: 'texto-btn mini min-h-11', type: 'button', 'data-k': 'salvar-noticia', onclick: () => (trancado('news_save') ? avisarPlano('Plus') : ocupar(b, async () => { await rpc('news_keep', { p_id: i.i }); b.disabled = true; b.textContent = 'Salva'; aviso('Notícia salva. Veja em Notícias, Salvas.'); })) }, 'Salvar notícia');
+  return h('div', {}, tranca(b, 'news_save'));
+}
+async function paginaNoticiasSalvas(el) {
+  const corpo = h('div', { class: 'grid gap-3' }); telaConfig(el, 'Notícias salvas', 'mural/noticias/lista', corpo);
+  let l = await rpc('news_kept_list');
+  const pintar = () => troca(corpo, l.length ? [h('p', { class: 'suave' }, 'Só você vê. Guardamos o título e o link: o texto continua no site da fonte.'), l.map((n) => { const href = linkFonte(n.l, n.s);
+    return h('article', { class: 'cartao' }, h('p', { class: 'suave mini' }, `${n.f} · ${dataBR(n.e)}`), h('h2', { class: 'mt-1' }, n.t), h('div', { class: 'flex flex-wrap gap-2 mt-3' }, href && h('a', { class: 'btn', href, target: '_blank', rel: 'noopener noreferrer' }, 'Ler no site da fonte'), botao('Tirar', async () => { await rpc('news_unkeep', { p_url: n.l }); l = l.filter((x) => x !== n); pintar(); aviso('Notícia tirada das salvas.'); }))); })]
+    : trancado('news_save') ? cartaoTrancado('Notícias salvas', 'Guarde uma notícia para ler depois.', trancado('news_save')) : h('section', { class: 'cartao' }, h('h2', {}, 'Nada salvo ainda'), h('p', { class: 'suave mt-1' }, 'Em qualquer notícia, toque em Salvar notícia para ler depois.'), h('a', { class: 'btn mt-3', href: '#/mural/noticias/lista' }, 'Ver as notícias')));
+  pintar();
+}
+// Reações: uma por pessoa em cada check-in, ao lado do Bora!. Não contam ponto. As contagens da tela inteira vêm num pedido só.
+const REACOES = [['forca', 'Força'], ['parabens', 'Parabéns'], ['inspira', 'Me inspirou']];
+let filaReacoes = null;
+function lerReacoes(id, usar) {
+  if (!filaReacoes) { filaReacoes = new Map(); setTimeout(async () => { const f = filaReacoes; filaReacoes = null; try { const r = await rpc('checkin_reacts', { p_ids: [...f.keys()] }); for (const [k, fn] of f) fn(r[k]); } catch { /* sem contagem, o Bora! continua */ } }, 60); }
+  filaReacoes.set(id, usar);
+}
+function reacoes(i) {
+  const conta = h('span', { class: 'suave mini num', 'data-k': 'reacoes' }), lugar = h('div', { class: 'flex flex-wrap items-center gap-x-3', hidden: i.eu }); let minha = null;
+  const b = !i.eu && tranca(h('button', { class: 'texto-btn mini min-h-11', type: 'button', 'data-k': 'reagir', onclick: () => {
+    if (trancado('news_reactions')) return avisarPlano('Plus');
+    const j = janela('Reagir a @' + i.u, h('div', { class: 'grid gap-2' }, REACOES.map(([k, n]) => botao(n, async () => { usar(await rpc('checkin_react', { p_checkin: i.id, p_kind: k })); j.fechar(); }, minha === k ? 'verde' : '')), minha && botao('Tirar a minha reação', async () => { usar(await rpc('checkin_react', { p_checkin: i.id, p_kind: null })); j.fechar(); }))); } }, 'Reagir'), 'news_reactions');
+  function usar(r) {
+    minha = r?.eu || null; const l = REACOES.filter(([k]) => r?.t[k]).map(([k, n]) => `${n} ${r.t[k]}`);
+    conta.textContent = l.join(' · '); if (b) b.textContent = minha ? 'Você reagiu' : 'Reagir'; lugar.hidden = i.eu && !l.length;
+  }
+  lugar.append(...[b, conta].filter(Boolean)); lerReacoes(i.id, usar); return lugar;
+}
+function blocoSeloMax() {
+  if (!temFerramenta('extras') || (!temMax() && !trancado('max_badge'))) return null;
+  const nome = 'Mostrar o selo Max', sobre = 'Aparece no seu perfil, para quem tem conta. Começa desligado.';
+  if (trancado('max_badge')) return cartaoTrancado(nome, sobre, trancado('max_badge'));
+  const lugar = h('div', { class: 'config' });
+  rpc('max_badge_get').then((on) => lugar.append(chaveConfig(nome, sobre, on, (v) => rpc('max_badge_set', { p_on: v }).then(() => aviso(v ? 'O selo Max aparece no seu perfil.' : 'O selo Max não aparece mais.')).catch((e) => { aviso(e.message, true); $('input', lugar).checked = !v; })))).catch(() => {});
+  return lugar;
+}
+PARTES_CONFIG.copia = ['Cópia dos seus dados', async (el) => {
+  await planoVindo;
+  const hoje = new Date(), meses = Array.from({ length: 12 }, (_, n) => new Date(hoje.getFullYear(), hoje.getMonth() - n, 1)), mes = h('select', {}, meses.map((d) => h('option', { value: d.toLocaleDateString('sv') }, d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }))));
+  const baixar = async (qual) => { const d = await rpc('backup_data', qual ? { p_month: qual } : {}); if (await entregarArquivo(new File([JSON.stringify(d, null, 1)], `altiplano-copia-${qual ? qual.slice(0, 7) : hoje.toLocaleDateString('sv')}.json`, { type: 'application/json' }))) aviso('Cópia baixada.'); };
+  const arq = h('input', { type: 'file', accept: '.json,application/json' });
+  const trazer = async () => {
+    const f = arq.files[0]; if (!f) return aviso('Escolha o arquivo da cópia.', true); if (f.size > 8e6) return aviso('Este arquivo é grande demais.', true);
+    let d; try { d = JSON.parse(await f.text()); } catch { return aviso('Este arquivo não é uma cópia do Altiplano.', true); }
+    if (!await confirmar('Trazer o que falta?', 'Voltam as tarefas em aberto, os compromissos e os cartões que você não tem mais. Nada é apagado nem trocado.', 'Trazer')) return;
+    const r = await rpc('backup_restore', { p: d }), l = [[r.tarefas, 'tarefa', 'tarefas'], [r.compromissos, 'compromisso', 'compromissos'], [r.cartoes, 'cartão', 'cartões']].filter(([n]) => n).map((x) => plural(...x));
+    arq.value = ''; await janela('Pronto', h('div', { class: 'grid gap-2' }, h('p', {}, l.length ? `Voltou: ${l.join(', ')}.` : 'Você já tinha tudo o que estava na cópia.'), r.ja_tinha > 0 && h('p', { class: 'suave' }, `${plural(r.ja_tinha, 'item já existia', 'itens já existiam')} e ficou como estava.`), r.fora > 0 && h('p', { class: 'suave' }, `${plural(r.fora, 'item não pôde', 'itens não puderam')} voltar.`)));
+  };
+  const preso = (r, nome, texto, dentro) => (trancado(r) ? cartaoTrancado(nome, texto, trancado(r)) : blocoConfig(nome, h('p', { class: 'suave mt-1 mb-3' }, texto), dentro));
+  troca(el, preso('backup_month', 'Cópia do mês', 'Tarefas, compromissos, sessões, hábitos e notas de um mês, em um arquivo.', h('div', { class: 'grid gap-3' }, campo('Mês', mes), botao('Baixar o mês', () => baixar(mes.value), 'verde'))),
+    preso('backup_full', 'Cópia completa', 'Tudo isso desde o começo, com ideias, fichas, rotinas, metas, baralhos, caderno de erros e notícias salvas.', botao('Baixar tudo', () => baixar(null), 'verde')),
+    trancado('backup_full') ? null : blocoConfig('Trazer uma cópia de volta', h('p', { class: 'suave mt-1 mb-3' }, 'Só entra o que falta: tarefas em aberto, compromissos e cartões de pergunta e resposta. Sessões e treinos não voltam, porque contam no ranking dos grupos.'), h('div', { class: 'grid gap-3' }, campo('Arquivo da cópia', arq), botao('Trazer o que falta', trazer))),
+    h('p', { class: 'suave mini' }, 'Conversas, conteúdo de grupos, fotos e medidas do corpo não entram. O arquivo tem dados seus: guarde em lugar seguro. Para pedir tudo o que o Altiplano guarda sobre você, em qualquer plano, fale com o suporte.'));
+}];
+// PDF feito aqui no aparelho, sem biblioteca: texto em Helvetica (que todo leitor já tem) e retângulos. doc.texto quebra a linha sozinho.
+function fazerPdf() {
+  const L = 595, A = 842, M = 48, paginas = []; let y = 0, buf = '';
+  const regua = document.createElement('canvas').getContext('2d'), limpa = (t) => String(t).replace(/[\u2013\u2014]/g, '-').replace(/[\u201c\u201d]/g, '"').replace(/[\u2018\u2019]/g, "'").replace(/[^\x20-\xff]/g, ' '), esc = (t) => limpa(t).replace(/[\\()]/g, '\\$&');
+  const largura = (t, tam, forte) => { regua.font = `${forte ? 'bold ' : ''}${tam}px Helvetica, Arial, sans-serif`; return regua.measureText(limpa(t)).width; };
+  const nova = () => { if (buf) paginas.push(buf); buf = ''; y = A - M; }; nova();
+  const cabe = (n) => { if (y - n < M) nova(); };
+  const linha = (t, x, tam, forte, cor = '0.09 0.15 0.12') => { buf += `BT ${cor} rg /F${forte ? 2 : 1} ${tam} Tf ${x.toFixed(1)} ${y.toFixed(1)} Td (${esc(t)}) Tj ET\n`; };
+  const doc = {
+    texto(t, { tam = 11, forte = false, cor, antes = 0 } = {}) { y -= antes; let l = ''; const solta = () => { if (!l) return; cabe(tam * 1.4); y -= tam * 1.4; linha(l, M, tam, forte, cor); l = ''; }; for (const p of String(t).split(/\s+/)) { if (l && largura(l + ' ' + p, tam, forte) > L - 2 * M) solta(); l = l ? l + ' ' + p : p; } solta(); return doc; },
+    dupla(a, b, c) { cabe(20); y -= 17; let n = limpa(a); while (n.length > 4 && largura(n, 11) > 250) n = n.slice(0, -4) + '...'; linha(n, M, 11); linha(b, 310, 11, true); if (c) linha(c, 400, 9, false, '0.35 0.42 0.38'); return doc; },
+    barra(nome, valor, parte) { cabe(26); y -= 14; let n = limpa(nome); while (n.length > 4 && largura(n, 10) > 145) n = n.slice(0, -4) + '...'; linha(n, M, 10); buf += `0.06 0.29 0.21 rg 200 ${(y - 1).toFixed(1)} ${Math.max(2, 260 * parte).toFixed(1)} 9 re f\n`; linha(valor, 200 + Math.max(2, 260 * parte) + 6, 9); return doc; },
+    arquivo(nome) {
+      if (buf) paginas.push(buf); buf = '';
+      const n = paginas.length, obj = ['<</Type/Catalog/Pages 2 0 R/Lang(pt-BR)>>', `<</Type/Pages/Count ${n}/Kids[${paginas.map((_, i) => `${5 + i * 2} 0 R`).join(' ')}]>>`, ...['Helvetica', 'Helvetica-Bold'].map((f) => `<</Type/Font/Subtype/Type1/BaseFont/${f}/Encoding/WinAnsiEncoding>>`)];
+      paginas.forEach((c, i) => obj.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${L} ${A}]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ${6 + i * 2} 0 R>>`, `<</Length ${c.length}>>stream\n${c}\nendstream`));
+      let t = '%PDF-1.4\n'; const em = obj.map((o, i) => { const p = t.length; t += `${i + 1} 0 obj\n${o}\nendobj\n`; return p; }), x = t.length;
+      t += `xref\n0 ${obj.length + 1}\n0000000000 65535 f \n${em.map((p) => String(p).padStart(10, '0') + ' 00000 n \n').join('')}trailer<</Size ${obj.length + 1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`;
+      return new File([Uint8Array.from(t, (c) => c.charCodeAt(0))], nome, { type: 'application/pdf' });
+    },
+  };
+  return doc;
+}
+async function relatorioEmPdf(tipo, ref) {
+  const s = await rpc('report_pdf', { p_period: tipo, p_ref: ref }), t = s.totais, ano = tipo === 'ano', nome = ano ? s.de.slice(0, 4) : diaDe(s.de).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }), com = Object.keys(MEDIDAS).filter((k) => t[k]), doc = fazerPdf(), verde = '0.06 0.29 0.21';
+  doc.texto('Altiplano', { tam: 12, forte: true, cor: verde }).texto(`Relatório de ${nome}`, { tam: 22, forte: true, antes: 6 }).texto(`@${eu.username} · feito em ${new Date().toLocaleDateString('pt-BR')}${s.em_andamento ? ' · período ainda em andamento' : ''}`, { tam: 10, cor: '0.35 0.42 0.38' })
+    .texto(s.dias_ativos ? `Registro em ${s.dias_ativos} de ${plural(s.dias, 'dia', 'dias')}. Maior sequência: ${plural(s.sequencia, 'dia seguido', 'dias seguidos')}.` : 'Nada registrado neste período.', { antes: 12 }).texto('Totais', { tam: 14, forte: true, antes: 16, cor: verde });
+  for (const k of com) doc.dupla(MEDIDAS[k], medida(k, t[k].agora), `antes: ${medida(k, t[k].antes)}`);
+  if (!s.saude) doc.texto('Treino e corrida ficam de fora até você autorizar em Configurações.', { tam: 9, antes: 4 });
+  if (s.materias.length) { doc.texto('Tempo por matéria', { tam: 14, forte: true, antes: 16, cor: verde }); const m = Math.max(...s.materias.map((x) => x.v)); for (const x of s.materias) doc.barra(x.nome, duracao(x.v), x.v / m); }
+  for (const k of com.filter((x) => t[x].agora)) { doc.texto(`${MEDIDAS[k]} por ${ano ? 'mês' : 'semana'}`, { tam: 14, forte: true, antes: 16, cor: verde }); const m = Math.max(1, ...s.series[k].map((x) => x.v)); for (const x of s.series[k]) doc.barra(ano ? diaDe(x.d).toLocaleDateString('pt-BR', { month: 'long' }) : `Semana de ${diaCurto(x.d)}`, medida(k, x.v), x.v / m); }
+  if (await entregarArquivo(doc.arquivo(`altiplano-relatorio-${s.de.slice(0, ano ? 4 : 7)}.pdf`))) aviso('PDF baixado.');
+}
 
 /* ---------- widget de foco, no app do Google Play ---------- */
 // O app recebe só um código do aparelho, que dá para ler o tempo do foco e mais nada. Fora do app da loja, a tela segue a de sempre.
@@ -8240,7 +8340,7 @@ function entradasDaCorrida() { if (!eu || !temFerramenta('academia') || partes()
 
 /* ---------- tarefas: etiquetas, filtros, modelos, regras e importar ---------- */
 Object.assign(NOMES_TELA, { organizar: 'Organizar tarefas', 'plano-projeto': 'Plano do projeto', jornada: 'Nível e missões', 'grupo-metas': 'Liga e metas do grupo' });
-Object.assign(DENTRO_DE, { organizar: 2, 'plano-projeto': 2, jornada: 0, 'grupo-metas': 3 });
+Object.assign(DENTRO_DE, { 'noticias-salvas': 3, organizar: 2, 'plano-projeto': 2, jornada: 0, 'grupo-metas': 3 });
 const CATS_TAREFA = { pessoal: 'Pessoal', universidade: 'Universidade', trabalho: 'Trabalho', saude: 'Saúde', social: 'Social', familia: 'Família', viagem: 'Viagem', estudo: 'Estudo', treino: 'Treino', outros: 'Outros' }, PRIOS_TAREFA = { alta: 'Alta', media: 'Média', baixa: 'Baixa' }, PRAZOS_FILTRO = { hoje: 'Para hoje', semana: 'Próximos 7 dias', atrasadas: 'Atrasadas', sem: 'Sem data' };
 const opcoes = (l, atual) => (Array.isArray(l) ? l : Object.entries(l)).map(([v, n]) => h('option', { value: v, selected: v === (atual || '') }, n));
 const lerTags = (t) => [...new Set(String(t || '').split(/[,;#]|\s#/).map((x) => x.trim().replace(/^#/, '').toLowerCase()).filter(Boolean))];
@@ -8524,7 +8624,7 @@ const tocouCadeado = (e) => { const x = vigiaCadeados && e.target.closest?.('[da
 document.addEventListener('click', tocouCadeado, true); document.addEventListener('keydown', tocouCadeado, true);
 
 const PAGINAS = { progresso: paginaProgresso, planejador: paginaPlanejador, prova: paginaProva, cartoes: paginaCartoes, mural: paginaMural, planos: paginaPlanos, ajuda: paginaAjuda, conversas: paginaConversas, conversa: paginaConversa, convite: paginaConvite, estagiario: paginaEstagiario, perfil: paginaPerfil, titular: paginaTitular, loja: paginaLoja, config: paginaConfig, dono: paginaDono, entrar: paginaEntrar, criar: paginaCriar, confirmar: paginaConfirmar, recuperar: paginaRecuperar, 'nova-senha': paginaNovaSenha };
-PAGINAS.matriz = paginaMatriz; PAGINAS.estudos = paginaEstudos; PAGINAS.corridas = paginaCorridas; PAGINAS.organizar = paginaOrganizar; PAGINAS['plano-projeto'] = paginaPlanoProjeto; PAGINAS.jornada = paginaJornada; PAGINAS['grupo-metas'] = paginaGrupoMetas;
+PAGINAS.matriz = paginaMatriz; PAGINAS.estudos = paginaEstudos; PAGINAS.corridas = paginaCorridas; PAGINAS.organizar = paginaOrganizar; PAGINAS['noticias-salvas'] = paginaNoticiasSalvas; PAGINAS['plano-projeto'] = paginaPlanoProjeto; PAGINAS.jornada = paginaJornada; PAGINAS['grupo-metas'] = paginaGrupoMetas;
 
 /* ---------- partida ---------- */
 let CONFIG = {};
