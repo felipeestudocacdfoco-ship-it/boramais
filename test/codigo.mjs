@@ -29,6 +29,7 @@ for (const f of arquivos(pub)) {
     if (!politica.includes(hash)) falha(`${nome}:${linha}: o _headers não tem o hash deste script, e o navegador vai bloquear. Rode: node scripts/atualizar-csp.mjs`)
   }
 }
+try { execFileSync(process.execPath, [join(raiz, 'scripts/idiomas.mjs')], { stdio: 'pipe' }) } catch (e) { falha('idiomas: ' + String(e.stdout).trim()) }
 rmSync(tmp, { recursive: true })
 console.log(ruim ? `${ruim} problema(s) no código.` : `Código: ${scripts} scripts sem erro, e o _headers combina com eles.`)
 process.exit(ruim ? 1 : 0)
