@@ -1,0 +1,13 @@
+{
+  "name": "altiplano-testes",
+  "private": true,
+  "description": "Testes do site. Fica em test/ de propósito: um package.json na raiz faria o Netlify instalar pacotes a cada publicação.",
+  "scripts": {
+    "test": "node codigo.mjs && node avisos.mjs && node segredos.mjs --historia && node telas.mjs"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "2.121.0",
+    "@tailwindcss/browser": "4.3.5",
+    "playwright": "1.63.0"
+  }
+}

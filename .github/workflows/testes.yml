@@ -1,0 +1,52 @@
+# Confere cada mudança do site. Não usa segredo nenhum e não fala com o banco: as respostas vêm de pessoas inventadas.
+name: Testes
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  codigo:
+    name: Código e segredos
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node test/codigo.mjs
+      - run: node test/avisos.mjs
+      - run: node test/segredos.mjs --historia
+  telas:
+    name: Telas no celular e no computador
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Preparar
+        run: |
+          npm ci --prefix test --ignore-scripts --no-audit --no-fund
+          cd test && npx playwright install --with-deps chromium
+      - run: node test/telas.mjs
+        env:
+          FOTOS: fotos
+      - name: Guardar as imagens se falhar
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: telas
+          path: fotos
+          retention-days: 7
