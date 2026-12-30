@@ -59,7 +59,7 @@
 
 <script>/*prévia*/if(window.parent!==window){for(const n of ['localStorage','sessionStorage']){const m=new Map();Object.defineProperty(window,n,{value:new Proxy({getItem:(k)=>m.get(String(k))??null,setItem:(k,v)=>{m.set(String(k),String(v))},removeItem:(k)=>{m.delete(String(k))},clear:()=>m.clear(),key:(i)=>[...m.keys()][i]??null},{ownKeys:()=>[...m.keys()],getOwnPropertyDescriptor:(_,k)=>m.has(k)?{value:m.get(k),enumerable:true,configurable:true}:undefined,get:(o,k)=>k==='length'?m.size:o[k]})})}
 window.PREVIA=new Promise((ok)=>{addEventListener('message',(e)=>{if(e.source!==window.parent||e.origin!==location.origin)return;if(e.data?.previa)ok(e.data.previa);if(typeof e.data?.ir==='string')location.replace('#/'+e.data.ir)})});window.parent.postMessage('previa:pronta',location.origin)}</script>
-<script>/*tema*/try{document.documentElement.dataset.tema=localStorage.getItem('bmb.aparencia')||'claro';for(const [k,v] of [['contraste','alto'],['cores','seguras'],['letra','facil']])if(localStorage.getItem('bmb.'+k)===v)document.documentElement.dataset[k]=v;}catch(e){}</script>
+<script>/*tema*/try{document.documentElement.dataset.tema=localStorage.getItem('bmb.aparencia')||'claro';for(const [k,v] of [['contraste','mais'],['cores','seguras'],['fonte','facil']])if(localStorage.getItem('bmb.'+k)===v)document.documentElement.dataset[k]=v;}catch(e){}</script>
 <script>/*idioma*/
 // O português é o texto do código; os outros idiomas são dicionários (idiomas/*.json) que só baixam para quem escolhe. Texto sem tradução fica em português.
 // Texto da pessoa nunca é traduzido: marque com .wrap-anywhere ou translate="no". Conferir: node scripts/idiomas.mjs
@@ -134,14 +134,14 @@ if (window.IDIOMA !== 'pt') fetch(`/idiomas/${window.IDIOMA}.json`).then((r) => 
   --borda:transparent;--barra:#fff;--campo:#fff;--sombra-1:0 1px 2px rgb(8 30 22/.06),0 10px 28px rgb(8 30 22/.07);--sombra-barra:0 -8px 24px rgb(8 30 22/.08);color-scheme:light
 }
 /* Alto contraste e cores para daltonismo valem para todo mundo; a letra fácil é a OpenDyslexic (licença livre OFL, em letras/) */
-[data-contraste=alto]{--bg:#000;--surface:#0a0a0a;--surface-2:rgb(255 255 255/.16);--painel:#0a0a0a;--line:#8f9a94;--text:#fff;--muted:#e4ebe7;--text-3:#e4ebe7;--contorno:#fff;--borda:#8f9a94;--campo:#000;--barra:#000;--topo:#04231a;--topo-2:#021710;--topo-img:none!important}
-[data-contraste=alto][data-tema=claro]{--bg:#fff;--surface:#fff;--surface-2:rgb(0 0 0/.08);--painel:#fff;--line:#5a655f;--text:#000;--muted:#26312c;--text-3:#26312c;--contorno:#000;--borda:#5a655f;--campo:#fff;--barra:#fff;--green:#0a4d36;--green-text:#0a4d36;--cheio:#062c20;--gold:#4c3a0c;--amber:#5e2d08;--danger:#7d1a12;--ok:#0a4d36;--info:#12345f;--foco:#000}
+[data-contraste=mais]{--bg:#000;--surface:#0a0a0a;--surface-2:rgb(255 255 255/.16);--painel:#0a0a0a;--line:#8f9a94;--text:#fff;--muted:#e4ebe7;--text-3:#e4ebe7;--contorno:#fff;--borda:#8f9a94;--campo:#000;--barra:#000;--topo:#04231a;--topo-2:#021710;--topo-img:none!important}
+[data-contraste=mais][data-tema=claro]{--bg:#fff;--surface:#fff;--surface-2:rgb(0 0 0/.08);--painel:#fff;--line:#5a655f;--text:#000;--muted:#26312c;--text-3:#26312c;--contorno:#000;--borda:#5a655f;--campo:#fff;--barra:#fff;--green:#0a4d36;--green-text:#0a4d36;--cheio:#062c20;--gold:#4c3a0c;--amber:#5e2d08;--danger:#7d1a12;--ok:#0a4d36;--info:#12345f;--foco:#000}
 [data-cores=seguras]{--green:#8ccaf7;--green-text:#8ccaf7;--ok:#8ccaf7;--danger:#ffb27a;--amber:#f5e08a;--ok-f:rgb(140 202 247/.16);--danger-f:rgb(255 178 122/.16);--amber-f:rgb(245 224 138/.16)}
 [data-cores=seguras][data-tema=claro]{--green:#0b5488;--green-text:#0b5488;--ok:#0b5488;--danger:#9a3a00;--amber:#665000;--ok-f:rgb(11 84 136/.1);--danger-f:rgb(154 58 0/.1);--amber-f:rgb(102 80 0/.12)}
 @font-face{font-family:OpenDyslexic;src:url(letras/opendyslexic.woff2) format("woff2");font-weight:400;font-display:swap;size-adjust:88%}
 @font-face{font-family:OpenDyslexic;src:url(letras/opendyslexic-negrito.woff2) format("woff2");font-weight:700;font-display:swap;size-adjust:88%}
-[data-letra=facil]{--letra:OpenDyslexic,Inter,system-ui,sans-serif}
-[data-letra=facil] body{line-height:1.7}[data-letra=facil] :is(h1,h2,h3){letter-spacing:0;line-height:1.35}
+[data-fonte=facil]{--letra:OpenDyslexic,Inter,system-ui,sans-serif}
+[data-fonte=facil] body{line-height:1.7}[data-fonte=facil] :is(h1,h2,h3){letter-spacing:0;line-height:1.35}
 html{background:var(--bg)}
 /* a tela aparece quando o Tailwind termina; se ele não carregar, aparece sozinha em 3 s */
 body{visibility:hidden;animation:mostra 0s 3s forwards}
@@ -8696,10 +8696,10 @@ PARTES_CONFIG.idioma = ['Idioma', async (el) => {
 const VELOCIDADES = { 0.75: 'Devagar', 1: 'Normal', 1.25: 'Rápida' };
 PARTES_CONFIG.leitura = ['Leitura e cores', async (el) => {
   if (!minhaAssinatura()) await planoVindo;
-  const raiz = document.documentElement, marca = (chave, valor) => (on) => { preferir(chave, on ? valor : null); if (on) raiz.dataset[chave] = valor; else delete raiz.dataset[chave]; }, tem = temFerramenta('leitura'), preso = trancado('reading_tools'), letra = marca('letra', 'facil');
+  const raiz = document.documentElement, marca = (chave, valor) => (on) => { preferir(chave, on ? valor : null); if (on) raiz.dataset[chave] = valor; else delete raiz.dataset[chave]; }, tem = temFerramenta('leitura'), preso = trancado('reading_tools'), letra = marca('fonte', 'facil');
   const escolha = (chave, padrao, lista) => { const s = h('select', {}, Object.entries(lista).map(([v, n]) => h('option', { value: v }, n))); s.value = preferencia(chave) || padrao; s.addEventListener('change', () => preferir(chave, s.value === padrao ? null : s.value)); return s; };
-  const lista = () => { const aberta = 'letra' in raiz.dataset; return tem && (!preso || aberta) && chaveConfig('Letra para dislexia', 'Letras com a base mais pesada e mais espaço entre as linhas.', aberta, (on) => { if (on && preso) { PARTES_CONFIG.leitura[1](el); return avisarPlano(preso); } letra(on); }); };
-  troca(el, h('div', { class: 'config' }, chaveConfig('Alto contraste', 'Textos e contornos mais fortes.', 'contraste' in raiz.dataset, marca('contraste', 'alto')),
+  const lista = () => { const aberta = 'fonte' in raiz.dataset; return tem && (!preso || aberta) && chaveConfig('Letra para dislexia', 'Letras com a base mais pesada e mais espaço entre as linhas.', aberta, (on) => { if (on && preso) { PARTES_CONFIG.leitura[1](el); return avisarPlano(preso); } letra(on); }); };
+  troca(el, h('div', { class: 'config' }, chaveConfig('Alto contraste', 'Textos e contornos mais fortes.', 'contraste' in raiz.dataset, marca('contraste', 'mais')),
     chaveConfig('Cores para daltonismo', 'Azul e laranja no lugar de verde e vermelho.', 'cores' in raiz.dataset, marca('cores', 'seguras')), lista()),
   h('div', { class: 'config' }, linhaConfig(null, 'Diminuir o movimento', 'config/paisagem')),
   tem && (preso ? cartaoTrancado('Letra para dislexia e leitura em voz alta', 'Uma letra mais fácil de separar, e o app lendo seus cartões e notas para você.', preso)
