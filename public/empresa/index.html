@@ -74,7 +74,7 @@ const stages=['Ideia','MVP','Lançada','Crescimento'],phases=['Validação','MVP
 let joining=null,links=[]
 const initial={page:'spaces',id:'',unit:'',date:today(),span:'day',month:today().slice(0,7),filter:'',search:'',step:1,tab:'pending',sit:'',prio:'',when:'month'}
 // c: visão da empresa para quem está olhando. emp: dados do titular (identidade e situação).
-let state={...initial},ctx=null,me=null,c=null,emp=null,pedido=null,avisos=null,reservas=[],fila=null,caso=null,trilha=null,site=null,siteCaso=null,well=null,comm=null,study=null,downloads=[],busy=false,timer,restoreFocus
+let state={...initial},ctx=null,me=null,c=null,emp=null,pedido=null,avisos=null,reservas=[],fila=null,caso=null,trilha=null,site=null,siteCaso=null,well=null,book=null,comm=null,study=null,downloads=[],busy=false,timer,restoreFocus
 // Formulário aberto: a mesma chave vale para tentar de novo, e "dirty" avisa antes de perder o texto.
 let dirty=false,formKey=null,formSave=null,formCaption='Salvar'
 let client,account
@@ -218,7 +218,7 @@ async function outdated(e){
 const store=(k,v)=>{try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,JSON.stringify(v))}catch{}}
 const stored=k=>{try{return JSON.parse(sessionStorage.getItem(k)||'null')}catch{return null}}
 function forget(){
- ctx=me=c=emp=pedido=avisos=fila=caso=trilha=site=siteCaso=siteForm=well=comm=study=null;photos.clear();joining=null;links=[];reservas=[];downloads=[];dirty=false;formSave=null;formKey=null
+ ctx=me=c=emp=pedido=avisos=fila=caso=trilha=site=siteCaso=siteForm=well=book=comm=study=null;photos.clear();joining=null;links=[];reservas=[];downloads=[];dirty=false;formSave=null;formKey=null
  if(modal.open)modal.close();modal.replaceChildren();asker.replaceChildren();root.replaceChildren()
 }
 function signoff(){
@@ -290,7 +290,7 @@ const memory=id=>'altiplano:filtro:'+account+':'+id
 // Lembra a tela e os filtros de cada empresa. A busca por nome não é guardada.
 function remember(){
  if(!c?.events)return
- const keep=['home','agenda','clients','tickets','tasks','notices','team','more','config','units','myAgenda','myTasks','help','milestones','decisions','wins','checkins','profile'].includes(state.page)
+ const keep=['home','agenda','clients','tickets','tasks','notices','team','more','config','units','myAgenda','myTasks','help','milestones','decisions','wins','checkins','profile','meetings','retros','ideas','canvas','findings','launch','shares'].includes(state.page)
  store(memory(c.id),{role:c.role,page:keep?state.page:'home',unit:state.unit,span:state.span,filter:keep?state.filter:''})
 }
 let shown=''
@@ -310,6 +310,7 @@ async function goBack(s){
  if(s?.company){
   if(c?.id!==s.company)await loadCompany(s.company)
   if(page==='site'&&owner()&&has('Site'))site=await rpc('site_empresa_atual')
+  if(page==='booking'&&founder())book=await rpc('empresa_link_atual')
  }else{
   // telas da administração e do pedido precisam dos dados que já foram soltos
   if(['review','adminCompany'].includes(page)&&!caso||page==='siteReview'&&!siteCaso)page='queue'
@@ -370,8 +371,8 @@ async function openCompany(id,page,extra){
  state={...initial,unit:c.units?.some(u=>u.id===last?.unit)?last.unit:'',span:last?.span||'day'}
  show(page||last?.page||'home',{filter:page?'':last?.filter||'',...extra})
 }
-const recordOf=(op,id)=>{const s=c.startup||{};return JSON.stringify(op==='profile'?[s.slogan,s.stage,s.field,s.mission,s.vision,s.values]:[s.milestones,s.decisions,s.wins,c.tasks,c.team,c.clients,c.events,c.orders,c.notices,c.tickets,c.classes].flat().find(x=>x?.id===id))}
-const overwrites=['person','class','classStudents','milestone','decision','win','profile','area','schedule','noticeEdit','move','taskEdit','stage','scope']
+const recordOf=(op,id)=>{const s=c.startup||{};return JSON.stringify(op==='canvas'?s.canvas?.[id]:op==='profile'?[s.slogan,s.stage,s.field,s.mission,s.vision,s.values]:[s.milestones,s.decisions,s.wins,s.meetings,s.retros,s.ideas,s.findings,s.launch,c.tasks,c.team,c.clients,c.events,c.orders,c.notices,c.tickets,c.classes].flat().find(x=>x?.id===id))}
+const overwrites=['person','class','classStudents','milestone','decision','win','meeting','retro','idea','finding','launch','canvas','profile','area','schedule','noticeEdit','move','taskEdit','stage','scope']
 async function update(op,data={},dest=null,success='Alterações salvas'){
  const k=formKey||uid(),send=()=>api({op,company:c.id,version:c.version,key:k,...data})
  // Outra pessoa mexeu na empresa nesse meio tempo: o que só acrescenta é tentado de novo sozinho.
@@ -381,11 +382,11 @@ async function update(op,data={},dest=null,success='Alterações salvas'){
   try{out=await send();break}
   catch(e){
    if(i>2||!stale(e))throw e
-   if(!(data.id||op==='profile')||!overwrites.includes(op)){await reload();continue}
+   if(!(data.id||['profile','canvas'].includes(op))||!overwrites.includes(op)){await reload();continue}
    if(!isStartup())throw e
    // Na startup várias pessoas mexem ao mesmo tempo: se este registro continua igual, salva sem incomodar.
-   const before=recordOf(op,data.id);await reload()
-   if(recordOf(op,data.id)!==before)throw e
+   const key=data.id||data.box,before=recordOf(op,key);await reload()
+   if(recordOf(op,key)!==before)throw e
   }
  }
  settled()
@@ -454,12 +455,15 @@ function paint(reset=true){
   Object.assign(state,{page:'config',id:''});shown=JSON.stringify(['config','',c.id]);history.replaceState({page:'config',id:'',company:c.id,step:state.step},'')
   if(owner())setTimeout(()=>toast('A ferramenta Site está desligada nesta empresa'))
  }
+ if(state.page==='booking'&&c?.events&&!(founder()&&book)){
+  Object.assign(state,{page:'config',id:''});shown=JSON.stringify(['config','',c.id]);history.replaceState({page:'config',id:'',company:c.id,step:state.step},'')
+ }
  const wanted=Object.keys(agendaTools).find(m=>agendaTools[m][0]===state.filter)
  if(state.page==='agenda'&&c?.events&&!isClient()&&wanted&&!has(wanted)){
   state.filter='';setTimeout(()=>toast('A ferramenta '+wanted+' está desligada nesta empresa'))
  }
  const live=!!c?.events
- const pages={spaces:spaceView,pedido:requestView,acompanhar:followView,news:newsView,queue:queueView,review:reviewView,adminCompany:adminCompanyView,siteReview:siteReviewView,site:siteView,home,agenda,clients,detail,tickets,thread,team:()=>isStartup()?startupTeam():teamView(),tasks:taskView,join:()=>joinView(joining),milestones,decisions,wins,checkins,profile,notices,orders,more,reports,config,identity,units:unitsView,plan:planView,about:aboutView,badges:badgesView,well:wellView,community:communityView,classes,classPage,study:studyView,help:helpView,helpThread,myAgenda,myTasks}
+ const pages={spaces:spaceView,pedido:requestView,acompanhar:followView,news:newsView,queue:queueView,review:reviewView,adminCompany:adminCompanyView,siteReview:siteReviewView,site:siteView,booking:bookingView,home,agenda,clients,detail,tickets,thread,team:()=>isStartup()?startupTeam():teamView(),tasks:taskView,join:()=>joinView(joining),milestones,decisions,wins,checkins,profile,meetings,retros,ideas,canvas,findings,launch,shares,notices,orders,more,reports,config,identity,units:unitsView,plan:planView,about:aboutView,badges:badgesView,well:wellView,community:communityView,classes,classPage,study:studyView,help:helpView,helpThread,myAgenda,myTasks}
  let nav=''
  if(live&&isTeam())nav=navItem('Início','home','home')+navItem('Agenda','myAgenda','date')+navItem('Tarefas','myTasks','check')+navItem('Suporte','help','chat')+navItem('Mais','more','more')
  else if(live&&isStartup()&&owner())nav=navItem('Início','home','home')+navItem('Tarefas','tasks','check')+navItem('Marcos','milestones','chart')+navItem('Agenda','agenda','date')+navItem('Clientes','clients','people',true)+navItem('Atendimento','tickets','chat',true)+moreItem()
@@ -1471,7 +1475,7 @@ function startupHome(){
  const pending=todo.some(x=>!x.done)
  const banner=!said?hero('Check-in da semana','Como está a startup esta semana?',week.length?week.length+(week.length===1?' pessoa já escreveu.':' pessoas já escreveram.'):'Uma frase de cada um já conta a história da semana.',b('Escrever','checkin','','','arrow')):next?hero('Próximo marco',next.title,next.phase+(next.due?' · até '+day(next.due):'')+' · '+next.progress+'%',b('Ver marcos','go','milestones','','arrow')):hero('Tudo em dia','Qual é o próximo passo?','Crie um marco para a equipe olhar para o mesmo lugar.',b('Criar marco','milestone'))
  return title(c.name,['Startup',s.stage,s.slogan].filter(Boolean).join(' · '),b('Nova tarefa','task','',pending?'alt':'','plus'),grid(metric(mineTasks.length,'Suas tarefas','tasks')+metric(s.milestones.length?s.milestones.filter(x=>x.progress===100).length+' de '+s.milestones.length:'0',s.milestones.length?'Marcos concluídos':'Marcos','milestones')+metric(1+mates.length,'Na equipe','team'),'metrics'))+stack(paused()+(pending?setupCard(todo):'')+banner
-  +grid(card(mineTasks.slice(0,4).map(t=>row(t.title,when(t.due),tag(stateName(t.state),t.due<now())+action('Atualizar','move',t.id))).join('')||empty('Nenhuma tarefa sua em aberto.',action('Ver o quadro','go','tasks')),'Suas tarefas')
+  +grid(card(mineTasks.slice(0,4).map(t=>row(t.title,when(t.due),tag(stateName(t.state),t.due<now())+action('Atualizar','move',t.id)+action('Pôr nas minhas tarefas','taskMine',t.id))).join('')||empty('Nenhuma tarefa sua em aberto.',action('Ver o quadro','go','tasks')),'Suas tarefas')
   +card(week.slice(0,5).map(x=>row(x.text,who(x.by))).join('')+(said?action('Mudar o meu','checkin'):'')||empty('Ninguém escreveu nesta semana ainda.',action('Escrever','checkin')),'Como está a semana'))
   +(s.wins.length?card(s.wins.slice(0,3).map(x=>row(x.title,day(x.date)+' · '+who(x.by))).join('')+action('Ver conquistas','go','wins'),'Últimas conquistas'):''))
 }
@@ -1484,7 +1488,7 @@ function decisions(){
  return title('Decisões','O que foi decidido, quando e por quê.',b('Registrar decisão','decision','','','plus'))+stack(newest(c.startup.decisions).map(x=>card('<div class="line"><div><small>'+h(day(x.date)+' · '+(x.who?'proposta por '+who(x.who):'todos juntos'))+'</small></div><div class="row">'+action('Editar','decision',x.id)+dropButton('decision',x)+'</div></div><p class="pre"><strong>Por quê: </strong>'+h(x.why)+'</p>',x.title)).join('')||card(empty('Nenhuma decisão registrada. Quando a equipe escolher um caminho, escreva aqui o motivo. Daqui a meses, isso evita rediscutir tudo.',b('Registrar decisão','decision'))))
 }
 function wins(){
- return title('Conquistas','Pequenas vitórias contam. Celebre com a equipe.',b('Nova conquista','win','','','plus'))+card(newest(c.startup.wins).map(x=>row(x.title,day(x.date)+' · registrada por '+who(x.by),action('Editar','win',x.id)+dropButton('win',x))).join('')||empty('Nenhuma conquista ainda. Vale a primeira conversa com um cliente ou uma tela que ficou pronta.',b('Registrar a primeira','win')))
+ return title('Conquistas','Pequenas vitórias contam. Celebre com a equipe.',b('Nova conquista','win','','','plus'))+card(newest(c.startup.wins).map(x=>row(x.title,day(x.date)+' · registrada por '+who(x.by),(x.by===c.me?action('Contar no Mural','winMural',x.id):'')+action('Editar','win',x.id)+dropButton('win',x))).join('')||empty('Nenhuma conquista ainda. Vale a primeira conversa com um cliente ou uma tela que ficou pronta.',b('Registrar a primeira','win')))
 }
 function checkins(){
  const l=c.startup.checkins,weeks=[...new Set([c.week,...l.map(x=>x.week)])].sort().reverse(),mates=[c.owner,...c.team.filter(active).map(m=>m.user)]
@@ -1500,6 +1504,42 @@ pageForms.profile=f=>{
  const save=()=>update('profile',Object.fromEntries(new FormData(f)),null,'Perfil salvo')
  openForm(save,'Salvar perfil');f.oninput=()=>{dirty=true};f.onsubmit=e=>{e.preventDefault();run(save)}
 }
+/* reunião, retrospectiva, ideias, modelo de negócio, descobertas, lançamento e contribuição */
+const list=k=>c.startup[k]||[]
+const part=(t,v)=>v?'<p class="pre"><strong>'+h(t)+': </strong>'+h(v)+'</p>':''
+const record=(kind,x,sub,body,extra='',t='')=>card('<div class="line"><div><small>'+h(sub)+'</small></div><div class="row">'+extra+action('Editar',kind,x.id)+dropButton(kind,x)+'</div></div>'+body,t)
+const votesOf=x=>(x.votes||[]).filter(Boolean)
+function meetings(){
+ const all=newest(list('meetings')),soon=all.filter(x=>x.date>=today()).reverse(),old=all.filter(x=>x.date<today())
+ const show=x=>record('meeting',x,x.time?'Às '+x.time:'Sem horário',part('Pauta',x.agenda)+part('O que ficou combinado',x.notes)||hint('Sem pauta ainda.'),x.date>=today()?action('Pôr na minha agenda','meetingMine',x.id):'',day(x.date))
+ return title('Reunião da semana','A pauta antes, o combinado depois.',b('Marcar reunião','meeting','','','plus'))+(all.length?stack(soon.map(show).join('')+(old.length?'<h2>Já aconteceram</h2>'+old.map(show).join(''):'')):card(empty('Nenhuma reunião marcada. Meia hora por semana já ajuda todo mundo a andar junto.',b('Marcar a primeira','meeting'))))
+}
+function retros(){
+ return title('Retrospectiva','Uma pausa para olhar como vocês trabalharam.',b('Nova retrospectiva','retro','','','plus'))+stack(newest(list('retros')).map(x=>record('retro',x,'Registrada por '+who(x.by),part('Foi bem',x.good)+part('Não foi bem',x.bad)+part('Vamos mudar',x.change),'',day(x.date))).join('')||card(empty('Nenhuma retrospectiva ainda. Façam uma ao fim de cada mês ou de cada entrega.',b('Escrever a primeira','retro'))))
+}
+function ideas(){
+ const rank={'Vamos fazer':0,Aberta:1,'Agora não':2},l=[...list('ideas')].sort((x,y)=>rank[x.state]-rank[y.state]||votesOf(y).length-votesOf(x).length||y.at.localeCompare(x.at))
+ return title('Ideias','Cada pessoa vota uma vez em cada ideia.',b('Nova ideia','idea','','','plus'))+stack(l.map(x=>{const n=votesOf(x).length,mine=votesOf(x).includes(c.me)
+  return record('idea',x,'De '+who(x.by)+' · '+n+(n===1?' voto':' votos')+(x.state==='Aberta'?'':' · '+x.state),part('Como seria',x.text),b(mine?'Tirar meu voto':'Votar','vote',x.id,mine?'alt':''),x.title)}).join('')||card(empty('Nenhuma ideia ainda. Escreva a primeira e peça o voto da equipe.',b('Escrever ideia','idea'))))
+}
+const boxes=[['problema','Problema','Que problema as pessoas têm hoje?'],['clientes','Para quem','Quem tem esse problema? Quem vai usar primeiro?'],['proposta','Por que escolher vocês','Em uma frase, o que vocês entregam de diferente?'],['solucao','Solução','O que o produto faz para resolver?'],['canais','Como chegar às pessoas','Onde elas estão? Como vão conhecer vocês?'],['receitas','De onde vem o dinheiro','Quem paga, por quê e quanto?'],['custos','Quanto custa','Quais são os gastos para funcionar?'],['numeros','Números que importam','O que mostra que está dando certo?'],['vantagem','Difícil de copiar','O que só vocês têm?']]
+function canvas(){
+ const s=c.startup.canvas||{}
+ return title('Modelo de negócio','O plano da startup em uma página. Troque quando aprender algo.',window.print?action('Imprimir','print'):'')+grid(boxes.map(([k,t,ask])=>card('<p class="pre">'+(s[k]?h(s[k]):'<small>'+h(ask)+'</small>')+'</p><div class="row space">'+action(s[k]?'Editar':'Escrever','canvas',k)+'</div>',t)).join(''))
+}
+function findings(){
+ return title('Notas de descoberta','O que vocês aprenderam conversando com as pessoas.',b('Nova nota','finding','','','plus'))+stack(newest(list('findings')).map(x=>record('finding',x,day(x.date)+' · por '+who(x.by),part('O que aprendemos',x.learned)+part('Próxima pergunta',x.next),'',x.title)).join('')||card(empty('Nenhuma nota ainda. Depois de cada conversa, escreva o que surpreendeu vocês.',b('Escrever a primeira','finding'))))
+}
+function launch(){
+ const l=list('launch'),n=l.filter(x=>x.done).length,pct=l.length?Math.round(n*100/l.length):0
+ return title('Lista de lançamento','O que falta para mostrar ao mundo.',b('Novo item','launch','','','plus'))+(l.length?stack(card('<div class="line"><div><h3>'+n+' de '+l.length+' prontos</h3></div>'+tag(pct+'%')+'</div>'+bar(pct,'Itens prontos'))+card([...l].sort((x,y)=>!!x.done-!!y.done).map(x=>row(x.title,x.done?'Pronto · '+who(x.done.by):'Falta fazer',b(x.done?'Reabrir':'Concluir','launchDone',x.id,x.done?'alt':'')+action('Editar','launch',x.id))).join(''))):card(empty('A lista está vazia. Comece pela sugerida e mude o que quiser.',b('Usar a lista sugerida','launchFirst')+action('Escrever a minha','launch'))))
+}
+function shares(){
+ const people=[[c.owner,c.founder],...c.team.filter(active).map(m=>[m.user,m.name])]
+ return title('Contribuição','O que cada pessoa faz pela startup, nas palavras dela.',b(list('shares').some(x=>x.by===c.me)?'Mudar a minha':'Escrever a minha','share'))+stack(people.map(([id,name])=>{
+  const x=list('shares').find(x=>x.by===id),did=[...c.tasks.filter(t=>t.responsible===id&&t.state==='Concluída').slice(-5).map(t=>t.title),...c.startup.wins.filter(w=>w.by===id).slice(0,3).map(w=>w.title)]
+  return card((x?'<p class="pre">'+h(x.text)+'</p>':hint('Ainda não escreveu.'))+(did.length?'<h3 class="space">Feito há pouco</h3><ul class="feito">'+did.map(d=>'<li>'+h(d)+'</li>').join('')+'</ul>':'')+(x&&canDrop(x)?'<div class="row space">'+dropButton('share',x)+'</div>':''),name)}).join('')+note('É um registro do trabalho. Não é contrato, nota nem divisão da startup.'))
+}
 function startupTeam(){
  const boss=founder(),tagOf=m=>m.lapsed?'Convite vencido':!m.active?'Saiu':m.pending?'Convidado':'Co-fundador'
  return title('Equipe',(1+c.team.filter(active).length)+(c.team.some(active)?' pessoas administram juntas.':' pessoa por enquanto.'),boss?b('Convidar por link','inviteLink','','','plus')+action('Convidar pelo @','inviteAt'):'')+stack(card(row(c.founder,c.owner===c.me?'Você':'Criou a startup',tag('Fundador'))
@@ -1508,7 +1548,9 @@ function startupTeam(){
 }
 function startupGroups(account){
  return grupo('Startup',[link('Decisões','go','decisions','O que vocês combinaram'),link('Conquistas','go','wins','Pequenas vitórias'),link('Check-in da semana','go','checkins',myCheckin()?'Você já escreveu':'Você ainda não escreveu'),link('Perfil da startup','go','profile','Missão, visão e valores')])
-  +grupo('Equipe',[link('Equipe','go','team',c.team.some(active)?1+c.team.filter(active).length+' pessoas':'Só você por enquanto')])
+  +grupo('Reuniões',[link('Reunião da semana','go','meetings','Pauta e o que ficou combinado'),link('Retrospectiva','go','retros','O que foi bem e o que mudar')])
+  +grupo('Ideia e produto',[link('Ideias','go','ideas','Cada pessoa vota'),link('Modelo de negócio','go','canvas','O plano em uma página'),link('Notas de descoberta','go','findings','O que as conversas ensinaram'),link('Lista de lançamento','go','launch',list('launch').length?list('launch').filter(x=>x.done).length+' de '+list('launch').length:'O que falta para lançar')])
+  +grupo('Equipe',[link('Equipe','go','team',c.team.some(active)?1+c.team.filter(active).length+' pessoas':'Só você por enquanto'),link('Contribuição','go','shares','O que cada um faz')])
   +grupo('Clientes',[link('Clientes','go','clients','','no-menu'),link('Atendimento','go','tickets',openCases().length+' em aberto','no-menu'),noticesLink(),commLink()])
   +grupo('Vendas e operação',[...['Reservas','Turmas','Chamada'].filter(has).map(toolLink),...kinds().map(kindLink)])
   +grupo('Análise',[link('Relatórios','go','reports','Resultados do mês')])+account
@@ -1518,10 +1560,42 @@ function startupConfig(){
  const tools=card(note(['Clientes','Agenda','Atendimento',...c.modules].join(' · '))+'<div class="space"></div>'+(c.changeRequest?note('Pedido em análise: '+c.changeRequest.text):founder()?action('Pedir ferramenta','tools'):hint('O fundador pode pedir outras ferramentas.')),'Ferramentas')
  if(!founder())return title('Configurações',c.name)+grid(stack(grupo('Startup',[link('Perfil da startup','go','profile'),link('Equipe','go','team')])+card('<p>Você perde o acesso na hora. O que você registrou fica na startup.</p>'+b('Sair da startup','leaveStartup','','bad'),'Sua participação'))+stack(tools+general))
  const pause=c.status==='paused'?row('Startup pausada','Motivo: '+(emp.motivo_pausa||'não informado'),b('Reativar','unpause')):row('Pausar','Os clientes não fazem reservas novas. Nada é apagado.',action('Pausar startup','pause'))
- return title('Configurações',c.name)+grid(stack(grupo('Startup',[link('Perfil da startup','go','profile'),link('Identidade','go','identity','Nome, logotipo e canal público'),link('Unidades','go','units',c.units.length===1?c.units[0].name:c.units.length+' unidades'),link('Equipe','go','team'),link('Plano','go','plan',plans[c.plan][0]+(c.pilot?' · piloto gratuito':''))])
+ return title('Configurações',c.name)+grid(stack(grupo('Startup',[link('Perfil da startup','go','profile'),link('Identidade','go','identity','Nome, logotipo e canal público'),link('Agendamento por link','go','booking','O cliente marca sem conta e recebe lembrete'),link('Unidades','go','units',c.units.length===1?c.units[0].name:c.units.length+' unidades'),link('Equipe','go','team'),link('Plano','go','plan',plans[c.plan][0]+(c.pilot?' · piloto gratuito':''))])
   +card(pause+'<p class="space">Para sair, passe a startup para um co-fundador. Se ninguém puder assumir, encerre. Quem passa adiante perde o acesso.</p><div class="row space">'+away('Passar para um co-fundador','titular/transferir')+away('Encerrar startup','titular/encerrar','bad')+'</div>','Funcionamento'))+stack(tools+general))
 }
 
+
+/* ---------- agendamento por link e lembrete: só o titular ---------- */
+const bookingUrl=()=>'https://boramaisbrasil.com.br/agendar#'+book.endereco
+async function openBooking(){book=await rpc('empresa_link_atual');go('booking')}
+function bookingView(){
+ const l=book,off=!l.plano_ok,names=[...new Set([...l.servicos,...l.titulos])]
+ const status=card(row('Link de agendamento',l.ligado?bookingUrl().slice(8):'Ligue abaixo para receber horários por um link, sem o cliente criar conta.',tag(l.ligado?'Ligada':'Desligada'))
+  +(l.ligado&&!l.atende?'<div class="notice warm">O link está ligado, mas não recebe horários agora. '+h(c.status!=='active'?'A empresa está pausada.':!l.reservas?'A ferramenta Reservas está desligada.':'Confira o plano da empresa.')+'</div>':'')
+  +(l.ligado?'<div class="row space">'+b('Copiar link','bookingCopy')+'<a class="btn alt" target="_blank" rel="noopener" href="'+h(bookingUrl())+'">Ver como cliente</a></div>'+hint('Mande no WhatsApp ou ponha no Instagram.'+(has('Site')?' No site da empresa, cole no campo do botão Agendar.':'')):''),'Situação')
+ const form=card(off?note('O link e o lembrete fazem parte do plano Empresa Max.')+(l.ligado?pageForm('booking','<div>'+btn('Desligar o link')+'</div>'):'')
+  :!l.reservas?note('Para usar o link, peça a ferramenta Reservas em Configurações.')
+  :pageForm('booking',check('Receber horários pelo link','ligado',l.ligado)
+  +'<fieldset name="titulos" tabindex="-1"><legend>O que aparece no link</legend>'+(names.length?hint('Só o que você marcar. Não marque atividades com nome de cliente.')+names.map(n=>check(n,'titulo',l.titulos.includes(n),n)).join(''):hint('Crie um horário na Agenda para escolher aqui.'))+'</fieldset>'
+  +grid(select('Mostrar os próximos','dias',[['7','7 dias'],['15','15 dias'],['30','30 dias'],['60','60 dias']],String(l.dias))+select('Marcar até','antecedencia',[['0','A hora do horário'],['1','1 hora antes'],['2','2 horas antes'],['12','12 horas antes'],['24','1 dia antes'],['48','2 dias antes']],String(l.antecedencia)))
+  +'<label>Recado para quem marca, se quiser<textarea name="orientacao" rows="3" maxlength="300" placeholder="Exemplo: chegue 10 minutos antes.">'+h(l.orientacao||'')+'</textarea></label>'
+  +select('Lembrar o cliente','lembrete',[['','Não lembrar'],['2','2 horas antes'],['24','1 dia antes'],['48','2 dias antes']],l.lembrete?String(l.lembrete):'','')
+  +hint('O lembrete chega nos avisos do app, para clientes com conta. Quem marca pelo link pode pôr o horário no calendário do celular, com alarme.')
+  +'<div>'+btn('Salvar')+'</div>'),'Como funciona')
+ const when=x=>new Date(x).toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
+ const talk=x=>'https://wa.me/55'+x.celular+'?text='+encodeURIComponent('Olá, '+x.nome.split(' ')[0]+'! Lembrete do seu horário em '+c.name+': '+x.titulo+', '+when(x.inicio)+'. Pode confirmar?')
+ const list=card(l.sem_conta.length?l.sem_conta.map(x=>row(x.nome,x.titulo+' · '+when(x.inicio),'<a class="btn alt" target="_blank" rel="noopener" href="'+h(talk(x))+'" aria-label="Lembrar '+h(x.nome)+' pelo WhatsApp">WhatsApp</a>')).join(''):empty('Ninguém sem conta tem horário nas próximas 36 horas.'),'Lembrar pelo WhatsApp')
+ return title('Agendamento por link','O cliente escolhe o horário sem criar conta.',action('Voltar','go','config'))+grid(stack(status+form)+stack(list+card('<ul class="plain"><li>Quem marca entra na sua lista de clientes, com nome e celular, e conta no limite do plano.</li><li>A vaga fica confirmada na hora, e você recebe um aviso.</li><li>A pessoa vê e cancela pelo link da própria reserva.</li></ul>','Bom saber')),'cols')
+}
+pageForms.booking=f=>{
+ const save=async()=>{
+  const d=new FormData(f),full=!!f.elements.ligado
+  book=await rpc('empresa_link_salvar',{p:full?{ligado:d.has('ligado'),titulos:d.getAll('titulo'),dias:+d.get('dias'),antecedencia:+d.get('antecedencia'),orientacao:d.get('orientacao'),lembrete:d.get('lembrete')?+d.get('lembrete'):null}
+   :{ligado:false,titulos:book.titulos,dias:book.dias,antecedencia:book.antecedencia,orientacao:book.orientacao}})
+  settled();paint(false);toast(book.ligado?'Salvo. O link está ligado':'Salvo. O link está desligado')
+ }
+ openForm(save,'Salvar agendamento');f.oninput=()=>{dirty=true};f.onsubmit=e=>{e.preventDefault();run(save)}
+}
 
 /* ---------- configurações ---------- */
 const toolRow=([name,text])=>'<div class="line tool"><div><h3>'+h(name)+'</h3><small>'+h(text)+'</small></div>'+tag(has(name)?'Ligada':'Desligada',!has(name))+'</div>'
@@ -1533,7 +1607,7 @@ function config(){
  const state2=c.status==='paused'?row('Empresa pausada','Motivo: '+(emp.motivo_pausa||'não informado'),b('Reativar','unpause')):c.status==='active'?row('Pausar','Os clientes não fazem reservas novas. Nada é apagado.',action('Pausar empresa','pause')):''
  const tips=(suits[c.about?.field]||[]).filter(m=>!has(m))
  const tools=card('<p>Agenda, Clientes e Atendimento já vêm em todas as empresas. Ferramentas desligadas não aparecem no menu.</p>'+(tips.length?note('Para o seu ramo, costumam ajudar: '+tips.join(', ')+'.'):'')+toolGroups.map(([t,list])=>'<h3 class="eyebrow">'+h(t)+'</h3>'+list.map(toolRow).join('')).join('')+'<div class="space">'+(c.changeRequest?note('Pedido em análise: '+c.changeRequest.text):action('Pedir ferramenta','tools')+hint('A administração do Altiplano liga e desliga as ferramentas.'))+'</div>','Ferramentas')
- return title('Configurações',c.name)+grid(stack(grupo('Empresa',[link('Identidade','go','identity','Nome, logotipo e canal público'),link('Perfil da empresa','go','about',said('field')||'Ramo, tamanho e por onde começar'),...(has('Site')?[link('Site','go','site','Página pública da empresa')]:[]),link('Unidades','go','units',c.units.length===1?c.units[0].name:c.units.length+' unidades'),link('Plano','go','plan',plans[c.plan][0]+(c.pilot?' · piloto gratuito':''))])
+ return title('Configurações',c.name)+grid(stack(grupo('Empresa',[link('Identidade','go','identity','Nome, logotipo e canal público'),link('Perfil da empresa','go','about',said('field')||'Ramo, tamanho e por onde começar'),...(has('Site')?[link('Site','go','site','Página pública da empresa')]:[]),link('Agendamento por link','go','booking','O cliente marca sem conta e recebe lembrete'),link('Unidades','go','units',c.units.length===1?c.units[0].name:c.units.length+' unidades'),link('Plano','go','plan',plans[c.plan][0]+(c.pilot?' · piloto gratuito':''))])
    +grupo('Equipe',[link('Equipe e acesso','go','team',(1+c.team.filter(m=>m.active).length)+' com o titular'),wellLink()])+look+account)
   +stack(tools+card(state2+'<div class="row space">'+away('Passar para outra pessoa','titular/transferir')+away('Encerrar empresa','titular/encerrar','bad')+'</div>','Funcionamento e titularidade')))
 }
@@ -1554,6 +1628,7 @@ async function refresh(){
  const role=c.role
  await reload();if(!c)return;if(c.role!==role)return spaces()
  if(state.page==='site'&&has('Site'))site=await rpc('site_empresa_atual')
+ if(state.page==='booking'&&founder())book=await rpc('empresa_link_atual')
  paint(false);toast('Atualizado')
 }
 // Ações que saem da tela atual: antes delas, pergunta sobre o que não foi salvo.
@@ -1564,7 +1639,7 @@ async function handle(a,id){
 }
 async function act(a,id){
  switch(a){
- case 'go':return id==='site'?openSite():go(id)
+ case 'go':return id==='site'?openSite():id==='booking'?openBooking():go(id)
  case 'close':return settled()
  case 'restart':return start()
  case 'refresh':return refresh()
@@ -1600,6 +1675,7 @@ async function act(a,id){
  case 'siteDrop':return siteForm.drop(Number(id))
  case 'sitePhotoDrop':return siteForm.photoDrop(Number(id))
  case 'siteField':{const x=site.faltas.find(f=>f.campo===id);return void(fieldError(id,x.texto)||toast(x.texto))}
+ case 'bookingCopy':{const url=bookingUrl();try{await navigator.clipboard.writeText(url);toast('Link copiado')}catch{toast(url)}return}
  case 'siteCopy':{const url=siteUrl(site.endereco);try{await navigator.clipboard.writeText(url);toast('Endereço copiado')}catch{toast(url)}return}
  case 'review':caso=byId(fila.itens,id);settled();return show('review',{id})
  case 'adminCompany':return openAdminCompany(id)
@@ -1704,6 +1780,19 @@ async function act(a,id){
  case 'decision':{const x=byId(c.startup.decisions,id),people=team();if(x?.who&&!people.some(p=>p[0]===x.who))people.push([x.who,who(x.who)]);return formPopup(x?'Editar decisão':'Registrar decisão',area('O que foi decidido?','title',x?.title,'required maxlength="200"')+area('Por quê?','why',x?.why,'required maxlength="1200"')+field('Quando','date',x?.date||today(),'date')+select('Quem propôs','who',[['','Todos juntos'],...people],x?x.who||'':c.me,''),'decision','Salvar decisão',x?{id}:{})}
  case 'win':{const x=byId(c.startup.wins,id);return formPopup(x?'Editar conquista':'Nova conquista',area('O que vocês conseguiram?','title',x?.title,'required maxlength="280"')+field('Quando','date',x?.date||today(),'date'),'win','Salvar conquista',x?{id}:{})}
  case 'checkin':{const x=myCheckin();return formPopup('Check-in da semana',area('Como está a startup esta semana?','text',x?.text,'required maxlength="280"')+hint('Uma frase basta. Todos os co-fundadores leem.'),'checkin','Salvar check-in')}
+ case 'meeting':{const x=byId(list('meetings'),id),last=newest(list('meetings'))[0],next=()=>{const d=new Date((last?.date>today()?last.date:today())+'T12:00:00');if(last)d.setDate(d.getDate()+7);return d.toLocaleDateString('sv')};return formPopup(x?'Editar reunião':'Marcar reunião',field('Dia','date',x?.date||next(),'date')+field('Horário, se houver','time',x?x.time:last?.time||'','time','')+area('Pauta: o que vocês vão conversar?','agenda',x?.agenda,'maxlength="1200"')+(x?area('O que ficou combinado?','notes',x.notes,'maxlength="2000"'):''),'meeting','Salvar reunião',x?{id}:{})}
+ case 'meetingMine':{const x=byId(list('meetings'),id);return popup('Pôr na minha agenda',note('A reunião entra na sua agenda pessoal, só para você. Se o dia mudar aqui, mude lá também.'),async()=>{await rpc('event_save',{p_event:{title:'Reunião de '+c.name.slice(0,100),day:x.date,start_time:x.time||'',kind:'reuniao',category:'trabalho'}});settled();paint(false);toast('Reunião na sua agenda')},'Pôr na agenda')}
+ case 'taskMine':{const x=byId(c.tasks,id);return popup('Pôr nas minhas tarefas',note('Uma cópia de “'+x.title+'” entra nas suas tarefas pessoais, só para você. Quando terminar, conclua aqui também.'),async()=>{await rpc('task_save',{p_task:{title:x.title.slice(0,120),due:new Date(x.due).toLocaleDateString('sv'),category:'trabalho'}});settled();paint(false);toast('Tarefa nas suas tarefas pessoais')},'Pôr nas tarefas')}
+ case 'winMural':{const x=byId(c.startup.wins,id);return popup('Contar no Mural',note('Vira o seu check-in de Rotina de hoje. Qualquer pessoa pode ver o seu @ e este texto por 24 horas.')+area('Texto do check-in','text',x.title.slice(0,140),'required maxlength="140"'),async d=>{await rpc('register_checkin',{p_trilha:'Rotina',p_legenda:d.text});settled();paint(false);toast('Publicado no Mural')},'Publicar no Mural')}
+ case 'retro':{const x=byId(list('retros'),id);return formPopup(x?'Editar retrospectiva':'Nova retrospectiva',field('Dia','date',x?.date||today(),'date')+area('O que foi bem?','good',x?.good,'maxlength="800"')+area('O que não foi bem?','bad',x?.bad,'maxlength="800"')+area('O que vocês vão mudar?','change',x?.change,'maxlength="800"'),'retro','Salvar retrospectiva',x?{id}:{})}
+ case 'idea':{const x=byId(list('ideas'),id);return formPopup(x?'Editar ideia':'Nova ideia',field('A ideia em uma frase','title',x?.title,'text','required maxlength="140"')+area('Como seria? Se quiser','text',x?.text,'maxlength="800"')+(x?select('Situação','state',['Aberta','Vamos fazer','Agora não'],x.state):''),'idea','Salvar ideia',x?{id}:{})}
+ case 'vote':{const on=!votesOf(byId(list('ideas'),id)).includes(c.me);return update('vote',{id,on},null,on?'Voto registrado':'Voto retirado')}
+ case 'canvas':{const [k,t,ask]=boxes.find(x=>x[0]===id);return formPopup(t,area(ask,'text',c.startup.canvas?.[k],'maxlength="700"'),'canvas','Salvar',{box:k})}
+ case 'finding':{const x=byId(list('findings'),id);return formPopup(x?'Editar nota':'Nova nota',field('Assunto da conversa','title',x?.title,'text','required maxlength="140"','Ex.: estudante de cursinho, 20 anos')+area('O que vocês aprenderam?','learned',x?.learned,'required maxlength="1200"')+area('O que perguntar na próxima? Se quiser','next',x?.next,'maxlength="400"')+field('Quando','date',x?.date||today(),'date')+hint('Não escreva o nome nem o contato de quem conversou com vocês.'),'finding','Salvar nota',x?{id}:{})}
+ case 'launch':{const x=byId(list('launch'),id);return formPopup(x?'Editar item':'Novo item',field('O que precisa ficar pronto?','title',x?.title,'text','required maxlength="140"')+(x?dropButton('launch',x):''),'launch','Salvar item',x?{id}:{})}
+ case 'launchFirst':return update('launchFirst',{},null,'Lista criada')
+ case 'launchDone':{const on=!byId(list('launch'),id).done;return update('launchDone',{id,on},null,on?'Item concluído':'Item reaberto')}
+ case 'share':{const x=list('shares').find(x=>x.by===c.me);return formPopup('Minha contribuição',area('O que você faz pela startup?','text',x?.text,'required maxlength="800"')+hint('Por exemplo: o que você cuida e quanto tempo costuma dedicar. Todos os co-fundadores leem.'),'share','Salvar contribuição')}
  case 'drop':{const [kind,key]=id.split(':');return confirmAction('Apagar registro','O registro sai da lista para todos e não volta.',()=>update('drop',{kind,id:key},null,'Registro apagado'),'Apagar')}
  case 'print':return window.print()
  case 'reportAgenda':return go('agenda','',{span:'month',date:state.month+'-01'})

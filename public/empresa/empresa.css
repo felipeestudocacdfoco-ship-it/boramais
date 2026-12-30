@@ -301,6 +301,7 @@ dialog :is(.card,.listbtn){box-shadow:none;border-color:var(--line)}
 .space-option .tag{flex:none}
 
 /* ---------- planos, barras, tabela, etapas ---------- */
+.feito{margin:var(--esp-2) 0 0;padding-left:var(--esp-5);list-style:disc;color:var(--muted)}
 .plan ul{margin:var(--esp-3) 0;padding-left:var(--esp-5)}
 .plan li{margin-bottom:var(--esp-1)}
 .plan button{width:100%}
