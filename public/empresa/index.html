@@ -72,9 +72,9 @@ const days=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado']
 const stages=['Ideia','MVP','Lançada','Crescimento'],phases=['Validação','MVP','Lançamento','Primeiros clientes','Crescimento'],areas=['','Dev','Design','Growth','Conselheiro']
 // joining: convite aberto por link. links: convites por link ainda sem resposta (só o fundador vê).
 let joining=null,links=[]
-const initial={page:'spaces',id:'',unit:'',date:today(),span:'day',month:today().slice(0,7),filter:'',search:'',step:1,tab:'pending'}
+const initial={page:'spaces',id:'',unit:'',date:today(),span:'day',month:today().slice(0,7),filter:'',search:'',step:1,tab:'pending',sit:'',prio:'',when:'month'}
 // c: visão da empresa para quem está olhando. emp: dados do titular (identidade e situação).
-let state={...initial},ctx=null,me=null,c=null,emp=null,pedido=null,avisos=null,reservas=[],fila=null,caso=null,trilha=null,site=null,siteCaso=null,well=null,book=null,downloads=[],busy=false,timer,restoreFocus
+let state={...initial},ctx=null,me=null,c=null,emp=null,pedido=null,avisos=null,reservas=[],fila=null,caso=null,trilha=null,site=null,siteCaso=null,well=null,book=null,comm=null,downloads=[],busy=false,timer,restoreFocus
 // Formulário aberto: a mesma chave vale para tentar de novo, e "dirty" avisa antes de perder o texto.
 let dirty=false,formKey=null,formSave=null,formCaption='Salvar'
 let client,account
@@ -83,7 +83,7 @@ const btn=(s='Salvar')=>'<button type="submit">'+h(s)+'</button>'
 // Cada situação tem um sentido, e cada sentido tem uma cor: certo, atenção, problema, informação, encerrado.
 const tons={ok:['Ativo','Ativa','Ligada','Resolvido','Concluída','Concluído','Aprovado','Pronto','presente','confirmado','Plano atual','Você está aqui'],
  atencao:['Convite','Convidado','Aguardando cliente','Aguardando equipe','Aguardando titular','Precisa de ajustes','Pausada','Aprovada, falta ativar','fila'],
- erro:['Atrasado','Atrasada','Bloqueada','Recusado','Não aprovado','Suspensa','ausente'],
+ erro:['Atrasado','Atrasada','Parada','Bloqueada','Recusado','Não aprovado','Suspensa','ausente'],
  info:['Novo','Em análise','Em atendimento','Em curso','Em execução','Aberto','reservado'],
  off:['Inativo','Cancelado','Encerrada','Desligada','Retirado','Expirado','Rascunho','Lido']}
 const tom=s=>Object.keys(tons).find(k=>tons[k].includes(String(s).split(' · ')[0]))||''
@@ -213,7 +213,7 @@ async function outdated(e){
 const store=(k,v)=>{try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,JSON.stringify(v))}catch{}}
 const stored=k=>{try{return JSON.parse(sessionStorage.getItem(k)||'null')}catch{return null}}
 function forget(){
- ctx=me=c=emp=pedido=avisos=fila=caso=trilha=site=siteCaso=siteForm=well=book=null;photos.clear();joining=null;links=[];reservas=[];downloads=[];dirty=false;formSave=null;formKey=null
+ ctx=me=c=emp=pedido=avisos=fila=caso=trilha=site=siteCaso=siteForm=well=book=comm=null;photos.clear();joining=null;links=[];reservas=[];downloads=[];dirty=false;formSave=null;formKey=null
  if(modal.open)modal.close();modal.replaceChildren();asker.replaceChildren();root.replaceChildren()
 }
 function signoff(){
@@ -332,19 +332,24 @@ async function wellness(x){
  if(x.role!=='equipe'&&!(x.role==='titular'&&x.plan==='max'))return null
  try{const w=await rpc('empresa_bem_estar_estado',{p_empresa:x.id});return w.disponivel&&x.role==='titular'?{...w,...await rpc('empresa_bem_estar_painel',{p_empresa:x.id})}:w}catch{return null}
 }
+// Sem a parte do banco, ou para quem não é titular, a tela não existe.
+async function community(x){
+ if(x.role!=='titular')return null
+ try{const w=await rpc('empresa_comunidade');return w.pode||w.comunidade?w:null}catch{return null}
+}
 async function reload(){
  const id=c.id
  const [x,e]=await Promise.all([api({op:'get',company:id}),founder()?rpc('empresa_atual'):null])
- const w=await wellness(x)
+ const [w,g]=await Promise.all([wellness(x),community(x)])
  if(c?.id!==id)return
- c=x;emp=e;well=w
+ c=x;emp=e;well=w;comm=g
 }
 async function loadCompany(id){
  const mine=ctx.empresa?.id===id
  const [x,e]=await Promise.all([api({op:'get',company:id}),mine?rpc('empresa_atual'):null])
- const w=await wellness(x)
+ const [w,g]=await Promise.all([wellness(x),community(x)])
  fila=caso=trilha=null;if(id!==c?.id)downloads=[]
- c=x;emp=e;well=w;await loadLinks()
+ c=x;emp=e;well=w;comm=g;await loadLinks()
 }
 async function openCompany(id,page,extra){
  remember();await loadCompany(id)
@@ -356,7 +361,7 @@ async function openCompany(id,page,extra){
  show(page||last?.page||'home',{filter:page?'':last?.filter||'',...extra})
 }
 const recordOf=(op,id)=>{const s=c.startup||{};return JSON.stringify(op==='profile'?[s.slogan,s.stage,s.field,s.mission,s.vision,s.values]:[s.milestones,s.decisions,s.wins,c.tasks,c.team,c.clients,c.events,c.orders,c.notices,c.tickets].flat().find(x=>x?.id===id))}
-const overwrites=['person','milestone','decision','win','profile','area','schedule','noticeEdit','move','stage','scope']
+const overwrites=['person','milestone','decision','win','profile','area','schedule','noticeEdit','move','taskEdit','stage','scope']
 async function update(op,data={},dest=null,success='Alterações salvas'){
  const k=formKey||uid(),send=()=>api({op,company:c.id,version:c.version,key:k,...data})
  // Outra pessoa mexeu na empresa nesse meio tempo: o que só acrescenta é tentado de novo sozinho.
@@ -447,7 +452,7 @@ function paint(reset=true){
   state.filter='';setTimeout(()=>toast('A ferramenta '+wanted+' está desligada nesta empresa'))
  }
  const live=!!c?.events
- const pages={spaces:spaceView,pedido:requestView,acompanhar:followView,news:newsView,queue:queueView,review:reviewView,adminCompany:adminCompanyView,siteReview:siteReviewView,site:siteView,booking:bookingView,home,agenda,clients,detail,tickets,thread,team:()=>isStartup()?startupTeam():teamView(),tasks:()=>isStartup()?board():taskView(),join:()=>joinView(joining),milestones,decisions,wins,checkins,profile,notices,orders,more,reports,config,identity,units:unitsView,plan:planView,about:aboutView,badges:badgesView,well:wellView,help:helpView,helpThread,myAgenda,myTasks}
+ const pages={spaces:spaceView,pedido:requestView,acompanhar:followView,news:newsView,queue:queueView,review:reviewView,adminCompany:adminCompanyView,siteReview:siteReviewView,site:siteView,booking:bookingView,home,agenda,clients,detail,tickets,thread,team:()=>isStartup()?startupTeam():teamView(),tasks:taskView,join:()=>joinView(joining),milestones,decisions,wins,checkins,profile,notices,orders,more,reports,config,identity,units:unitsView,plan:planView,about:aboutView,badges:badgesView,well:wellView,community:communityView,help:helpView,helpThread,myAgenda,myTasks}
  let nav=''
  if(live&&isTeam())nav=navItem('Início','home','home')+navItem('Agenda','myAgenda','date')+navItem('Tarefas','myTasks','check')+navItem('Suporte','help','chat')+navItem('Mais','more','more')
  else if(live&&isStartup()&&owner())nav=navItem('Início','home','home')+navItem('Tarefas','tasks','check')+navItem('Marcos','milestones','chart')+navItem('Agenda','agenda','date')+navItem('Clientes','clients','people',true)+navItem('Atendimento','tickets','chat',true)+moreItem()
@@ -462,6 +467,8 @@ function paint(reset=true){
  if(f)pageForms[f.dataset.form](f)
  if(c)remember()
  const q=older();if(q)pull(q)
+ const time=document.querySelector('.q-time')
+ if(time){const i=time.querySelector('.q-track i');time.parentElement.scrollLeft=i&&i.offsetLeft>90?i.offsetLeft-24:0}
  if(reset){window.scrollTo(0,0);$('main').focus({preventScroll:true})}
 }
 const pageForms={}
@@ -711,7 +718,7 @@ const mine=()=>[...c.events].sort((a,b)=>a.start.localeCompare(b.start))
 const rollOpen=e=>!!e.people?.length&&Date.now()>=Date.parse(e.start)-18e5
 const rollLeft=e=>rollOpen(e)&&e.people.some(q=>!q.mark)
 const myEvent=e=>row(e.title,[when(e.start),e.room,e.place].filter(Boolean).join(' · '),tag(e.cancelled?'Cancelado':e.used+' de '+e.capacity+' vagas',e.cancelled)+(rollLeft(e)?b('Fazer chamada','myEvent',e.id):action('Detalhes','myEvent',e.id)))
-const myTask=t=>row(t.title,[when(t.due),t.place,t.text,t.reason].filter(Boolean).join(' · '),(t.state!=='Concluída'&&t.due<now()?tag('Atrasada'):'')+tag(t.state)+action('Atualizar','move',t.id))
+const myTask=t=>row(t.title,[when(t.due),t.place,t.text,t.reason].filter(Boolean).join(' · '),(t.state!=='Concluída'&&t.due<now()?tag('Atrasada'):'')+tag(stateName(t.state))+action('Atualizar','move',t.id))
 const helpRow=s=>row(s.subject,[owner()?byId(c.team,s.member)?.name:'',when(s.updated)].filter(Boolean).join(' · '),tag(s.state)+action('Abrir','helpThread',s.id))
 const seen=()=>grid(card('<ul class="plain">'+[...(well?.disponivel?['Uma faixa mensal do grupo, se você escolher participar do bem-estar']:[]),'Seu nome e o contato que o titular anotou','Os horários e as tarefas que ela passa a você','A situação que você marca nas tarefas','A chamada que você faz','Quantas pessoas leram cada aviso','O que você escreve no suporte'].map(x=>'<li>'+x+'</li>').join('')+'</ul>','A empresa vê')+card('<ul class="plain">'+['Seus check-ins, treinos e corridas','Seus dados de saúde','Sua agenda e suas metas pessoais','Seus grupos e suas conversas'].map(x=>'<li>'+x+'</li>').join('')+'</ul>','A empresa nunca vê'))
 function welcome(){
@@ -753,10 +760,6 @@ async function markRoll(key){
  await update('presence',{id,client,mark:was===v?'':v},null,'Chamada salva')
  const e=byId(c.events,id);if(!e?.people)return
  showMyEvent(id);modal.scrollTop=top;modal.querySelector('[data-id="'+CSS.escape(id+'/'+client+'/'+v)+'"]')?.focus({preventScroll:true})
-}
-function myTasks(){
- const list=[...c.tasks].filter(t=>state.filter==='done'?t.state==='Concluída':t.state!=='Concluída').sort((a,b)=>a.due.localeCompare(b.due))
- return title('Suas tarefas','O que o titular pediu a você.')+card('<div class="filters">'+select('Mostrar','filter',[['','Abertas'],['done','Concluídas']],state.filter,'data-filter="filter"')+'</div>'+(list.map(myTask).join('')||empty('Nenhuma tarefa aqui.')))
 }
 function helpView(){
  const list=(c.support||[]).filter(s=>state.filter==='done'?s.state==='Resolvido':s.state!=='Resolvido')
@@ -851,6 +854,20 @@ function wellAsk(){
  },on?'Deixar de participar':'Participar')
 }
 const wellLink=()=>!well?.disponivel?'':owner()?link('Bem-estar da equipe','go','well','Faixas do mês, sem nomes'):link('Bem-estar da equipe','wellAsk','',well.participa?'Você participa':'Você não participa')
+const commKinds={enem:'ENEM',vestibulares:'Vestibulares',concursos:'Concursos',educacao:'Educação',corrida:'Corrida',academia:'Academia',produtividade:'Produtividade'},commState={analise:'Em análise',ativa:'Ativa',pausada:'Pausada'}
+const commLink=()=>!comm?'':link('Comunidade','go','community',comm.comunidade?comm.comunidade.nome+' · '+commState[comm.comunidade.status]:'Um grupo aberto com o nome da '+word(c))
+function communityView(){
+ const back=action('Voltar','go','more'),g=comm?.comunidade
+ if(!comm)return title('Comunidade','',back)+card(empty('Esta tela não está disponível.'))
+ const how=card('<ul class="plain"><li>Aparece para todas as pessoas do Altiplano, com o nome da '+h(word(c))+'.</li><li>Antes de aparecer, o Altiplano confere o nome e a descrição.</li><li>Ninguém é colocado nela: cada pessoa decide se entra.</li><li>Ela não mostra quem é da equipe ou cliente, e esta tela não lista quem participa.</li><li>Na comunidade, as pessoas veem o seu nome de usuário.</li></ul>','Como funciona')
+ if(!g)return title('Comunidade','Um grupo aberto, criado pela '+word(c)+'.',back)+grid(card(pageForm('community',field('Nome','nome','','text','required minlength="3" maxlength="40"')+select('Assunto','categoria',[['','Escolha'],...Object.entries(commKinds)])+area('Para que serve?','sobre','','required minlength="20" maxlength="300"')+hint('De 20 a 300 letras, sem link.')+select('Como as pessoas entram?','pedido',[['1','Com pedido, e você aceita'],['','Qualquer pessoa entra']],'1','')+btn('Enviar para análise')))+how,'cols')
+ const about={analise:'O Altiplano está conferindo o nome e a descrição. Até lá, só você vê.',ativa:'Já aparece na lista de comunidades.',pausada:'O Altiplano pausou a comunidade. Ninguém entra nem escreve nela.'}[g.status]
+ return title('Comunidade','Um grupo aberto, criado pela '+word(c)+'.',back)+grid(card('<div class="line"><h2>'+h(g.nome)+'</h2>'+tag(commState[g.status])+'</div><p>'+h(g.sobre)+'</p>'+note(about)+row('Assunto',commKinds[g.categoria]||'')+row('Entrada',g.pedido?'Com pedido, e você aceita':'Qualquer pessoa entra')+row('Pessoas',g.pessoas+' de '+g.cabem)+(g.pedidos?row('Pedidos para entrar',g.pedidos+' esperando'):'')+(g.empresa?'':note('O nome da '+word(c)+' não aparece enquanto ela não estiver ativa.'))+'<div class="space"></div><a class="btn" href="/#/comunidades/'+h(g.id)+'">Abrir a comunidade</a>'+hint('Abre no seu espaço pessoal. Lá você conversa, aceita pedidos e exclui.'))+how,'cols')
+}
+pageForms.community=f=>{
+ const save=async()=>{const d=Object.fromEntries(new FormData(f));comm=await rpc('empresa_comunidade_criar',{p:{...d,pedido:!!d.pedido}});settled();paint();toast('Comunidade enviada para análise')}
+ openForm(save,'Enviar para análise');f.oninput=()=>{dirty=true};f.onsubmit=e=>{e.preventDefault();run(save)}
+}
 async function newsPrefs(){
  const off=(await rpc('empresa_avisos_preferencias')).desligados
  popup('Escolher avisos',newsKinds.map(([k,t])=>check(t,'ligados',!off.includes(k),k)).join('')+hint('Vale para todas as empresas de que você participa. Sem o aviso de reservas, confira a agenda antes de sair de casa.')+note('Avisos sobre a sua conta e sobre a situação da empresa sempre chegam.'),async(_,fd)=>{
@@ -1049,7 +1066,7 @@ function moreGroups(){
  if(isClient())return grupo('Comunicados',[noticesLink()])+grupo('Seus registros',kinds().map(kindLink))+account
  if(isStartup())return startupGroups(account)
  const tools=Object.fromEntries(toolGroups.map(([t,list])=>[t,list.map(x=>x[0]).filter(has)]))
- return grupo('Agenda',tools.Agenda.map(toolLink))+grupo('Clientes',[noticesLink()])+grupo('Vendas',tools.Vendas.map(kindLink))+grupo('Operação',tools['Operação'].map(kindLink))
+ return grupo('Agenda',tools.Agenda.map(toolLink))+grupo('Clientes',[noticesLink(),commLink()])+grupo('Vendas',tools.Vendas.map(kindLink))+grupo('Operação',tools['Operação'].map(kindLink))
   +grupo('Equipe',[link('Equipe','go','team'),tasksLink(),link('Avisar a equipe','teamNotice','','Comunicado que só a equipe vê'),link('Suporte da equipe','go','help',openHelp().length+' em aberto')])+grupo('Análise',[link('Relatórios','go','reports','Resultados do mês','no-menu'),c.badges?link('Conquistas','go','badges',won()+' de '+c.badges.length):''])+account
 }
 function more(){
@@ -1164,8 +1181,127 @@ function bookingAction(a,id){
  if(a==='release')return confirmAction('Sair deste horário','A vaga será liberada. Se você quiser só esconder o horário, volte aos detalhes.',()=>send(),'Confirmar desistência')
  return send()
 }
+/* ---------- quadro de tarefas ---------- */
+// As mesmas tarefas em várias formas de ver. O titular e os co-fundadores veem tudo; a equipe recebe do servidor só as dela.
+const states=['A fazer','Em curso','Bloqueada','Concluída'],priorities={alta:'Alta',media:'Média',baixa:'Baixa'}
+// O nome guardado é "Bloqueada"; na tela, "Parada", como nos outros quadros do app.
+const stateName=s=>s==='Bloqueada'?'Parada':s
+const extraCols={responsible:'Responsável',due:'Prazo',priority:'Prioridade'}
+const ways=()=>isTeam()?[['list','Lista'],['kanban','Kanban'],['month','Calendário']]
+ :[['table','Tabela'],['kanban','Kanban'],['cards','Cartões'],['month','Calendário'],['line','Linha do tempo'],...(c.plan==='max'?[['gantt','Gantt']]:[]),['panel','Painel']]
+const boardKey=k=>k+':'+account+':'+c.id
+const way=()=>{const w=pref(boardKey('quadro')),l=ways();return l.some(x=>x[0]===w)?w:isTeam()?'list':isStartup()?'kanban':wide.matches?'table':'cards'}
+const cols=()=>{const v=pref(boardKey('colunas'));return v===null?Object.keys(extraCols):Object.keys(extraCols).filter(k=>v.split(',').includes(k))}
+const late=t=>t.state!=='Concluída'&&t.due<now()
+const prio=t=>t.priority||'media'
+const tint=t=>'<span class="tag '+({alta:'erro',media:'atencao',baixa:'off'})[prio(t)]+'">Prioridade '+priorities[prio(t)].toLowerCase()+'</span>'
+const dueText=t=>t.state==='Concluída'?'Prazo '+when(t.due):(late(t)?'Atrasada desde ':'Até ')+when(t.due)
+const order=(x,y)=>Number(x.state==='Concluída')-Number(y.state==='Concluída')||x.due.localeCompare(y.due)
+const canEditTask=()=>owner()
+const cell=(t,k,label,pairs,value)=>'<select data-cell="'+k+'" data-id="'+h(t.id)+'" aria-label="'+h(label+': '+t.title)+'">'+pairs.map(([v,l])=>'<option value="'+h(v)+'"'+(v===value?' selected':'')+'>'+h(l)+'</option>').join('')+'</select>'
+const stateCell=t=>'<span class="q-state '+(tom(t.state)||'off')+'">'+cell(t,'state','Situação',states.map(x=>[x,stateName(x)]),t.state)+'</span>'
+// Quem já saiu da equipe continua no nome da tarefa, sem poder ser escolhido de novo por engano.
+const staffPairs=t=>{const l=team();return l.some(x=>x[0]===t.responsible)?l:[[t.responsible,staffName(t.responsible)],...l]}
+const cellOf={responsible:t=>cell(t,'responsible','Responsável',staffPairs(t),t.responsible),due:t=>'<button type="button" class="ghost'+(late(t)?' late':'')+'" data-a="taskEdit" data-id="'+h(t.id)+'" aria-label="'+h('Mudar o prazo: '+t.title+'. '+dueText(t))+'">'+h((late(t)?'Atrasada, ':'')+when(t.due))+'</button>',priority:t=>cell(t,'priority','Prioridade',Object.entries(priorities),prio(t))}
+const taskName=t=>canEditTask()?'<button type="button" class="q-name" data-a="taskEdit" data-id="'+h(t.id)+'">'+h(t.title)+'</button>':'<strong>'+h(t.title)+'</strong>'
+const extra=t=>[t.text,t.reason?'Observação: '+t.reason:'',t.event?byId(c.events,t.event)?.title:''].filter(Boolean).join('\n')
+function tableWay(l){
+ const k=cols()
+ return '<div class="q-scroll" tabindex="0" role="region" aria-label="Tabela de tarefas"><table class="q-table"><thead><tr><th scope="col">Tarefa</th><th scope="col">Situação</th>'+k.map(x=>'<th scope="col">'+extraCols[x]+'</th>').join('')+'</tr></thead><tbody>'+l.map(t=>'<tr><th scope="row">'+taskName(t)+'</th><td>'+stateCell(t)+'</td>'+k.map(x=>'<td>'+cellOf[x](t)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+}
+const goes={'A fazer':'Começar','Em curso':'Concluir'}
+function taskCard(t,full){
+ const k=isTeam()?['due','priority']:cols(),go=goes[t.state],more=extra(t)
+ return '<article data-task="'+h(t.id)+'"'+(full?'':' draggable="true"')+'><h3>'+taskName(t)+'</h3>'+(full?'<div class="q-tags">'+tag(stateName(t.state))+(late(t)?tag('Atrasada'):'')+'</div>':'')
+  +(k.includes('responsible')?'<small>'+h(staffName(t.responsible))+'</small>':'')+(k.includes('due')&&(full||t.state!=='Concluída')?'<small'+(late(t)?' class="late"':'')+'>'+h(dueText(t))+'</small>':'')+(k.includes('priority')&&prio(t)!=='media'?tint(t):'')+(t.place?'<small>'+h(t.place)+'</small>':'')
+  +(more?'<small class="pre">'+h(more)+'</small>':'')+'<div class="row">'+(go?b(go,'taskGo',t.id):'')+action('Mudar','move',t.id)+'</div></article>'
+}
+function kanbanWay(l){
+ return '<div class="board">'+states.map(s=>{
+  const all=l.filter(t=>t.state===s),shown=s==='Concluída'?all.slice(-10).reverse():all
+  return '<section aria-label="'+stateName(s)+'" data-drop="'+s+'"><h2>'+stateName(s)+'<span>'+all.length+'</span></h2>'+(shown.map(t=>taskCard(t)).join('')||'<div class="empty"><p>Nada aqui.</p></div>')+(all.length>shown.length?hint('Mostrando as 10 últimas de '+all.length+'.'):'')+'</section>'}).join('')+'</div>'
+}
+const monthBar=()=>'<div class="filters">'+field('Mês','month',state.month,'month','required data-filter="month"')+'<div class="row">'+action('Anterior','monthStep','-1')+action('Este mês','monthStep','0')+action('Próximo','monthStep','1')+'</div></div>'
+const monthDays=(m,n=1)=>{const d=new Date(m+'-01T12:00'),end=new Date(d.getFullYear(),d.getMonth()+n,1,12),out=[];while(d<end){out.push(localDate(d));d.setDate(d.getDate()+1)}return out}
+const dueDay=t=>localDate(new Date(t.due))
+const shortDay=d=>new Date(d+'T12:00').toLocaleDateString('pt-BR',{day:'numeric',month:'short'})
+function monthWay(l){
+ const days=monthDays(state.month),lead=(new Date(days[0]+'T12:00').getDay()+6)%7,any=l.some(t=>dueDay(t).startsWith(state.month))
+ return monthBar()+(any?'':empty('Nenhum prazo neste mês.'))+'<div class="q-week" aria-hidden="true">'+['seg','ter','qua','qui','sex','sáb','dom'].map(x=>'<span>'+x+'</span>').join('')+'</div><ol class="q-month">'+days.map((d,i)=>{
+  const its=l.filter(t=>dueDay(t)===d)
+  return '<li class="'+(its.length?'':'none')+(d===today()?' today':'')+'"'+(i?'':' style="--lead:'+(lead+1)+'"')+'><span class="q-day"><b>'+Number(d.slice(8))+'</b><span class="sr">'+h(new Date(d+'T12:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}))+'</span></span>'+its.map(t=>'<button type="button" class="q-item" data-a="'+(canEditTask()?'taskEdit':'move')+'" data-id="'+h(t.id)+'">'+h(t.title)+'<small>'+h((late(t)?'Atrasada':stateName(t.state))+' · '+new Date(t.due).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))+'</small></button>').join('')+'</li>'}).join('')+'</ol>'
+}
+// A linha do tempo mostra um mês; o Gantt, três, com as tarefas juntas por situação. Sem começo definido, a barra ocupa só o dia do prazo.
+function lineWay(l,months){
+ const days=monthDays(state.month,months),first=days[0],last=days.at(-1),n=days.length,at=d=>days.indexOf(d<first?first:d>last?last:d)
+ const from=t=>t.start&&t.start<=dueDay(t)?t.start:dueDay(t)
+ const inside=l.filter(t=>dueDay(t)>=first&&from(t)<=last),out=l.length-inside.length
+ const line=t=>{const x=at(from(t)),y=at(dueDay(t));return '<div class="q-line"><div class="q-side">'+taskName(t)+'<small>'+h((t.start?shortDay(t.start)+' a ':'Prazo ')+shortDay(dueDay(t))+' · '+(late(t)?'Atrasada':stateName(t.state)))+'</small></div><div class="q-track" aria-hidden="true"><i class="'+(late(t)?'erro':tom(t.state)||'off')+'" style="left:'+(100*x/n).toFixed(2)+'%;width:'+(100*(y-x+1)/n).toFixed(2)+'%"></i></div></div>'}
+ const marks=days.map((d,i)=>[d,i]).filter(([d])=>months>1?d.endsWith('-01')||d.endsWith('-15'):new Date(d+'T12:00').getDay()===1)
+ const groups=months>1?states.map(s=>[s,inside.filter(t=>t.state===s)]).filter(x=>x[1].length):[['',inside]],now2=today()
+ return monthBar()+(inside.length?'<div class="q-scroll" tabindex="0" role="region" aria-label="'+(months>1?'Gantt':'Linha do tempo')+'"><div class="q-time" style="--n:'+n*(months>1?11:26)+'px"><div class="q-line q-head" aria-hidden="true"><div class="q-side">Tarefa</div><div class="q-track">'+marks.map(([d,i])=>'<span style="left:'+(100*i/n).toFixed(2)+'%">'+h(shortDay(d))+'</span>').join('')+'</div></div>'
+  +groups.map(([s,x])=>(s?'<h3 class="q-group">'+stateName(s)+' <small>'+x.length+'</small></h3>':'')+x.map(line).join('')).join('')+(now2>=first&&now2<=last?'<div class="q-now" aria-hidden="true" style="--x:'+(100*(at(now2)+.5)/n).toFixed(2)+'"></div>':'')+'</div></div>'+hint((now2>=first&&now2<=last?'A linha tracejada é hoje. ':'')+'Para ver a duração, abra a tarefa e escolha o começo.'):empty('Nenhuma tarefa neste período.'))+(out?hint(out===1?'1 tarefa fica fora deste período.':out+' tarefas ficam fora deste período.'):'')
+}
+// Números das tarefas. Não compara pessoas, de propósito.
+function panelWay(){
+ const m=today().slice(0,7),d=new Date(m+'-15T12:00'),shift=k=>localDate(new Date(d.getFullYear(),d.getMonth()+k,15,12)).slice(0,7),pick={month:m,last:shift(-1),next:shift(1)}[state.when]
+ const l=c.tasks.filter(t=>current(t)&&(!pick||dueDay(t).startsWith(pick))),n=l.length,of=s=>l.filter(t=>t.state===s).length,pct=x=>n?Math.round(100*x/n):0,open=l.filter(t=>t.state!=='Concluída')
+ const line=(label,x,total)=>{const p=total?Math.round(100*x/total):0;return '<div class="q-bar"><span>'+h(label)+'</span>'+bar(p,label)+'<b>'+x+(total===n?'':' de '+total)+'</b></div>'}
+ return '<div class="filters">'+select('Prazo em','when',[['month','Este mês'],['last','Mês passado'],['next','Próximo mês'],['all','Todo o período']],state.when,'data-filter="when"')+'</div>'+(n?'<dl class="q-nums">'+[['Total',n],['Concluídas',of('Concluída'),pct(of('Concluída'))+'%'],['Em curso',of('Em curso')],['Paradas',of('Bloqueada')],['Atrasadas',l.filter(late).length]].map(([k,v,s])=>'<div><dt>'+k+'</dt><dd>'+v+(s?' <small>'+s+'</small>':'')+'</dd></div>').join('')+'</dl>'
+  +grid(card(states.map(s=>line(stateName(s),of(s),n)).join(''),'Por situação')+card(open.length?Object.keys(priorities).map(k=>line(priorities[k],open.filter(t=>prio(t)===k).length,open.length)).join(''):'<p>Nada em aberto.</p>','Em aberto, por prioridade')+(c.units?.length>1&&!state.unit?card(c.units.map(u=>[u,l.filter(t=>t.unit===u.id)]).filter(x=>x[1].length).map(([u,x])=>line(u.name,x.filter(t=>t.state==='Concluída').length,x.length)).join(''),'Concluídas, por unidade'):''),'cols')
+  +hint('O período olha o prazo da tarefa. O painel não compara pessoas.'):card(empty('Nenhuma tarefa com prazo neste período.')))
+}
+function boardView(all){
+ const w=way(),mineOnly=isTeam()
+ const l=all.filter(t=>(mineOnly||!state.filter||t.responsible===state.filter)&&(w==='kanban'||!state.sit||t.state===state.sit)&&(!state.prio||prio(t)===state.prio)).sort(order)
+ const inner='<div class="filters">'+(mineOnly?'':select('Responsável','filter',[['','Todas as pessoas'],...team()],state.filter,'data-filter="filter"'))+(w==='kanban'?'':select('Situação','sit',[['','Todas'],...states.map(x=>[x,stateName(x)])],state.sit,'data-filter="sit"'))+select('Prioridade','prio',[['','Todas'],...Object.entries(priorities)],state.prio,'data-filter="prio"')+'</div>'
+ // No celular, os filtros ficam recolhidos para as tarefas aparecerem logo.
+ const used=[state.filter,state.sit,state.prio].filter(Boolean).length,fold=x=>'<details class="q-filters"'+(wide.matches||used?' open':'')+'><summary>Filtros'+(used?' · '+used:'')+'</summary>'+x+'</details>',filters=fold(unitBar()+inner)
+ const tools=!mineOnly&&['table','kanban','cards'].includes(w)?'<div class="row q-tools">'+action('Colunas','boardCols')+'</div>':''
+ const body=w==='panel'?panelWay():(w!=='kanban'&&!l.length?card(empty('Nenhuma tarefa com estes filtros.',state.filter||state.sit||state.prio?action('Limpar filtros','taskClear'):'')):w==='table'?tableWay(l):w==='kanban'?kanbanWay(l):w==='cards'?'<div class="q-cards">'+l.map(t=>taskCard(t,true)).join('')+'</div>':w==='month'?card(monthWay(l)):w==='line'?card(lineWay(l,1)):card(lineWay(l,3)))
+ return '<div class="tabs" role="group" aria-label="Forma de ver">'+ways().map(([v,t])=>'<button type="button" data-a="taskWay" data-id="'+v+'" class="'+(w===v?'':'alt')+'" aria-pressed="'+(w===v)+'">'+t+'</button>').join('')+'</div>'+(w==='panel'?unitBar():filters)+body+tools
+}
 function taskView(){
- return title('Tarefas','Acompanhe o responsável e o prazo de cada entrega.',b('Nova tarefa','task'))+unitBar()+card(c.tasks.filter(current).sort((a,b)=>Number(a.state==='Concluída')-Number(b.state==='Concluída')||a.due.localeCompare(b.due)).map(t=>row(t.title,[staffName(t.responsible),when(t.due),t.text,t.reason,t.event?byId(c.events,t.event)?.title:''].filter(Boolean).join(' · '),(t.state!=='Concluída'&&t.due<now()?tag('Atrasada'):'')+tag(t.state)+action('Atualizar','move',t.id))).join('')||(c.tasks.length?'':scene('trilha'))+empty('Não há tarefas nesta unidade.',action('Nova tarefa','task')))
+ const head=title('Tarefas',isStartup()?'O quadro da equipe. Mude a situação conforme o trabalho anda.':'Acompanhe o responsável e o prazo de cada entrega.',b('Nova tarefa','task','','','plus'))
+ if(!c.tasks.length)return head+card(scene('trilha')+empty('Comece com algumas tarefas. Depois você muda tudo no quadro.','<div class="row">'+b('Montar o quadro','boardStart')+action('Criar uma só','task')+'</div>'))
+ return head+boardView(c.tasks.filter(current))
+}
+function myTasks(){
+ const w=way(),head=title('Suas tarefas','O que o titular pediu a você.')
+ if(w!=='list'&&c.tasks.length)return head+boardView(c.tasks)
+ const list=[...c.tasks].filter(t=>state.filter==='done'?t.state==='Concluída':t.state!=='Concluída').sort((a,b)=>a.due.localeCompare(b.due))
+ return head+(c.tasks.length?'<div class="tabs" role="group" aria-label="Forma de ver">'+ways().map(([v,t])=>'<button type="button" data-a="taskWay" data-id="'+v+'" class="'+(w===v?'':'alt')+'" aria-pressed="'+(w===v)+'">'+t+'</button>').join('')+'</div>':'')+card('<div class="filters">'+select('Mostrar','filter',[['','Abertas'],['done','Concluídas']],state.filter,'data-filter="filter"')+'</div>'+(list.map(myTask).join('')||empty('Nenhuma tarefa aqui.')))
+}
+// Sugestões do começo, pelo ramo do perfil da empresa. A pessoa apaga ou troca antes de criar.
+const firstTasks={academia:['Conferir os equipamentos','Montar a escala da semana','Ligar para quem parou de vir'],escola:['Preparar o material da semana','Conferir as matrículas','Avisar as famílias sobre o calendário'],saude:['Confirmar os horários da semana','Repor materiais','Organizar os retornos'],beleza:['Confirmar os horários da semana','Repor produtos','Responder os pedidos de encaixe'],oficina:['Pedir as peças que faltam','Responder os orçamentos','Avisar quem já pode retirar'],loja:['Conferir o estoque','Separar os pedidos','Responder os clientes'],eventos:['Fechar os fornecedores','Confirmar o local','Enviar o orçamento']}
+function boardStart(){
+ const list=isStartup()?['Conversar com 5 possíveis clientes','Definir o próximo marco','Dividir as tarefas da semana']:firstTasks[c.about?.field]||['Definir a prioridade da semana','Confirmar os horários','Responder os clientes']
+ const due=new Date();due.setDate(due.getDate()+7);due.setHours(18,0,0,0)
+ popup('Montar o quadro',area('O que precisa ser feito?','titles',list.join('\n'),'required rows="6" maxlength="1410"')+hint('Uma tarefa por linha, até 10. São só ideias: apague ou troque o que quiser.')+unitSelect()+select('Responsável','responsible',team(),c.owner)+field('Prazo de todas','due',dt(due),'datetime-local')+select('Como você quer ver?','view',ways().filter(x=>x[0]!=='panel'),way())+colChecks(),async(d,fd)=>{
+  const titles=d.titles.split('\n').map(x=>x.trim()).filter(Boolean)
+  if(titles.length>10)throw Error('Use até 10 tarefas agora. As outras você cria depois.')
+  if(titles.some(x=>x.length>140))throw Error('Cada tarefa pode ter até 140 letras.')
+  await update('taskMany',{titles,due:new Date(d.due).toISOString(),responsible:d.responsible,unit:d.unit},null,'Quadro criado')
+  pref(boardKey('quadro'),d.view);pref(boardKey('colunas'),fd.getAll('cols').join(','));paint(false)
+ },'Criar o quadro')
+}
+const colChecks=()=>'<fieldset><legend>O que mostrar em cada tarefa</legend>'+Object.entries(extraCols).map(([k,l])=>check(l,'cols',cols().includes(k),k)).join('')+'</fieldset>'
+function taskForm(id){
+ const t=byId(c.tasks,id)
+ popup('Editar tarefa',field('Título','title',t.title,'text','required maxlength="140"')+area('Detalhes','text',t.text,'maxlength="1800"')+select('Responsável','responsible',staffPairs(t),t.responsible)+select('Prioridade','priority',Object.entries(priorities),prio(t))+field('Começo, se quiser','start',t.start||'','date','')+field('Prazo','due',dt(t.due),'datetime-local')+(t.reason?note('Observação: '+t.reason):'')+(t.log||[]).slice(-5).map(r=>row(stateName(r.state),when(r.at)+' · '+r.by)).join(''),d=>{
+  if(d.start&&d.start>d.due.slice(0,10))throw Error('O começo precisa ser antes do prazo.')
+  const due=new Date(d.due).toISOString(),same={title:t.title,text:t.text||'',responsible:t.responsible,priority:prio(t),start:t.start||'',due:dt(t.due)===d.due?t.due:null},now={...d,due:dt(t.due)===d.due?t.due:due}
+  const diff=Object.fromEntries(Object.entries(now).filter(([k,v])=>v!==same[k]))
+  if(!Object.keys(diff).length)return settled()
+  return update('taskEdit',{id,...diff},null,'Tarefa salva')
+ },'Salvar tarefa')
+}
+const setState=(id,to)=>update('move',{id,state:to,reason:byId(c.tasks,id).reason||''},null,'Situação: '+stateName(to).toLowerCase())
+// Mudança direto na tabela. Se não salvar, a tela volta ao que está no servidor.
+async function setCell(el){
+ const {cell:k,id}=el.dataset,box=el.closest('.q-scroll'),left=box?.scrollLeft||0,back=()=>{const x=document.querySelector('.q-scroll');if(x)x.scrollLeft=left;document.querySelector('[data-cell="'+k+'"][data-id="'+CSS.escape(id)+'"]')?.focus({preventScroll:true})}
+ try{await(k==='state'?setState(id,el.value):update('taskEdit',{id,[k]:el.value},null,'Tarefa salva'))}catch(e){await outdated(e);paint(false);back();throw Error(e.message)}
+ back()
 }
 function noticeForm(id,to='clientes'){
  const n=byId(c.notices,id)
@@ -1281,16 +1417,9 @@ function startupHome(){
  const pending=todo.some(x=>!x.done)
  const banner=!said?hero('Check-in da semana','Como está a startup esta semana?',week.length?week.length+(week.length===1?' pessoa já escreveu.':' pessoas já escreveram.'):'Uma frase de cada um já conta a história da semana.',b('Escrever','checkin','','','arrow')):next?hero('Próximo marco',next.title,next.phase+(next.due?' · até '+day(next.due):'')+' · '+next.progress+'%',b('Ver marcos','go','milestones','','arrow')):hero('Tudo em dia','Qual é o próximo passo?','Crie um marco para a equipe olhar para o mesmo lugar.',b('Criar marco','milestone'))
  return title(c.name,['Startup',s.stage,s.slogan].filter(Boolean).join(' · '),b('Nova tarefa','task','',pending?'alt':'','plus'),grid(metric(mineTasks.length,'Suas tarefas','tasks')+metric(s.milestones.length?s.milestones.filter(x=>x.progress===100).length+' de '+s.milestones.length:'0',s.milestones.length?'Marcos concluídos':'Marcos','milestones')+metric(1+mates.length,'Na equipe','team'),'metrics'))+stack(paused()+(pending?setupCard(todo):'')+banner
-  +grid(card(mineTasks.slice(0,4).map(t=>row(t.title,when(t.due),tag(t.state,t.due<now())+action('Atualizar','move',t.id))).join('')||empty('Nenhuma tarefa sua em aberto.',action('Ver o quadro','go','tasks')),'Suas tarefas')
+  +grid(card(mineTasks.slice(0,4).map(t=>row(t.title,when(t.due),tag(stateName(t.state),t.due<now())+action('Atualizar','move',t.id))).join('')||empty('Nenhuma tarefa sua em aberto.',action('Ver o quadro','go','tasks')),'Suas tarefas')
   +card(week.slice(0,5).map(x=>row(x.text,who(x.by))).join('')+(said?action('Mudar o meu','checkin'):'')||empty('Ninguém escreveu nesta semana ainda.',action('Escrever','checkin')),'Como está a semana'))
   +(s.wins.length?card(s.wins.slice(0,3).map(x=>row(x.title,day(x.date)+' · '+who(x.by))).join('')+action('Ver conquistas','go','wins'),'Últimas conquistas'):''))
-}
-const columns=[['A fazer','Começar'],['Em curso','Concluir'],['Bloqueada',''],['Concluída','']]
-function board(){
- const list=c.tasks.filter(t=>current(t)&&(!state.filter||t.responsible===state.filter)).sort((x,y)=>x.due.localeCompare(y.due))
- return title('Tarefas','O quadro da equipe. Mude a situação conforme o trabalho anda.',b('Nova tarefa','task','','','plus'))+unitBar()+'<div class="filters">'+select('Mostrar','filter',[['','Todas as pessoas'],...team()],state.filter,'data-filter="filter"')+'</div><div class="board">'+columns.map(([name,go])=>{
-  const all=list.filter(t=>t.state===name),shown=name==='Concluída'?all.slice(-10).reverse():all
-  return '<section aria-label="'+name+'"><h2>'+name+'<span>'+all.length+'</span></h2>'+(shown.map(t=>'<article><h3>'+h(t.title)+'</h3><small>'+h(staffName(t.responsible))+'</small>'+(name==='Concluída'?'':'<small'+(t.due<now()?' class="late"':'')+'>'+h((t.due<now()?'Atrasada desde ':'Até ')+when(t.due))+'</small>')+(t.text?'<small class="pre">'+h(t.text)+'</small>':'')+(t.reason?'<small>'+h('Observação: '+t.reason)+'</small>':'')+'<div class="row">'+(go?b(go,'taskGo',t.id):'')+action('Mudar','move',t.id)+'</div></article>').join('')||'<div class="empty"><p>Nada aqui.</p></div>')+(all.length>shown.length?hint('Mostrando as 10 últimas de '+all.length+'.'):'')+'</section>'}).join('')+'</div>'
 }
 function milestones(){
  const l=c.startup.milestones
@@ -1326,7 +1455,7 @@ function startupTeam(){
 function startupGroups(account){
  return grupo('Startup',[link('Decisões','go','decisions','O que vocês combinaram'),link('Conquistas','go','wins','Pequenas vitórias'),link('Check-in da semana','go','checkins',myCheckin()?'Você já escreveu':'Você ainda não escreveu'),link('Perfil da startup','go','profile','Missão, visão e valores')])
   +grupo('Equipe',[link('Equipe','go','team',c.team.some(active)?1+c.team.filter(active).length+' pessoas':'Só você por enquanto')])
-  +grupo('Clientes',[link('Clientes','go','clients','','no-menu'),link('Atendimento','go','tickets',openCases().length+' em aberto','no-menu'),noticesLink()])
+  +grupo('Clientes',[link('Clientes','go','clients','','no-menu'),link('Atendimento','go','tickets',openCases().length+' em aberto','no-menu'),noticesLink(),commLink()])
   +grupo('Vendas e operação',[...['Reservas','Turmas','Chamada'].filter(has).map(toolLink),...kinds().map(kindLink)])
   +grupo('Análise',[link('Relatórios','go','reports','Resultados do mês')])+account
 }
@@ -1502,8 +1631,14 @@ async function act(a,id){
  case 'schedule':return schedule(id)
  case 'event':return showEvent(id)
  case 'book':case 'reserve':case 'release':case 'confirm':case 'swap':case 'hide':case 'presence':case 'cancel':return bookingAction(a,id)
- case 'task':return popup('Nova tarefa',field('Título','title','','text','required maxlength="140"')+area('Detalhes','text','','maxlength="1800"')+unitSelect()+select('Responsável','responsible',team(),c.owner)+field('Prazo','due',dt(Date.now()+86400000),'datetime-local')+grid(field('Ocorrências','repeat',1,'number','min="1" max="30" required')+select('Intervalo','interval',[['week','Semanal'],['day','Diário']]))+select('Atividade vinculada','event',[['','Nenhuma'],...events().filter(e=>!e.cancelled).map(e=>[e.id,e.title+' · '+when(e.start)])],'',''),d=>update('task',{...d,due:new Date(d.due).toISOString()}),'Criar tarefa')
- case 'move':return formPopup('Atualizar tarefa',select('Situação','state',['A fazer','Em curso','Bloqueada','Concluída'],byId(c.tasks,id).state)+area('Observação','reason',byId(c.tasks,id).reason,'maxlength="400"'),'move','Salvar situação',{id})
+ case 'task':return popup('Nova tarefa',field('Título','title','','text','required maxlength="140"')+area('Detalhes','text','','maxlength="1800"')+unitSelect()+select('Responsável','responsible',team(),c.owner)+field('Prazo','due',dt(Date.now()+86400000),'datetime-local')+select('Prioridade','priority',Object.entries(priorities),'media')+grid(field('Ocorrências','repeat',1,'number','min="1" max="30" required')+select('Intervalo','interval',[['week','Semanal'],['day','Diário']]))+select('Atividade vinculada','event',[['','Nenhuma'],...events().filter(e=>!e.cancelled).map(e=>[e.id,e.title+' · '+when(e.start)])],'',''),d=>update('task',{...d,due:new Date(d.due).toISOString()}),'Criar tarefa')
+ case 'taskWay':pref(boardKey('quadro'),id);state.filter=state.sit=state.prio='';return paint(false)
+ case 'taskClear':state.filter=state.sit=state.prio='';return paint(false)
+ case 'taskEdit':return taskForm(id)
+ case 'boardStart':return boardStart()
+ case 'boardCols':return popup('Colunas',colChecks()+hint('A tarefa e a situação aparecem sempre. A escolha vale só neste aparelho.'),(_,fd)=>{pref(boardKey('colunas'),fd.getAll('cols').join(','));settled();paint(false)},'Salvar colunas')
+ case 'monthStep':{const d=new Date(state.month+'-15T12:00');d.setMonth(d.getMonth()+Number(id));state.month=id==='0'?today().slice(0,7):localDate(d).slice(0,7);return paint(false)}
+ case 'move':return formPopup('Atualizar tarefa',select('Situação','state',states.map(x=>[x,stateName(x)]),byId(c.tasks,id).state)+area('Observação','reason',byId(c.tasks,id).reason,'maxlength="400"'),'move','Salvar situação',{id})
  case 'notice':return noticeForm('')
  case 'teamNotice':return noticeForm('','equipe')
  case 'welcome':return update('welcome',{},null,'Tudo pronto')
@@ -1536,7 +1671,7 @@ async function act(a,id){
  case 'area':return formPopup('Mudar área',areaSelect(byId(c.team,id).area)+note('A área só mostra quem faz o quê. O acesso continua o mesmo.'),'area','Salvar área',{id})
  case 'dropMate':return confirmAction('Remover '+byId(c.team,id).name,'A pessoa perde o acesso agora. O que ela registrou fica, e as tarefas abertas passam para você.',()=>update('remove',{id,team:true},'team','Pessoa removida'),'Remover da startup')
  case 'leaveStartup':return confirmAction('Sair de '+c.name,'Você perde o acesso agora. O que você registrou fica na startup, e as suas tarefas abertas passam para o fundador. Para voltar, é preciso um novo convite.',()=>update('leave',{},null,'Você saiu da startup'),'Sair da startup')
- case 'taskGo':return update('move',{id,state:byId(c.tasks,id).state==='A fazer'?'Em curso':'Concluída'},null,'Tarefa atualizada')
+ case 'taskGo':return setState(id,byId(c.tasks,id).state==='A fazer'?'Em curso':'Concluída')
  case 'milestone':{const m=byId(c.startup.milestones,id);return formPopup(m?'Editar marco':'Novo marco',field('O que vocês querem alcançar?','title',m?.title,'text','required maxlength="140"')+select('Fase','phase',phases,m?.phase)+field('Data prevista, se houver','due',m?.due,'date','')+select('Quanto já andou?','progress',[...new Set([0,25,50,75,100,m?.progress??0])].sort((x,y)=>x-y).map(n=>[String(n),n===100?'100% · concluído':n+'%']),String(m?.progress??0))+area('Detalhes, se quiser','text',m?.text,'maxlength="800"'),'milestone','Salvar marco',m?{id}:{})}
  case 'decision':{const x=byId(c.startup.decisions,id),people=team();if(x?.who&&!people.some(p=>p[0]===x.who))people.push([x.who,who(x.who)]);return formPopup(x?'Editar decisão':'Registrar decisão',area('O que foi decidido?','title',x?.title,'required maxlength="200"')+area('Por quê?','why',x?.why,'required maxlength="1200"')+field('Quando','date',x?.date||today(),'date')+select('Quem propôs','who',[['','Todos juntos'],...people],x?x.who||'':c.me,''),'decision','Salvar decisão',x?{id}:{})}
  case 'win':{const x=byId(c.startup.wins,id);return formPopup(x?'Editar conquista':'Nova conquista',area('O que vocês conseguiram?','title',x?.title,'required maxlength="280"')+field('Quando','date',x?.date||today(),'date'),'win','Salvar conquista',x?{id}:{})}
@@ -1569,7 +1704,15 @@ document.addEventListener('input',e=>{
  if(e.target.id==='lookup'){state.search=e.target.value;draw($('results'),state.page==='clients'?clientResults():state.page==='units'?unitResults():caseResults())}
  else if(modal.open&&formSave&&modal.contains(e.target))dirty=true
 })
+// Arrastar é só um atalho do mouse: no toque e no teclado, os botões do cartão fazem o mesmo.
+let dragged=''
+const dropOn=e=>dragged&&e.target.closest?.('[data-drop]')
+document.addEventListener('dragstart',e=>{const x=e.target.closest?.('[data-task]');if(!x)return;dragged=x.dataset.task;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','')})
+document.addEventListener('dragend',()=>{dragged='';document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))})
+document.addEventListener('dragover',e=>{const x=dropOn(e);document.querySelectorAll('.over').forEach(y=>y!==x&&y.classList.remove('over'));if(x){e.preventDefault();x.classList.add('over')}})
+document.addEventListener('drop',e=>{const x=dropOn(e),id=dragged;if(!x)return;e.preventDefault();dragged='';x.classList.remove('over');if(byId(c.tasks,id)?.state!==x.dataset.drop)run(()=>setState(id,x.dataset.drop))})
 document.addEventListener('change',e=>{
+ if(e.target.dataset.cell)return run(()=>setCell(e.target))
  const f=e.target.dataset.filter
  if(f&&(!['date','month'].includes(f)||e.target.value)){state[f]=e.target.value;paint(false)}
 })
