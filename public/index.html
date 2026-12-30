@@ -5305,6 +5305,9 @@ function passosDe(t) {
 CASA.topo.push((d, k) => {
   const el = h('section', { class: 'cartao bm-sec', 'aria-labelledby': 'passos', 'data-secao': 'passos' });
   const some = () => { const foco = el.contains(document.activeElement); el.remove(); pintarPassos = null; if (foco) focarTitulo($('#conteudo')); };
+  // Quem quer criar algo com amigos também vê o caminho da startup, só quando o servidor já aceita e a pessoa ainda não tem uma.
+  const linhaStartup = h('p', { class: 'suave mini', hidden: true, 'data-k': 'quiz-startup' }, 'É um negócio? ', h('button', { class: 'texto-btn mini min-h-11', type: 'button', onclick: () => abrirEmpresa('startup') }, 'Criar startup com amigos'));
+  if (meuTour()?.escolhas?.includes('startup')) estadoEmpresa().then((x) => { linhaStartup.hidden = !x?.startup; }).catch(() => {});
   function pintar() {
     const t = meuTour(); if (!t?.passos && !t?.festa) return false;
     const l = passosDe(t), feito = (q) => t.usou[PASSOS[q].usa || q] || (q === 'checkin' && eu.hoje.length > 0), n = l.filter(feito).length;
@@ -5319,6 +5322,7 @@ CASA.topo.push((d, k) => {
         return h('li', {}, ok ? h('div', { class: cls }, marca, texto) : p.rota ? h('a', { class: cls, href: '#/' + p.rota }, marca, texto, desenhoTour('M9 6l6 6-6 6', 18))
           : h('button', { class: cls + ' bg-transparent border-0 cursor-pointer', type: 'button', 'data-passo': q, onclick: escreverCheckin }, marca, texto, desenhoTour('M9 6l6 6-6 6', 18)));
       })),
+      linhaStartup,
       h('div', { class: 'flex flex-wrap justify-between gap-x-4' }, t.festa ? botao('Fechar', () => { t.festa = false; some(); }) : [
         h('button', { class: 'texto-btn mini min-h-11', type: 'button', onclick: (e) => ocupar(e.currentTarget, async () => { await guardarTour({ esconder: true }); some(); aviso('Para ver de novo: Configurações, Ver tour de novo.'); }) }, 'Não mostrar de novo'),
         !d.dia.groups.length && h('button', { class: 'texto-btn mini min-h-11', type: 'button', onclick: (e) => ocupar(e.currentTarget, async () => k.codigo()) }, 'Tenho um código de grupo')]));
