@@ -11,7 +11,9 @@ const LEGAL = new Function('window', 'com', html.slice(inicio, fim + 3) + '\nret
 const iniD = html.indexOf('const ASSUNTOS = () => ['), fimD = html.indexOf('\n];', iniD);
 if (iniD < 0 || fimD < 0) throw new Error('ASSUNTOS não encontrado no index.html');
 // a Ajuda de quem não entrou. Se os ASSUNTOS passarem a usar outro nome do app, o erro aparece aqui
-const ASSUNTOS = new Function('eu', 'temNoticias', html.slice(iniD, fimD + 3) + '\nreturn ASSUNTOS();')(null, () => false);
+const ASSUNTOS = new Function('eu', 'temNoticias', html.slice(iniD, fimD + 3) + '\nreturn ASSUNTOS();')(null, () => false)
+  // 'se:x' marca o que depende da conta ou do servidor: fora da página pública
+  .map(([id, titulo, lista]) => [id, titulo, lista.filter((q) => !q.some((x) => typeof x === 'string' && x.startsWith('se:')))]).filter(([, , lista]) => lista.length);
 
 const SITE = 'https://boramaisbrasil.com.br';
 const seguro = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
