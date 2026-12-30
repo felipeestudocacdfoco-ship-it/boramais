@@ -1914,6 +1914,7 @@ const ASSUNTOS = () => [
     ['Esqueci minha senha.', 'Peça um link por e-mail e crie outra. Nunca mande sua senha para ninguém, nem para o suporte.', eu ? ['nova-senha', 'Trocar a senha'] : ['recuperar', 'Recuperar a senha']],
     ['Onde encontro cada parte do app?', 'No celular, a barra de baixo tem Minha Casa, Mensagens, Tarefas e Mais. Em Mais ficam Agenda, Estudos, Academia, Corrida, Rotina, Grupos, Mural, Ranking e o seu perfil. No computador, parte disso está no menu do alto.'],
     ['Para que serve o quiz do começo?', 'Suas respostas ordenam a Minha Casa, sugerem metas e escondem do menu o que você disse que não usa. Dá para pular, e dá para refazer em Configurações. Para ver o que foi escondido, toque em Mais e em Mostrar.', eu && ['config/quiz', 'Quiz']],
+    ['Dá para usar sem internet?', 'Você ainda registra tarefa, estudo, treino, corrida e check-in. Fica guardado no aparelho e segue sozinho quando a internet volta. A faixa do alto mostra o que está esperando.', 'se:sem_internet', ['pendentes', 'Registros guardados']],
     ['Marquei ENEM ou concurso no quiz. O que acontece?', 'Você recebe um projeto com metas prontas. Desmarque as que não quiser: ele só é criado quando você toca em Começar. A data da prova não vem pronta, então confira no edital.', 'se:subida'],
     ['Como vejo a subida da montanha de novo?', 'Em Configurações, toque em “Ver a montanha de novo”. A música só toca se você ligar.', 'se:subida', ['config', 'Configurações']],
     ['Como vejo os tutoriais de novo?', 'Eles ficam no alto desta Ajuda: escolha a área e assista. Para rever o passeio pelo app, vá em Configurações e toque em “Ver tour de novo”.', eu && ['config', 'Configurações']],
@@ -1958,6 +1959,7 @@ const ASSUNTOS = () => [
     ['Como fecho o dia?', 'Em Rotina, toque em “Fechar o dia”. Você vê o que fez, decide o que fazer com o que ficou pendente e pode escrever uma frase, só para você.'],
     ['Como vejo e planejo a semana?', 'Em Rotina, abra a semana. Ela mostra o que você fez, o que ficou pendente e um espaço para uma frase.'],
     ['Qual a diferença entre arquivar e apagar?', 'Arquivar tira da tela e guarda o histórico, e dá para voltar a usar. Apagar some com tudo e não tem volta.'],
+    ['Tem hábitos prontos para escolher?', 'Sim. Ao criar um hábito, escolha entre ler, beber água, meditar, caminhar e outros. Mude a meta como quiser.', 'se:metas'],
   ]],
   ['respirar', 'Respirar', [
     ['Como uso a tela Respirar?', 'Escolha o ritmo e o tempo. Puxe o ar quando o círculo cresce e solte quando ele diminui. Pode parar quando quiser: não vale ponto nem quebra a sua sequência.', 'se:respiracao', ['respirar', 'Respirar']],
@@ -1980,6 +1982,28 @@ const ASSUNTOS = () => [
     ['O que marcar na revisão: Errei, Difícil, Lembrei ou Fácil?', 'Tente responder antes de ver. Depois marque como foi. Errei volta amanhã, e quanto mais fácil, mais o cartão demora a voltar.', 'se:cartoes'],
     ['Para que serve o caderno de erros?', 'Para guardar as questões que você errou, com a sua resposta e a certa, e rever antes da prova.', 'se:cartoes', ['cartoes/erros', 'Caderno de erros']],
     ['Como funciona o modo prova?', 'É um simulado com tempo contado, sem pausa. Diga os minutos e, se quiser, quantas questões. O app mostra em qual você deveria estar. No fim, escreva quantas acertou.', 'se:analise', ['prova', 'Modo prova']],
+  ]],
+  ['notas', 'Notas e arquivos', [
+    ['Como organizo meus resumos nas Notas?', 'Em pastas, com matéria e etiquetas. A busca procura no título e no texto. Fixe uma nota para ela ficar no topo.', 'se:notas', ['notas', 'Notas']],
+    ['Como ligo uma nota a outra?', 'Abra a nota e escolha com qual ela se liga. A outra passa a mostrar quem aponta para ela.', 'se:notas'],
+    ['Como transformo uma nota em cartões?', 'Abra a nota e toque em “Virar cartões”. Você confere cada cartão antes de criar, e a nota não muda.', 'se:notas'],
+    ['Posso trazer cartões do Anki ou levar minhas notas?', 'Sim. Em Estudos, abra “Trazer e levar arquivos”. No Anki, exporte os cartões como texto. As notas entram e saem em arquivos de texto.', 'se:arquivos', ['arquivos', 'Trazer e levar arquivos']],
+  ]],
+  ['simulados', 'Simulados e redação', [
+    ['Como faço um simulado?', 'Em Estudos, abra Simulados. Escreva as questões ou traga de uma planilha. Durante a prova, você vai e volta e marca o que quer rever. Se fechar o app, as respostas ficam.', 'se:simulados', ['simulados', 'Simulados']],
+    ['O que aparece no fim do simulado?', 'Acertos, erros, tempo por questão e acerto por matéria, da mais fraca para a mais forte. Também dá para comparar uma prova com a outra.', 'se:simulados'],
+    ['Como treino redação?', 'Em Estudos, abra Redação e escolha o tema e o tempo. O app conta as palavras. No fim, você mesmo dá a nota em cinco pontos: o app não corrige o texto.', 'se:simulados', ['redacao', 'Redação']],
+  ]],
+  ['salas', 'Salas de estudo', [
+    ['O que é uma sala de estudo?', 'Um lugar para estudar junto, cada um no seu canto, com o mesmo timer para todos. A conversa acontece no grupo ligado à sala.', 'se:salas', ['salas', 'Salas de estudo']],
+    ['Como entro em uma sala?', 'Com o código que alguém mandou para você. Não existe lista de salas públicas.', 'se:salas'],
+    ['O que os outros veem na sala?', 'Seu @, sua foto, quando você está ali e quanto focou nela. A matéria só aparece se você quiser.', 'se:salas'],
+    ['O que acontece quando a sala é encerrada?', 'Os tempos da sala são apagados. O que você somou aos seus Estudos continua.', 'se:salas'],
+  ]],
+  ['timers', 'Timers', [
+    ['Como uso a contagem regressiva?', 'Em Timers, escolha um tempo e comece. No fim, dá para salvar em Estudos.', 'se:timers', ['timers', 'Timers']],
+    ['Como faço um treino intervalado?', 'Em Timers, defina o esforço, o descanso e quantas voltas. Um som avisa cada troca. No fim, dá para salvar em Treinos.', 'se:timers'],
+    ['Posso sair da tela do timer?', 'Pode, o tempo continua. Mas, com o app fechado, o som do fim não toca.', 'se:timers'],
   ]],
   ['academia', 'Academia', [
     ['Como monto minha semana de treino?', 'Em Academia, toque em “Montar minha semana” e diga quantos dias treina. A semana sai pronta, e você troca o que quiser.', ['meudia/treino', 'Academia']],
@@ -2010,10 +2034,22 @@ const ASSUNTOS = () => [
   ['progresso', 'Progresso e planilhas', [
     ['Onde vejo o resumo da minha semana?', 'Em Progresso. Ele junta estudo, treino, corrida, tarefas e check-ins e compara com a semana anterior.', 'se:progresso', ['progresso', 'Progresso']],
     ['Tem resumo do mês e do ano?', 'Sim, na parte “Mês e ano”. Ela mostra os totais, em quantos dias você registrou algo e a maior sequência.', 'se:analise', ['progresso/periodo', 'Mês e ano']],
+    ['Como vejo o resumo do dia e o que planejei?', 'Em Progresso, abra “Resumo do dia” para ver o que você fez. “Planejado e feito na semana” mostra quanto do que você marcou foi feito.', 'se:resumo', ['resumo/dia', 'Resumo do dia']],
     ['O que tem em Estatísticas?', 'Gráficos, tendência, constância e recordes. Nos estudos, também o tempo por matéria e a hora do dia em que você mais estuda.', 'se:progresso', ['progresso/estatisticas', 'Estatísticas']],
     ['O app me ajuda a planejar a semana?', 'Sim. “Planejar a semana” olha os horários em que você costuma estudar e treinar e sugere os próximos 7 dias. Nada entra na agenda sem o seu toque.', 'se:analise', ['planejador', 'Planejar a semana']],
     ['O que é a projeção até dezembro?', 'Mostra o que você já registrou e aonde chega se cumprir a sua meta da semana. É uma estimativa, não uma garantia.', 'se:projecao', ['progresso/dezembro', 'Projeção até dezembro']],
     ['Como baixo meus registros em planilha?', 'Em Configurações, toque em “Baixar em planilha” e escolha o que quer. O arquivo abre no Excel e no Google Planilhas.', 'se:progresso', ['config/baixar', 'Baixar em planilha']],
+  ]],
+  ['metas', 'Metas', [
+    ['Como crio uma meta longa?', 'Em Metas, escolha um alvo e uma data. Horas de estudo, tarefas, check-ins, treinos e corrida contam sozinhos. O resto você atualiza. O risco na barra mostra onde você estaria no ritmo certo.', 'se:metas', ['metas', 'Metas']],
+    ['Como divido e reviso uma meta?', 'Divida em meses ou semanas. Uma vez por semana ou por mês, abra a revisão e anote o que andou.', 'se:metas'],
+    ['O que é um objetivo com resultados?', 'Um objetivo maior, com até 5 resultados para medir. A porcentagem é a média deles.', 'se:metas'],
+    ['O que o grupo vê em uma meta de grupo?', 'Só a soma de todos, e a partir de 3 pessoas. Nunca quanto cada um fez.', 'se:metas'],
+  ]],
+  ['sono-humor', 'Sono e humor', [
+    ['Como anoto o sono e o humor?', 'Em “Sono e humor”. Começa desligado, e você liga cada um separado. No sono, anote a hora em que dormiu e acordou. No humor, escolha uma de cinco opções.', 'se:sono_humor', ['sono', 'Sono e humor']],
+    ['Quem vê meu sono e meu humor?', 'Só você. Dá para desligar e para apagar tudo quando quiser.', 'se:sono_humor'],
+    ['As médias dizem se estou bem?', 'Não. São contas simples do que você anotou, e não um diagnóstico. Se estiver difícil, ligue 188 (CVV), gratuito e 24 horas.', 'se:sono_humor'],
   ]],
   ['tarefas', 'Tarefas e projetos', [
     ['Como crio uma tarefa?', 'Escreva no campo do alto e toque no +. Em “Mais detalhes” você escolhe dia, horário, prioridade, categoria, repetição e lembrete.', ['tarefas', 'Tarefas']],
@@ -2082,7 +2118,11 @@ const ASSUNTOS = () => [
     ['Como mudo minha foto e minha bio?', 'No Perfil, toque na câmera para a foto e em “Editar perfil” para a bio. Quem tem conta no Altiplano vê os dois.', eu && ['perfil', 'Perfil']],
     ['Como mudo para o tema claro ou escuro?', 'Toque no botão do sol, no alto da tela. A mesma opção está em Configurações, em Tema.', eu && ['config/tema', 'Tema']],
     ['Como troco a imagem do alto?', 'Em “Topo e movimento”, escolha uma paisagem, as linhas de montanha ou só a cor. Ali também dá para desligar as animações.', eu && ['config/paisagem', 'Topo e movimento']],
+    ['Como deixo o app mais fácil de ler?', 'Em Configurações, abra “Tema e leitura”. Há letra maior, contraste alto, cores para daltonismo e menos movimento. A escolha vale só naquele aparelho.', 'se:temas', ['config/tema', 'Tema e leitura']],
+    ['O que é a página pública?', 'Um endereço com o seu @ para mostrar a quem quiser. Começa desligada, e você escolhe o que aparece. Treino, corrida, hábitos, tarefas e conversas nunca aparecem.', 'se:perfil_publico', ['pagina', 'Página pública e cartão']],
+    ['Como faço um cartão para compartilhar?', 'Em Configurações, abra “Página pública e cartão”. O app monta uma imagem com a sua sequência ou a sua semana, no seu aparelho.', 'se:perfil_publico'],
     ['Como convido amigos?', 'Em Configurações, toque em “Convidar amigos” e escolha por onde mandar.', eu && ['config', 'Configurações']],
+    ['Sei quem entrou pelo meu convite?', 'Você vê quantas pessoas entraram pelo seu código, mas não quem são.', 'se:convites'],
   ]],
   ['avisos', 'Avisos, sons e widgets', [
     ['Como ligo as notificações?', 'Em Configurações, Notificações, toque em “Ativar notificações” e permita no aparelho. Depois use “Testar aviso” para ver se chega.', eu && ['config/notificacoes', 'Notificações']],
